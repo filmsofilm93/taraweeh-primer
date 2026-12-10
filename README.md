@@ -632,7 +632,16 @@ keys and costs money: about 35 US cents a night for the two languages
 together, the average measured over nights 1 to 8 (`data/cost_report.md`).
 Three limits in the code keep this
 bounded: 3 such runs per mosque per day, 40 across the whole app per day, and
-a full stop at 2,000 Qaf searches in a week.
+a stop at 2,000 Qaf searches in a week. Once 2,000 searches have been sent
+within seven days, a night that still needs a search is not written until
+that count has fallen again; an Urdu translation of a night already written
+in English needs no search and is still finished.
+
+If a night could not be written, its page says "Tonight's primer is not ready
+yet", and a lead who has entered the PIN also sees a "Try again" button
+there. Pressing it has the model asked afresh, because a night that failed
+leaves none of the model's replies behind to be served again. It counts as
+one more of the day's runs.
 
 Five wrong PINs lock the PIN page for 15 minutes for that visitor. Whether
 "that visitor" is counted correctly on Replit is something to test once:
@@ -816,15 +825,20 @@ You should see something like:
 ```
 Nights: 9, 10, 11   Languages: en, ur
 To build: 6 primer(s); 0 already ready.
-Projected model cost: about $1.41 (per night: en $0.35, ur $0.12; estimated (no earlier run here)).
+Projected model cost: about $1.41, the figure checked against the $20 limit
+  (per night: en $0.35, ur $0.12; a cautious estimate: this database holds no earlier run).
+At the measured average: about $1.06
+  (per night: en $0.288 over 8 nights, ur $0.064 over 8 nights; from data/cost_report.md).
 Qaf searches: at most 36 (12 a night); answers already cached cost none.
 Dry run: nothing was built and nothing was written.
 ```
 
-"Estimated" means the script used its built-in guess, because the database on
-your Mac has no record of an earlier run. The guess is on the high side: the
-measured average is about 29 cents a night for English and 6 for Urdu
-(`data/cost_report.md`).
+There are two cost figures. The first is the one the script checks against
+its 20-dollar limit. "A cautious estimate" means the script used its built-in
+guess, which is on the high side, because the database on your Mac has no
+record of an earlier run. The second is what the same nights would cost at
+the average really measured so far, read from `data/cost_report.md`. Expect
+the bill to be nearer the second figure, and plan for the first.
 
 If the cost is one you accept, run the same command without `--dry-run`. This
 spends real money and real Qaf searches, and it needs all four keys in `.env`:
@@ -842,6 +856,16 @@ It works in batches of five nights. After each batch it prints a flag report:
 failed checks, dropped items, term-filter hits and items waiting for your
 approval. At the end it rewrites `data/review.md`.
 
+If a night fails, the script goes on to the next one and lists the failed
+nights at the end, under `Failed:`. Run the same command again: nights that
+are ready are skipped, so only the failed ones are built. This works because
+a night that failed leaves none of the model's replies in the saved answers
+(`data/cache/`), so the model is asked afresh instead of being handed the
+reply that failed. The Qaf answers stay saved, so a search that was already
+answered is not sent again, and a second try costs at most about what one new
+night costs. If the same night fails several times, copy its `Failed:` line
+and ask Claude Code.
+
 The options, read from the script itself:
 
 | Option | What it does |
@@ -855,8 +879,9 @@ The options, read from the script itself:
 
 For scale: on 10 Dec 2026 the dry run for all 30 nights
 (`--nights all --dry-run`) showed 16 primers ready and 44 still to build, and
-projected about 10 US dollars and at most 264 Qaf searches for those. The
-script stops by itself if the week's Qaf searches reach 2,000.
+projected about 10 US dollars for those (about 8 at the measured average) and
+at most 264 Qaf searches. The script stops by itself if the Qaf searches of
+the last seven days reach 2,000; run the same command again a few days later.
 
 Afterwards, the new files in `data/primers/` and the new `data/review.md` need
 to be committed and pushed to GitHub, then brought to the live app.
