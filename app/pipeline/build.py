@@ -153,7 +153,7 @@ def build_english(
     )
     themes, listen_for = plan["themes"], plan["listen_for"]
 
-    budget = SearchBudget(qaf, report)
+    budget = SearchBudget(qaf, report, label=label)
     passages = PassageStore(session, budget)
     tafsir_books = [a.book_id for a in sources.tafsir_authors if a.book_id]
     dictionary_book = sources.dictionary_author.book_id if sources.dictionary_author else ""

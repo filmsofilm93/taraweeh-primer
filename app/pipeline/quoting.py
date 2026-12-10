@@ -13,6 +13,7 @@ per-night Qaf search budget, and the store of passages a build has read.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -125,10 +126,23 @@ class SearchBudget:
     night 1, why it was revealed 3. Fetching a passage is not a search.
     """
 
-    def __init__(self, qaf: QafClient, report: Report, limits: dict[str, int] | None = None):
+    def __init__(
+        self,
+        qaf: QafClient,
+        report: Report,
+        limits: dict[str, int] | None = None,
+        label: str = "",
+    ):
         self._qaf = qaf
         self._report = report
         self.limits = dict(limits or SEARCH_LIMITS)
+        self._label = label
+        # The real client keeps a label with each counted search (for
+        # cost_report.py); the QafClient contract itself does not require one.
+        try:
+            self._takes_label = "label" in inspect.signature(qaf.search).parameters
+        except (TypeError, ValueError):
+            self._takes_label = False
 
     def left(self, feature: str) -> int:
         return self.limits[feature] - self._report.searches.get(feature, 0)
@@ -139,6 +153,8 @@ class SearchBudget:
             self._report.note(feature, "search budget for this night is spent")
             return []
         self._report.searches[feature] = self._report.searches.get(feature, 0) + 1
+        if self._takes_label and self._label:
+            filters["label"] = f"{self._label}|{feature}"
         return list(self._qaf.search(query[:MAX_QUERY_CHARS], **filters))
 
     def get_passage(self, passage_id: str, radius: int = 0) -> QafPassage:

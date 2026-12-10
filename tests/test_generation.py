@@ -489,3 +489,62 @@ def test_a_broken_seed_file_is_skipped_and_the_rest_load(session, seed_files, tm
 def test_load_seeds_with_no_files_does_nothing(session, tmp_path, monkeypatch):
     monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path / "none")
     assert generation.load_seeds(session) == 0
+
+
+# -- the review list and the flag report ---------------------------------------
+
+
+def test_the_review_list_holds_each_hidden_quote_with_its_arabic_and_translations(seed_files, monkeypatch):
+    from app import approvals, quotes
+    from app.pipeline import review
+
+    paths, contents = seed_files
+    found = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    monkeypatch.setattr(approvals, "APPROVED_FILE", paths[0].parent / "approved.txt")
+    approvals.reset_approvals()
+    try:
+        text = review.review_markdown(found, {(FROM_KEY, TO_KEY): 1})
+        english = contents["en"]
+        hidden = [o["id"] for o in english["occasions"]] + [english["word"]["id"]]
+        assert sorted(hidden) == sorted(english["report"]["needs_approval"])
+        for quote_id in hidden:
+            assert text.count(f"- ID: `{quote_id}`") == 1
+        assert f"## Night 1: {FROM_KEY} to {TO_KEY}" in text
+        assert text.count("waiting for approval (hidden)") == len(hidden)
+
+        # The Arabic is the stored passage's own sentences, and both translations are there.
+        occasion = english["occasions"][0]
+        passage = main_passage()
+        sliced = quotes.slice_quote(quotes.split_sentences(passage.text), occasion["sentences"])
+        assert "\n".join(f"> {line}" for line in sliced.display.splitlines()) in text
+        assert occasion["quote_translation"] in text
+        assert contents["ur"]["occasions"][0]["quote_translation"] in text
+        assert passage.url in text
+
+        # Once Qasim approves an id, the list says so and the flag report stops listing it.
+        (paths[0].parent / "approved.txt").write_text(hidden[0] + "\n", encoding="utf-8")
+        approvals.reset_approvals()
+        text = review.review_markdown(found, {(FROM_KEY, TO_KEY): 1})
+        assert text.count("- Status: approved") == 1
+        assert f"- waiting for approval: `{hidden[0]}`" not in text
+        assert f"- waiting for approval: `{hidden[1]}`" in text
+    finally:
+        approvals.reset_approvals()
+
+
+def test_the_flag_report_names_what_was_dropped_and_why(seed_files):
+    from app.pipeline import review
+
+    paths, _ = seed_files
+    found = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    report = found[0]["primer"]["content"]["report"]
+    report["dropped"] = [{"stage": "lesson", "item": "2:2", "reason": "[a reason]", "passage_id": "p-1"}]
+    report["failed_checks"] = [{"stage": "outline", "item": "outline", "attempt": 1, "problems": ["[a problem]"]}]
+    report["term_hits"] = [{"stage": "lesson", "item": "2:2", "passage_id": "p-1", "sentences": [1],
+                            "terms": ["chain:1"]}]
+    text = review.flag_report(found, {(FROM_KEY, TO_KEY): 1})
+    assert "- dropped (lesson, 2:2): [a reason] [passage p-1]" in text
+    assert "- failed check (outline, outline, try 1): [a problem]" in text
+    assert "- term filter (lesson, 2:2): sentences [1] of passage p-1 contain: " in text
+    assert "Qaf searches asked for: " in text
+    assert review.flag_report([]) == "No primers have been generated yet."

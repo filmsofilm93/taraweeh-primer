@@ -1,0 +1,262 @@
+"""Pre-generate primers for the one-juz-a-night preset.
+
+Run it from the project folder, with the virtual environment on:
+
+    python scripts/generate.py --nights 1,2
+    python scripts/generate.py --nights 1-5 --languages en
+    python scripts/generate.py --nights all --qasim-approved-cost
+
+What it does, in batches of five nights:
+
+1. Builds each night in English, then in every other language, through the
+   same pipeline the app uses. A night that is already ready is left alone
+   unless --force is given.
+2. Writes each primer to data/primers/ as a bundle the app loads at start-up.
+3. After each batch, prints a flag report: failed checks, dropped items,
+   term-filter hits and items waiting for approval.
+4. Rewrites data/review.md: every occasion report and dictionary entry with
+   its id, Arabic, translations and citation, for Qasim to approve by adding
+   ids to data/approved.txt.
+5. Prints the Qaf searches used and the model cost so far.
+
+It refuses to start a run whose projected model cost is over 20 US dollars
+unless --qasim-approved-cost is given, and it stops at once if the weekly
+Qaf stop (2,000 searches) is reached.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from sqlalchemy import func, select  # noqa: E402
+
+from app import db, nights, versions  # noqa: E402
+from app.config import DATA_DIR  # noqa: E402
+from app.models import EventLog, Primer  # noqa: E402
+from app.pipeline import PipelineError, build_range, bundles, costs, find_current, review  # noqa: E402
+from app.providers.types import QafBudgetReached  # noqa: E402
+
+BATCH_SIZE = 5
+COST_LIMIT_DOLLARS = 20.0
+SEARCHES_PER_NIGHT_AT_MOST = 12
+REVIEW_FILE = DATA_DIR / "review.md"
+
+#: What one night is assumed to cost in each language when this database holds
+#: no real run to measure from. A cautious guess, not a measurement: once a
+#: real run is in the call log, the measured average is used instead.
+ESTIMATED_DOLLARS = {"en": 0.60, "ur": 0.25}
+
+
+def parse_nights(text: str, last: int) -> list[int]:
+    """ "1,2", "1-5", "3,7-9" or "all" as a sorted list of night numbers."""
+    if text.strip().lower() == "all":
+        return list(range(1, last + 1))
+    chosen: set[int] = set()
+    for part in text.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        first, _, end = part.partition("-")
+        low, high = int(first), int(end or first)
+        if not 1 <= low <= high <= last:
+            raise ValueError(f"nights run from 1 to {last}; got {part!r}")
+        chosen.update(range(low, high + 1))
+    if not chosen:
+        raise ValueError("no nights were named")
+    return sorted(chosen)
+
+
+def model_events(session, since: datetime | None = None) -> list[EventLog]:
+    query = select(EventLog).where(EventLog.kind == EventLog.LLM_CALL)
+    if since is not None:
+        query = query.where(EventLog.created_at >= since)
+    return list(session.scalars(query))
+
+
+def search_count(session, since: datetime | None = None) -> int:
+    query = select(func.count()).select_from(EventLog).where(EventLog.kind == EventLog.QAF_SEARCH)
+    if since is not None:
+        query = query.where(EventLog.created_at >= since)
+    return int(session.scalar(query) or 0)
+
+
+def cost_per_night(session, juz_labels: set[str]) -> dict[str, float]:
+    """Average dollars per night by language, from the real runs this database has seen.
+
+    Only complete nights of the one-juz preset count, and only when they
+    were built in full (their outline or their strings were really asked for).
+    """
+    by_night: dict[tuple[str, str], float] = {}
+    whole: set[tuple[str, str]] = set()
+    for (night, language, stage), usage in costs.summarise(model_events(session)).items():
+        if night not in juz_labels:
+            continue
+        by_night[(night, language)] = by_night.get((night, language), 0.0) + usage.dollars
+        if stage in ("outline", "translate"):
+            whole.add((night, language))
+    averages: dict[str, float] = {}
+    for language in versions.LANGUAGES:
+        values = [d for (night, lang), d in by_night.items() if lang == language and (night, lang) in whole]
+        if values:
+            averages[language] = sum(values) / len(values)
+    return averages
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Pre-generate primers for the one-juz-a-night preset.")
+    parser.add_argument("--nights", default="1,2", help='which nights: "1,2", "1-5" or "all" (default: 1,2)')
+    parser.add_argument("--languages", default=",".join(versions.LANGUAGES),
+                        help="which languages, English first (default: en,ur)")
+    parser.add_argument("--force", action="store_true", help="build again even when a night is ready")
+    parser.add_argument("--qasim-approved-cost", action="store_true",
+                        help=f"Qasim has approved a run projected over {COST_LIMIT_DOLLARS:.0f} US dollars")
+    parser.add_argument("--query-style", choices=["verse", "verse+surah"], default=None,
+                        help="how the lesson search is worded (default: as data/sources.json says)")
+    parser.add_argument("--dry-run", action="store_true", help="show the plan and the projected cost, then stop")
+    args = parser.parse_args(argv)
+
+    all_nights = nights.compute_nights("juz", {}, {})
+    numbers = {(n.from_key, n.to_key): n.number for n in all_nights}
+    try:
+        chosen = [all_nights[n - 1] for n in parse_nights(args.nights, len(all_nights))]
+    except ValueError as exc:
+        parser.error(str(exc))
+    languages = tuple(code.strip() for code in args.languages.split(",") if code.strip())
+    unknown = [code for code in languages if code not in versions.LANGUAGES]
+    if unknown:
+        parser.error(f"unknown language(s): {', '.join(unknown)}")
+    if versions.SOURCE_LANGUAGE not in languages:
+        print("Note: a translation is made from the English primer, which must already be ready.")
+
+    db.init_engine()
+    db.create_all()
+    started = datetime.now(timezone.utc)
+
+    # -- the plan and its projected cost --------------------------------------
+    with db.session_scope() as session:
+        measured = cost_per_night(session, {f"{n.from_key}-{n.to_key}" for n in all_nights})
+        todo: list[tuple[int, str]] = []
+        for night in chosen:
+            for language in languages:
+                row = find_current(session, night.from_key, night.to_key, language)
+                ready = row is not None and row.status == Primer.READY and row.content
+                if args.force or not ready:
+                    todo.append((night.number, language))
+    per_night = {**ESTIMATED_DOLLARS, **measured}
+    projected = sum(per_night.get(language, max(per_night.values())) for _, language in todo)
+    english_nights = len({n for n, language in todo if language == versions.SOURCE_LANGUAGE})
+    basis = "measured on this database's earlier runs" if measured else "estimated (no earlier run here)"
+    print(f"Nights: {', '.join(str(n.number) for n in chosen)}   Languages: {', '.join(languages)}")
+    print(f"To build: {len(todo)} primer(s); {len(chosen) * len(languages) - len(todo)} already ready.")
+    print(
+        f"Projected model cost: about ${projected:.2f} "
+        f"(per night: {', '.join(f'{k} ${v:.2f}' for k, v in sorted(per_night.items()))}; {basis})."
+    )
+    print(f"Qaf searches: at most {english_nights * SEARCHES_PER_NIGHT_AT_MOST} "
+          f"({SEARCHES_PER_NIGHT_AT_MOST} a night); answers already cached cost none.")
+    if projected > COST_LIMIT_DOLLARS and not args.qasim_approved_cost:
+        print(
+            f"\nSTOPPED before starting: the projected cost is over ${COST_LIMIT_DOLLARS:.0f}.\n"
+            "Ask Qasim. If he approves, run the same command again with --qasim-approved-cost."
+        )
+        return 2
+    if args.dry_run or not todo:
+        if not todo:
+            print("Nothing to build.")
+            write_review(numbers)
+        return 0
+
+    from app.providers import get_llm, get_qaf
+
+    qaf, llm = get_qaf(), get_llm()
+    print(f"Model: {llm.model}.  Qaf searches in the last week (this database): {qaf.searches_this_week()}")
+
+    # -- the run, in batches of five nights -----------------------------------
+    failures: list[str] = []
+    stopped = False
+    for start in range(0, len(chosen), BATCH_SIZE):
+        batch = chosen[start : start + BATCH_SIZE]
+        print(f"\n=== Batch: nights {batch[0].number} to {batch[-1].number} ===")
+        batch_bundles: list[dict] = []
+        for night in batch:
+            print(f"\nNight {night.number}: {night.from_key} to {night.to_key}")
+            try:
+                with db.session_scope() as session:
+                    build_range(
+                        session, night.from_key, night.to_key, qaf=qaf, llm=llm,
+                        languages=languages, force=args.force, query_style=args.query_style,
+                        progress=lambda stage: print(f"  {stage} ...", flush=True),
+                    )
+            except QafBudgetReached as exc:
+                print(f"\nSTOPPED: {exc}\nTell Qasim. Nothing more was generated.")
+                stopped = True
+            except PipelineError as exc:
+                failures.append(f"night {night.number}: {exc}")
+                print(f"  FAILED: {exc}")
+            except Exception as exc:  # noqa: BLE001 - one night must not end the whole run
+                failures.append(f"night {night.number}: {type(exc).__name__}: {exc}")
+                print(f"  FAILED: {type(exc).__name__}: {exc}")
+
+            # Whatever is ready for this night is written out, even if a later language failed.
+            with db.session_scope() as session:
+                written = []
+                for language in languages:
+                    primer = find_current(session, night.from_key, night.to_key, language)
+                    if primer is not None and primer.status == Primer.READY and primer.content:
+                        path = bundles.write_bundle(session, primer)
+                        batch_bundles.append(bundles.export_bundle(session, primer))
+                        written.append(language)
+                        print(f"  wrote {path.relative_to(ROOT)}")
+                session.add(EventLog(
+                    kind=EventLog.GENERATION, scope="script",
+                    data={"night": night.number, "range": f"{night.from_key}-{night.to_key}",
+                          "languages": written},
+                ))
+            if stopped:
+                break
+
+        print(f"\n--- Flag report: nights {batch[0].number} to {batch[-1].number} ---")
+        print(review.flag_report(batch_bundles, numbers))
+        with db.session_scope() as session:
+            spent = costs.total(costs.summarise(model_events(session, started)).values())
+            print(
+                f"\nSo far this run: {search_count(session, started)} Qaf search(es) really sent, "
+                f"{spent.calls} model call(s), ${spent.dollars:.2f}."
+            )
+        if stopped:
+            break
+
+    write_review(numbers)
+    with db.session_scope() as session:
+        spent = costs.total(costs.summarise(model_events(session, started)).values())
+        sent = search_count(session, started)
+    print("\n=== Done ===")
+    print(f"Qaf searches really sent this run: {sent}.  In the last week (this database): {qaf.searches_this_week()}.")
+    print(f"Model calls this run: {spent.calls}; cost ${spent.dollars:.2f} "
+          f"(prices: {costs.PRICES_SOURCE}, read {costs.PRICES_READ_ON}).")
+    if spent.unpriced_calls:
+        print(f"  {spent.unpriced_calls} call(s) used a model with no price in app/pipeline/costs.py.")
+    if failures:
+        print("Failed:")
+        for line in failures:
+            print(f"  - {line}")
+    print("Next: read data/review.md, add approved ids to data/approved.txt, "
+          "and run scripts/cost_report.py for the cost per night.")
+    return 1 if failures or stopped else 0
+
+
+def write_review(numbers: dict[tuple[str, str], int]) -> None:
+    """Rewrite data/review.md from every bundle in data/primers/."""
+    found = [bundle for _, bundle in bundles.read_bundles()]
+    REVIEW_FILE.write_text(review.review_markdown(found, numbers), encoding="utf-8")
+    print(f"\nWrote {REVIEW_FILE.relative_to(ROOT)} from {len(found)} bundle(s) in data/primers/.")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
