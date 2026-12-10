@@ -1,0 +1,179 @@
+{#- The imam's prep sheet (feature 5): one printable page of tonight's cited
+    passages for the short talk. The range; each theme with its quotes in full
+    (the Arabic, the app's translation, the citation); the listen-for verses;
+    the du'as; the lesson. Everything is read from the stored primer and
+    passages: opening this page makes no search and calls no model.
+
+    The bar on top and the copy buttons show on screen only. Quran and book
+    text sit on paper panels on screen and print black on white. -#}
+{% extends "base.html" %}
+{% from "reader/_macros.html" import ref, key_span, translated %}
+
+{#- A verse on paper: the Arabic, then the named translation with its footnotes. -#}
+{% macro prep_verse(verse) -%}
+<div class="paper">
+  <p class="prep-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
+  {% if verse.translation %}
+  <div class="prep-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
+    <p class="prep-text">
+      {%- for kind, value in verse.translation.parts -%}
+        {%- if kind == 'note' -%}<sup class="prep-mark">{{ value }}</sup>
+        {%- else -%}{{ value }}{%- endif -%}
+      {%- endfor -%}
+    </p>
+    {% if verse.translation.footnotes %}
+    <ol class="prep-notes">
+      {% for note in verse.translation.footnotes %}<li>{{ note }}</li>{% endfor %}
+    </ol>
+    {% endif %}
+    <p class="prep-cite">{{ t(lang, 'reader_translation_by', name=verse.translation.name) }}</p>
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{#- A book quote in full, with "Copy with citation". The lead-in is built by code. -#}
+{% macro prep_quote(q) -%}
+<figure class="prep-quote" data-quote>
+  {% if q.lead_in %}<figcaption class="prep-leadin">{{ q.lead_in }}</figcaption>{% endif %}
+  <div class="paper">
+    <blockquote class="prep-arabic" lang="ar" dir="rtl" translate="no" data-part="arabic"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ q.arabic }}</blockquote>
+    <div class="prep-translation" lang="{{ lang }}" dir="{{ dir }}">
+      <p class="prep-label" data-part="label">{{ t(lang, 'reader_app_translation') }}</p>
+      <p class="prep-text" data-part="translation">{{ translated(q) }}</p>
+    </div>
+    {% if q.citation.line %}<p class="prep-cite"><cite data-part="citation">{{ q.citation.line }}</cite></p>{% endif %}
+    {% if q.citation.qaf_url %}
+    <p class="prep-source">{{ t(lang, 'lead_prep_on_qaf') }} <a href="{{ q.citation.qaf_url }}" target="_blank" rel="noopener"><bdi data-part="link" translate="no">{{ q.citation.qaf_url }}</bdi></a></p>
+    {% endif %}
+  </div>
+  <p class="prep-actions">
+    <button type="button" class="prep-button" hidden data-copy-quote
+            data-copied="{{ t(lang, 'lead_prep_copied') }}"
+            data-failed="{{ t(lang, 'lead_prep_copy_failed') }}">{{ t(lang, 'lead_prep_copy') }}</button>
+    {% if q.citation.print_url %}
+    <a class="prep-button prep-button--quiet" href="{{ q.citation.print_url }}" target="_blank" rel="noopener">{{ t(lang, 'reader_printed_page') }}<span class="visually-hidden"> ({{ t(lang, 'reader_opens_new') }})</span></a>
+    {% endif %}
+    <span class="prep-status" role="status" aria-live="polite"></span>
+  </p>
+</figure>
+{%- endmacro %}
+
+{% block title %}{{ t(lang, 'lead_prep_title') }} · {{ mosque.name }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/prep.css') }}">
+{% endblock %}
+{% block body_class %}prep-page{% endblock %}
+{% block content %}
+<nav class="prep-bar" aria-label="{{ t(lang, 'lead_prep_title') }}">
+  <a class="prep-bar__link" href="{{ edit_path }}">{{ t(lang, 'lead_prep_back') }}</a>
+  <span class="prep-bar__tools">
+    <a class="prep-bar__link prep-bar__lang" href="{{ switch_path }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}">{{ other_lang_name }}</a>
+    <button type="button" class="prep-button prep-button--gold" data-print hidden>{{ t(lang, 'lead_prep_print') }}</button>
+  </span>
+</nav>
+
+<main class="prep" data-state="{{ view.state }}">
+  <header class="prep-head">
+    <p class="prep-mosque">{{ mosque.name }}{% if mosque.city %} · {{ mosque.city }}{% endif %}</p>
+    <h1 class="prep-title">{{ t(lang, 'lead_prep_title') }}</h1>
+    <p class="prep-intro">{{ t(lang, 'lead_prep_intro') }}</p>
+    {% if view.night %}
+    <p class="prep-night">{{ view.night_label }} <span class="prep-juz">· {{ view.progress.label }}</span></p>
+    {% endif %}
+    {% if view.range %}
+    <p class="prep-range">
+      {{ ref(view.range.start) }} {{ t(lang, 'reader_range_to') }} {{ ref(view.range.end) }}
+      · {{ t(lang, 'reader_verses_one') if view.range.verse_count == 1 else t(lang, 'reader_verses_many', n=view.range.verse_count) }}
+    </p>
+    {% endif %}
+  </header>
+
+  {% if not view.is_ready %}
+  <section class="prep-empty">
+    {% if view.state == 'before' %}
+      <p>{{ t(lang, 'lead_prep_empty_before') }} {{ t(lang, 'reader_before_date', date=view.first_night_date) }}</p>
+    {% elif view.state == 'complete' %}
+      <p>{{ t(lang, 'lead_prep_empty_complete') }}</p>
+    {% elif view.offer_language %}
+      <p>{{ t(lang, 'lead_prep_empty_language') }}</p>
+      <p><a class="prep-button prep-button--gold" href="{{ switch_path }}" hreflang="{{ other_lang }}">{{ t(lang, 'lead_prep_open_language', language=other_lang_name) }}</a></p>
+    {% elif view.state == 'preparing' %}
+      <p>{{ t(lang, 'lead_prep_empty_preparing') }}</p>
+      <p><a class="prep-button" href="">{{ t(lang, 'lead_prep_look_again') }}</a></p>
+    {% elif mosque.is_demo %}
+      <p class="prep-empty__title">{{ t(lang, 'reader_demo_missing_heading') }}</p>
+      <p>{{ t(lang, 'reader_demo_missing_note') }}</p>
+      {% if ready_path %}
+      <p><a class="prep-button prep-button--gold" href="{{ ready_path }}">{{ t(lang, 'lead_prep_open_night', night=view.ready_night_label) }}</a></p>
+      {% endif %}
+    {% else %}
+      <p>{{ t(lang, 'lead_prep_empty_failed') }}</p>
+      <p><a class="prep-button" href="{{ edit_path }}">{{ t(lang, 'lead_prep_back') }}</a></p>
+    {% endif %}
+  </section>
+  {% else %}
+
+  {% if view.themes %}
+  <section class="prep-section" aria-labelledby="prep-themes">
+    <h2 id="prep-themes">{{ t(lang, 'lead_prep_themes') }}</h2>
+    <p class="prep-ai">{{ t(lang, 'lead_prep_titles') }} {{ view.ai_label }}</p>
+    {% for theme in view.themes %}
+    <article class="prep-theme">
+      <h3 class="prep-theme__title">
+        <span class="prep-theme__n" aria-hidden="true">{{ theme.number }}</span>
+        <span>{{ theme.title }}{% if theme.start %} <span class="prep-span">({{ key_span(theme.start, theme.end, lang) }})</span>{% endif %}</span>
+      </h3>
+      {% if theme.gist %}<p class="prep-gist">{{ theme.gist }}</p>{% endif %}
+      {% for q in theme.quotes %}
+      {{ prep_quote(q) }}
+      {% else %}
+      <p class="prep-none">{{ t(lang, 'lead_prep_no_quote') }}</p>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if view.listen_for %}
+  <section class="prep-section" aria-labelledby="prep-listen">
+    <h2 id="prep-listen">{{ t(lang, 'lead_prep_listen') }}</h2>
+    {% for verse in view.listen_for %}
+    <article class="prep-verse">
+      <h3 class="prep-verse__ref">{{ ref(verse.ref) }}{% if verse.why %}<span class="prep-why"> — {{ verse.why }}</span>{% endif %}</h3>
+      {{ prep_verse(verse) }}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if view.duas %}
+  <section class="prep-section" aria-labelledby="prep-duas">
+    <h2 id="prep-duas">{{ t(lang, 'lead_prep_duas_one') if view.duas.total == 1 else t(lang, 'lead_prep_duas_many', n=view.duas.total) }}</h2>
+    {% for verse in view.duas.verses %}
+    <article class="prep-verse">
+      <h3 class="prep-verse__ref">{{ ref(verse.ref) }}</h3>
+      {{ prep_verse(verse) }}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if view.lesson %}
+  <section class="prep-section" aria-labelledby="prep-lesson">
+    <h2 id="prep-lesson">{{ t(lang, 'lead_prep_lesson') }}{% if view.lesson.ref %} <span class="prep-span">({{ ref(view.lesson.ref) }})</span>{% endif %}</h2>
+    {{ prep_quote(view.lesson.quote) }}
+    <p class="prep-ruling">{{ t(lang, 'reader_not_a_ruling') }}</p>
+  </section>
+  {% endif %}
+
+  <footer class="prep-foot">
+    <p>{{ t(lang, 'lead_prep_made', translation=view.translation_name) }}</p>
+  </footer>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/lead.js') }}" defer></script>
+{% endblock %}

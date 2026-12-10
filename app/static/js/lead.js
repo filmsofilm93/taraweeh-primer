@@ -4,6 +4,7 @@
    - Create a mosque: pre-select the browser's time zone; ignore a double tap.
    - Edit: keep the ayah box inside the chosen surah, and show the preview of
      a change in place, without loading the page again.
+   - Prep sheet: "Copy with citation" under each quote.
    - Copy-the-link and print buttons. */
 (function () {
   'use strict';
@@ -131,7 +132,63 @@
     });
   });
 
-  /* ---- Print the poster ---- */
+  /* ---- Prep sheet: "Copy with citation" ----
+     Puts a quote's Arabic, the app's translation and the citation on the
+     clipboard, read from the page itself so the text is exactly what is shown. */
+  var copyText = function (text, done, failed) {
+    var byHand = function () {
+      var box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.top = '0';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(box);
+      if (ok) { done(); } else { failed(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, byHand);
+    } else {
+      byHand();
+    }
+  };
+  var quoteText = function (quote) {
+    var part = function (name) {
+      var element = quote.querySelector('[data-part="' + name + '"]');
+      return element ? element.textContent.trim() : '';
+    };
+    var blocks = [];
+    if (part('arabic')) { blocks.push(part('arabic')); }
+    if (part('translation')) {
+      blocks.push((part('label') ? part('label') + ': ' : '') + part('translation'));
+    }
+    var source = [part('citation'), part('link')].filter(Boolean).join('\n');
+    if (source) { blocks.push(source); }
+    return blocks.join('\n\n');
+  };
+  var quoteButtons = document.querySelectorAll('[data-copy-quote]');
+  Array.prototype.forEach.call(quoteButtons, function (button) {
+    var quote = button.closest ? button.closest('[data-quote]') : null;
+    if (!quote) { return; }
+    var status = quote.querySelector('[role="status"]');
+    var label = button.textContent;
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      copyText(quoteText(quote), function () {
+        button.textContent = button.getAttribute('data-copied');
+        if (status) { status.textContent = ''; }
+        window.setTimeout(function () { button.textContent = label; }, 2000);
+      }, function () {
+        if (status) { status.textContent = button.getAttribute('data-failed'); }
+      });
+    });
+  });
+
+  /* ---- Print the poster or the prep sheet ---- */
   var printers = document.querySelectorAll('[data-print]');
   Array.prototype.forEach.call(printers, function (button) {
     button.hidden = false;

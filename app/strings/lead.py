@@ -1,8 +1,12 @@
 """Wording of the lead's pages: home, create a mosque, edit, prep sheet, poster.
 
 The lead is a volunteer at a mosque, not a programmer, so every line here is
-plain. The pages are in English; the door poster is bilingual, so its lines
-also exist in Urdu.
+plain. The pages are in English, with two exceptions: the door poster is
+bilingual, and the imam's prep sheet follows the reader's language, so their
+lines also exist in Urdu.
+
+One line is fixed by the build brief and must keep its meaning: "Passages for
+tonight's short talk. Check each against its source before quoting."
 """
 
 STRINGS: dict[str, dict[str, str]] = {
@@ -256,6 +260,47 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "lead_problem_cap_title": "Not today",
         "lead_problem_back": "Go back",
+        # The imam's prep sheet
+        "lead_prep_title": "Imam's prep sheet",
+        "lead_prep_intro": (
+            "Passages for tonight's short talk. Check each against its source before quoting."
+        ),
+        "lead_prep_back": "Back to the edit page",
+        "lead_prep_print": "Print this sheet",
+        "lead_prep_themes": "Themes, with passages from the scholars",
+        "lead_prep_no_quote": "No passage is quoted for this theme.",
+        "lead_prep_listen": "Verses to listen for",
+        "lead_prep_duas_one": "1 du'a in this recitation",
+        "lead_prep_duas_many": "{n} du'as in this recitation",
+        "lead_prep_lesson": "One scholar's explanation",
+        "lead_prep_copy": "Copy with citation",
+        "lead_prep_copied": "Copied",
+        "lead_prep_copy_failed": "Could not copy. Select the text instead.",
+        "lead_prep_on_qaf": "On Qaf:",
+        "lead_prep_titles": "Theme titles and notes:",
+        "lead_prep_made": (
+            "Quran text and the {translation} translation are shown as published. "
+            "Each passage is copied by code from the named book, and its translation "
+            "is this app's own, made by AI. Theme titles and the one-line notes "
+            "beside themes and verses are written by AI."
+        ),
+        "lead_prep_empty_before": "Taraweeh has not started at this mosque yet.",
+        "lead_prep_empty_complete": (
+            "The Quran is complete at this mosque. There is no night to prepare for."
+        ),
+        "lead_prep_empty_preparing": (
+            "This night's primer is still being written. Its passages appear here "
+            "when it is ready, usually within a few minutes."
+        ),
+        "lead_prep_empty_failed": (
+            "This night's primer is not ready, so there are no passages to show yet."
+        ),
+        "lead_prep_empty_language": (
+            "This night's primer is not in Urdu yet. The English sheet is ready."
+        ),
+        "lead_prep_open_language": "Open it in {language}",
+        "lead_prep_open_night": "Open the sheet for {night}",
+        "lead_prep_look_again": "Look again",
         # The door poster
         "lead_poster_title": "Door poster",
         "lead_poster_print": "Print this poster",
@@ -270,6 +315,48 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_poster_qr_title": "QR code to tonight's taraweeh page for {name}",
     },
     "ur": {
+        # The imam's prep sheet follows the reader's language.
+        "lead_prep_title": "امام کے لیے تیاری کا صفحہ",
+        "lead_prep_intro": (
+            "آج رات کے مختصر بیان کے لیے اقتباسات۔ "
+            "نقل کرنے سے پہلے ہر اقتباس کو اس کے اصل ماخذ سے ملا لیں۔"
+        ),
+        "lead_prep_back": "ترمیم کے صفحے پر واپس",
+        "lead_prep_print": "یہ صفحہ پرنٹ کریں",
+        "lead_prep_themes": "موضوعات اور علماء کے اقتباسات",
+        "lead_prep_no_quote": "اس موضوع پر کوئی اقتباس شامل نہیں۔",
+        "lead_prep_listen": "غور سے سننے کی آیات",
+        "lead_prep_duas_one": "اس تلاوت میں 1 دعا",
+        "lead_prep_duas_many": "اس تلاوت میں {n} دعائیں",
+        "lead_prep_lesson": "ایک عالم کی تشریح",
+        "lead_prep_copy": "حوالے کے ساتھ کاپی کریں",
+        "lead_prep_copied": "کاپی ہو گیا",
+        "lead_prep_copy_failed": "کاپی نہیں ہو سکا۔ متن خود منتخب کر لیں۔",
+        "lead_prep_on_qaf": "Qaf پر:",
+        "lead_prep_titles": "موضوعات کے عنوان اور وضاحتیں:",
+        "lead_prep_made": (
+            "قرآن کا متن اور ترجمہ ({translation}) جیسے شائع ہوئے ویسے ہی ہیں۔ "
+            "ہر اقتباس کوڈ نے اصل کتاب سے نقل کیا ہے، اور اس کا ترجمہ اس ایپ کا اپنا ہے، "
+            "جو اے آئی نے کیا۔ موضوعات کے عنوان، اور موضوعات اور آیات کے ساتھ دی گئی "
+            "ایک سطری وضاحتیں اے آئی نے لکھی ہیں۔"
+        ),
+        "lead_prep_empty_before": "اس مسجد میں تراویح ابھی شروع نہیں ہوئی۔",
+        "lead_prep_empty_complete": (
+            "اس مسجد میں قرآن مکمل ہو چکا ہے۔ تیاری کے لیے کوئی رات باقی نہیں۔"
+        ),
+        "lead_prep_empty_preparing": (
+            "اس رات کا پرائمر ابھی لکھا جا رہا ہے۔ تیار ہوتے ہی اس کے اقتباسات یہاں "
+            "نظر آئیں گے، عموماً چند منٹ میں۔"
+        ),
+        "lead_prep_empty_failed": (
+            "اس رات کا پرائمر تیار نہیں، اس لیے ابھی دکھانے کو کوئی اقتباس نہیں۔"
+        ),
+        "lead_prep_empty_language": (
+            "اس رات کا پرائمر ابھی اردو میں نہیں۔ انگریزی صفحہ تیار ہے۔"
+        ),
+        "lead_prep_open_language": "{language} میں کھولیں",
+        "lead_prep_open_night": "{night} کا صفحہ کھولیں",
+        "lead_prep_look_again": "دوبارہ دیکھیں",
         # The door poster is bilingual.
         "lead_poster_scan": "اپنے فون کے کیمرے سے اسکین کریں",
         "lead_poster_free": "نہ کوئی ایپ، نہ لاگ اِن۔",

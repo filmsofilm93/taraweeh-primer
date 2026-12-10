@@ -278,7 +278,7 @@ def test_the_edit_page_shows_tonight_and_its_controls(client, session):
         assert f'name="{name}"' in page
     assert 'href="/m/test-masjid/poster"' in page
     assert "http://localhost/m/test-masjid/tonight" in page
-    assert "/m/test-masjid/prep" not in page  # the prep sheet is a later step
+    assert 'href="/m/test-masjid/prep"' in page
     assert 'action="/m/test-masjid/signout"' in page
 
 
@@ -701,11 +701,12 @@ def test_every_lead_route_answers(app, client, session, setup_code):
         "lead.pin": "/m/test-masjid/pin",
         "lead.edit": "/m/test-masjid/edit",
         "lead.poster": "/m/test-masjid/poster",
+        "lead.prep": "/m/test-masjid/prep",
         "lead.og_image": "/og/test-masjid/3.png",
     }
     post_only = {"lead.signout", "lead.retry_primer"}
     endpoints = {rule.endpoint for rule in app.url_map.iter_rules() if rule.endpoint.startswith("lead.")}
-    assert endpoints - {"lead.prep"} == set(paths) | post_only
+    assert endpoints == set(paths) | post_only
     for endpoint, path in paths.items():
         expected = 303 if endpoint == "lead.pin" else 200  # a signed-in lead is sent on
         assert client.get(path).status_code == expected, path

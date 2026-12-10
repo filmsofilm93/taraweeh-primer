@@ -1,0 +1,214 @@
+/* The imam's prep sheet (feature 5): tonight's cited passages on one page.
+
+   On screen it keeps the app's night sky, with Quran and book text on paper
+   panels. On paper it is black on white for Letter and A4: the page sets
+   margins, not a size, and nothing is sized to the sheet. Everything is
+   scoped to body.prep-page. Colours and faces come from tokens.css. */
+
+@page { margin: 14mm 15mm; }
+
+html:has(body.prep-page) { background: var(--ground); color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body.prep-page {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ground) radial-gradient(120% 100% at 50% 0%, rgba(64, 78, 150, 0.35), transparent 70%) no-repeat;
+  background-size: 100% 420px;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--size-text);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+.prep-page *, .prep-page *::before, .prep-page *::after { box-sizing: border-box; }
+.prep-page :where(h1, h2, h3, p, ol, figure, blockquote) { margin: 0; padding: 0; }
+.prep-page bdi { unicode-bidi: isolate; }
+.prep-page a { color: var(--gold); text-underline-offset: 3px; }
+.prep-page :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.prep-page .paper :focus-visible { outline-color: var(--ink); }
+
+.prep-page .visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* -- The bar on top: screen only ------------------------------------------- */
+
+.prep-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  max-width: 46rem; margin: 0 auto; padding: 12px 20px 0;
+  font-size: var(--size-small);
+}
+.prep-bar__tools { display: inline-flex; align-items: center; gap: 12px; }
+.prep-bar__link { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); font-weight: 600; }
+.prep-bar__lang { justify-content: center; }
+.prep-bar__lang[lang="ur"] { font-family: var(--font-urdu); font-weight: 400; }
+.prep-bar__lang[lang="en"] { font-family: var(--font-text); }
+
+.prep-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--tap); padding: 8px 16px;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  background: rgba(22, 29, 63, 0.72); color: var(--text) !important;
+  font: inherit; font-size: var(--size-small); font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.prep-button:hover { border-color: var(--gold); }
+.prep-button--gold { border-color: var(--gold); background: var(--gold); color: var(--on-gold) !important; }
+.prep-button--quiet { background: none; font-weight: 500; }
+.prep-button[hidden] { display: none; }
+
+/* -- The sheet --------------------------------------------------------------- */
+
+.prep { max-width: 46rem; margin: 0 auto; padding: 8px 20px 48px; }
+
+.prep-head { padding-bottom: 16px; border-bottom: 1px solid var(--hairline); }
+.prep-mosque { color: var(--gold); font-size: var(--size-small); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.prep-title { font-family: var(--font-heading); font-size: clamp(1.75rem, 7.4vw, 2.3rem); font-weight: 400; line-height: 1.2; }
+.prep-intro { margin-top: 10px; padding: 12px 14px; border-inline-start: 3px solid var(--gold); background: rgba(22, 29, 63, 0.86); border-radius: 0 10px 10px 0; font-weight: 500; }
+html[dir="rtl"] .prep-intro { border-radius: 10px 0 0 10px; }
+.prep-night { margin-top: 14px; font-family: var(--font-heading); font-size: 1.35rem; line-height: 1.3; }
+.prep-juz { color: var(--text-2); font-size: 1.05rem; }
+.prep-range { color: var(--text-2); }
+
+.prep-empty { margin-top: 24px; padding: 20px 18px; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); }
+.prep-empty p + p { margin-top: 12px; }
+.prep-empty__title { font-family: var(--font-heading); font-size: 1.3rem; line-height: 1.3; }
+
+.prep-section { margin-top: 30px; }
+.prep-section > h2 { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 400; line-height: 1.25; }
+.prep-span { color: var(--text-2); font-family: var(--font-text); font-size: 0.92rem; font-weight: 400; white-space: nowrap; }
+.prep-section > h2 .prep-span { font-size: 1rem; white-space: normal; }
+.prep-ai { margin-top: 4px; color: var(--text-muted); font-size: var(--size-small); }
+
+.prep-theme { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+.prep-theme__title { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-text); font-size: 1.12rem; font-weight: 600; line-height: 1.35; }
+.prep-theme__n { flex: none; color: var(--gold); font-family: var(--font-heading); font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.prep-gist { margin-top: 4px; color: var(--text-2); }
+.prep-none { margin-top: 8px; color: var(--text-muted); font-size: var(--size-small); }
+
+.prep-verse { margin-top: 18px; }
+.prep-verse__ref { margin-bottom: 8px; font-family: var(--font-text); font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+.prep-why { color: var(--text-2); font-weight: 400; }
+
+.prep-quote { margin-top: 16px; }
+.prep-leadin { margin-bottom: 8px; font-weight: 500; }
+.prep-ruling { margin-top: 12px; color: var(--text-2); font-size: var(--size-small); font-style: italic; }
+
+/* Paper: where Quran and book text live (the same panel as the reader's cards). */
+.prep-page .paper {
+  position: relative; padding: 22px 20px 18px;
+  background: var(--paper); color: var(--ink); border-radius: var(--radius);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+}
+.prep-page .paper::before {
+  content: ""; position: absolute; inset: 6px; pointer-events: none;
+  border: 1px solid var(--paper-rule); border-radius: calc(var(--radius) - 5px);
+}
+.prep-page .paper > * { position: relative; }
+.prep-page .paper a { color: var(--ink); }
+
+.prep-quran { font-family: var(--font-quran); font-size: max(var(--size-quran), 21px); line-height: var(--line-quran); text-align: start; }
+.prep-arabic { font-family: var(--font-arabic); font-size: var(--size-arabic); line-height: 1.9; text-align: start; white-space: pre-line; }
+.prep-translation { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--paper-rule); text-align: start; }
+.prep-label { color: var(--ink-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.prep-text { margin-top: 2px; line-height: 1.6; }
+.prep-text:has(.in-arabic) { line-height: 1.9; }  /* room for the vowel marks */
+.prep-page .in-arabic { font-family: var(--font-arabic); font-size: 1.18em; line-height: 1; unicode-bidi: isolate; }
+.prep-mark { color: var(--ink-muted); font-size: 0.68em; font-weight: 700; padding-inline: 1px; line-height: 0; }
+.prep-notes { margin-top: 8px; padding-inline-start: 1.4em; list-style: decimal; font-size: 0.86rem; line-height: 1.5; }
+.prep-notes li + li { margin-top: 4px; }
+.prep-cite { margin-top: 10px; color: var(--ink-muted); font-size: 0.84rem; line-height: 1.5; }
+.prep-cite cite { font-style: normal; }
+.prep-source { margin-top: 2px; color: var(--ink-muted); font-size: 0.8rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+.prep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.prep-status { color: var(--text-2); font-size: var(--size-small); }
+
+.prep-foot { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--hairline); color: var(--text-muted); font-size: var(--size-small); }
+
+/* -- Urdu: Nastaliq, right to left ----------------------------------------- */
+
+html[lang="ur"] body.prep-page { font-family: var(--font-urdu); line-height: 2.2; }
+html[lang="ur"] .prep-title, html[lang="ur"] .prep-night, html[lang="ur"] .prep-section > h2,
+html[lang="ur"] .prep-empty__title { font-family: var(--font-urdu-heading); line-height: 2; }
+html[lang="ur"] .prep-title { font-size: 1.7rem; }
+html[lang="ur"] .prep-section > h2 { font-size: 1.4rem; }
+html[lang="ur"] .prep-mosque, html[lang="ur"] .prep-label { letter-spacing: 0; text-transform: none; font-weight: 400; }
+html[lang="ur"] .prep-label { font-size: 0.84rem; }
+html[lang="ur"] .prep-theme__title, html[lang="ur"] .prep-verse__ref, html[lang="ur"] .prep-span { font-family: var(--font-urdu); line-height: 2.1; }
+html[lang="ur"] .prep-theme__title, html[lang="ur"] .prep-verse__ref { font-weight: 700; }
+html[lang="ur"] .prep-theme__n { font-family: var(--font-heading); }
+html[lang="ur"] .prep-text { line-height: 2.3; }
+html[lang="ur"] .prep-notes, html[lang="ur"] .prep-cite { line-height: 2.1; }
+html[lang="ur"] .prep-ruling { font-style: normal; }
+html[lang="ur"] .prep-button { font-weight: 400; line-height: 1.9; padding-top: 2px; padding-bottom: 8px; }
+html[lang="ur"] .prep-quran { font-family: var(--font-quran); line-height: var(--line-quran); }
+html[lang="ur"] .prep-arabic { font-family: var(--font-arabic); line-height: 1.95; }
+html[lang="ur"] .prep-page .in-arabic { font-size: 1.1em; }
+html[lang="ur"] .prep-page [lang="en"] { font-family: var(--font-text); line-height: 1.5; }
+html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu); }
+
+@media (max-width: 359px) {
+  .prep, .prep-bar { padding-inline: 14px; }
+  .prep-page .paper { padding: 18px 16px 16px; }
+}
+
+/* -- On paper ---------------------------------------------------------------- */
+
+@media print {
+  html:has(body.prep-page) { background: #fff; color-scheme: light; }
+  body.prep-page { min-height: 0; background: #fff; color: #000; font-size: 11.5pt; line-height: 1.4; }
+  .prep-bar, .prep-actions { display: none; }
+  .prep { max-width: none; padding: 0; }
+  .prep-page a { color: #000; text-decoration: none; }
+
+  .prep-head { padding-bottom: 6pt; border-bottom: 1.5pt solid #000; }
+  .prep-mosque, .prep-juz, .prep-range, .prep-span, .prep-gist, .prep-why, .prep-ai, .prep-none,
+  .prep-ruling, .prep-foot, .prep-theme__n { color: #000; }
+  .prep-title { font-size: 22pt; }
+  .prep-intro { margin-top: 5pt; padding: 4pt 8pt; border: 0; border-inline-start: 2.5pt solid #000; border-radius: 0 !important; background: none; font-weight: 600; }
+  .prep-night { margin-top: 6pt; font-size: 15pt; }
+  .prep-juz { font-size: 12pt; }
+
+  .prep-section { margin-top: 14pt; }
+  .prep-section > h2 { font-size: 16pt; break-after: avoid; page-break-after: avoid; }
+  .prep-ai { font-size: 9.5pt; break-after: avoid; page-break-after: avoid; }
+  .prep-theme { margin-top: 9pt; padding-top: 6pt; border-top: 0.75pt solid #000; }
+  .prep-theme__title, .prep-verse__ref { font-size: 12.5pt; break-after: avoid; page-break-after: avoid; }
+  .prep-theme__n { font-size: 15pt; }
+  .prep-gist, .prep-leadin { break-after: avoid; page-break-after: avoid; }
+  .prep-verse { margin-top: 9pt; }
+  .prep-verse__ref { margin-bottom: 2pt; }
+  .prep-quote { margin-top: 7pt; }
+  .prep-leadin { margin-bottom: 2pt; }
+
+  /* No panels on paper: a rule down the side marks quoted text, and it breaks
+     cleanly where a long passage runs on to the next sheet. */
+  .prep-page .paper { padding: 0; padding-inline-start: 9pt; border-inline-start: 1.5pt solid #000; border-radius: 0; background: none; color: #000; box-shadow: none; }
+  .prep-page .paper::before { display: none; }
+  .prep-quran { font-size: 17pt; line-height: 1.85; }
+  .prep-arabic { font-size: 15pt; line-height: 1.75; }
+  .prep-translation { margin-top: 3pt; padding-top: 3pt; border-top: 0.5pt solid #000; }
+  .prep-label { color: #000; font-size: 8pt; }
+  .prep-text { line-height: 1.4; }
+  .prep-text:has(.in-arabic) { line-height: 1.6; }
+  .prep-mark, .prep-cite, .prep-source { color: #000; }
+  .prep-notes { margin-top: 3pt; font-size: 9.5pt; line-height: 1.35; }
+  .prep-notes li + li { margin-top: 1pt; }
+  .prep-cite { margin-top: 3pt; font-size: 9.5pt; line-height: 1.35; break-before: avoid; page-break-before: avoid; }
+  .prep-source { font-size: 9pt; line-height: 1.35; break-before: avoid; page-break-before: avoid; }
+  .prep-ruling { margin-top: 4pt; font-size: 9.5pt; }
+  .prep-foot { margin-top: 14pt; padding-top: 5pt; border-top: 1.5pt solid #000; font-size: 9.5pt; }
+  .prep-page p, .prep-page blockquote, .prep-page li { orphans: 2; widows: 2; }
+  .prep-empty { border: 0.75pt solid #000; background: none; }
+
+  html[lang="ur"] body.prep-page { line-height: 2.1; }
+  html[lang="ur"] .prep-title { font-size: 20pt; }
+  html[lang="ur"] .prep-section > h2 { font-size: 15pt; }
+  html[lang="ur"] .prep-text { line-height: 2.1; }
+  html[lang="ur"] .prep-label { font-size: 9pt; }
+  html[lang="ur"] .prep-notes, html[lang="ur"] .prep-cite, html[lang="ur"] .prep-foot, html[lang="ur"] .prep-ai { line-height: 2; }
+  html[lang="ur"] .prep-quran { line-height: 1.85; }
+  html[lang="ur"] .prep-arabic { line-height: 1.75; }
+}

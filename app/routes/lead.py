@@ -8,6 +8,7 @@ Routes (build brief, "Screens and design"):
 - ``/m/<slug>/pin``        the PIN form in front of every lead page
 - ``/m/<slug>/edit``       preset, tonight's end ayah, first night, the occasions switch
 - ``/m/<slug>/retry``      the lead's retry button for a failed primer (POST)
+- ``/m/<slug>/prep``       the imam's prep sheet: tonight's cited passages, to print
 - ``/m/<slug>/poster``     the door poster with its QR code
 - ``/og/<slug>/<n>.png``   the link preview image
 
@@ -30,8 +31,8 @@ from flask import (
     Blueprint,
     Response,
     abort,
-    current_app,
     flash,
+    make_response,
     redirect,
     render_template,
     request,
@@ -42,12 +43,14 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import db, generation, nights, og, poster, schedule, security
+from .. import db, generation, nights, og, poster, schedule, security, viewmodel
 from ..config import get_settings
-from ..i18n import t
+from ..i18n import LANGUAGES as LANGUAGE_NAMES
+from ..i18n import t, text_dir
 from ..models import Chapter, EventLog, Mosque, Primer
 from ..quran_meta import get_meta
 from ..versions import LANGUAGES
+from .language import other_language, page_language, remember_language
 
 log = logging.getLogger(__name__)
 
@@ -269,9 +272,6 @@ def _queue_primers(mosque: Mosque) -> str | None:
             f"lead_cap_{stop.reason}",
             mosque_cap=generation.MAX_RUNS_PER_MOSQUE_PER_DAY,
         )
-    except NotImplementedError:  # the generation module is not built yet
-        db.session.rollback()
-        log.info("primers for %s were not queued: generation is not built yet", mosque.slug)
     except Exception:
         # The lead's change is already saved; a queue problem must not lose it.
         db.session.rollback()
@@ -648,10 +648,7 @@ def _edit_page(
         share_link=public_base() + tonight_path(mosque.slug),
         tonight_path=tonight_path(mosque.slug),
         poster_path=url_for("lead.poster", slug=mosque.slug),
-        # The prep sheet is a later step: its link shows once that page exists.
-        prep_path=url_for("lead.prep", slug=mosque.slug)
-        if "lead.prep" in current_app.view_functions
-        else None,
+        prep_path=url_for("lead.prep", slug=mosque.slug),
         demo_nights=[(n.number, night_path(mosque.slug, n.number)) for n in now.nights]
         if mosque.is_demo
         else [],
@@ -831,6 +828,59 @@ def retry_primer(slug: str):
         )
         return _page("lead/problem.html", 429, problem="cap", message=message, back=back)
     return redirect(back, 303)
+
+
+# -- the imam's prep sheet ----------------------------------------------------------------------
+
+
+@bp.get("/m/<slug>/prep", endpoint="prep")
+@security.require_lead
+def prep_sheet(slug: str):
+    """One printable page of tonight's cited passages for the short talk (feature 5).
+
+    The range; each theme with its quotes in full (Arabic, the app's
+    translation, citation); the listen-for verses; the du'as; the lesson.
+    It makes no search and calls no model: everything is read from the stored
+    primer and passages through the view model. It follows the page's
+    language. On the demo mosque, ``?night=N`` opens any night's sheet, as
+    "Preview a night" does for the cards.
+    """
+    mosque = _mosque_or_404(slug)
+    now = schedule.get_schedule(db.session, mosque)
+    db.session.commit()
+    language, chosen = page_language()
+
+    number = None
+    if mosque.is_demo and request.args.get("night"):
+        number = _int(request.args.get("night"))
+        if number is None or now.night(number) is None:
+            abort(404)
+    view = viewmodel.build_night(db.session, mosque, now, number, language, max_duas=None)
+
+    def here(**query) -> str:
+        return url_for("lead.prep", slug=slug, night=number, **query)
+
+    other = other_language(language)
+    html = render_template(
+        "lead/prep.html",
+        lang=language,
+        dir=text_dir(language),
+        view=view,
+        mosque=view.mosque,
+        other_lang=other,
+        other_lang_name=LANGUAGE_NAMES[other],
+        other_lang_dir=text_dir(other),
+        switch_path=here(lang=other),
+        edit_path=url_for("lead.edit", slug=slug),
+        ready_path=url_for("lead.prep", slug=slug, night=view.ready_night)
+        if view.ready_night
+        else None,
+    )
+    response = make_response(html)
+    response.headers["Cache-Control"] = "no-store"
+    if chosen:
+        remember_language(response, language)
+    return response
 
 
 # -- the door poster ---------------------------------------------------------------------------

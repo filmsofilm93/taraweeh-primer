@@ -155,14 +155,10 @@
         <a href="{{ poster_path }}">{{ t(lang, 'lead_share_poster') }}</a>
         <span class="muted">{{ t(lang, 'lead_share_poster_hint') }}</span>
       </li>
-      {# PREP SHEET LINK. The Imam's prep sheet (/m/<slug>/prep) is a later step.
-         Its link appears here by itself once an endpoint named lead.prep exists. #}
-      {% if prep_path %}
-        <li>
-          <a href="{{ prep_path }}">{{ t(lang, 'lead_share_prep') }}</a>
-          <span class="muted">{{ t(lang, 'lead_share_prep_hint') }}</span>
-        </li>
-      {% endif %}
+      <li>
+        <a href="{{ prep_path }}">{{ t(lang, 'lead_share_prep') }}</a>
+        <span class="muted">{{ t(lang, 'lead_share_prep_hint') }}</span>
+      </li>
     </ul>
   </section>
 
