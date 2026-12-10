@@ -255,6 +255,20 @@ def _current_plan(session: Session, mosque: Mosque, now: datetime) -> _Plan:
 # -- keeping the frozen record -----------------------------------------------
 
 
+def _snapshot_insert(dialect: str, rows: list[dict]):
+    """INSERT the snapshot rows, leaving alone any night that is already recorded."""
+    upsert = _UPSERTS.get(dialect)
+    if upsert is None:
+        return insert(NightSnapshot).values(rows)
+    # Another page view may have recorded the same night a moment ago: the
+    # first record stands.
+    return (
+        upsert(NightSnapshot)
+        .values(rows)
+        .on_conflict_do_nothing(index_elements=[NightSnapshot.mosque_id, NightSnapshot.night])
+    )
+
+
 def _write_record(session: Session, mosque_id: int, plan: _Plan) -> None:
     """Bring the stored snapshots in line with the plan."""
     mine = NightSnapshot.mosque_id == mosque_id
@@ -278,25 +292,14 @@ def _write_record(session: Session, mosque_id: int, plan: _Plan) -> None:
             }
             for number, (from_key, to_key) in sorted(plan.add.items())
         ]
-        upsert = _UPSERTS.get(session.get_bind().dialect.name)
-        if upsert is None:
-            session.execute(insert(NightSnapshot).values(rows))
-        else:
-            # Another page view may have recorded the same night a moment ago:
-            # the first record stands.
-            session.execute(
-                upsert(NightSnapshot)
-                .values(rows)
-                .on_conflict_do_nothing(
-                    index_elements=[NightSnapshot.mosque_id, NightSnapshot.night]
-                )
-            )
+        session.execute(_snapshot_insert(session.get_bind().dialect.name, rows))
 
 
 def _forget_loaded(session: Session, mosque: Mosque, *names: str) -> None:
     """Make the mosque's loaded lists read from the database again when next used."""
     state = sa_inspect(mosque)
-    if state.persistent and state.session is session:
+    # "in session" also works for the app's scoped session, which is a proxy.
+    if state.persistent and mosque in session:
         stale = [name for name in names if name not in state.unloaded]
         if stale:
             session.expire(mosque, stale)
@@ -415,24 +418,28 @@ def _checked_end(schedule: Schedule, end_key: str) -> str:
     return get_meta().normalize(end_key)
 
 
+def _override_insert(dialect: str, mosque_id: int, night: int, end_key: str):
+    """INSERT an override, or change its end if the night has one already."""
+    row = {"mosque_id": mosque_id, "night": night, "end_key": end_key}
+    upsert = _UPSERTS.get(dialect)
+    if upsert is None:
+        return insert(Override).values(row)
+    # Two saves at the same moment (a double-click) must both succeed.
+    return (
+        upsert(Override)
+        .values(row)
+        .on_conflict_do_update(
+            index_elements=[Override.mosque_id, Override.night], set_={"end_key": end_key}
+        )
+    )
+
+
 def _save_override(session: Session, mosque_id: int, night: int, end_key: str) -> None:
     mine = (Override.mosque_id == mosque_id, Override.night == night)
     if session.execute(update(Override).where(*mine).values(end_key=end_key)).rowcount:
         return
-    row = {"mosque_id": mosque_id, "night": night, "end_key": end_key}
-    upsert = _UPSERTS.get(session.get_bind().dialect.name)
-    if upsert is None:
-        session.execute(insert(Override).values(row))
-    else:
-        # Two saves at once (a double-click) must both succeed.
-        session.execute(
-            upsert(Override)
-            .values(row)
-            .on_conflict_do_update(
-                index_elements=[Override.mosque_id, Override.night],
-                set_={"end_key": end_key},
-            )
-        )
+    dialect = session.get_bind().dialect.name
+    session.execute(_override_insert(dialect, mosque_id, night, end_key))
 
 
 def _saved_mosque_id(session: Session, mosque: Mosque) -> int:
