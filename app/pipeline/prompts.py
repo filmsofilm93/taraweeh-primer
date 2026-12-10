@@ -286,18 +286,24 @@ PHRASES_SCHEMA = {
 }
 
 
-def themes_for_prompt(themes: list[dict]) -> list[dict]:
-    """The themes as Prompts 4 and 6 see them: numbered from 1, no quotes attached."""
-    return [
-        {
-            "theme": number,
-            "title": theme["title"],
-            "from_key": theme["from_key"],
-            "to_key": theme["to_key"],
-            "gist": theme["gist"],
-        }
-        for number, theme in enumerate(themes, start=1)
-    ]
+def themes_for_prompt(themes: list[dict], *, numbered: bool = True) -> list[dict]:
+    """The themes as Prompts 4 and 6 see them, no quotes attached.
+
+    Prompt 4 answers by theme number, so it gets the themes numbered from 1.
+    Prompt 6 gets them without numbers: on the first real run its "why", a
+    line readers see, twice spoke of "theme 3", which means nothing to them.
+    """
+    listed = []
+    for number, theme in enumerate(themes, start=1):
+        item = {"theme": number} if numbered else {}
+        item.update(
+            title=theme["title"],
+            from_key=theme["from_key"],
+            to_key=theme["to_key"],
+            gist=theme["gist"],
+        )
+        listed.append(item)
+    return listed
 
 
 def phrases_prompt(themes: list[dict]) -> str:
@@ -369,7 +375,7 @@ WORD_SCHEMA = {
 def word_prompt(themes: list[dict], verses_with_words: str) -> str:
     return fill(
         PROMPT_6,
-        themes_json=_json(themes_for_prompt(themes)),
+        themes_json=_json(themes_for_prompt(themes, numbered=False)),
         verses_with_words=data_block("candidates", verses_with_words),
     )
 

@@ -349,6 +349,14 @@ def test_a_dua_outside_the_range_is_dropped(seeded):
 # -- word of the night --------------------------------------------------------
 
 
+def test_the_word_prompt_sees_themes_by_title_not_by_number(seeded):
+    # Its "why" is shown to readers, who do not know what "theme 3" is.
+    _, _, llm = build(seeded, languages=("en",))
+    (word_prompt,) = llm.prompts("word")
+    assert '"title": ' in word_prompt and '"theme": ' not in word_prompt
+    assert all('"theme": 1' in p for p in llm.prompts("phrases"))
+
+
 def test_the_word_is_skipped_quietly_without_word_data(session):
     seed_verses(session, words=False)
     primers, qaf, llm = build(session, languages=("en",))
