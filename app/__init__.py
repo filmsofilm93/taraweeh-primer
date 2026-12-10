@@ -25,7 +25,7 @@ import time
 from contextlib import contextmanager
 from typing import Callable, Iterator
 
-from flask import Flask
+from flask import Flask, request
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
@@ -211,6 +211,18 @@ def create_app(config: dict | None = None) -> Flask:
         """Says the app is up and which kind of database it is using, and nothing else about it."""
         kind = db.get_engine().dialect.name
         return {"ok": True, "database": kind if kind in ("sqlite", "postgresql") else "other"}
+
+    @app.after_request
+    def _not_for_search(response):
+        """Mosque pages are shared by link, not found by search.
+
+        The header asks search engines not to list them. It does not stop a
+        chat app from fetching a pasted link to draw its preview, which a
+        "Disallow" in robots.txt would for the apps that obey that file.
+        """
+        if request.path.startswith(("/m/", "/og/")):
+            response.headers.setdefault("X-Robots-Tag", "noindex")
+        return response
 
     @app.teardown_appcontext
     def _close_session(exc):

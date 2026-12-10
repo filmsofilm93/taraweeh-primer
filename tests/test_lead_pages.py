@@ -132,6 +132,64 @@ def test_homes_preview_uses_the_public_address_in_production(client, monkeypatch
     assert tags["og:image"] == "https://primer.example.org/static/img/home-preview.png"
 
 
+# -- the two files asked for by name ---------------------------------------------------
+
+
+def test_favicon_ico_answers_with_the_apps_icon(client):
+    answer = client.get("/favicon.ico")
+    assert answer.status_code == 200
+    assert answer.mimetype == "image/svg+xml"
+    icon = Path(lead.__file__).resolve().parents[1] / "static" / "img" / "icon.svg"
+    assert answer.data == icon.read_bytes()
+    assert "max-age" in answer.headers["Cache-Control"]
+    answer.close()
+
+
+def robots_rules(client) -> tuple[list[str], list[str]]:
+    answer = client.get("/robots.txt")
+    assert answer.status_code == 200 and answer.mimetype == "text/plain"
+    lines = [line.strip() for line in text(answer).splitlines() if line.strip()]
+    assert lines[0] == "User-agent: *"
+    allowed = [line.split(": ", 1)[1] for line in lines if line.startswith("Allow: ")]
+    refused = [line.split(": ", 1)[1] for line in lines if line.startswith("Disallow: ")]
+    assert len(allowed) + len(refused) == len(lines) - 1
+    return allowed, refused
+
+
+def robots_refuses(refused: list[str], path: str) -> bool:
+    """Whether a crawler that follows robots.txt (RFC 9309: * is any run of characters) stays away."""
+    return any(re.match(re.escape(rule).replace(r"\*", ".*"), path) for rule in refused)
+
+
+def test_robots_txt_closes_every_lead_page_and_leaves_the_shared_pages_open(app, client):
+    allowed, refused = robots_rules(client)
+    assert allowed == ["/$"]  # the home page
+    # Every page of the lead blueprint under /m/ is closed, and so is /new ...
+    lead_paths = [
+        rule.rule.replace("<slug>", "some-masjid")
+        for rule in app.url_map.iter_rules()
+        if rule.endpoint.startswith("lead.") and rule.rule.startswith("/m/")
+    ]
+    assert len(lead_paths) >= 7
+    for path in lead_paths + ["/new", "/m/some-masjid/edit?x=1", "/m/demo/prep?night=3"]:
+        assert robots_refuses(refused, path), path
+    # ... while what a pasted share link needs stays open to the chat apps that obey this file.
+    for path in ("/", "/m/some-masjid/tonight", "/m/some-masjid/night/3", "/m/some-masjid/nights",
+                 "/og/some-masjid/3.png", "/static/img/home-preview.png", "/favicon.ico"):
+        assert not robots_refuses(refused, path), path
+
+
+def test_mosque_pages_ask_search_engines_not_to_list_them(client, session):
+    make_mosque(session)
+    for path in ("/m/test-masjid/tonight", "/m/test-masjid/nights", "/m/test-masjid/pin",
+                 "/og/test-masjid/3.png", "/m/nobody/tonight"):
+        assert client.get(path).headers["X-Robots-Tag"] == "noindex", path
+    for path in ("/", "/healthz", "/robots.txt", "/static/img/icon.svg"):
+        answer = client.get(path)
+        assert "X-Robots-Tag" not in answer.headers, path
+        answer.close()
+
+
 # -- create a mosque ---------------------------------------------------------------
 
 
@@ -861,13 +919,17 @@ def test_every_lead_route_answers(app, client, session, setup_code):
         "lead.poster": "/m/test-masjid/poster",
         "lead.prep": "/m/test-masjid/prep",
         "lead.og_image": "/og/test-masjid/3.png",
+        "lead.favicon": "/favicon.ico",
+        "lead.robots": "/robots.txt",
     }
     post_only = {"lead.signout", "lead.retry_primer"}
     endpoints = {rule.endpoint for rule in app.url_map.iter_rules() if rule.endpoint.startswith("lead.")}
     assert endpoints == set(paths) | post_only
     for endpoint, path in paths.items():
         expected = 303 if endpoint == "lead.pin" else 200  # a signed-in lead is sent on
-        assert client.get(path).status_code == expected, path
+        answer = client.get(path)
+        assert answer.status_code == expected, path
+        answer.close()
     post(client, "/m/test-masjid/signout")
     assert client.get("/m/test-masjid/pin").status_code == 200
 

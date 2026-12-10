@@ -12,6 +12,7 @@ Routes (build brief, "Screens and design"):
 - ``/m/<slug>/prep``       the imam's prep sheet: tonight's cited passages, to print
 - ``/m/<slug>/poster``     the door poster with its QR code
 - ``/og/<slug>/<n>.png``   the link preview image
+- ``/favicon.ico``, ``/robots.txt``   the two files browsers and crawlers ask for by name
 
 Readers' pages live in ``reader.py``; links to them are written as plain
 paths so nothing here depends on that blueprint.
@@ -33,6 +34,7 @@ from flask import (
     Blueprint,
     Response,
     abort,
+    current_app,
     flash,
     make_response,
     redirect,
@@ -309,6 +311,47 @@ def home():
             "height": og.HEIGHT,
         },
     )
+
+
+# -- the two files asked for by name --------------------------------------------------
+
+
+@bp.get("/favicon.ico")
+def favicon():
+    """The app's icon, for browsers and crawlers that ask for this address unprompted.
+
+    It is the same SVG the pages link to, sent as what it is.
+    """
+    response = current_app.send_static_file("img/icon.svg")
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
+#: Crawlers may read the home page and what a pasted share link needs (a
+#: mosque's reading pages and its preview image: chat apps fetch those to draw
+#: the link preview, and some of them obey this file). The lead's pages are
+#: closed to them. Keeping mosque pages out of search results is done with
+#: the ``X-Robots-Tag`` header (``app/__init__.py``), which does not stop a
+#: link preview.
+ROBOTS_TXT = """\
+User-agent: *
+Allow: /$
+Disallow: /new
+Disallow: /m/*/edit
+Disallow: /m/*/pin
+Disallow: /m/*/prep
+Disallow: /m/*/poster
+Disallow: /m/*/created
+Disallow: /m/*/retry
+Disallow: /m/*/signout
+"""
+
+
+@bp.get("/robots.txt")
+def robots():
+    response = Response(ROBOTS_TXT, mimetype="text/plain")
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
 
 
 # -- create a mosque -----------------------------------------------------------------
