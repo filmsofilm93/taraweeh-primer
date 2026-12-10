@@ -1595,3 +1595,12 @@ def test_the_keys_that_scroll_a_page_scroll_an_open_sheet():
     # It jumps; it does not glide: nothing here moves for a reader who asked for less motion.
     assert "smooth" not in block and "scrollIntoView" not in block and "animate(" not in block
 
+
+def test_in_forced_colours_the_two_bars_keep_a_plain_backing():
+    # Their veils are gradients, which forced colours (Windows high contrast) take away;
+    # without a backing a card's text shows through the header and through Back and Next.
+    css = (STATIC / "css" / "reader.css").read_text(encoding="utf-8")
+    block = css.split("@media (forced-colors: active) {", 1)[1].split("\n}", 1)[0]
+    assert ".top::before { inset: 0; background: Canvas; }" in block
+    assert ".js .card-nav { background: Canvas; }" in block
+

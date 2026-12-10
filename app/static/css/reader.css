@@ -846,4 +846,9 @@ html[lang="ur"] .share-url { line-height: 1.5; }
 @media (forced-colors: active) {
   .progress-seg.is-current::after, .progress-seg.is-done::after { background: Highlight; }
   .paper::before { border-color: CanvasText; }
+  /* The veils behind the two bars are gradients, and forced colours take
+     gradients away: a plain backing instead, so a card's text never shows
+     through the header or through Back and Next as it scrolls under them. */
+  .top::before { inset: 0; background: Canvas; }
+  .js .card-nav { background: Canvas; }
 }
