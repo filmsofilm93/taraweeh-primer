@@ -691,12 +691,16 @@ Under it the lead can set both ends of tonight:
   ayah after last night's end.
 - **To: where tonight ends.** A surah and an ayah, or "Or choose a length from
   the start": to the end of the quarter, 8 quarters (one juz), or 12 quarters.
-  If the lead moves the start and leaves the end alone, the end moves with it.
+  If the lead moves the start and leaves the end alone, the end moves with
+  it: tonight then runs for as many quarters from the new start as the plan
+  gives that night. To end anywhere else, set the end after moving the start.
 
 As soon as a choice changes, the page shows "If you save this": what tonight
 would cover, how that compares with the plan, and what happens to the later
-nights. The button **See what changes** does the same. Nothing is saved until
-the lead presses **Save tonight's range**.
+nights. The button **See what changes** does the same, and so does pressing
+Return in an ayah box. Read "If you save this" before saving, most of all
+after moving the start: it names the ayah tonight would end on. Nothing is
+saved until the lead presses **Save tonight's range**.
 
 The rules the page keeps to:
 
@@ -724,14 +728,37 @@ The rules the page keeps to:
 
 A range nobody has used before needs a new primer, which takes a few minutes
 to write and counts as one of the mosque's 3 runs for the day (see
-[Set up the first mosque](#set-up-the-first-mosque)).
+[Set up the first mosque](#set-up-the-first-mosque)). The one time this was
+tried with the real keys, on 10 Dec 2026 with a range of 50 ayahs, the
+English page was ready a little over three minutes after the save and the
+Urdu page about four and a half. Until then a reader sees "Preparing
+tonight's primer", and the page checks again by itself. That run is in
+`data/cost_report.md` under its own name.
+
+Two things follow a saved range onto the reader's pages:
+
+- **The line under "Night 8".** It says "Juz 8 of 30" only when the night is
+  exactly that juz, from its first verse to its last. For any other range it
+  says where the night lies and no more: "In juz 1 of 30", or "In juz 2–3 of
+  30" when the range crosses from one juz into the next. The same line is on
+  the past-nights list, the large-print sheet and the prep sheet. (On the
+  plans "Finish on the 27th" and "Finish on the 29th", every night of nine
+  quarters reads "In juz" for the same reason: nine quarters are a juz and
+  an eighth.)
+- **The picture a chat app shows beside the link.** It is drawn with the
+  night's range on it, and its address ends in a mark that changes whenever
+  the picture does: a new range, a new name for the mosque. A chat app that
+  kept the old picture for the old address is therefore asked for the new
+  one. What each chat app does with a link it has already shown could not be
+  tried here.
 
 ### What a reader gets
 
 "The link for everyone" opens tonight as a few cards to swipe or tap through:
-the cover (which night it is, where the recitation starts and ends), tonight
-in brief, the themes, verses to listen for, one scholar's explanation where
-the night has one, and a last card with the share button.
+the cover (which night it is, which juz it is or lies in, where the
+recitation starts and ends), tonight in brief, the themes, verses to listen
+for, one scholar's explanation where the night has one, and a last card with
+the share button.
 
 Two more parts were added on 10 Dec 2026. A night shows each one only when it
 was written for that night, passed its checks, and is not listed in

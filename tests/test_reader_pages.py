@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import helpers_reader as h
-from app import db, schedule, security, viewmodel
+from app import db, hidden, schedule, security, viewmodel
 from app.i18n import t
 from app.models import Chapter, Mosque, Passage, Primer, Verse
 from app.quran_meta import get_meta
@@ -1451,6 +1451,53 @@ def test_a_past_night_shows_both_parts_the_same_way(client, session, language):
     assert t(language, "reader_detail_title") not in sheet_of(text, "sheet-detail")
     assert t(language, "reader_quiz_invite_many_past", n=3) in card_of(text, "share")
     assert len(sheet_of(text, "sheet-quiz").split("data-quiz-item")) == 4
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+@pytest.mark.parametrize(
+    "kept", [(), ("detail",), ("quiz",), ("detail", "quiz")], ids=["neither", "summary-only", "quiz-only", "both"]
+)
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/night/1"])
+def test_a_night_that_lost_a_part_to_the_hide_list_points_at_nothing_that_is_not_there(
+    client, session, monkeypatch, path, kept, language
+):
+    """The stored primer holds both parts; the hide list (data/hidden.txt) takes one, or both."""
+    extras_night(session, fixed_night=2 if path.endswith("/night/1") else 1)
+    listed = set()
+    if "detail" not in kept:
+        listed.add(hidden.detail_id(*h.NIGHT_1))
+    if "quiz" not in kept:
+        listed.add(h.quiz_content()[0]["id"])  # one of three questions: two are left, too few for a quiz
+    monkeypatch.setattr(hidden, "hidden_ids", lambda: frozenset(listed))
+
+    response, text = get(client, f"{path}?lang={language}")
+    assert response.status_code == 200
+    assert card_ids(text) == ["cover", "summary", "themes", "listen", "lesson", "share"]
+    has_detail, has_quiz = "detail" in kept, "quiz" in kept
+
+    # Every link inside the page, and every name an element borrows, leads to something that is there.
+    ids = set(re.findall(r'\bid="([^"]+)"', text))
+    for target in re.findall(r'href="#([^"]+)"', text):
+        assert target in ids, f"a link points at #{target}, which is not on the page"
+    for names in re.findall(r'aria-(?:controls|labelledby|describedby)="([^"]+)"', text):
+        assert set(names.split()) <= ids, f"{names} names something that is not on the page"
+
+    # A part that is gone leaves no way in, no sheet, no words of its own and no file fetched for it.
+    assert ('id="sheet-detail"' in text) == ("detail-open" in text) == has_detail
+    assert ('id="sheet-quiz"' in text) == ("quiz-invite" in text) == ("js/quiz.js" in text) == has_quiz
+    assert ("detail-next" in text) == (has_detail and has_quiz)  # the summary's own row to the quiz
+    assert ("css/extras.css" in text) == (has_detail or has_quiz)
+    assert (t(language, "reader_detail_open") in text) == has_detail
+    assert (t(language, "reader_quiz_invite") in text) == has_quiz
+    assert (f"[{language} detail" in text) == has_detail
+    assert (f"[{language} question" in text) == (f"[{language} option" in text) == has_quiz
+    # "How this was made" lists the part that is there, and only it.
+    how = sheet_of(text, "sheet-how")
+    assert how.count("<li") == 4 + len(kept)
+    assert (t(language, "reader_how_5_title") in how) == has_detail
+    assert (t(language, "reader_how_6_title") in how) == has_quiz
+    # The cards that carried the two rows still end with what they always held.
+    assert 'class="ai-label"' in card_of(text, "summary") and "data-share" in card_of(text, "share")
 
 
 def test_the_new_parts_are_shown_as_text_never_as_markup(client, session):

@@ -27,7 +27,14 @@ Cross each one off as it changes.
   quiz and no longer summary. None of this is your approval or your refusal:
   you have not read them yet, and that is in part 4.
 - The lead can now set where tonight starts as well as where it ends (README,
-  "What the lead can change").
+  "What the lead can change"). Moving the start also moves the end unless the
+  end is then set, so the lead should read "If you save this" before saving.
+  A range of the lead's own took about three to five minutes to appear the
+  one time it was tried with the real keys.
+- The line under "Night 8" on the cover says "Juz 8 of 30" only when the
+  night is exactly that juz. For a range a lead has set, and for the nights
+  of nine quarters on the plans that finish on the 27th or the 29th, it says
+  "In juz 1 of 30" or "In juz 2–3 of 30".
 - The Quran Foundation credentials in use are pre-live: surahs 1 and 2 only.
   So nights 4 to 8, the demo's tonight among them, show their verses in the
   simple script with no vowel marks, and have no play button and no "Word of
@@ -84,7 +91,9 @@ Replit.
       it. A preview should appear with the app's name and a picture of a moon
       in a ring. If the picture is missing, check that `BASE_URL` in the
       published app's secrets is the live address. (This could not be tried
-      before publishing: the chat app has to reach the live address.)
+      before publishing: the chat app has to reach the live address.) Do the
+      same with the demo mosque's link: its picture names night 8 and where
+      the night starts and ends.
 - [ ] The demo mosque opens on night 8, and night 8 has a written primer.
 - [ ] The demo mosque has past nights: "Past nights" lists nights 1 to 7, and
       each opens.
@@ -112,7 +121,10 @@ Replit.
 - [ ] Open the large-print sheet.
 - [ ] Open the demo's edit page (address ending `/m/demo/edit`) with the demo
       PIN. Move where tonight starts, then where it ends: each time the page
-      shows "What this would do" and saves nothing.
+      shows "What this would do" and saves nothing. Notice that moving the
+      start moved the end as well, until you set the end yourself. Click in
+      an ayah box and press Return: the page shows the same thing, with no
+      error.
 - [ ] On the same page, type an end far past the start (three juz on, say).
       The page says "That is too far for one night" and names the furthest
       ayah allowed.
