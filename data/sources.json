@@ -1,0 +1,16 @@
+{
+  "_note": "The named sources the app uses. Qasim confirms each one; nothing here is chosen by the model at run time. An id of null means not chosen yet.",
+  "quran_provider": "quran_foundation",
+  "translations": {
+    "en": {"id": null, "name": "", "confirmed": false},
+    "ur": {"id": null, "name": "", "confirmed": false}
+  },
+  "reciter": {"id": null, "name": "", "confirmed": false},
+  "qaf": {
+    "tafsir_genre": "quran-commentary",
+    "tafsir_authors": [],
+    "dictionary_author": null,
+    "occasions_author": null
+  },
+  "tafsir_fallback": {"id": null, "name": ""}
+}
