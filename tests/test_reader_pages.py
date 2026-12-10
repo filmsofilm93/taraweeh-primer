@@ -643,12 +643,12 @@ def test_a_range_the_lead_set_never_claims_a_whole_juz_on_any_page(client, sessi
     past = get(client, f"/m/real/night/{tonight}?lang={language}")[1]
     assert t(language, "reader_past_night_tag") in past and f'<p class="cover-juz">{line}</p>' in past
     _, listed = get(client, f"/m/real/nights?lang={language}")
-    rows = re.findall(r'<span class="nights-juz">([^<]*)</span>', listed)
-    assert len(rows) == tonight and rows[0].split(" · ")[0] == line  # newest first
-    # The nights before it were the plan's whole juz and still say so.
-    assert [row.split(" · ")[0] for row in rows[1:]] == [
-        t(language, "reader_juz_one", n=n, total=30) for n in range(tonight - 1, 0, -1)
-    ]
+    rows = [row.strip() for row in re.findall(r'<span class="nights-juz">([^<]*)', listed)]
+    assert len(rows) == tonight and rows[0] == line  # newest first
+    # The nights before it were the plan's whole juz and still say so, each with its note.
+    assert rows[1:] == [t(language, "reader_juz_one", n=n, total=30) for n in range(tonight - 1, 0, -1)]
+    note = f'<span class="nights-note">· {t(language, "reader_nights_not_ready")}</span>'
+    assert listed.count(note) == tonight - 1  # tonight's range has its primer; the nights before have none
 
 
 @pytest.mark.parametrize("language, line", [("en", "Juz 2 of 30"), ("ur", "پارہ 2، کل 30")])

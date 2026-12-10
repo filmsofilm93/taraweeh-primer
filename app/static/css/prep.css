@@ -68,7 +68,7 @@ body.prep-page {
 .prep-intro { margin-top: 10px; padding: 12px 14px; border-inline-start: 3px solid var(--gold); background: rgba(22, 29, 63, 0.86); border-radius: 0 10px 10px 0; font-weight: 500; }
 html[dir="rtl"] .prep-intro { border-radius: 10px 0 0 10px; }
 .prep-night { margin-top: 14px; font-family: var(--font-heading); font-size: 1.35rem; line-height: 1.3; }
-.prep-juz { color: var(--text-2); font-size: 1.05rem; }
+.prep-juz { color: var(--text-2); font-size: 1.05rem; white-space: nowrap; }
 .prep-range { color: var(--text-2); }
 
 .prep-empty { margin-top: 24px; padding: 20px 18px; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); }

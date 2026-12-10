@@ -39,7 +39,7 @@
             <span class="nights-text">
               <span class="nights-label">{{ row.label }}</span>
               <span class="nights-range">{{ ref(row.range.start) }} <span>{{ t(lang, 'reader_range_to') }}</span> {{ ref(row.range.end) }}</span>
-              <span class="nights-juz">{{ row.progress.label }}{% if not row.ready %} · {{ t(lang, 'reader_nights_not_ready') }}{% endif %}</span>
+              <span class="nights-juz">{{ row.progress.label }}{% if not row.ready %} <span class="nights-note">· {{ t(lang, 'reader_nights_not_ready') }}</span>{% endif %}</span>
             </span>
             {{ icon('forward', flip=true) }}
           </a>
