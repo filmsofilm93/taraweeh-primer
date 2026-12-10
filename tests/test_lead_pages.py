@@ -1,0 +1,691 @@
+"""The lead's pages: home, create a mosque, the edit page, retry and the door poster.
+
+Generation is never run here: the calls the pages make into ``app.generation``
+are replaced with recorders. The schedule is the real one.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import pytest
+import segno
+from sqlalchemy import func, select
+
+from app import generation, nights, schedule, security
+from app.config import reset_settings
+from app.models import EventLog, Mosque, Override, Primer
+from app.routes import lead
+from helpers_lead import (
+    OTHER_PIN,
+    PIN,
+    SETUP_CODE,
+    make_mosque,
+    new_mosque_form,
+    post,
+    sign_in,
+)
+
+
+@pytest.fixture()
+def queued(monkeypatch):
+    """Stands in for generation.enqueue_for_mosque and records the slugs it was asked for."""
+    calls: list[str] = []
+    monkeypatch.setattr(
+        generation, "enqueue_for_mosque", lambda session, mosque: calls.append(mosque.slug) or []
+    )
+    return calls
+
+
+@pytest.fixture()
+def setup_code(monkeypatch):
+    monkeypatch.setenv("SETUP_CODE", SETUP_CODE)
+    monkeypatch.setenv("REPORT_EMAIL", "help@example.org")
+    reset_settings()
+    yield SETUP_CODE
+    monkeypatch.undo()
+    reset_settings()
+
+
+@pytest.fixture()
+def no_setup_code(monkeypatch):
+    monkeypatch.setenv("SETUP_CODE", "")
+    reset_settings()
+    yield
+    monkeypatch.undo()
+    reset_settings()
+
+
+def mosques(session) -> list[Mosque]:
+    session.expire_all()
+    return list(session.scalars(select(Mosque).order_by(Mosque.id)))
+
+
+def text(response) -> str:
+    return response.get_data(as_text=True)
+
+
+# -- home ----------------------------------------------------------------------
+
+
+def test_home_says_what_the_app_is_and_offers_to_set_up_a_mosque(client):
+    page = text(client.get("/"))
+    assert "Tonight's taraweeh in 2 minutes" in page.replace("&#39;", "'")
+    assert 'href="/new"' in page
+    assert "/m/demo/tonight" not in page
+
+
+def test_home_links_to_the_demo_once_it_exists(client, session):
+    make_mosque(session, "demo", name="Demo Masjid", fixed_night=8)
+    assert 'href="/m/demo/tonight"' in text(client.get("/"))
+
+
+# -- create a mosque ---------------------------------------------------------------
+
+
+def test_creation_is_closed_when_no_setup_code_is_set(client, session, no_setup_code, queued):
+    page = client.get("/new")
+    assert page.status_code == 200
+    assert "closed" in text(page)
+    assert "<form" not in text(page)
+    for code in ("", "anything"):
+        refused = post(client, "/new", new_mosque_form(setup_code=code, first_night="2026-12-10"))
+        assert refused.status_code == 403
+    assert mosques(session) == [] and queued == []
+
+
+def test_the_form_asks_for_everything(client, setup_code):
+    page = text(client.get("/new"))
+    for name in ("setup_code", "name", "city", "timezone", "preset", "first_night", "pin"):
+        assert f'name="{name}"' in page
+    assert 'value="America/Edmonton"' in page and 'value="Asia/Karachi"' in page
+    for preset in nights.PRESETS:
+        assert f'value="{preset}"' in page
+    assert SETUP_CODE not in page
+
+
+@pytest.mark.parametrize("code", ["", "wrong-code", SETUP_CODE + "x", SETUP_CODE[:-1]])
+def test_a_missing_or_wrong_setup_code_creates_nothing(client, session, setup_code, queued, code):
+    refused = post(client, "/new", new_mosque_form(setup_code=code, first_night="2026-12-10"))
+    assert refused.status_code == 403
+    assert "setup code is not right" in text(refused)
+    assert mosques(session) == [] and queued == []
+    # What was typed is kept, except the code and the PIN.
+    assert 'value="Masjid An-Noor"' in text(refused)
+    assert PIN not in text(refused)
+
+
+def test_wrong_setup_codes_are_rate_limited(client, session, setup_code, queued):
+    form = new_mosque_form(setup_code="wrong-code", first_night="2026-12-10")
+    for _ in range(security.MAX_PIN_FAILS):
+        assert post(client, "/new", form).status_code == 403
+    # Now even the right code has to wait.
+    locked = post(client, "/new", new_mosque_form(first_night="2026-12-10"))
+    assert locked.status_code == 429
+    assert mosques(session) == []
+    kinds = set(session.scalars(select(EventLog.kind)))
+    assert kinds == {security.SETUP_FAIL}
+
+
+def test_creating_a_mosque(client, session, setup_code, queued):
+    today = date.today().isoformat()
+    done = post(client, "/new", new_mosque_form(first_night=today))
+    assert done.status_code == 303
+    assert done.headers["Location"] == "/m/masjid-an-noor/created"
+
+    (mosque,) = mosques(session)
+    assert (mosque.slug, mosque.name, mosque.city) == ("masjid-an-noor", "Masjid An-Noor", "Calgary")
+    assert (mosque.timezone, mosque.preset) == ("America/Edmonton", "juz")
+    assert mosque.first_night.isoformat() == today
+    assert mosque.show_occasions is False  # off by default for a new mosque
+    assert mosque.fixed_night is None
+    assert mosque.range_set_at is not None
+    # Only a hash of the PIN is stored.
+    assert PIN not in mosque.pin_hash and security.check_pin(mosque.pin_hash, PIN)
+    assert queued == ["masjid-an-noor"]  # tonight's primer and tomorrow's
+
+    # The confirmation page: both links, the lost-PIN address, and the PIN once.
+    page = text(client.get("/m/masjid-an-noor/created"))
+    assert "http://localhost/m/masjid-an-noor/tonight" in page
+    assert "http://localhost/m/masjid-an-noor/edit" in page
+    assert "help@example.org" in page
+    assert f'<p class="pin-once" translate="no">{PIN}</p>' in page
+    again = text(client.get("/m/masjid-an-noor/created"))
+    assert PIN not in again and "not shown again" in again
+    # The creator is signed in as the lead.
+    assert client.get("/m/masjid-an-noor/edit").status_code == 200
+
+
+def test_slugs_are_unique_and_never_a_reserved_word(client, session, setup_code, queued):
+    today = date.today().isoformat()
+    names = [
+        ("Masjid An-Noor", "Calgary"),
+        ("Masjid An-Noor", "Calgary"),
+        ("Masjid An-Noor", "Red Deer"),
+        ("Masjid An-Noor", ""),
+        ("Demo", ""),
+        ("New", "Edmonton"),
+        ("مسجد", ""),  # no Latin letters at all
+    ]
+    for name, city in names:
+        assert post(client, "/new", new_mosque_form(name=name, city=city, first_night=today)).status_code == 303
+    slugs = [m.slug for m in mosques(session)]
+    assert slugs == [
+        "masjid-an-noor",
+        "masjid-an-noor-calgary",
+        "masjid-an-noor-red-deer",
+        "masjid-an-noor-2",
+        "demo-2",
+        "new-edmonton",
+        "masjid",
+    ]
+    assert len(set(slugs)) == len(slugs)
+    assert not set(slugs) & lead.RESERVED_SLUGS
+
+
+def test_make_slug_shapes(session):
+    assert lead.slugify("  Masjid Al-Ḥamd (North)  ") == "masjid-al-hamd-north"
+    assert lead.slugify("Édifice Ça") == "edifice-ca"
+    assert len(lead.make_slug(session, "A very long mosque name " * 5)) <= lead.MAX_SLUG
+    for word in ("demo", "new", "edit", "static"):
+        assert lead.make_slug(session, word) not in lead.RESERVED_SLUGS
+
+
+@pytest.mark.parametrize(
+    "change, field",
+    [
+        ({"name": ""}, "name"),
+        ({"timezone": "Mars/Olympus"}, "timezone"),
+        ({"timezone": ""}, "timezone"),
+        ({"preset": "weekly"}, "preset"),
+        ({"first_night": "soon"}, "first_night"),
+        ({"first_night": "0026-12-10"}, "first_night"),
+        ({"pin": "12345"}, "pin"),
+        ({"pin": "abcdef"}, "pin"),
+    ],
+)
+def test_a_form_with_a_mistake_creates_nothing_and_marks_the_field(
+    client, session, setup_code, queued, change, field
+):
+    form = new_mosque_form(first_night=date.today().isoformat())
+    form.update(change)
+    refused = post(client, "/new", form)
+    assert refused.status_code == 400
+    assert f'id="{field}-error"' in text(refused)
+    assert mosques(session) == [] and queued == []
+    assert SETUP_CODE not in text(refused)
+
+
+def test_a_generation_cap_at_creation_is_a_friendly_message(client, session, setup_code, monkeypatch):
+    def capped(session, mosque):
+        raise generation.CapReached("app_day")
+
+    monkeypatch.setattr(generation, "enqueue_for_mosque", capped)
+    done = post(client, "/new", new_mosque_form(first_night=date.today().isoformat()))
+    assert done.status_code == 303
+    assert len(mosques(session)) == 1  # the mosque is saved all the same
+    page = client.get(done.headers["Location"])
+    assert page.status_code == 200
+    assert "today's limit" in text(page).replace("&#39;", "'")
+
+
+def test_creating_is_paused_after_many_mosques_in_a_day(client, session, setup_code, queued, monkeypatch):
+    monkeypatch.setattr(lead, "MAX_NEW_MOSQUES_PER_DAY", 1)
+    today = date.today().isoformat()
+    assert post(client, "/new", new_mosque_form(first_night=today)).status_code == 303
+    paused = post(client, "/new", new_mosque_form(name="Another", first_night=today))
+    assert paused.status_code == 429
+    assert len(mosques(session)) == 1
+
+
+# -- the edit page -------------------------------------------------------------------
+
+
+def test_the_edit_page_is_behind_the_pin(client, session):
+    make_mosque(session)
+    asked = client.get("/m/test-masjid/edit")
+    assert asked.status_code == 303
+    form = client.get(asked.headers["Location"])
+    assert form.status_code == 200 and 'name="pin"' in text(form)
+    assert post(client, "/m/test-masjid/edit", {"form": "range"}).status_code == 303
+    assert sign_in(client, "test-masjid", OTHER_PIN).status_code == 403
+    assert sign_in(client, "test-masjid").status_code == 303
+    assert client.get("/m/test-masjid/edit").status_code == 200
+
+
+def test_the_edit_page_shows_tonight_and_its_controls(client, session):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/edit"))
+    tonight = nights.compute_nights("juz")[2]
+    assert "Night 3" in page
+    assert tonight.from_key in page and tonight.to_key in page
+    # Only surahs tonight may end in are offered, with the ayahs allowed in each.
+    first, last = (int(k.split(":")[0]) for k in (tonight.from_key, nights.max_end(tonight.from_key)))
+    for number in range(first, last + 1):
+        assert f'<option value="{number}"' in page
+    assert f'<option value="{first - 1}"' not in page
+    assert f'<option value="{last + 1}"' not in page
+    for name in ("end_ayah", "preset", "first_night", "show_occasions"):
+        assert f'name="{name}"' in page
+    assert 'href="/m/test-masjid/poster"' in page
+    assert "http://localhost/m/test-masjid/tonight" in page
+    assert "/m/test-masjid/prep" not in page  # the prep sheet is a later step
+    assert 'action="/m/test-masjid/signout"' in page
+
+
+def test_saving_tonights_end_moves_tomorrow(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    before = nights.compute_nights("juz")
+    start = before[2].from_key
+    surah, ayah = start.split(":")
+    new_end = f"{surah}:{int(ayah) + 20}"
+
+    saved = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": surah, "end_ayah": int(ayah) + 20},
+    )
+    assert saved.status_code == 303
+    override = session.scalars(select(Override)).one()
+    assert (override.night, override.end_key) == (3, new_end)
+    assert queued == ["test-masjid"]
+
+    (mosque,) = mosques(session)
+    now = schedule.get_schedule(session, mosque)
+    assert now.night(3).to_key == new_end
+    assert now.night(4).from_key == f"{surah}:{int(ayah) + 21}"
+    # Past nights never change.
+    assert [(n.from_key, n.to_key) for n in now.nights[:2]] == [
+        (n.from_key, n.to_key) for n in before[:2]
+    ]
+    page = text(client.get("/m/test-masjid/edit"))
+    assert "Saved" in page and "You set this end yourself" in page
+
+
+def test_going_back_to_the_usual_end(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    usual = nights.compute_nights("juz")[2]
+    surah, ayah = usual.from_key.split(":")
+    post(client, "/m/test-masjid/edit",
+         {"form": "range", "action": "save", "end_surah": surah, "end_ayah": int(ayah) + 5})
+    assert session.scalar(select(func.count()).select_from(Override)) == 1
+    back = post(client, "/m/test-masjid/edit", {"form": "range", "action": "reset"})
+    assert back.status_code == 303
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    (mosque,) = mosques(session)
+    assert schedule.get_schedule(session, mosque).night(3).to_key == usual.to_key
+    assert queued == ["test-masjid", "test-masjid"]
+
+
+def test_an_end_beyond_the_twelve_quarter_cap_is_refused_with_the_reason(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    start = nights.compute_nights("juz")[2].from_key
+    latest = nights.max_end(start)
+    surah, ayah = (int(part) for part in latest.split(":"))
+
+    too_far = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": surah, "end_ayah": ayah + 1},
+    )
+    assert too_far.status_code == 400
+    assert "too far for one night" in text(too_far) and latest in text(too_far)
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    assert queued == []
+
+    # The last ayah allowed is accepted.
+    ok = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": surah, "end_ayah": ayah},
+    )
+    assert ok.status_code == 303
+    assert session.scalars(select(Override.end_key)).one() == latest
+
+
+@pytest.mark.parametrize(
+    "surah, ayah, words",
+    [
+        ("1", "1", "cannot end before"),
+        ("2", "999", "has 286 ayahs"),
+        ("", "", "Choose a surah and an ayah"),
+        ("abc", "5", "Choose a surah and an ayah"),
+        ("115", "1", "Choose a surah and an ayah"),
+    ],
+)
+def test_an_end_that_cannot_be_is_refused_with_the_reason(client, session, queued, surah, ayah, words):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    refused = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": surah, "end_ayah": ayah},
+    )
+    assert refused.status_code == 400
+    assert words in text(refused)
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    assert queued == []
+
+
+def test_the_preview_shows_the_shift_and_saves_nothing(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    before = nights.compute_nights("juz")
+    surah, ayah = before[2].from_key.split(":")
+    new_end, next_start = f"{surah}:{int(ayah) + 20}", f"{surah}:{int(ayah) + 21}"
+
+    shown = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "preview", "end_surah": surah, "end_ayah": int(ayah) + 20},
+    )
+    assert shown.status_code == 200
+    page = text(shown)
+    assert "If you save this" in page
+    after = nights.compute_nights("juz", overrides={3: new_end})
+    assert f"{before[2].from_key} – {new_end}" in page  # tonight's new range
+    assert after[3].from_key == next_start  # tomorrow starts where tonight ends
+    assert f"{next_start} – {after[3].to_key}" in page
+    assert f"{before[3].from_key} – {before[3].to_key}" in page  # and what it is now
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    assert queued == []
+
+    # lead.js asks for the preview alone.
+    part = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "preview", "end_surah": surah, "end_ayah": int(ayah) + 20},
+        headers={"X-Requested-With": "fetch"},
+    )
+    assert part.headers["X-Fragment"] == "preview"
+    assert "<html" not in text(part) and "If you save this" in text(part)
+
+
+def test_saving_the_settings(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    (mosque,) = mosques(session)
+    new_first = mosque.first_night - timedelta(days=1)
+
+    saved = post(
+        client,
+        "/m/test-masjid/edit",
+        {
+            "form": "settings",
+            "action": "save",
+            "preset": "finish27",
+            "first_night": new_first.isoformat(),
+            "show_occasions": "on",
+        },
+    )
+    assert saved.status_code == 303
+    (mosque,) = mosques(session)
+    assert mosque.preset == "finish27"
+    assert mosque.first_night == new_first
+    assert mosque.show_occasions is True
+    assert queued == ["test-masjid"]
+    assert schedule.get_schedule(session, mosque).tonight == 4
+
+    # An unticked switch turns it off again.
+    post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "settings", "action": "save", "preset": "finish27",
+         "first_night": new_first.isoformat()},
+    )
+    (mosque,) = mosques(session)
+    assert mosque.show_occasions is False
+
+
+def test_settings_with_a_mistake_are_not_saved(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    refused = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "settings", "action": "save", "preset": "weekly", "first_night": "never"},
+    )
+    assert refused.status_code == 400
+    assert 'id="preset-error"' in text(refused) and 'id="first_night-error"' in text(refused)
+    (mosque,) = mosques(session)
+    assert mosque.preset == "juz" and queued == []
+
+
+def test_a_settings_preview_shows_the_shift_and_saves_nothing(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    (mosque,) = mosques(session)
+    shown = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "settings", "action": "preview", "preset": "finish27",
+         "first_night": mosque.first_night.isoformat()},
+    )
+    assert shown.status_code == 200
+    # Nights 1 and 2 are already recited, so the rest follows the new preset from night 3.
+    then = schedule.preview_schedule(session, mosque, preset="finish27")
+    assert then.last_night < 30
+    assert f"completed on night {then.last_night}" in text(shown)
+    assert f"{then.night(4).from_key} – {then.night(4).to_key}" in text(shown)
+    (mosque,) = mosques(session)
+    assert mosque.preset == "juz" and queued == []
+
+
+def test_before_the_first_night_there_is_no_range_to_set(client, session, queued):
+    make_mosque(session, night=-4)  # the first night is five days away
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/edit"))
+    assert "has not started" in page
+    assert 'name="end_ayah"' not in page
+    refused = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": "2", "end_ayah": "100"},
+    )
+    assert refused.status_code == 400
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+
+
+def test_a_generation_cap_on_save_is_a_friendly_message(client, session, monkeypatch):
+    def capped(session, mosque):
+        raise generation.CapReached("mosque_day")
+
+    monkeypatch.setattr(generation, "enqueue_for_mosque", capped)
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    surah, ayah = nights.compute_nights("juz")[2].from_key.split(":")
+    saved = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": surah, "end_ayah": int(ayah) + 9},
+    )
+    assert saved.status_code == 303
+    assert session.scalar(select(func.count()).select_from(Override)) == 1  # the change is kept
+    page = text(client.get(saved.headers["Location"]))
+    assert "Saved" in page and "limit of 3 new primers" in page
+
+
+# -- the demo mosque ------------------------------------------------------------------
+
+
+def test_the_demo_mosques_edit_page_saves_nothing(client, session, queued):
+    make_mosque(session, "demo", name="Demo Masjid", fixed_night=8, show_occasions=True)
+    sign_in(client, "demo")
+    (demo,) = mosques(session)
+    kept = (demo.preset, demo.first_night, demo.show_occasions, demo.range_set_at)
+    tonight = nights.compute_nights("juz")[7]
+    surah, ayah = tonight.from_key.split(":")
+
+    page = text(client.get("/m/demo/edit"))
+    assert "Night 8" in page and "nothing is saved" in page
+    assert 'value="save"' not in page and 'value="reset"' not in page
+    # "Preview a night" opens any night.
+    for number in (1, 8, 30):
+        assert f'href="/m/demo/night/{number}"' in page
+
+    # Even a hand-made "save" only previews.
+    for action in ("save", "reset", "preview"):
+        answer = post(
+            client,
+            "/m/demo/edit",
+            {"form": "range", "action": action, "end_surah": surah, "end_ayah": int(ayah) + 10},
+        )
+        assert answer.status_code == 200
+        assert "What this would do" in text(answer)
+    answer = post(
+        client,
+        "/m/demo/edit",
+        {"form": "settings", "action": "save", "preset": "finish27", "first_night": "2026-12-01"},
+    )
+    assert answer.status_code == 200 and "What this would do" in text(answer)
+
+    (demo,) = mosques(session)
+    assert (demo.preset, demo.first_night, demo.show_occasions, demo.range_set_at) == kept
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    assert schedule.get_schedule(session, demo).night(8).to_key == tonight.to_key
+    assert queued == []
+
+
+# -- retry ---------------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def primers(monkeypatch):
+    """A failed English primer and a ready Urdu one for any range; records the retries."""
+    retried: list[tuple[str, str, str]] = []
+
+    def find_primer(session, from_key, to_key, language):
+        status = Primer.FAILED if language == "en" else Primer.READY
+        return Primer(from_key=from_key, to_key=to_key, language=language, status=status)
+
+    def retry_failed(session, primer, *, mosque=None):
+        retried.append((primer.language, primer.from_key, mosque.slug))
+        return primer
+
+    monkeypatch.setattr(generation, "find_primer", find_primer)
+    monkeypatch.setattr(generation, "retry_failed", retry_failed)
+    return retried
+
+
+def test_retry_is_for_the_lead_only(client, session, primers):
+    make_mosque(session, night=3)
+    asked = post(client, "/m/test-masjid/retry", {"night": "3"})
+    assert asked.status_code == 303
+    assert asked.headers["Location"] == "/m/test-masjid/pin?next=/m/test-masjid/tonight"
+    assert primers == []
+
+
+def test_retry_requeues_the_failed_primers_and_returns_to_the_night(client, session, primers):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    ranges = nights.compute_nights("juz")
+    done = post(client, "/m/test-masjid/retry", {"night": "3"})
+    assert done.status_code == 303 and done.headers["Location"] == "/m/test-masjid/tonight"
+    assert primers == [("en", ranges[2].from_key, "test-masjid")]  # the ready one is left alone
+    earlier = post(client, "/m/test-masjid/retry", {"night": "2"})
+    assert earlier.headers["Location"] == "/m/test-masjid/night/2"
+    assert post(client, "/m/test-masjid/retry", {"night": "99"}).status_code == 404
+    assert post(client, "/m/test-masjid/retry", {"night": "x"}).status_code == 400
+    assert post(client, "/m/test-masjid/retry", {}).status_code == 400
+
+
+def test_retry_at_a_cap_is_a_friendly_page(client, session, monkeypatch, primers):
+    def capped(session, primer, *, mosque=None):
+        raise generation.CapReached("qaf_week")
+
+    monkeypatch.setattr(generation, "retry_failed", capped)
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    answer = post(client, "/m/test-masjid/retry", {"night": "3"})
+    assert answer.status_code == 429
+    assert "this week" in text(answer) and 'href="/m/test-masjid/tonight"' in text(answer)
+
+
+def test_retry_starts_nothing_for_the_demo(client, session, primers):
+    make_mosque(session, "demo", fixed_night=8)
+    sign_in(client, "demo")
+    assert post(client, "/m/demo/retry", {"night": "8"}).status_code == 303
+    assert primers == []
+
+
+# -- the door poster -----------------------------------------------------------------------
+
+
+def test_the_poster_is_behind_the_pin(client, session):
+    make_mosque(session)
+    assert client.get("/m/test-masjid/poster").status_code == 303
+
+
+def test_the_poster_has_an_svg_qr_code_for_the_mosques_link(client, session):
+    make_mosque(session, name="Masjid An-Noor")
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/poster"))
+    link = "http://localhost/m/test-masjid/tonight"
+
+    # The QR code on the page is the one segno makes for the absolute link.
+    expected = segno.make(link, error="m", micro=False).svg_inline(
+        border=4, dark="#000", light="#fff", omitsize=True, svgclass="poster-qr", lineclass=None
+    )
+    drawn = page[page.index("<svg") : page.index("</svg>") + len("</svg>")]
+    assert drawn.count("<path") == 2 and 'class="poster-qr"' in drawn
+    assert drawn[drawn.index("<path") :] == expected[expected.index("<path") :]
+
+    assert "Masjid An-Noor" in page
+    assert "Tonight's taraweeh in 2 minutes" in page.replace("&#39;", "'")
+    assert 'lang="ur" dir="rtl"' in page  # the Urdu line
+    assert "localhost/m/test-masjid/tonight" in page  # the link in text
+    assert "No app, no login." in page
+
+
+def test_the_poster_uses_the_public_address_in_production(client, session, monkeypatch):
+    make_mosque(session)
+    sign_in(client, "test-masjid")
+    try:
+        monkeypatch.setenv("BASE_URL", "https://primer.example.org/")
+        reset_settings()
+        page = text(client.get("/m/test-masjid/poster"))
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+    # BASE_URL, not the address the request happened to arrive at.
+    assert "primer.example.org/m/test-masjid/tonight" in page
+    assert "localhost" not in page
+    expected = segno.make("https://primer.example.org/m/test-masjid/tonight", error="m", micro=False)
+    assert expected.svg_inline(border=4, omitsize=True).split("<path")[-1][:80].split('d="')[1][:40] in page
+
+
+# -- every route answers ---------------------------------------------------------------------
+
+
+def test_every_lead_route_answers(app, client, session, setup_code):
+    make_mosque(session)
+    sign_in(client, "test-masjid")
+    paths = {
+        "lead.home": "/",
+        "lead.new_mosque": "/new",
+        "lead.created": "/m/test-masjid/created",
+        "lead.pin": "/m/test-masjid/pin",
+        "lead.edit": "/m/test-masjid/edit",
+        "lead.poster": "/m/test-masjid/poster",
+        "lead.og_image": "/og/test-masjid/3.png",
+    }
+    post_only = {"lead.signout", "lead.retry_primer"}
+    endpoints = {rule.endpoint for rule in app.url_map.iter_rules() if rule.endpoint.startswith("lead.")}
+    assert endpoints - {"lead.prep"} == set(paths) | post_only
+    for endpoint, path in paths.items():
+        expected = 303 if endpoint == "lead.pin" else 200  # a signed-in lead is sent on
+        assert client.get(path).status_code == expected, path
+    post(client, "/m/test-masjid/signout")
+    assert client.get("/m/test-masjid/pin").status_code == 200
+
+
+def test_pages_with_forms_are_never_cached_or_framed(client, session, setup_code):
+    make_mosque(session)
+    for path in ("/new", "/m/test-masjid/pin"):
+        headers = client.get(path).headers
+        assert headers["Cache-Control"] == "no-store"
+        assert headers["X-Frame-Options"] == "DENY"
