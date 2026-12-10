@@ -50,7 +50,7 @@ go in the submission form for the judges, and nowhere else.
 | `data/sources.json` | The named sources: translations, reciter, the books quoted |
 | `data/review.md` | Quotes waiting for your approval, with their IDs |
 | `data/approved.txt` | The IDs you have approved |
-| `data/hidden.txt` | The IDs of quiz questions that must not be shown. A line there hides a question in both languages; the file's own first lines say how |
+| `data/hidden.txt` | The IDs of quiz questions and longer summaries that must not be shown. A line there hides one in both languages; the file's own first lines say how |
 | `data/verse_test.md` | The result of the last verse test |
 | `data/cost_report.md` | What the model and the Qaf searches really cost while the app was built |
 | `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
@@ -646,7 +646,7 @@ Three things to know about a republish:
 When a lead saves a mosque or a range, the app queues tonight's primer and
 tomorrow's if they are not written yet, and writes them in the background.
 Each night is written in English and in Urdu. That uses the Qaf and Anthropic
-keys and costs money: about 57 US cents a night for the two languages
+keys and costs money: about 69 US cents a night for the two languages
 together, the average measured over nights 1 to 8 on 10 Dec 2026. The
 measured figures are kept in `data/cost_report.md`; where that file and this
 line differ, the file is right.
@@ -734,7 +734,9 @@ in brief, the themes, verses to listen for, one scholar's explanation where
 the night has one, and a last card with the share button.
 
 Two more parts were added on 10 Dec 2026. A night shows each one only when it
-was written for that night and passed its checks:
+was written for that night, passed its checks, and is not listed in
+`data/hidden.txt`. Where a night has no longer summary or no quiz, its button
+is simply not there:
 
 - **The longer summary.** On the Summary card, **Read the longer summary**
   opens "Tonight in more depth": the night's verses part by part, in order,
@@ -754,11 +756,22 @@ What is true of both:
   translation of that English, also by AI. Each part carries a line saying
   this, with a link to "How this was made".
 - **Code checks them before a reader sees them.** The parts of the longer
-  summary must cover the night's verses in order with none left out. A quiz
-  question is kept only when a second AI pass, given the verse alone and not
-  the answer, arrives at the same answer. The verse shown with an answer is
-  copied by code from the stored Quran and the published translation; the AI
-  does not write it.
+  summary must cover the night's verses in order with none left out, and may
+  call a verse, a people or a religion only what the translation calls it. A
+  quiz question is kept only when a second AI pass, given the verse alone and
+  not the answer, arrives at the same answer and finds the other two answers
+  plainly wrong. Code also refuses, by word lists of its own, a question
+  about a ruling, a question that names another faith's people, one that
+  rests on a word the translator added in brackets, and a wrong answer that
+  would put harm or fault beside Allah, a prophet or anyone revered. The
+  lists are blunt on purpose: they refuse some sound questions sooner than
+  let one such through. The verse shown with an answer is copied by code from
+  the stored Quran and the published translation; the AI does not write it.
+- **A person can still take one away.** A quiz question or a night's longer
+  summary whose ID is on a line of `data/hidden.txt` is not shown, in either
+  language. Nothing is deleted: take the line out and it shows again the next
+  time the app starts. When hiding leaves a night with fewer than three
+  questions, that night has no quiz.
 - **Quiz answers never leave the phone.** The page sends nothing when a
   reader answers. The answers are kept in that browser tab only, so the quiz
   can be reopened where it was left, and they are gone when the tab is
@@ -785,9 +798,25 @@ To change the demo PIN, change `DEMO_PIN` in the published app's secrets and
 select **Republish**. If the PIN is not 6 to 12 digits, the Logs say
 "DEMO_PIN cannot be used" and no demo mosque is made.
 
-On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, each with
-its longer summary and its quiz, so the demo's tonight page opens on night 8
-and "Past nights" lists nights 1 to 7.
+On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, so the
+demo's tonight page opens on night 8 and "Past nights" lists nights 1 to 7.
+
+The two newer parts were written for all eight nights and then read, one by
+one, beside the translation. What that reading would not show is listed in
+`data/hidden.txt`, each line with its reason, for you to decide. As that file
+stands on 10 Dec 2026:
+
+| Night | Longer summary | Quiz |
+| --- | --- | --- |
+| 1, 2, 3, 5, 7 | shown | shown |
+| 4 | shown | not shown (too few questions left) |
+| 6 | not shown | none was kept by the checks |
+| 8, the demo's tonight | not shown | shown |
+
+So on the demo's tonight page a judge finds the quiz, and finds the longer
+summary by opening "Past nights" and choosing night 1, 2, 3, 5 or 7.
+`python scripts/check_bundles.py` prints the same picture, night by night,
+and is the one to trust if this table and it ever differ.
 Nights 9 to 30 are not written yet (see
 [Generate more nights](#generate-more-nights)).
 
@@ -1055,13 +1084,21 @@ To read what the AI wrote for the two newer parts, add `--parts`:
 python scripts/check_bundles.py --parts
 ```
 
-Under each night it then also lists every heading of the longer summary, and
-every quiz question with its ID, the verse it points to and the answer marked
-as right. A question that `data/hidden.txt` keeps from readers is marked
-`HIDDEN`. Read every question once before you submit: the checks can tell
+Under each night it then also lists the longer summary with its ID and every
+one of its headings, and every quiz question with its ID, the verse it points
+to and its three answers, the right one marked `RIGHT`. A question or a
+summary that `data/hidden.txt` keeps from readers is marked `HIDDEN`. Read
+every question and every summary once before you submit: the checks can tell
 that an answer matches its verse, but not whether a question is one you
 would want a reader to be asked. (`--quotes` lists every book quote with its
 book and length in the same way.)
+
+To take one away, open `data/hidden.txt`, add its ID on a line of its own
+(with a `#` and your reason after it, if you like), save, and start the app
+again. To bring it back, take the line out. The summary lines near the end of
+the plain `python scripts/check_bundles.py` say how many questions and
+summaries the file hides, which nights that leaves without a quiz, and any ID
+in the file that matches nothing.
 
 ### Read the cost report
 
