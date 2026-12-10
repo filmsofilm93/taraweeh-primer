@@ -1,20 +1,920 @@
 # Taraweeh Primer
 
-Tonight's taraweeh in 2 minutes: a short read, in your own language, of what
-the mosque will recite tonight. One person per mosque sets the night's ayah
-range; everyone else opens a share link with no login.
-
+Tonight's taraweeh in 2 minutes: a short read, in English or Urdu, of what the mosque will recite tonight.
+One person per mosque sets the night's ayah range; everyone else opens a share link with no login.
 Built for BuildGood 2026 (Quran track), 10 to 13 December 2026.
 
-## Run it on your computer
+This page is the whole guide. Work through it from top to bottom, one step at a time.
 
-1. Create a virtual environment (a private folder for this app's libraries):
-   `python3 -m venv .venv`
-2. Turn it on: `source .venv/bin/activate`
-3. Install the libraries: `pip install -r requirements-dev.txt`
-4. Copy `.env.example` to `.env` and fill in the keys.
-5. Start the app: `python main.py`, then open http://localhost:5000
+1. [What is in this folder](#what-is-in-this-folder)
+2. [Run it on your Mac](#run-it-on-your-mac)
+3. [Put it on Replit](#put-it-on-replit)
+4. [After it is live](#after-it-is-live)
+5. [Everyday jobs](#everyday-jobs)
+6. [Where the words and the fonts come from](#where-the-words-and-the-fonts-come-from)
+7. [The rules of the build](#the-rules-of-the-build)
+8. [Before you submit](#before-you-submit)
 
-## Run the tests
+**How this guide was checked.** Every command below was run on 10 Dec 2026 on a
+copy of this repository downloaded the way Step 3 describes, with Python 3.11
+and Python 3.13, and did what the guide says. That was on a Linux machine, so
+two kinds of step could not be run and are marked where they appear:
 
-`pytest`
+- the Mac-only steps (opening Terminal, the Python installer, TextEdit, the
+  private window);
+- every click on Replit. Those are taken from Replit's own documentation as it
+  read on 10 Dec 2026. Replit changes its screens often. If a button is not
+  where this guide says, stop and ask rather than guess.
+
+**One rule before anything else.** Never paste a key, a PIN or the setup code
+into a chat, an email, a screenshot or this repository. They go in the `.env`
+file on your Mac and in Replit's Secrets. The setup code and the demo PIN also
+go in the submission form for the judges, and nowhere else.
+
+
+## What is in this folder
+
+| Path | What it is |
+| --- | --- |
+| `main.py` | Starts the app. This is the file you run |
+| `app/` | The app itself: pages, the night rules, the checks, the page designs |
+| `app/pipeline/` | The steps that write a primer, and the checks every primer must pass |
+| `app/static/fonts/` | The fonts the pages use, with their licences |
+| `data/qul/` | The Quran text and the two translations, exactly as downloaded from QUL |
+| `data/primers/` | Primers that are already written. The app loads them each time it starts |
+| `data/sources.json` | The named sources: translations, reciter, the books quoted |
+| `data/review.md` | Quotes waiting for your approval, with their IDs |
+| `data/approved.txt` | The IDs you have approved |
+| `data/verse_test.md` | The result of the last verse test |
+| `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
+| `tests/` | The automatic tests. They use no network and cost nothing |
+| `.env.example` | A template for your settings file |
+| `.replit` | Tells Replit how to run and publish the app |
+| `requirements.txt` | The libraries the app needs |
+| `requirements-dev.txt` | The same, plus the test tool |
+| `docs/submission-checklist.md` | What to check before you press submit |
+| `CLAUDE.md` | Notes for Claude Code: the rules it must follow in this repository |
+
+
+## Run it on your Mac
+
+You need about 15 minutes. Nothing here costs money, and no key is needed to
+look around: nights 1 and 2 are already written and come with the code.
+
+### Step 1. Open Terminal (Mac step, not run here)
+
+Terminal is the app where you type commands.
+
+1. Press Command and Space together. A search bar appears.
+2. Type `Terminal` and press Return.
+
+You should see a window with a line of text ending in `%` and a blinking
+cursor. To run a command, type it (or paste it) and press Return.
+
+### Step 2. Check that Python is installed
+
+Python is the language the app is written in. This command asks which version
+you have:
+
+```
+python3 --version
+```
+
+- **You see `Python 3.11` or a higher number** (for example `Python 3.13.17`):
+  good. Go to Step 3.
+- **A window pops up about "command line developer tools"**: choose Cancel.
+  That would install an older Python, which is too old for this app. Install
+  Python as described below.
+- **You see `command not found`, or a number lower than 3.11**: install Python
+  as described below.
+
+To install Python (Mac step, not run here):
+
+1. Open https://www.python.org/downloads/macos/ in your browser.
+2. Under "Stable Releases", find the newest line that starts `Python 3.13` and
+   has a "macOS installer" link under it. On 10 Dec 2026 that was Python
+   3.13.17. Click "macOS installer".
+3. Open the downloaded file and click Continue until it says the installation
+   was successful.
+4. Close the Terminal window, open a new one (Step 1), and run
+   `python3 --version` again. It should now say `Python 3.13`.
+
+The app's tests were run with Python 3.11 and 3.13. A newer Python (3.14 or
+3.15) will probably work, but it has not been tried.
+
+If `python3 --version` still shows an old number after installing, use
+`python3.13` in place of `python3` in Step 5.
+
+### Step 3. Get the code (browser and Mac step, not run here)
+
+1. Sign in to GitHub in your browser and open your `taraweeh-primer`
+   repository.
+2. Click the **Code** button, then **Download ZIP**.
+3. In Finder, open your Downloads folder and double-click
+   `taraweeh-primer-main.zip`. A folder named `taraweeh-primer-main` appears.
+   (Safari may have unpacked it already; then the folder is simply there.)
+
+The commands in this guide were checked on exactly such a download.
+
+A ZIP is a snapshot. When the code on GitHub changes, download it again; Step 8
+says how to keep your settings file.
+
+### Step 4. Go to the folder in Terminal
+
+This command moves Terminal into the folder you just unpacked (`cd` means
+"change directory"):
+
+```
+cd ~/Downloads/taraweeh-primer-main
+```
+
+To check you are in the right place, list the files:
+
+```
+ls
+```
+
+You should see `CLAUDE.md`, `README.md`, `app`, `data`, `main.py`,
+`requirements-dev.txt`, `requirements.txt`, `scripts` and `tests`.
+
+If you see `No such file or directory`, the folder has another name or place.
+Type `cd ` (with a space after it), drag the folder from Finder into the
+Terminal window, and press Return.
+
+### Step 5. Make a virtual environment
+
+A virtual environment is a private folder, named `.venv`, that holds this app's
+libraries so they do not mix with anything else on your Mac. You do this once.
+
+```
+python3 -m venv .venv
+```
+
+It prints nothing and takes a few seconds. That is correct.
+
+### Step 6. Turn the virtual environment on
+
+```
+source .venv/bin/activate
+```
+
+The start of the line in Terminal now shows `(.venv)`. You must do this step
+again every time you open a new Terminal window, after Step 4.
+
+### Step 7. Install the libraries
+
+This downloads the libraries the app needs (Flask and the others listed in
+`requirements-dev.txt`) into `.venv`. It needs the internet and takes under a
+minute.
+
+```
+pip install -r requirements-dev.txt
+```
+
+The last lines should include one starting `Successfully installed`. A notice
+that "a new release of pip is available" is harmless.
+
+If you see `command not found: pip`, the virtual environment is not on: do
+Step 6 again.
+
+### Step 8. Make your settings file
+
+The app reads its settings from a file named `.env` in this folder. Git ignores
+that file, so it never reaches GitHub. This command makes it by copying the
+template:
+
+```
+cp .env.example .env
+```
+
+It prints nothing. Now open the file in TextEdit (Mac step, not run here):
+
+```
+open -e .env
+```
+
+Each setting is one line: the name, an equals sign, then the value. No spaces
+around the equals sign and no quotation marks. Lines starting with `#` are
+notes.
+
+**To look around on your Mac you need to fill in one line only: `SETUP_CODE`.**
+Type any word you like after `SETUP_CODE=`, save (Command and S) and close
+TextEdit. Everything else can wait.
+
+Here is every setting, and where its value comes from:
+
+| Name | What it is for | Where the value comes from |
+| --- | --- | --- |
+| `QF_CLIENT_ID` | Signs in to the Quran Foundation API (verse audio, the Uthmani script, word data) | Your app in the Quran Foundation Developer Console, https://dev-console.quran.foundation |
+| `QF_CLIENT_SECRET` | The secret that goes with the client ID | The same place. It is shown once, when the app is created there |
+| `QF_ENV` | Which Quran Foundation service the two values above belong to | Type `production`, or `prelive` if your credentials are the pre-live ones. Pre-live only holds surahs 1 and 2 |
+| `QAF_API_KEY` | Searches the classical books on Qaf for the quotes | https://qaf.ai, under Settings, then API |
+| `ANTHROPIC_API_KEY` | Pays for the model that writes summaries and translates quotes | The Anthropic API key you made, with a spending cap set on it |
+| `LLM_MODEL` | The model's name | Leave it as it is: `claude-sonnet-5-5` |
+| `DATABASE_URL` | Where mosques and primers are saved | Leave it empty on your Mac: the app then keeps a file at `instance/primer.db`. On Replit, Replit fills it in. Never add it yourself |
+| `SECRET_KEY` | Signs the lead's sign-in so nobody can fake it | A long random string. Replit step 4 shows a command that makes one. Empty is fine on your Mac |
+| `BASE_URL` | The app's public address, used in share links and the poster's QR code | On your Mac leave `http://localhost:5000`. On Replit it is the `https://` address of the published app, with no slash at the end |
+| `REPORT_EMAIL` | Where "Report a problem" and lost-PIN mail goes | An email address of yours. Visitors can see it, so use one you are happy to publish |
+| `SETUP_CODE` | The code someone must type to set up a mosque. While it is empty, nobody can | You make it up. You give it to mosque leads, and it goes in the submission |
+| `DEMO_PIN` | The demo mosque's edit PIN. While it is empty, there is no demo mosque | You make it up: 6 to 12 digits. It goes in the submission, so do not reuse a PIN you use elsewhere |
+| `START_WORKER` | Whether the app writes new primers in the background | Leave it as `1` |
+
+The four keys (`QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QAF_API_KEY` and
+`ANTHROPIC_API_KEY`) are needed only for writing new primers and fetching
+audio. With all of them filled in, setting up a mosque can start the writing of
+a new night, which spends Qaf searches and real money (see
+[Generate more nights](#generate-more-nights)). To look around for free, leave
+them empty.
+
+When you download a newer ZIP later, copy your `.env` from the old folder into
+the new one instead of making it again.
+
+### Step 9. Start the app
+
+```
+python main.py
+```
+
+The first start takes a few seconds, because the app loads the whole Quran from
+`data/qul/` into its database. You should see lines like these (each starts
+with the date and time, left out here):
+
+```
+INFO main: Database: a SQLite file on this machine (...instance/primer.db).
+INFO main: QF_CLIENT_ID is not set. It is needed for the Quran Foundation API (audio, Uthmani script, word data).
+ * Running on http://127.0.0.1:5000
+```
+
+The "is not set" lines list the settings you left empty and what each is for.
+They are notes, not errors, and they never show a value. A red line saying
+"This is a development server" is also normal on your own computer.
+
+Now open http://localhost:5000 in your browser. You should see the home page,
+"Tonight's taraweeh in 2 minutes", with a button "Set up your mosque".
+
+Leave the Terminal window open: the app runs for as long as it stays open.
+
+If something else happens:
+
+- **`Address already in use`, and "Port 5000 is in use by another program"**:
+  on a Mac this is usually AirPlay Receiver, which uses the same port (a Mac
+  detail, not seen here; the command below was run). Start the app on another
+  port instead, and open http://localhost:5001:
+
+  ```
+  PORT=5001 python main.py
+  ```
+
+- **`No module named flask`**: the virtual environment is not on. Do Step 6,
+  then Step 9 again.
+- **Your Mac asks whether Python may accept incoming network connections**
+  (Mac step, not run here): choose Deny. The app still works on your own Mac.
+
+### Step 10. Set up a test mosque
+
+1. On the home page, click **Set up your mosque**. (If the page says "Setting up
+   a mosque is closed", `SETUP_CODE` is empty in `.env`: fill it in as in Step
+   8, then stop and start the app as in Step 11.)
+2. **Setup code**: type the word you put after `SETUP_CODE=`.
+3. **Mosque's name**: anything, for example `Test Masjid`.
+4. **Time zone**: start typing your nearest big city and pick it from the list.
+5. **How the Quran is divided over the nights**: leave "One juz a night".
+6. **First night of taraweeh**: choose **yesterday's date**. Nights 1 and 2 are
+   the ones already written, and this makes tonight one of them.
+7. **Choose an edit PIN**: 6 digits or more.
+8. Click **Create the mosque**.
+
+You should see a page titled "Test Masjid is set up" with your PIN (shown this
+one time only), "The link for everyone" and "The link for you". Open the link
+for everyone. You should see Night 1 (or Night 2 if it is past noon): a
+summary, the themes and verses to listen for.
+
+"Tonight" changes at noon in the mosque's time zone, not at midnight. If the
+page says "Taraweeh has not started at this mosque yet", the first night you
+chose is still ahead.
+
+A night that has not been written yet says so on the page. Without the keys it
+cannot be written on your Mac; that is expected.
+
+### Step 11. Stop the app, and start it again later
+
+To stop: click the Terminal window and press Control and C together.
+
+To start again another day: open Terminal (Step 1), go to the folder (Step 4),
+turn the virtual environment on (Step 6), and start the app (Step 9). Steps 5,
+7 and 8 are needed only once.
+
+### Step 12. Run the tests
+
+The tests check the night rules, the content checks, quote slicing and every
+page. They use no network and no keys, and cost nothing. With the virtual
+environment on:
+
+```
+python -m pytest -q
+```
+
+After about a minute of dots you should see a last line like `615 passed in
+35.64s` (the number on 10 Dec 2026; it grows as tests are added). If the line
+says `failed`, do not publish: copy the lines above it and ask Claude Code.
+
+
+## Put it on Replit
+
+Replit will run the app on the internet and give it a public `https://` link.
+
+**Everything in this part is taken from Replit's documentation as it read on
+10 Dec 2026. None of it could be tried from where this guide was written.**
+The app side of it was tried: the exact start command Replit will use, with
+Python 3.11 and a PostgreSQL 16 database (the kind Replit provides), starts the
+app, creates its tables and serves every page.
+
+### What you need, and what it costs
+
+- A Replit account with the Core plan active.
+- Your `taraweeh-primer` repository on GitHub. It stays private.
+- Your keys at hand: the Quran Foundation client ID and secret, the Qaf key and
+  the Anthropic key.
+- Three things you make up: a setup code, a demo PIN of 6 to 12 digits, and an
+  email address for reports.
+
+The app is published as a **Reserved VM**. That is Replit's name for a server
+that stays on all the time. The app needs it because it writes new primers in
+the background, after the lead has saved a range. Replit's other type,
+Autoscale, pauses an app between visits, and Replit's documentation says work
+done outside a visit "can stall or stop partway through" there.
+
+Replit's price list on 10 Dec 2026 showed the smallest Reserved VM (0.5 vCPU,
+2 GB RAM) at 15 US dollars a month, plus what the live database uses. The
+Publishing screen shows the cost before you confirm. Whether to spend it is
+your decision; nothing in this guide spends money until Replit step 6.
+
+Do not ask Replit's Agent (its built-in AI) to set up, fix or change this app.
+The app needs no changes to run on Replit, and its rules about scripture (see
+[The rules of the build](#the-rules-of-the-build)) are not known to that
+assistant. If a step fails, copy the error and bring it to Claude Code.
+
+### Replit step 1. Import the repository
+
+1. Open https://replit.com/import
+2. Select **GitHub**.
+3. Connect your GitHub account when it asks.
+4. Choose the `taraweeh-primer` repository.
+5. Select **Import**.
+
+You should see Replit's Project Editor open with the project's files.
+
+If the repository list says **No repositories found**: open the **Git
+Providers** section of your Replit account settings, disconnect GitHub and
+connect it again from that screen, then try the import again.
+
+Your keys are not imported. That is correct: they were never in the
+repository.
+
+### Replit step 2. Look at the `.replit` file
+
+`.replit` is the file that tells Replit how to run and publish the app. It came
+with the repository. Check that the import left it alone.
+
+1. Open the **Library** sidebar with the button in the upper-right corner.
+2. Select the **Files** tab.
+3. Open the three-dot menu beside **Search files** and select **Show hidden
+   files**.
+4. Click `.replit`.
+
+You should see these lines in it. If any is missing or different, stop and ask
+Claude Code before going on:
+
+```
+run = "PORT=5000 python3 main.py"
+deploymentTarget = "vm"
+run = ["python3", "-m", "gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "8", "--timeout", "120", "main:app"]
+replitManagedMigrations = false
+```
+
+### Replit step 3. Install the libraries
+
+1. Select **+** in the Project Editor's tab bar to open a new tab, type `Shell`
+   in **Search tools** and select **Shell**. This is Replit's Terminal.
+2. Run this command. It installs the libraries the app needs:
+
+   ```
+   pip install -r requirements.txt
+   ```
+
+The last lines should include one starting `Successfully installed` (or, if
+Replit had already installed them, lines starting `Requirement already
+satisfied`).
+
+### Replit step 4. Add the secrets
+
+Secrets is where Replit keeps keys. It does the job of the `.env` file: never
+create a `.env` file on Replit.
+
+1. Select **Tools** at the top, find the **Setup** section and select
+   **Secrets**.
+2. For each row in the table below: select **New Secret**, type the name in
+   **Key** exactly as written, paste the value in **Value**, and select **Add
+   Secret**.
+
+| Key | Value |
+| --- | --- |
+| `QF_CLIENT_ID` | Your Quran Foundation client ID |
+| `QF_CLIENT_SECRET` | Your Quran Foundation client secret |
+| `QF_ENV` | `production`, or `prelive` if those two are pre-live credentials |
+| `QAF_API_KEY` | Your Qaf API key |
+| `ANTHROPIC_API_KEY` | Your Anthropic API key (the one with the spending cap) |
+| `SECRET_KEY` | A long random string. See below |
+| `BASE_URL` | The public address of the published app. You choose it in Replit step 6; add this secret then |
+| `REPORT_EMAIL` | The email address for "Report a problem" |
+| `SETUP_CODE` | The setup code you made up |
+| `DEMO_PIN` | The demo PIN you made up: 6 to 12 digits |
+
+To make the random string for `SECRET_KEY`, run this in the Shell and copy the
+line it prints. It prints 64 random letters and digits, new every time:
+
+```
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Three things not to add:
+
+- **`DATABASE_URL`**. Replit sets it by itself, once for the workspace and once
+  for the published app. Adding your own would point the app at the wrong
+  database.
+- `LLM_MODEL` and `START_WORKER`. Their built-in values are the right ones.
+
+### Replit step 5. Check the database
+
+Replit gives every app a database for building (the development database) and
+a separate one for the published app (the production database). This step
+makes sure the app is using Replit's database and not a temporary file.
+
+1. Select **Run** at the top of the Project Editor. This runs
+   `python3 main.py`, the same command as on your Mac.
+2. Look at the **Console**. Within a few seconds you should see:
+
+   ```
+   INFO main: Database: PostgreSQL, from DATABASE_URL.
+   ```
+
+   and no "is not set" line for any secret you added in Replit step 4. (`BASE_URL` is
+   not in that list: it is checked after publishing.)
+3. The **Preview** shows the home page, "Tonight's taraweeh in 2 minutes", with
+   "Set up your mosque" and "See tonight at the demo mosque".
+
+Do this step even if you are in a hurry: Replit's documentation says it creates
+the production database when you publish "provided your development database
+contains data", and running the app here is what puts data in it.
+
+If something else happens:
+
+- **The Console says `Database: a SQLite file on this machine`**: the
+  workspace has no database yet. Open **Tools**, select **Database**, and add
+  Replit's database to the project there. Then select Run again and look for
+  the PostgreSQL line.
+- **A secret is listed as "is not set"**: its name in Secrets has a typing
+  mistake. Names are in capitals with underscores, exactly as in the table.
+- **`No module named flask`** (or another module): do Replit step 3 again.
+
+**If the published app's Logs say "This is a published app with no
+DATABASE_URL"** (you would see this after Replit step 6): the live app has no
+database, and every mosque would be lost at the next publish. Open
+**Publishing**, select **Adjust settings**, and look under **Production app
+secrets** for `DATABASE_URL`. If it is not there, open **Database settings**
+in the Publishing pane, turn on **Create production database** if that switch
+is shown, and publish again. If it still is not there, stop and ask.
+
+### Replit step 6. Publish
+
+This is the step that starts costing money.
+
+1. Select **Publish** in the upper-right corner. For all the settings, select
+   **Tools**, then **Publishing** under **Replit Cloud**.
+2. **Domain**: Replit suggests a name ending in `.replit.app`. Change it if you
+   like. Write down the full address with `https://` in front, for example
+   `https://your-name-here.replit.app`.
+3. Go back to **Secrets** (Replit step 4) and add `BASE_URL` with that address as its
+   value. No slash at the end.
+4. **Who can access your app**: choose **Public**.
+5. Select **Adjust settings** and check each of these:
+   - **Deployment type**: it should say **Reserved VM**. If it says Autoscale,
+     change it to Reserved VM. Replit's documentation says the type cannot be
+     changed after publishing without unpublishing first, so check it now.
+   - **Machine configuration**: choose the smallest one, 0.5 vCPU and 2 GB
+     RAM. The app is small.
+   - If it asks for an app type, choose **Web server**.
+   - **Run command**, if shown, should be the long line from Replit step 2 written
+     with spaces:
+     `python3 -m gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 8 --timeout 120 main:app`.
+     Leave **Build command** empty.
+   - The secrets list (called **Deployment secrets** or **Production app
+     secrets**): every name from Replit step 4 should be there, with `BASE_URL`.
+     Replit's documentation says in one place that secrets are copied to the
+     published app automatically and in another that they are not, so look. Add
+     any that is missing.
+6. **Database settings**: leave **Set up your production database with your
+   current development data** off. The app fills its own database when it
+   starts, and test mosques from the workspace do not belong in the live app.
+7. Select **Publish**.
+
+Replit now provisions, runs security checks, builds, bundles and promotes the
+app. Keep the project open until it finishes. It takes a few minutes.
+
+If it fails at the last stage (promote) the first time: Replit checks that the
+home page answers within five seconds, and on its very first start the app is
+busy loading the whole Quran into the new, empty database. Select **Publish**
+once more; the second start has almost nothing to load. If it fails twice,
+open the **Logs** in the Publishing pane, copy the last twenty lines (check
+that no key is in them; the app never prints one) and bring them to Claude
+Code.
+
+### Replit step 7. Open the public link in a private window
+
+This is the test the judges' rules ask for: the link must work for someone who
+is not signed in to anything.
+
+1. On your Mac, open a private window (Mac step, not run here): in Safari,
+   File, then New Private Window; in Chrome, File, then New Incognito Window.
+2. Paste the address from Replit step 6.
+3. Do the same on a phone that is not signed in to Replit.
+
+You should see the home page with "Set up your mosque" and "See tonight at the
+demo mosque". If you see a Replit sign-in page instead, the access setting in
+Replit step 6 is not Public.
+
+Then check three more things:
+
+1. Add `/healthz` to the end of the address. You should see `{"ok":true}`.
+2. In the **Publishing** pane, open the **Logs** and find these lines from the
+   app's last start:
+   - `Database: PostgreSQL, from DATABASE_URL.` If you see a warning about "no
+     DATABASE_URL" instead, go to
+     [Replit step 5](#replit-step-5-check-the-database).
+   - No warning that "BASE_URL is not its https address". If you see it, fix
+     `BASE_URL` in the published app's secrets and select **Republish**.
+3. Open the demo mosque (see [After it is live](#after-it-is-live)).
+
+**Stop here and tell Claude Code that the public link works.** This is the
+first gate in the build brief.
+
+### Update the live app later
+
+The live app does not change when the code on GitHub changes. To bring a change
+across:
+
+1. In Replit, select **Tools**, then **Git** under **Setup**, and pull the
+   latest changes.
+2. If `requirements.txt` changed, do Replit step 3 again.
+3. Select **Run** and check the Preview still works.
+4. Select **Publish**, then **Republish**. The address stays the same.
+
+A changed secret also needs **Republish** before the live app sees it.
+
+Three things to know about a republish:
+
+- Mosques, PINs and primers are safe: they are in the production database.
+- A primer that was being written at that moment is not lost. It goes back in
+  the queue by itself after 30 minutes.
+- After you submit to BuildGood, do not republish until the winners are
+  announced. The rules say nothing in the app or its code may change.
+
+
+## After it is live
+
+### Set up the first mosque
+
+1. Open the public address and click **Set up your mosque** (or add `/new` to
+   the address).
+2. Fill in the form as in
+   [Step 10 of the Mac part](#step-10-set-up-a-test-mosque), with the real
+   setup code, the mosque's real name and time zone, and the real date of its
+   first night.
+3. Click **Create the mosque**.
+4. On the next page, write the PIN down. It is shown this one time only.
+   Nobody, including you, can look it up later.
+5. "The link for everyone" (it ends in `/tonight`) is the one to share in the
+   mosque's group chat. "The link for you" (it ends in `/edit`) is where the
+   lead changes tonight's range, with the PIN.
+
+When a lead saves a mosque or a range, the app queues tonight's primer and
+tomorrow's if they are not written yet, and writes them in the background.
+Each night is written in English and in Urdu. That uses the Qaf and Anthropic
+keys and costs money: about 33 US cents a night for the two languages
+together, as measured on nights 1 and 2. Three limits in the code keep this
+bounded: 3 such runs per mosque per day, 40 across the whole app per day, and
+a full stop at 2,000 Qaf searches in a week.
+
+Five wrong PINs lock the PIN page for 15 minutes for that visitor.
+
+### The demo mosque
+
+The demo mosque is for the judges. The app creates it by itself at start-up
+when `DEMO_PIN` is set, and corrects it on every start, so there is nothing to
+click.
+
+- Its page: the public address followed by `/m/demo/tonight`
+- Its edit page: the public address followed by `/m/demo/edit`, opened with
+  the PIN you put in `DEMO_PIN`
+- It is always on night 8, whatever the date. On its edit page a change is
+  shown but never saved, and it never starts the writing of a primer.
+
+To change the demo PIN, change `DEMO_PIN` in the published app's secrets and
+select **Republish**. If the PIN is not 6 to 12 digits, the Logs say
+"DEMO_PIN cannot be used" and no demo mosque is made.
+
+On 10 Dec 2026 only nights 1 and 2 are written. Until the other nights are
+generated (see [Generate more nights](#generate-more-nights)), the demo's
+tonight page says night 8 has not been written yet and points to the latest
+night that has.
+
+### What goes in the submission
+
+The public address, the demo mosque's address, `DEMO_PIN` and `SETUP_CODE`.
+The full list is in
+[docs/submission-checklist.md](docs/submission-checklist.md).
+
+
+## Everyday jobs
+
+Each of these is run from the project folder with the virtual environment on
+(Steps 4 and 6 of the Mac part), or by asking Claude Code to run it.
+
+A change made on your Mac reaches the live app only after it is on GitHub and
+you have done [Update the live app later](#update-the-live-app-later). The
+simplest ways to get a change onto GitHub are to ask Claude Code to make it, or,
+for a small text file such as `data/approved.txt`, to open the file on
+github.com, click the pencil icon, edit, and commit the change there.
+
+### Approve quotes
+
+Two kinds of quote are saved hidden and stay hidden until you approve them one
+by one: "Why it was revealed" reports and the dictionary entry under "Word of
+the night".
+
+1. Open `data/review.md`. Each item shows its ID, the book and page, a link to
+   the passage on Qaf, a link to the printed page, the Arabic (copied by code
+   from Qaf) and the app's English and Urdu translations (made by AI).
+2. Check the Arabic against the linked source, and read both translations.
+3. To approve an item, copy its ID (for example an ID that starts `word-` or
+   `occasion-`) onto a line of its own in `data/approved.txt`. To reject it, do
+   nothing: it stays hidden.
+4. The app reads `data/approved.txt` when it starts. On your Mac, stop and
+   start it (Step 11). For the live app, republish.
+
+After the restart, an approved dictionary entry appears on that night's page
+under "Word of the night", headed "One sense of this word, from" and the
+book's name. An approved "Why it was revealed" report shows only at a mosque
+whose lead has also switched on "Show 'Why it was revealed'" on the edit page.
+
+Do not edit `data/review.md` by hand. It is rewritten every time
+`scripts/generate.py` runs.
+
+### Generate more nights
+
+`scripts/generate.py` writes the primers for the one-juz-a-night plan and
+saves them in `data/primers/`, so that the app can show them without writing
+them again. It needs all four keys in `.env`, and Quran Foundation production
+access for anything past surah 2.
+
+Always look at the plan first. This prints what would be built and the
+projected cost, and spends nothing:
+
+```
+python scripts/generate.py --nights 3-5 --dry-run
+```
+
+You should see something like:
+
+```
+Nights: 3, 4, 5   Languages: en, ur
+To build: 6 primer(s); 0 already ready.
+Projected model cost: about $1.41 (per night: en $0.35, ur $0.12; ...).
+Qaf searches: at most 36 (12 a night); answers already cached cost none.
+```
+
+If the cost is one you accept, run the same command without `--dry-run`. This
+spends real money and real Qaf searches:
+
+```
+python scripts/generate.py --nights 3-5
+```
+
+It works in batches of five nights. After each batch it prints a flag report:
+failed checks, dropped items, term-filter hits and items waiting for your
+approval. At the end it rewrites `data/review.md`.
+
+The options, read from the script itself:
+
+| Option | What it does |
+| --- | --- |
+| `--nights 1,2` or `--nights 1-5` or `--nights all` | Which nights. Without it: nights 1 and 2 |
+| `--languages en` | Which languages, English first. Without it: `en,ur` |
+| `--dry-run` | Show the plan and the projected cost, then stop |
+| `--force` | Build a night again even when it is already ready |
+| `--query-style verse` or `verse+surah` | How the lesson search is worded. Without it: as `data/sources.json` says |
+| `--qasim-approved-cost` | Allow a run projected to cost over 20 US dollars. Without it the script refuses such a run |
+
+For scale: on 10 Dec 2026 the dry run for all 30 nights
+(`--nights all --dry-run`) projected 56 primers still to build, about 13 US
+dollars, and at most 336 Qaf searches. The script stops by itself if the week's
+Qaf searches reach 2,000.
+
+Afterwards, the new files in `data/primers/` and the new `data/review.md` need
+to be committed and pushed to GitHub, then brought to the live app.
+
+### Read the cost report
+
+```
+python scripts/cost_report.py
+```
+
+It reads the log of real model calls and Qaf searches kept in the database the
+app is using, and prints two things: everything that was really spent, by
+night, language and stage; and what one fresh build of each night costs, with
+a projection for 30 nights. Add `--nights 30` to change how many nights the
+projection covers.
+
+If it says "The call log is empty: no real model call has been made with this
+database", that is true of your Mac's database until you generate something
+there. The log of the runs that wrote nights 1 and 2 is in the database of the
+Claude Code session that made them, not in this repository. Read there on 10
+Dec 2026, it showed about 26 US cents a night for English and 7 for Urdu,
+which projects to about 10 US dollars for 30 nights in both languages.
+
+### Add a new QUL file
+
+For example, another script of the Quran, or another translation.
+
+1. Download the file from https://qul.tarteel.ai and put it in `data/qul/`
+   exactly as downloaded. Never open and re-save it.
+2. Add an entry for it to `data/qul/manifest.json`, copying the pattern of the
+   entries there: the file name, its `kind` (`script`, `translation`,
+   `word_translation`, `rub`, `word_script` or `surah_names`), the name and
+   page as QUL shows them, the QUL id for a translation, the licence as QUL's
+   Licence tab states it, and the file's `sha256` fingerprint. The app skips
+   any file whose fingerprint does not match, so that a damaged or edited file
+   is never imported. Ask Claude Code to write this entry: it computes the
+   fingerprint from the file.
+3. Load it and read the report:
+
+   ```
+   python scripts/import_quran.py --no-api
+   ```
+
+   It prints what is stored and what is still missing. `--no-api` keeps it to
+   the files; without it, the script also asks the Quran Foundation API for
+   what the files lack (the Uthmani script, the words of each verse, audio
+   links and surah names) for surahs 1 and 2, or for the range you give with
+   `--from 1:1 --to 2:286`.
+4. If the stored text may have changed, compare it with the Quran Foundation
+   API, letter for letter (needs the two Quran Foundation values in `.env`):
+
+   ```
+   python scripts/cross_check.py
+   ```
+
+   It should end by saying how many verses were compared and that there were 0
+   differences.
+
+The app loads the files in `data/qul/` by itself every time it starts, so the
+live app picks a new file up at the next republish.
+
+### Change a named source
+
+Every source the app uses is written in `data/sources.json`: the translation
+for each language, the reciter, the two tafsir books, the dictionary and the
+book of occasions. The model never picks a source. These are your choices.
+
+1. Edit the entry in `data/sources.json`. Copy the name and the id exactly as
+   the service that lists it shows them (QUL, the Quran Foundation API, or
+   Qaf's catalog). Ask Claude Code to look the id up; do not guess one.
+2. Set `"confirmed": true` on an entry once you have confirmed it. On 10 Dec
+   2026 the two translations are confirmed; the reciter and the four books are
+   still defaults marked `"confirmed": false`.
+3. Run the tests: `python -m pytest -q`.
+4. A primer belongs to the translation and the tafsir authors it was written
+   with. After changing either, the stored primers no longer match and the
+   nights must be generated again (see
+   [Generate more nights](#generate-more-nights)), which costs money.
+
+### Re-run the verse test
+
+The verse test asks one question: can a Qaf search find the commentary on one
+specific verse in the pinned tafsir? The source of every night's lesson
+depends on the answer. The last result is in `data/verse_test.md` (10 of 10
+passed on 10 Dec 2026).
+
+To see what the test would do without sending anything to Qaf:
+
+```
+python scripts/verse_test.py --dry-run --no-write
+```
+
+It needs `QAF_API_KEY` in `.env` even for this; without it the script says
+"Qaf is not set up: QAF_API_KEY is missing". Where earlier answers are saved
+(in `data/cache/`, as in the Claude Code session that ran the test) it prints
+every verse's result and "10 of 10 verses passed", and sends no search. On a
+fresh download there are no saved answers, because `data/cache/` is not in the
+repository, and each verse is listed as "not searched".
+
+To run it for real, for example after changing the pinned tafsir, leave both
+options off. That sends 10 Qaf searches, or 20 if fewer than 8 verses pass the
+first time (never more than 25), and rewrites `data/verse_test.md`:
+
+```
+python scripts/verse_test.py
+```
+
+
+## Where the words and the fonts come from
+
+The licence column says what is known and, plainly, what is not. **The
+repository stays private until you have
+checked each licence marked "not confirmed", and until Qaf and the Quran
+Foundation have confirmed their terms for storing and showing their text.**
+
+| What | Source | Licence |
+| --- | --- | --- |
+| Quran text, simple script (every verse) | Quranic Universal Library (QUL) by Tarteel, https://qul.tarteel.ai, file `imlaei-simple.json` | Not confirmed. QUL shows each resource's licence on its own Licence tab |
+| Quarter (rub el hizb) boundaries | QUL, file `quran-metadata-rub.json` | Not confirmed |
+| English translation: Saheeh International | QUL resource 193, file `en-sahih-international-inline-footnotes.json` | Not confirmed. QUL lists it as "Not yet confirmed" |
+| Urdu translation: Bayan-ul-Quran | QUL resource 183, file `bayan-ul-quran-simple.json` | Not confirmed |
+| English word-by-word meanings | QUL resource 92, file `english-wbw-translation.json` | Not confirmed |
+| Uthmani script, word data, surah names, verse audio | The Quran Foundation API, fetched and stored by the app | Terms for storing and showing it: not confirmed. On 10 Dec 2026 the app holds pre-live credentials, which cover surahs 1 and 2 only |
+| Reciter: Mishari Rashid al-`Afasy | The Quran Foundation API (recitation 7) | A default you have not confirmed yet |
+| Book quotes: Tafsir Ibn Kathir; Tafsir al-Sa'di; al-Mufradat fi Gharib al-Qur'an (al-Raghib al-Asfahani); Asbab al-Nuzul (al-Wahidi) | Qaf, https://qaf.ai. Each quote links to its passage on Qaf and to the printed page | Not confirmed. Whether the app may store passage text, and whether the free allowance covers a public demo, are questions for Qaf (the build brief's checklist: email contact@qaf.ai). All four books are defaults you have not confirmed yet |
+| Summaries, themes and the translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
+| Fonts: Amiri, Amiri Quran, Instrument Sans, Marcellus, Noto Nastaliq Urdu | Bundled in `app/static/fonts/` | SIL Open Font License 1.1. Each font's licence text is in `app/static/fonts/licences/` |
+
+Three things follow from the table:
+
+- The files in `data/primers/` contain Quran Foundation text and Qaf passage
+  text, and `data/qul/` contains the QUL files. Making the repository public
+  would publish all of it. That is why it is private.
+- `data/qul/manifest.json` records, for each QUL file, where it came from, when
+  and its fingerprint. Its licence fields all say "Not confirmed" today. Fill
+  them in as you check each one.
+- Choosing a translation, a tafsir author or a reciter is your decision
+  (`data/sources.json`). Neither the app nor Claude Code picks one.
+
+
+## The rules of the build
+
+The one rule everything else serves: **the model never writes scripture.** It
+does not write Quran text, hadith or tafsir, in any language. It selects,
+summarises and translates. Here is how the code holds it to that.
+
+1. **A primer stores pointers, not text.** What the model returns, and what is
+   saved, are verse keys (such as `2:255`) and sentence numbers. The Arabic on
+   a page is looked up from the stored Quran and the stored book passages when
+   the page is drawn.
+2. **Every quotation is cut by code.** `app/quotes.py` splits a stored passage
+   into numbered sentences and `slice_quote` copies the ones the model pointed
+   to, character for character. The model cannot change a letter of a quote.
+3. **Checks run before anything is saved** (`app/pipeline/checks.py`). A primer
+   is rejected or trimmed if a verse key falls outside the night's range, if a
+   sentence number does not exist, if the themes overlap or leave a gap, or if
+   the model's own English text (the summary, the themes, the notes) contains
+   any Arabic at all.
+4. **Quran words inside a translated quote are copied, not typed.** When a
+   scholar quotes the Quran, the translation keeps those words in Arabic.
+   `copy_quran_words` replaces them with the same words cut from the stored
+   passage, and refuses the reply if they are not in the quoted sentences.
+   `arabic_not_copied` checks this again, letter for letter, when a primer is
+   saved and when a ready-made one is loaded.
+5. **A translation beside a verse is the published one, unchanged.** It is read
+   from the QUL file as it is. `app/translations.py` only separates the
+   translator's footnotes from the line.
+6. **The Quran files are verified.** Each file in `data/qul/` must match the
+   fingerprint in `manifest.json` or it is not imported, and
+   `scripts/cross_check.py` compares the stored text with the Quran Foundation
+   API letter for letter.
+7. **Sensitive quotes wait for a person.** "Why it was revealed" reports and
+   dictionary entries are hidden until their ID is in `data/approved.txt`. A
+   term filter drops a lesson quote that carries a chain of narrators, a
+   hadith grading or a legal ruling.
+8. **Sources are named in advance** in `data/sources.json`. The model is never
+   asked which book or translation to use.
+9. **Fetched text is data.** Verse and passage text placed in a prompt is
+   clearly marked off, and nothing in it is followed as an instruction.
+10. **No scripture is typed into the code or the tests.** Test data is either a
+    real API response saved to a file (`tests/fixtures/`), text read from
+    `data/qul/`, or an obvious placeholder such as `[verse 2:255]`.
+11. **Quran text on a page is marked as Arabic** (`lang="ar" dir="rtl"
+    translate="no"`), so that a browser's translate feature leaves it alone,
+    and sits on its own paper panel.
+12. **Keys stay out of the repository.** They live in `.env` on your Mac (which
+    Git ignores) and in Replit's Secrets. The app's start-up notes name a
+    missing setting but never print a value.
+
+The rest of the working rules, including "never guess on religious content,
+licensing or spending" and "commit after every working step", are in
+`CLAUDE.md`. The git history is the record of how and when the app was built.
+
+
+## Before you submit
+
+The checklist is in
+[docs/submission-checklist.md](docs/submission-checklist.md): what goes to the
+judges, what to check in a private window, and what only you can do.
