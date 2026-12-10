@@ -79,15 +79,17 @@ COST_REPORT_FILE = DATA_DIR / "cost_report.md"
 #: limit, and it is cautious on purpose. Measured on 10 Dec 2026 with
 #: claude-sonnet-5-5, nights 1 to 8, as data/cost_report.md shows: the parts
 #: older than the in-depth summary and the quiz cost about $0.29 a night in
-#: English and $0.06 in Urdu; the summary and the quiz, built once with the
-#: tighter rules of that evening, cost $0.25 more in English (from $0.15 to
-#: $0.42) and $0.06 more in Urdu. That is about $0.53 and $0.12 for a night
-#: built once, and the cost report, which takes each stage from its fullest
-#: run, says $0.56 and $0.13. Nights 9 to 30 were not measured. At these
-#: figures all thirty nights in both languages come to $24.90, over the
-#: limit, and nights 9 to 30 alone to $18.26. Once a real run is in this
-#: database's call log, its measured average is used instead.
-ESTIMATED_DOLLARS = {"en": 0.66, "ur": 0.17}
+#: English and $0.06 in Urdu. The summary and the quiz, built that night with
+#: their final rules (a second reader for the summary, one mending, and the
+#: whole night's translation given to the quiz's second reader), cost about
+#: $0.30 to $0.40 more in English and $0.05 to $0.08 more in Urdu. The cost
+#: report, which takes each stage from its fullest run, says $0.66 and $0.14
+#: for a night. Nights 9 to 30 were not measured. The two figures below come
+#: to $0.90 a night, so nights 9 to 30 in both languages come to $19.80, just
+#: under the limit; all thirty at once come to $27.00, over it, and are to be
+#: built in two runs. Once a real run is in this database's call log, its
+#: measured average is used instead.
+ESTIMATED_DOLLARS = {"en": 0.72, "ur": 0.18}
 
 #: One line of "Average for one build of a night" in data/cost_report.md, as
 #: scripts/cost_report.py writes it: "  en: $0.288 a night over 8 night(s) -> ...".
