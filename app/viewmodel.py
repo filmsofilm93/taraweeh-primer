@@ -513,28 +513,20 @@ def _trim_pieces(pieces: tuple[tuple[str, bool], ...]) -> tuple[tuple[str, bool]
     return tuple(trimmed)
 
 
-def hide_mirrored_refs(translation: str, arabic: str) -> str:
+def hide_mirrored_refs(translation: str) -> str:
     """The app's translation of a quote without a footnote reference carried over from the Arabic.
 
-    Left out: any "¬" with a number, and a lone number in brackets ("[3]",
-    "(3)") when the quoted Arabic holds the footnote reference "[¬3]" and no
-    other bracketed 3 that the translation could be mirroring instead. The
-    stored translation is not changed; this is for display.
+    Left out: a "¬" with a number, in square brackets or bare, by the same
+    rule as in the passage itself (``edition_pieces``). Nothing else. A
+    number in brackets without that sign ("[3]", "(3)") stays, even when the
+    quoted Arabic holds the footnote reference "[¬3]": it may just as well be
+    a verse number or the number of a point, and a number wrongly taken out
+    of a translation is worse than a stray one left in. The stored
+    translation is not changed; this is for display.
     """
     if not HIDE_EDITION_MARKS or not translation:
         return translation
-    shown = re.sub(rf"[ \t]*{_FOOTNOTE_REF}", "", translation)
-    hidden = {int(n) for n in re.findall(rf"¬([{_DIGITS}]+)", arabic or "")}
-    if not hidden:
-        return shown
-    lone = rf"[\[(][ \t]*([{_DIGITS}]+)[ \t]*[\])]"
-    kept = {int(n) for n in re.findall(lone, arabic)}  # "[¬3]" is not matched: the "¬" is in the way
-    mirrored = hidden - kept
-
-    def drop(match: re.Match) -> str:
-        return "" if int(match.group(1)) in mirrored else match.group(0)
-
-    return re.sub(rf"[ \t]*{lone}", drop, shown)
+    return _FOOTNOTE_REF_AND_SPACE.sub("", translation)
 
 
 # -- Words, dates and times ---------------------------------------------------
@@ -897,7 +889,7 @@ class _Builder:
             return None
         sliced = quotes.slice_quote(sentences, numbers)
         arabic_parts = self._quote_pieces(sentences, numbers, sliced)
-        translation = hide_mirrored_refs(translation, sliced.text).strip() or translation
+        translation = hide_mirrored_refs(translation).strip() or translation
         book, author, citation = self._citation(passage)
         if author and book:
             lead_in = t(self.language, "reader_lead_in", author=author, book=book)

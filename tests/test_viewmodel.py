@@ -250,7 +250,7 @@ def test_the_switch_shows_every_passage_as_stored(monkeypatch):
     monkeypatch.setattr(viewmodel, "HIDE_EDITION_MARKS", False)
     assert viewmodel.edition_pieces(stored) == ((stored, False),)
     assert viewmodel.edition_pieces(stored, 2, 11) == ((stored[2:11], False),)
-    assert viewmodel.hide_mirrored_refs("[one] [3] [two] ¬3", stored) == "[one] [3] [two] ¬3"
+    assert viewmodel.hide_mirrored_refs("[one] [3] [two] ¬3") == "[one] [3] [two] ¬3"
 
 
 def _letters(text: str) -> str:
@@ -319,29 +319,43 @@ def test_a_quote_that_opens_on_a_heading_line_keeps_its_ellipsis_on_that_line(se
 
 
 @pytest.mark.parametrize(
-    "translation, arabic, expected",
+    "translation, expected",
     [
-        ("[one] [¬3]: [two] ¬٤ [three].", "[x]", "[one]: [two] [three]."),  # the mark itself, anywhere
-        ("[one] [3]: [two] (4) [three].", "[x] [¬٣] [y] [¬٤]", "[one]: [two] [three]."),  # mirrored
-        ("[one] [۳] [two].", "[x] [¬٣]", "[one] [two]."),  # Urdu digits mirror Arabic ones
-        ("[one] [3] [two] (5).", "[x] [¬٤]", "[one] [3] [two] (5)."),  # another number: not a mirror
-        ("[one] [135] [two].", "[x] [١٣٥] [y]", "[one] [135] [two]."),  # no footnote mark in the Arabic
-        ("[one] (3) [two].", "[x] [¬٣] [y] (٣)", "[one] (3) [two]."),  # the Arabic has its own (3)
-        ("[one] [word 3] [two].", "[x] [¬٣]", "[one] [word 3] [two]."),  # a bracket that holds words
-        ("", "[x] [¬٣]", ""),
+        ("[one] [¬3]: [two] ¬٤ [three].", "[one]: [two] [three]."),  # the mark itself, anywhere
+        ("[one] [¬۳] [two].", "[one] [two]."),  # with Urdu digits
+        ("[¬3] [one] [two] [¬4]", "[one] [two]"),  # at either end
+        ("alpha [¬3]beta", "alpha beta"),  # and never two words run together
+        ("", ""),
     ],
 )
-def test_a_reference_carried_into_the_translation_is_hidden_the_same_way(translation, arabic, expected):
-    assert viewmodel.hide_mirrored_refs(translation, arabic) == expected
+def test_a_reference_carried_into_the_translation_is_hidden_the_same_way(translation, expected):
+    assert viewmodel.hide_mirrored_refs(translation) == expected
 
 
-def test_a_quote_translation_is_shown_without_a_mirrored_reference_and_stays_stored(session):
+@pytest.mark.parametrize(
+    "translation",
+    [
+        "He said in verse (3) that alpha.",  # a verse number
+        "(1) alpha; (2) beta; (3) gamma.",  # the numbers of three points
+        "[one] [3]: [two] (4) [three].",
+        "[one] [۳] [two] (٣).",  # in Urdu or Arabic digits
+        "alpha (12) beta [2:3] gamma (2:3).",
+        "[one] [word 3] [two] [] ().",  # a bracket that holds words, or nothing
+        "[one] ¬ [two] [¬] [¬x]",  # a not-sign without a number is not a reference
+    ],
+)
+def test_a_bracketed_number_in_the_translation_is_never_hidden(translation):
+    """Only a reference that carries the not-sign itself goes; a bare number may be anything."""
+    assert viewmodel.hide_mirrored_refs(translation) == translation
+
+
+def test_a_quote_translation_is_shown_without_a_carried_reference_and_stays_stored(session):
     mosque = h.make_mosque(session)
     h.seed_night_one(session, languages=())
     text = "[sentence one of the placeholder passage] [¬٣], [long enough]. [sentence two, long enough too]. "
     h.add_passage(session, "marked-passage", text=text)
     content = h.full_content()
-    stored_translation = "[translation of sentence one] [3], [long enough]."
+    stored_translation = "[translation of sentence one] [¬3], [long enough]."
     content["lesson"] = {
         "id": "lesson-1",
         "verse_key": "2:21",
@@ -357,6 +371,29 @@ def test_a_quote_translation_is_shown_without_a_mirrored_reference_and_stays_sto
     assert "".join(text for text, _ in quote.translation_parts) == quote.translation
     assert quote.arabic == "[sentence one of the placeholder passage], [long enough]. …"
     assert primer.content["lesson"]["quote_translation"] == stored_translation
+
+
+def test_a_bracketed_number_in_a_quote_translation_is_shown_though_the_arabic_has_that_footnote(session):
+    """The quoted Arabic holds footnote 3; a "(3)" and a "[3]" in the translation still show."""
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    text = "[sentence one of the placeholder passage] [¬٣], [long enough]. [sentence two, long enough too]. "
+    h.add_passage(session, "marked-passage", text=text)
+    content = h.full_content()
+    stored_translation = "[the placeholder says in point] (3) [and in point] [3], [long enough]."
+    content["lesson"] = {
+        "id": "lesson-1",
+        "verse_key": "2:21",
+        "passage_id": "marked-passage",
+        "sentences": [1],
+        "quote_translation": stored_translation,
+    }
+    h.add_primer(session, content)
+
+    quote = night_one(session, mosque).lesson.quote
+
+    assert quote.translation == stored_translation
+    assert "¬" not in quote.arabic  # the Arabic's own mark is still hidden
 
 
 def test_the_shipped_bundles_lose_only_their_marks():
