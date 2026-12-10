@@ -631,8 +631,13 @@ html:not(.js) [data-share] { display: none; }
 /* The page behind an open sheet. */
 .js .app { transition: filter 0s linear 0s; }
 body.has-sheet .app { filter: blur(3px); transition-delay: var(--t-quick); }
-body.has-sheet .app *, body.has-sheet .app *::before, body.has-sheet .app *::after,
-body.has-sheet .sky * { animation-play-state: paused; }
+/* Whatever moves without end stops while a sheet is open. Each is named by its
+   own class: a rule for "everything behind the sheet" made the browser work
+   out every part of the page a second time whenever a sheet opened or closed.
+   Anything new that animates without end behind a sheet belongs in this list. */
+body.has-sheet .sky-tw, body.has-sheet .star, body.has-sheet .glint, body.has-sheet .streak,
+body.has-sheet .moon-halo, body.has-sheet .moon-orbit, body.has-sheet .ring-sweep,
+body.has-sheet .play-bars i { animation-play-state: paused; }
 .js .sheet-head { position: relative; flex: none; padding: 22px 20px 8px; touch-action: none; }
 .js .sheet-grip { display: block; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #3D4675; }
 .js .sheet-close {
