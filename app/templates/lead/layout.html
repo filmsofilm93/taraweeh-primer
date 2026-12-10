@@ -1,0 +1,34 @@
+{# The frame of the lead's pages: the night-sky ground, the app's name on top,
+   notices, and a way to report a problem. Extends base.html through its blocks. #}
+{% extends "base.html" %}
+{% block title %}{% block page_title %}{% endblock %} · {{ t(lang, 'app_name') }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lead.css') }}">
+{% endblock %}
+{% block body_class %}lead{% endblock %}
+{% block content %}
+  <a class="lead-skip" href="#main">{{ t(lang, 'lead_skip') }}</a>
+  <header class="lead-top">
+    <a class="lead-brand" href="{{ url_for('lead.home') }}" aria-label="{{ t(lang, 'lead_home_link') }}">
+      <svg class="lead-brand__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M15.5 2.5a9.5 9.5 0 1 0 6 16.9A8.5 8.5 0 0 1 15.5 2.5z"/>
+      </svg>
+      {{ t(lang, 'app_name') }}
+    </a>
+  </header>
+  <main id="main" class="lead-main {% block main_class %}{% endblock %}">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="lead-note lead-note--{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+  {% if report_email %}
+    <footer class="lead-foot">
+      <a href="mailto:{{ report_email }}">{{ t(lang, 'lead_foot_report') }}</a>
+    </footer>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/lead.js') }}" defer></script>
+{% endblock %}

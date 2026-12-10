@@ -1,0 +1,101 @@
+{# "/new": create a mosque, after entering the setup code. #}
+{% extends "lead/layout.html" %}
+{% from "lead/_fields.html" import field_error, describe %}
+{% block page_title %}{{ t(lang, 'lead_new_closed_title' if closed else 'lead_new_title') }}{% endblock %}
+{% block main %}
+{% if closed %}
+  <h1>{{ t(lang, 'lead_new_closed_title') }}</h1>
+  <p class="lead-lede">{{ t(lang, 'lead_new_closed') }}</p>
+  {% if report_email %}
+    <p>{{ t(lang, 'lead_new_closed_mail') }} <a href="mailto:{{ report_email }}">{{ report_email }}</a>.</p>
+  {% endif %}
+{% else %}
+  <h1>{{ t(lang, 'lead_new_title') }}</h1>
+  <p class="lead-lede">{{ t(lang, 'lead_new_intro') }}</p>
+
+  {% if errors %}
+    <p class="lead-note lead-note--bad" role="alert">{{ errors.form or t(lang, 'lead_err_summary') }}</p>
+  {% endif %}
+
+  <form class="lead-form" method="post" action="{{ url_for('lead.new_mosque') }}" data-new-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="setup_code">{{ t(lang, 'lead_new_code') }}</label>
+      <p class="hint" id="setup_code-hint">{{ t(lang, 'lead_new_code_hint') }}</p>
+      <input id="setup_code" name="setup_code" type="text" required
+             autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+             {{ describe('setup_code', errors, hint=true) }}>
+      {{ field_error('setup_code', errors) }}
+    </div>
+
+    <div class="field">
+      <label for="name">{{ t(lang, 'lead_new_name') }}</label>
+      <p class="hint" id="name-hint">{{ t(lang, 'lead_new_name_hint') }}</p>
+      <input id="name" name="name" type="text" required minlength="2" maxlength="{{ max_name }}"
+             autocomplete="organization" value="{{ values.name or '' }}"
+             {{ describe('name', errors, hint=true) }}>
+      {{ field_error('name', errors) }}
+    </div>
+
+    <div class="field">
+      <label for="city">{{ t(lang, 'lead_new_city') }}</label>
+      <input id="city" name="city" type="text" maxlength="{{ max_name }}"
+             autocomplete="address-level2" value="{{ values.city or '' }}"
+             {{ describe('city', errors) }}>
+      {{ field_error('city', errors) }}
+    </div>
+
+    <div class="field">
+      <label for="timezone">{{ t(lang, 'lead_new_zone') }}</label>
+      <p class="hint" id="timezone-hint">{{ t(lang, 'lead_new_zone_hint') }}</p>
+      <input id="timezone" name="timezone" type="text" list="zones" required
+             autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+             value="{{ values.timezone or '' }}" data-zone-input
+             data-zone-error="{{ t(lang, 'lead_err_timezone') }}"
+             {{ describe('timezone', errors, hint=true) }}>
+      <datalist id="zones">
+        {% for zone in zones %}<option value="{{ zone }}">{% endfor %}
+      </datalist>
+      {{ field_error('timezone', errors) }}
+    </div>
+
+    <fieldset class="field" {{ describe('preset', errors, hint=true) }}>
+      <legend>{{ t(lang, 'lead_new_preset') }}</legend>
+      <p class="hint" id="preset-hint">{{ t(lang, 'lead_new_preset_hint') }}</p>
+      {% for key in presets %}
+        <label class="choice">
+          <input type="radio" name="preset" value="{{ key }}" required {{ 'checked' if values.preset == key }}>
+          <span class="choice__text">
+            <span class="choice__title">{{ t(lang, 'lead_preset_' ~ key) }}</span>
+            <span class="choice__hint">{{ t(lang, 'lead_preset_' ~ key ~ '_hint') }}</span>
+          </span>
+        </label>
+      {% endfor %}
+      {{ field_error('preset', errors) }}
+    </fieldset>
+
+    <div class="field">
+      <label for="first_night">{{ t(lang, 'lead_new_first') }}</label>
+      <p class="hint" id="first_night-hint">{{ t(lang, 'lead_new_first_hint') }}</p>
+      <input id="first_night" name="first_night" type="date" required
+             value="{{ values.first_night or '' }}"
+             {{ describe('first_night', errors, hint=true) }}>
+      {{ field_error('first_night', errors) }}
+    </div>
+
+    <div class="field">
+      <label for="pin">{{ t(lang, 'lead_new_pin') }}</label>
+      <p class="hint" id="pin-hint">{{ t(lang, 'lead_new_pin_hint', min=min_pin) }}</p>
+      <input id="pin" name="pin" type="password" required inputmode="numeric"
+             pattern="[0-9]{{ '{' }}{{ min_pin }},{{ max_pin }}{{ '}' }}"
+             minlength="{{ min_pin }}" maxlength="{{ max_pin }}" autocomplete="new-password"
+             title="{{ t(lang, 'lead_err_pin_digits', min=min_pin) }}"
+             {{ describe('pin', errors, hint=true) }}>
+      {{ field_error('pin', errors) }}
+    </div>
+
+    <button class="btn btn--gold btn--wide" type="submit">{{ t(lang, 'lead_new_submit') }}</button>
+  </form>
+{% endif %}
+{% endblock %}

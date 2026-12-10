@@ -1,0 +1,15 @@
+{# Small helpers for form fields: the error beside a field, and the
+   aria attributes that tie a field to its hint and its error. #}
+{% macro field_error(name, errors) -%}
+  {% if errors.get(name) %}
+    <p class="field-error" id="{{ name }}-error"><span aria-hidden="true">!</span> {{ errors[name] }}</p>
+  {% endif %}
+{%- endmacro %}
+
+{% macro describe(name, errors, hint=false) -%}
+  {% set ids = [] %}
+  {% if hint %}{% set _ = ids.append(name ~ '-hint') %}{% endif %}
+  {% if errors.get(name) %}{% set _ = ids.append(name ~ '-error') %}{% endif %}
+  {% if ids %}aria-describedby="{{ ids | join(' ') }}"{% endif %}
+  {% if errors.get(name) %}aria-invalid="true"{% endif %}
+{%- endmacro %}

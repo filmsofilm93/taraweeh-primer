@@ -1,0 +1,37 @@
+{# The door poster: black on white, one page on Letter or A4, with a QR code
+   to the mosque's tonight page. The bar on top shows on screen only. #}
+{% extends "base.html" %}
+{% block title %}{{ t(lang, 'lead_poster_title') }} · {{ mosque.name }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lead.css') }}">
+{% endblock %}
+{% block body_class %}poster-page{% endblock %}
+{% block content %}
+  <div class="poster-bar">
+    <a class="poster-bar__back" href="{{ edit_path }}">{{ t(lang, 'lead_poster_back') }}</a>
+    <button class="poster-bar__print" type="button" hidden data-print>{{ t(lang, 'lead_poster_print') }}</button>
+    <p class="poster-bar__tip">{{ t(lang, 'lead_poster_tip') }}</p>
+  </div>
+
+  <main class="poster">
+    <p class="poster__mosque">{{ mosque.name }}</p>
+    <h1 class="poster__title">{{ t('en', 'tagline') }}</h1>
+    <p class="poster__title-ur" lang="ur" dir="rtl">{{ t('ur', 'tagline') }}</p>
+
+    <div class="poster__qr">{{ qr }}</div>
+
+    <p class="poster__scan">{{ t('en', 'lead_poster_scan') }}</p>
+    <p class="poster__scan-ur" lang="ur" dir="rtl">{{ t('ur', 'lead_poster_scan') }}</p>
+
+    <p class="poster__link"><span class="poster__or">{{ t('en', 'lead_poster_or') }}</span> <span translate="no">{{ link_text }}</span></p>
+
+    <p class="poster__free">
+      <span>{{ t('en', 'lead_poster_free') }}</span>
+      <span lang="ur" dir="rtl">{{ t('ur', 'lead_poster_free') }}</span>
+    </p>
+  </main>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/lead.js') }}" defer></script>
+{% endblock %}

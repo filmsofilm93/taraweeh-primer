@@ -1,0 +1,902 @@
+/* The mosque lead's pages: home, create a mosque, the PIN form, the edit page
+   and the door poster. Colours, faces and sizes come from tokens.css.
+   Everything is scoped to body.lead or body.poster-page, so the reader pages
+   are never touched. Built for a phone first: it works at 320 px wide. */
+
+/* ---------- The page ---------- */
+
+body.lead {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(64, 78, 150, 0.35), transparent 70%),
+    var(--ground);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--size-text);
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  --lead-bad: #FFB4A2;          /* error text on the dark ground: 9.9 to 1 */
+  --lead-line: #7C84AD;         /* field borders: 4.4 to 1 on the raised surface */
+  --lead-field: #0E1431;
+}
+
+.lead *,
+.lead *::before,
+.lead *::after {
+  box-sizing: border-box;
+}
+
+.lead-skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 600;
+}
+
+.lead-skip:focus {
+  left: 8px;
+  z-index: 2;
+}
+
+.lead-top {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 14px 20px 0;
+}
+
+.lead-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  color: var(--text-2);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.lead-brand__moon {
+  width: 20px;
+  height: 20px;
+  fill: var(--gold);
+}
+
+.lead-main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 12px 20px 40px;
+}
+
+.lead-main--narrow {
+  max-width: 28rem;
+}
+
+.lead-foot {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0 20px 32px;
+  font-size: var(--size-small);
+}
+
+/* ---------- Text ---------- */
+
+.lead h1,
+.lead h2,
+.lead h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.lead h1 {
+  margin-bottom: 12px;
+  font-size: clamp(1.75rem, 7.4vw, 2.3rem);
+}
+
+.lead h2 {
+  margin-bottom: 10px;
+  font-size: 1.35rem;
+}
+
+.lead h3 {
+  font-size: 1.1rem;
+}
+
+.lead p {
+  margin: 0 0 12px;
+}
+
+.lead a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+.lead a:focus-visible,
+.lead button:focus-visible,
+.lead input:focus-visible,
+.lead select:focus-visible,
+.lead summary:focus-visible,
+.lead .choice:focus-within {
+  outline: 2px solid transparent;   /* shows in forced-colours mode */
+  box-shadow: var(--focus);
+}
+
+.lead .eyebrow {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: var(--size-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lead .lead-lede {
+  color: var(--text-2);
+}
+
+.lead .muted {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+/* ---------- Notices ---------- */
+
+.lead-note {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.lead-note--warn,
+.lead-note--bad {
+  border-left-color: var(--lead-bad);
+}
+
+.lead-note--bad {
+  color: var(--lead-bad);
+}
+
+.lead-note--info {
+  border-left-color: var(--text-muted);
+  color: var(--text-2);
+}
+
+/* ---------- Cards ---------- */
+
+.lead .card {
+  margin: 0 0 16px;
+  padding: 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lead .card--gold {
+  border-color: var(--gold);
+}
+
+.lead .card > :last-child,
+.lead .lead-form > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Forms ---------- */
+
+.lead .field {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+
+.lead label,
+.lead legend,
+.lead .field-label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lead .hint {
+  margin: -2px 0 8px;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+.lead fieldset .hint:last-child {
+  margin: 8px 0 0;
+}
+
+.lead input[type="text"],
+.lead input[type="password"],
+.lead input[type="number"],
+.lead input[type="date"],
+.lead select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--lead-line);
+  border-radius: 10px;
+  background: var(--lead-field);
+  color: var(--text);
+  color-scheme: dark;
+  font: inherit;
+  font-size: max(17px, var(--size-text));   /* 16 px or more, so iOS does not zoom */
+}
+
+.lead input[aria-invalid="true"],
+.lead fieldset[aria-invalid="true"] .choice {
+  border-color: var(--lead-bad);
+}
+
+.lead .field-error {
+  margin: 8px 0 0;
+  color: var(--lead-bad);
+  font-weight: 600;
+}
+
+.lead .field-error > span {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--lead-bad);
+  color: var(--ground);
+  font-weight: 700;
+  line-height: 1.3em;
+  text-align: center;
+}
+
+/* A radio or a switch with its title and one line of help: one big target. */
+.lead .choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0 0 8px;
+  padding: 12px;
+  border: 1.5px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--lead-field);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.lead .choice:has(input:checked) {
+  border-color: var(--gold);
+}
+
+.lead .choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--gold);
+}
+
+.lead .choice input:focus-visible {
+  box-shadow: none;   /* the whole row shows the ring */
+}
+
+.lead .choice__text {
+  min-width: 0;
+}
+
+.lead .choice__title {
+  display: block;
+  font-weight: 600;
+}
+
+.lead .choice__hint {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+/* The on/off switch for "Why it was revealed". */
+.lead .choice--switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border: 1.5px solid var(--lead-line);
+  border-radius: 14px;
+  background: var(--ground);
+  cursor: pointer;
+}
+
+.lead .choice--switch input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.lead .choice--switch input:checked {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.lead .choice--switch input:checked::before {
+  background: var(--on-gold);
+  transform: translateX(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead .choice--switch input::before {
+    transition: none;
+  }
+}
+
+/* Surah and ayah side by side. */
+.lead .pair {
+  display: flex;
+  gap: 12px;
+}
+
+.lead .pair__wide {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lead .pair__narrow {
+  flex: 0 0 6.2rem;
+}
+
+/* ---------- Buttons ---------- */
+
+.lead .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lead .btn--gold {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.lead .btn--quiet {
+  padding-inline: 4px;
+  border-color: transparent;
+  color: var(--text-2);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lead .btn--small {
+  min-height: var(--tap);
+  padding: 8px 14px;
+  font-size: var(--size-small);
+}
+
+.lead .btn--wide {
+  width: 100%;
+}
+
+.lead .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.lead .actions > .btn {
+  flex: 1 1 12rem;
+}
+
+.lead .signout {
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ---------- Tonight's range and its preview ---------- */
+
+.lead .range-now {
+  margin-bottom: 6px;
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+
+.lead .range-now strong {
+  color: var(--gold);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.lead .range-now__word {
+  color: var(--text-2);
+  font-family: var(--font-text);
+  font-size: var(--size-small);
+}
+
+.lead .preview-slot:empty {
+  display: none;
+}
+
+.lead .preview-slot {
+  margin: 0 0 16px;
+  scroll-margin-top: 16px;
+}
+
+.lead .preview {
+  padding: 14px;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+  background: var(--ground);
+}
+
+.lead .preview:focus {
+  outline: none;
+}
+
+.lead .preview > :last-child {
+  margin-bottom: 0;
+}
+
+.lead .preview h3 {
+  margin-bottom: 8px;
+  color: var(--gold);
+}
+
+.lead table.nights {
+  width: 100%;
+  margin: 4px 0 12px;
+  border-collapse: collapse;
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.lead .nights th,
+.lead .nights td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lead .nights thead th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.lead .nights tbody th {
+  width: 3.2rem;
+  font-weight: 600;
+}
+
+.lead .nights .is-changed td:last-child {
+  color: var(--gold);
+}
+
+.lead .nights .is-tonight th {
+  color: var(--gold);
+}
+
+.lead .tag {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 6px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.lead details.more {
+  margin: 0 0 12px;
+}
+
+.lead details.more summary {
+  min-height: var(--tap);
+  padding: 10px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+/* ---------- Links to share ---------- */
+
+.lead .link-box {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--ground);
+  overflow-wrap: anywhere;
+}
+
+.lead .link-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lead .link-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.lead .link-list a {
+  display: inline-block;
+  min-height: 28px;
+  font-weight: 600;
+}
+
+.lead .link-list .muted {
+  display: block;
+}
+
+.lead .pin-once {
+  margin: 4px 0 8px;
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 11vw, 2.8rem);
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* The demo's "preview a night": a grid of night numbers. */
+.lead .night-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lead .night-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--ground);
+  font-family: var(--font-heading);
+  text-decoration: none;
+}
+
+/* ---------- Home ---------- */
+
+.home-hero {
+  padding: 8px 0 28px;
+  text-align: center;
+}
+
+.home-art {
+  display: block;
+  width: min(54vw, 200px);
+  height: auto;
+  margin: 0 auto 20px;
+}
+
+.home-art__seg {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 7;
+}
+
+.home-art__seg--done {
+  stroke: #967E5A;
+}
+
+.home-art__seg--tonight {
+  stroke: var(--gold);
+}
+
+.home-art__disc {
+  fill: var(--surface);
+  stroke: var(--hairline);
+}
+
+.home-art__lit {
+  fill: var(--text);
+}
+
+.lead .home-title {
+  margin-bottom: 4px;
+  font-size: clamp(1.9rem, 8.6vw, 2.9rem);
+  text-wrap: balance;
+}
+
+.lead .home-urdu {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-family: var(--font-urdu);
+  font-size: 1.35rem;
+  line-height: var(--line-urdu);
+}
+
+.lead .home-lede {
+  max-width: 30rem;
+  margin: 0 auto 22px;
+  color: var(--text-2);
+  font-size: 1.1rem;
+}
+
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 22rem;
+  margin: 0 auto;
+}
+
+.home-how,
+.home-trust {
+  margin: 0 0 16px;
+  padding: 20px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.home-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-steps li {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.home-steps li:first-child {
+  border-top: 0;
+}
+
+.home-steps__n {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  line-height: 31px;
+  text-align: center;
+}
+
+.lead .home-steps p,
+.lead .home-trust p {
+  margin: 4px 0 0;
+  color: var(--text-2);
+}
+
+@media (max-width: 359px) {
+  .lead-top,
+  .lead-main,
+  .lead-foot {
+    padding-inline: 14px;
+  }
+
+  .lead .card,
+  .home-how,
+  .home-trust {
+    padding: 14px;
+  }
+
+  .lead .pair__narrow {
+    flex-basis: 5.4rem;
+  }
+}
+
+/* ---------- The door poster ----------
+   Black on white, one page on Letter or A4. Every size is a share of the
+   sheet's width (cqw), so the screen shows the page as it will print. */
+
+body.poster-page {
+  margin: 0;
+  background: #D9D6CE;
+  color: #000;
+  font-family: var(--font-text);
+}
+
+.poster-page *,
+.poster-page *::before,
+.poster-page *::after {
+  box-sizing: border-box;
+}
+
+.poster-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background: var(--ground);
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.poster-bar__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--gold);
+}
+
+.poster-bar__print {
+  min-height: var(--tap);
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.poster-bar__back:focus-visible,
+.poster-bar__print:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus);
+}
+
+.poster-bar__tip {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.poster {
+  container-type: inline-size;
+  width: min(100% - 24px, 190mm);
+  margin: 16px auto 32px;
+  padding: 5% 6%;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.poster p,
+.poster h1 {
+  margin: 0;
+}
+
+.poster__mosque {
+  font-size: 6vw;
+  font-size: 6.2cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.poster__title {
+  margin-top: 3.5cqw !important;
+  font-family: var(--font-heading);
+  font-size: 8vw;
+  font-size: 8.6cqw;
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.poster__title-ur {
+  font-family: var(--font-urdu);
+  font-size: 5vw;
+  font-size: 5.4cqw;
+  line-height: 2.1;
+}
+
+.poster__qr {
+  width: 56%;
+  margin: 1cqw auto 0;
+}
+
+.poster-qr {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.poster__scan {
+  font-size: 4vw;
+  font-size: 4.3cqw;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.poster__scan-ur {
+  font-family: var(--font-urdu);
+  font-size: 3.6vw;
+  font-size: 3.9cqw;
+  line-height: 2.1;
+}
+
+.poster__link {
+  margin-top: 1.5cqw !important;
+  padding: 2.2cqw 2cqw;
+  border: 0.4cqw solid #000;
+  border-radius: 2cqw;
+  font-size: 3.6vw;
+  font-size: 3.9cqw;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.poster__or {
+  font-weight: 400;
+}
+
+.poster__free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 5cqw;
+  margin-top: 2.5cqw !important;
+  font-size: 3.6vw;
+  font-size: 3.9cqw;
+}
+
+.poster__free [lang="ur"] {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  body.poster-page {
+    background: #fff;
+  }
+
+  .poster-bar {
+    display: none;
+  }
+
+  .poster {
+    width: 100%;
+    margin: 0;
+    padding: 0 4%;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

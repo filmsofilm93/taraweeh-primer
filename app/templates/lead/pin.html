@@ -1,0 +1,35 @@
+{# The PIN form that stands in front of the edit page, the poster and the prep sheet. #}
+{% extends "lead/layout.html" %}
+{% from "lead/_fields.html" import field_error %}
+{% block page_title %}{{ t(lang, 'lead_pin_title') }}{% endblock %}
+{% block main_class %}lead-main--narrow{% endblock %}
+{% block main %}
+  {% if signed_out %}
+    <p class="lead-note lead-note--ok" role="status">{{ t(lang, 'lead_pin_signed_out') }}</p>
+  {% endif %}
+  <p class="eyebrow">{{ mosque.name }}</p>
+  <h1>{{ t(lang, 'lead_pin_title') }}</h1>
+  <p class="lead-lede">{{ t(lang, 'lead_pin_intro', name=mosque.name) }}</p>
+
+  <form class="lead-form" method="post" action="{{ url_for('lead.pin', slug=mosque.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="field">
+      <label for="pin">{{ t(lang, 'lead_pin_label') }}</label>
+      <input id="pin" name="pin" type="password" required inputmode="numeric" autofocus
+             maxlength="{{ max_pin }}" autocomplete="current-password"
+             {% if error %}aria-invalid="true" aria-describedby="pin-error"{% endif %}>
+      {{ field_error('pin', {'pin': error}) }}
+    </div>
+    <button class="btn btn--gold btn--wide" type="submit">{{ t(lang, 'lead_pin_submit') }}</button>
+  </form>
+
+  <p class="muted">
+    {% if report_email %}
+      {{ t(lang, 'lead_lost_pin_mail') }} <a href="mailto:{{ report_email }}">{{ report_email }}</a>.
+    {% else %}
+      {{ t(lang, 'lead_lost_pin_plain') }}
+    {% endif %}
+  </p>
+  <p><a href="{{ tonight_path }}">{{ t(lang, 'lead_pin_reader') }}</a></p>
+{% endblock %}

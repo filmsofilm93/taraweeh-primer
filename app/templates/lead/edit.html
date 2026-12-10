@@ -1,0 +1,183 @@
+{# The lead's page, behind the PIN: tonight's end ayah with a preview of how
+   later nights shift, the preset, the first night's date, the occasions
+   switch, and the links to share and print. #}
+{% extends "lead/layout.html" %}
+{% from "lead/_fields.html" import field_error, describe %}
+{% block page_title %}{{ t(lang, 'lead_edit_title', name=mosque.name) }}{% endblock %}
+{% block main %}
+  <p class="eyebrow">{{ mosque.name }}{% if mosque.city %} · {{ mosque.city }}{% endif %}</p>
+  <h1>{{ t(lang, 'lead_edit_tonight') }}{% if tonight %}: {{ t(lang, 'lead_edit_night', n=tonight.number) }}{% endif %}</h1>
+
+  {% if mosque.is_demo %}
+    <p class="lead-note lead-note--info">{{ t(lang, 'lead_edit_demo') }}</p>
+  {% endif %}
+
+  {# ---- Tonight's range ---- #}
+  <section class="card" aria-label="{{ t(lang, 'lead_edit_tonight') }}">
+    {% if state == 'active' and tonight %}
+      <p class="range-now">
+        <span class="range-now__word">{{ t(lang, 'lead_edit_from') }}</span>
+        <strong translate="no">{{ label(tonight.from_key) }}</strong>
+        <span class="range-now__word">{{ t(lang, 'lead_edit_to') }}</span>
+        <strong translate="no">{{ label(tonight.to_key) }}</strong>
+      </p>
+      <p class="muted">
+        {{ t(lang, 'lead_edit_ayahs', count=tonight_count) }}.
+        {% if is_usual %}
+          {{ t(lang, 'lead_edit_usual', preset=t(lang, 'lead_preset_' ~ mosque.preset)) }}
+        {% else %}
+          {{ t(lang, 'lead_edit_overridden', usual=usual_end) }}
+        {% endif %}
+      </p>
+
+      <form class="lead-form" method="post" action="{{ url_for('lead.edit', slug=mosque.slug) }}#range-preview"
+            data-preview-form data-preview-target="range-preview" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="form" value="range">
+        <fieldset class="field" {% if errors.get('end') %}aria-describedby="end-hint end-error"{% else %}aria-describedby="end-hint"{% endif %}>
+          <legend>{{ t(lang, 'lead_edit_end_legend') }}</legend>
+          <div class="pair">
+            <div class="pair__wide">
+              <label for="end_surah">{{ t(lang, 'lead_edit_surah') }}</label>
+              <select id="end_surah" name="end_surah" data-surah-select>
+                {% for choice in choices %}
+                  <option value="{{ choice.number }}" data-min="{{ choice.min_ayah }}" data-max="{{ choice.max_ayah }}"
+                          {{ 'selected' if end_value[0] == choice.number }}>
+                    {{ choice.number }}. {{ choice.name or t(lang, 'lead_edit_surah_n', n=choice.number) }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="pair__narrow">
+              <label for="end_ayah">{{ t(lang, 'lead_edit_ayah') }}</label>
+              <input id="end_ayah" name="end_ayah" type="number" inputmode="numeric" required
+                     min="1" max="{{ choices | map(attribute='max_ayah') | max }}" step="1"
+                     value="{{ end_value[1] if end_value[1] is not none else '' }}" data-ayah-input>
+            </div>
+          </div>
+          <p class="hint" id="end-hint">{{ t(lang, 'lead_edit_end_hint', start=tonight.from_key, max=max_key) }}</p>
+        </fieldset>
+
+        <div id="range-preview" class="preview-slot" aria-live="polite">
+          {% if preview_for == 'range' %}{% include "lead/_preview.html" %}{% endif %}
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="submit" name="action" value="preview">{{ t(lang, 'lead_edit_preview_btn') }}</button>
+          {% if not mosque.is_demo %}
+            <button class="btn btn--gold" type="submit" name="action" value="save">{{ t(lang, 'lead_edit_save_range') }}</button>
+          {% endif %}
+        </div>
+        {% if not mosque.is_demo and not is_usual %}
+          <button class="btn btn--quiet" type="submit" name="action" value="reset" formnovalidate>{{ t(lang, 'lead_edit_reset', usual=usual_end) }}</button>
+        {% endif %}
+        {% if not mosque.is_demo %}
+          <p class="muted">{{ t(lang, 'lead_edit_cap_hint', n=mosque_cap) }}</p>
+        {% endif %}
+      </form>
+    {% elif state == 'before' %}
+      <p class="range-now">{{ t(lang, 'lead_edit_before', date=first_night_long) }}</p>
+      {% if first %}
+        <p>{{ t(lang, 'lead_edit_before_first', from_key=label(first.from_key), to_key=label(first.to_key)) }}</p>
+      {% endif %}
+      <p class="muted">{{ t(lang, 'lead_edit_before_hint') }}</p>
+    {% else %}
+      <p class="range-now">{{ t(lang, 'lead_edit_complete', n=now.last_night) }}</p>
+    {% endif %}
+  </section>
+
+  {# ---- Mosque settings ---- #}
+  <section class="card" aria-labelledby="settings-h">
+    <h2 id="settings-h">{{ t(lang, 'lead_settings_title') }}</h2>
+    <form class="lead-form" method="post" action="{{ url_for('lead.edit', slug=mosque.slug) }}#settings-preview"
+          data-preview-form data-preview-target="settings-preview">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="form" value="settings">
+
+      <fieldset class="field" {{ describe('preset', errors) }}>
+        <legend>{{ t(lang, 'lead_new_preset') }}</legend>
+        {% for key in presets %}
+          <label class="choice">
+            <input type="radio" name="preset" value="{{ key }}" required {{ 'checked' if settings_values.preset == key }}>
+            <span class="choice__text">
+              <span class="choice__title">{{ t(lang, 'lead_preset_' ~ key) }}</span>
+              <span class="choice__hint">{{ t(lang, 'lead_preset_' ~ key ~ '_hint') }}</span>
+            </span>
+          </label>
+        {% endfor %}
+        {{ field_error('preset', errors) }}
+      </fieldset>
+
+      <div class="field">
+        <label for="first_night">{{ t(lang, 'lead_new_first') }}</label>
+        <p class="hint" id="first_night-hint">{{ t(lang, 'lead_new_first_hint') }}</p>
+        <input id="first_night" name="first_night" type="date" required
+               value="{{ settings_values.first_night }}" {{ describe('first_night', errors, hint=true) }}>
+        {{ field_error('first_night', errors) }}
+      </div>
+
+      <div class="field">
+        <label class="choice choice--switch">
+          <input type="checkbox" name="show_occasions" value="on" role="switch"
+                 aria-describedby="occasions-hint" {{ 'checked' if settings_values.show_occasions }}>
+          <span class="choice__text">
+            <span class="choice__title">{{ t(lang, 'lead_settings_occasions') }}</span>
+            <span class="choice__hint" id="occasions-hint">{{ t(lang, 'lead_settings_occasions_hint') }}</span>
+          </span>
+        </label>
+      </div>
+
+      <div id="settings-preview" class="preview-slot" aria-live="polite">
+        {% if preview_for == 'settings' %}{% include "lead/_preview.html" %}{% endif %}
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" name="action" value="preview">{{ t(lang, 'lead_edit_preview_btn') }}</button>
+        {% if not mosque.is_demo %}
+          <button class="btn btn--gold" type="submit" name="action" value="save">{{ t(lang, 'lead_settings_save') }}</button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  {# ---- Share and print ---- #}
+  <section class="card" aria-labelledby="share-h">
+    <h2 id="share-h">{{ t(lang, 'lead_share_title') }}</h2>
+    <p class="field-label">{{ t(lang, 'lead_share_link') }}</p>
+    <p class="link-box"><a href="{{ tonight_path }}" translate="no">{{ share_link }}</a></p>
+    <button class="btn btn--small" type="button" hidden data-copy="{{ share_link }}"
+            data-copied="{{ t(lang, 'lead_copied') }}">{{ t(lang, 'lead_copy') }}</button>
+    <ul class="link-list">
+      <li>
+        <a href="{{ poster_path }}">{{ t(lang, 'lead_share_poster') }}</a>
+        <span class="muted">{{ t(lang, 'lead_share_poster_hint') }}</span>
+      </li>
+      {# PREP SHEET LINK. The Imam's prep sheet (/m/<slug>/prep) is a later step.
+         Its link appears here by itself once an endpoint named lead.prep exists. #}
+      {% if prep_path %}
+        <li>
+          <a href="{{ prep_path }}">{{ t(lang, 'lead_share_prep') }}</a>
+          <span class="muted">{{ t(lang, 'lead_share_prep_hint') }}</span>
+        </li>
+      {% endif %}
+    </ul>
+  </section>
+
+  {# ---- Demo only: open any night ---- #}
+  {% if demo_nights %}
+    <section class="card" aria-labelledby="demo-h">
+      <h2 id="demo-h">{{ t(lang, 'lead_demo_nights') }}</h2>
+      <p class="muted">{{ t(lang, 'lead_demo_nights_hint') }}</p>
+      <ol class="night-grid">
+        {% for number, path in demo_nights %}
+          <li><a href="{{ path }}" aria-label="{{ t(lang, 'lead_edit_night', n=number) }}">{{ number }}</a></li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  <form class="signout" method="post" action="{{ url_for('lead.signout', slug=mosque.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn--quiet" type="submit">{{ t(lang, 'lead_signout') }}</button>
+  </form>
+{% endblock %}

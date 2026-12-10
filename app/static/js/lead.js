@@ -1,0 +1,128 @@
+/* Small helpers for the mosque lead's pages. Every page works without this
+   file: it only saves a tap here and there.
+
+   - Create a mosque: pre-select the browser's time zone.
+   - Edit: keep the ayah box inside the chosen surah, and show the preview of
+     a change in place, without loading the page again.
+   - Copy-the-link and print buttons. */
+(function () {
+  'use strict';
+
+  /* ---- Time zone: start with the browser's own, and check what is typed ---- */
+  var zone = document.querySelector('[data-zone-input]');
+  if (zone) {
+    var list = document.getElementById(zone.getAttribute('list'));
+    var known = {};
+    if (list) {
+      Array.prototype.forEach.call(list.options, function (option) {
+        known[option.value] = true;
+      });
+    }
+    if (!zone.value) {
+      try {
+        var guess = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (guess && known[guess]) {
+          zone.value = guess;
+        }
+      } catch (e) { /* an old browser: the field simply stays empty */ }
+    }
+    var checkZone = function () {
+      var ok = !zone.value || known[zone.value.trim()];
+      zone.setCustomValidity(ok ? '' : zone.getAttribute('data-zone-error'));
+    };
+    zone.addEventListener('input', checkZone);
+    zone.addEventListener('change', checkZone);
+  }
+
+  /* ---- Tonight's end: the ayah box follows the chosen surah ---- */
+  var surah = document.querySelector('[data-surah-select]');
+  var ayah = document.querySelector('[data-ayah-input]');
+  var setBounds = function () {
+    var option = surah.options[surah.selectedIndex];
+    if (!option) { return; }
+    ayah.min = option.getAttribute('data-min');
+    ayah.max = option.getAttribute('data-max');
+  };
+  if (surah && ayah) {
+    setBounds();
+    surah.addEventListener('change', function () {
+      setBounds();
+      var value = parseInt(ayah.value, 10);
+      if (isNaN(value) || value > +ayah.max) { ayah.value = ayah.max; }
+      if (value < +ayah.min) { ayah.value = ayah.min; }
+    });
+  }
+
+  /* ---- Preview a change in place ----
+     The form's own "See what changes" button does the same with a full page
+     load; this asks the server for the preview alone. Anything unexpected
+     (a signed-out session, an expired form) falls back to that page load. */
+  var forms = document.querySelectorAll('[data-preview-form]');
+  Array.prototype.forEach.call(forms, function (form) {
+    var slot = document.getElementById(form.getAttribute('data-preview-target'));
+    if (!slot || !window.fetch || !window.FormData) { return; }
+    var latest = 0;
+    var timer = null;
+
+    var preview = function (thenFocus) {
+      var mine = ++latest;
+      var data = new FormData(form);
+      data.set('action', 'preview');
+      fetch(form.getAttribute('action').split('#')[0], {
+        method: 'POST',
+        body: data,
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'fetch' }
+      }).then(function (response) {
+        if (response.redirected || !response.headers.get('X-Fragment')) {
+          throw new Error('not a preview');
+        }
+        return response.text();
+      }).then(function (html) {
+        if (mine !== latest) { return; }   // a newer answer is on its way
+        slot.innerHTML = html;
+        if (thenFocus) {
+          var box = slot.querySelector('.preview') || slot;
+          if (box.scrollIntoView) { box.scrollIntoView({ block: 'nearest' }); }
+          if (box.focus) { box.focus({ preventScroll: true }); }
+        }
+      }).catch(function () {
+        if (thenFocus && mine === latest) { form.submit(); }
+      });
+    };
+
+    form.addEventListener('change', function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { preview(false); }, 250);
+    });
+    form.addEventListener('submit', function (event) {
+      var button = event.submitter;
+      if (button && button.value === 'preview') {
+        event.preventDefault();
+        window.clearTimeout(timer);
+        preview(true);
+      }
+    });
+  });
+
+  /* ---- Copy the link ---- */
+  var copies = document.querySelectorAll('[data-copy]');
+  Array.prototype.forEach.call(copies, function (button) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { return; }
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () {
+        var label = button.textContent;
+        button.textContent = button.getAttribute('data-copied');
+        window.setTimeout(function () { button.textContent = label; }, 2000);
+      });
+    });
+  });
+
+  /* ---- Print the poster ---- */
+  var printers = document.querySelectorAll('[data-print]');
+  Array.prototype.forEach.call(printers, function (button) {
+    button.hidden = false;
+    button.addEventListener('click', function () { window.print(); });
+  });
+})();

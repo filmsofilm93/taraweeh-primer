@@ -1,0 +1,69 @@
+{# What a change would do, shown before it is saved: tonight's new range and
+   how the nights after it shift. Also sent on its own to lead.js. #}
+{% if errors.get('end') and not preview %}
+  <p class="field-error" id="end-error" role="alert"><span aria-hidden="true">!</span> {{ errors.end }}</p>
+{% elif preview %}
+  <section class="preview" aria-labelledby="preview-h" tabindex="-1">
+    <h3 id="preview-h">{{ t(lang, 'lead_preview_title_demo' if mosque.is_demo else 'lead_preview_title') }}</h3>
+    {% if not preview.changed %}
+      <p>{{ t(lang, 'lead_preview_same') }}</p>
+    {% else %}
+      {% if preview.then.state == 'before' %}
+        <p>{{ t(lang, 'lead_preview_before', date=preview.first_night_then) }}</p>
+      {% elif preview.then.state == 'complete' %}
+        <p>{{ t(lang, 'lead_preview_complete') }}</p>
+      {% else %}
+        {% if preview.night_number_changes %}
+          <p>{{ t(lang, 'lead_preview_number', then=preview.then.tonight, now=now.tonight) }}</p>
+        {% endif %}
+        <p>
+          <strong>{{ t(lang, 'lead_preview_tonight', n=preview.then.tonight,
+                       from_key=label(preview.tonight_then.from_key),
+                       to_key=label(preview.tonight_then.to_key),
+                       count=preview.tonight_count) }}</strong>
+          {% if preview.tonight_count_now is not none and preview.tonight_count_now != preview.tonight_count
+                and not preview.night_number_changes %}
+            {{ t(lang, 'lead_preview_tonight_was', count=preview.tonight_count_now) }}
+          {% endif %}
+        </p>
+      {% endif %}
+      <p>
+        {{ t(lang, 'lead_preview_last', then=preview.last_then) }}
+        {% if preview.last_now != preview.last_then %}{{ t(lang, 'lead_preview_last_was', now=preview.last_now) }}{% endif %}
+      </p>
+
+      {% macro rows(items) %}
+        {% for row in items %}
+          <tr class="{{ 'is-changed' if row.changed }} {{ 'is-tonight' if row.tonight }}">
+            <th scope="row">{{ row.number }}</th>
+            <td>{% if row.now %}{{ row.now.from_key }} – {{ row.now.to_key }}{% else %}<span class="muted">{{ t(lang, 'lead_preview_none') }}</span>{% endif %}</td>
+            <td>
+              {% if row.then %}{{ row.then.from_key }} – {{ row.then.to_key }}{% else %}<span class="muted">{{ t(lang, 'lead_preview_none') }}</span>{% endif %}
+              {% if row.changed %}<span class="tag">{{ t(lang, 'lead_preview_changed') }}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      {% endmacro %}
+      {% macro table(items) %}
+        <table class="nights">
+          <thead>
+            <tr>
+              <th scope="col">{{ t(lang, 'lead_preview_col_night') }}</th>
+              <th scope="col">{{ t(lang, 'lead_preview_col_now') }}</th>
+              <th scope="col">{{ t(lang, 'lead_preview_col_then') }}</th>
+            </tr>
+          </thead>
+          <tbody>{{ rows(items) }}</tbody>
+        </table>
+      {% endmacro %}
+      {{ table(preview.rows[:preview.first_rows]) }}
+      {% if preview.rows | length > preview.first_rows %}
+        <details class="more">
+          <summary>{{ t(lang, 'lead_preview_more', count=(preview.rows | length) - preview.first_rows) }}</summary>
+          {{ table(preview.rows[preview.first_rows:]) }}
+        </details>
+      {% endif %}
+      <p class="muted">{{ t(lang, 'lead_preview_past') }}</p>
+    {% endif %}
+  </section>
+{% endif %}

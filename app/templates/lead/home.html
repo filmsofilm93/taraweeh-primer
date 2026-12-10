@@ -1,0 +1,48 @@
+{# "/": what the app is, a button to set up a mosque, and the demo. #}
+{% extends "lead/layout.html" %}
+{% block title %}{{ t(lang, 'app_name') }}: {{ t(lang, 'tagline') }}{% endblock %}
+{% block head %}
+  <meta name="description" content="{{ t(lang, 'lead_home_lede') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lead.css') }}">
+{% endblock %}
+{% block main_class %}lead-main--home{% endblock %}
+{% block main %}
+  <section class="home-hero">
+    <svg class="home-art" viewBox="0 0 {{ art.size }} {{ art.size }}" aria-hidden="true" focusable="false">
+      {% for seg in art.segments %}
+        <path class="home-art__seg home-art__seg--{{ seg.state }}" d="{{ seg.d }}"/>
+      {% endfor %}
+      <circle class="home-art__disc" cx="{{ art.centre }}" cy="{{ art.centre }}" r="{{ art.moon_r }}"/>
+      <path class="home-art__lit" d="{{ art.moon_d }}"/>
+    </svg>
+    <h1 class="home-title">{{ t(lang, 'lead_home_title') }}</h1>
+    <p class="home-urdu" lang="ur" dir="rtl">{{ t('ur', 'tagline') }}</p>
+    <p class="home-lede">{{ t(lang, 'lead_home_lede') }}</p>
+    <div class="home-actions">
+      <a class="btn btn--gold" href="{{ url_for('lead.new_mosque') }}">{{ t(lang, 'lead_home_setup') }}</a>
+      {% if demo_path %}
+        <a class="btn" href="{{ demo_path }}">{{ t(lang, 'lead_home_demo') }}</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="home-how" aria-labelledby="how">
+    <h2 id="how">{{ t(lang, 'lead_home_how') }}</h2>
+    <ol class="home-steps">
+      {% for n in (1, 2, 3) %}
+        <li>
+          <span class="home-steps__n" aria-hidden="true">{{ n }}</span>
+          <div>
+            <h3>{{ t(lang, 'lead_home_step' ~ n ~ '_title') }}</h3>
+            <p>{{ t(lang, 'lead_home_step' ~ n) }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="home-trust" aria-labelledby="trust">
+    <h2 id="trust">{{ t(lang, 'lead_home_trust_title') }}</h2>
+    <p>{{ t(lang, 'lead_home_trust') }}</p>
+  </section>
+{% endblock %}

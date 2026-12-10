@@ -1,0 +1,43 @@
+{# The one page after creating a mosque: the share link, the edit link and
+   the PIN, which is shown here once and never again. #}
+{% extends "lead/layout.html" %}
+{% block page_title %}{{ t(lang, 'lead_created_title', name=mosque.name) }}{% endblock %}
+{% block main %}
+  <h1>{{ t(lang, 'lead_created_title', name=mosque.name) }}</h1>
+
+  <section class="card card--gold" aria-labelledby="pin-h">
+    <h2 id="pin-h">{{ t(lang, 'lead_created_pin') }}</h2>
+    {% if pin %}
+      <p class="pin-once" translate="no">{{ pin }}</p>
+      <p>{{ t(lang, 'lead_created_pin_note') }}</p>
+    {% else %}
+      <p>{{ t(lang, 'lead_created_pin_gone') }}</p>
+    {% endif %}
+    <p class="muted">
+      {% if report_email %}
+        {{ t(lang, 'lead_lost_pin_mail') }} <a href="mailto:{{ report_email }}">{{ report_email }}</a>.
+      {% else %}
+        {{ t(lang, 'lead_lost_pin_plain') }}
+      {% endif %}
+    </p>
+  </section>
+
+  <section class="card" aria-labelledby="share-h">
+    <h2 id="share-h">{{ t(lang, 'lead_created_share') }}</h2>
+    <p class="link-box"><a href="{{ share_link }}" translate="no">{{ share_link }}</a></p>
+    <p class="muted">{{ t(lang, 'lead_created_share_note') }}</p>
+    <button class="btn btn--small" type="button" hidden data-copy="{{ share_link }}"
+            data-copied="{{ t(lang, 'lead_copied') }}">{{ t(lang, 'lead_copy') }}</button>
+  </section>
+
+  <section class="card" aria-labelledby="edit-h">
+    <h2 id="edit-h">{{ t(lang, 'lead_created_edit') }}</h2>
+    <p class="link-box"><a href="{{ edit_link }}" translate="no">{{ edit_link }}</a></p>
+    <p class="muted">{{ t(lang, 'lead_created_edit_note') }}</p>
+  </section>
+
+  <div class="actions">
+    <a class="btn btn--gold" href="{{ edit_path }}">{{ t(lang, 'lead_created_next_edit') }}</a>
+    <a class="btn" href="{{ poster_path }}">{{ t(lang, 'lead_created_next_poster') }}</a>
+  </div>
+{% endblock %}
