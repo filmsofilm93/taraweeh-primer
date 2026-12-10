@@ -129,23 +129,34 @@ class Citation:
     line: str  # the whole citation, ready to print
     qaf_url: str  # the passage on Qaf, or ""
     print_url: str  # the printed page, or ""
+    #: the same line as (text, language) pieces: "ar" or "en" for a name kept in
+    #: that language, "" for the page's own words. A page marks each piece.
+    line_parts: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
 class Sentence:
-    text: str
+    text: str  # as shown: the stored sentence without the edition's marks
     quoted: bool
+    #: the same text as (text, is_heading) pieces, see ``edition_pieces``
+    parts: tuple[tuple[str, bool], ...] = ()
 
 
 @dataclass(frozen=True)
 class Neighbour:
-    text: str
+    text: str  # as shown: the stored passage without the edition's marks
     extra: bool  # beyond the nearest two: shown by the "more" button
+    parts: tuple[tuple[str, bool], ...] = ()
 
 
 @dataclass(frozen=True)
 class ReadOn:
-    """A quoted passage with the passages around it, in Arabic, untouched."""
+    """A quoted passage with the passages around it, in Arabic.
+
+    The author's words are untouched; the printed edition's footnote marks
+    are not shown and its heading lines are marked as headings
+    (``edition_pieces``).
+    """
 
     before: tuple[Neighbour, ...]
     sentences: tuple[Sentence, ...]
@@ -162,9 +173,11 @@ class QuoteView:
 
     id: str  # the primer's quote id (what the approval list refers to)
     dom_id: str  # safe to use in an HTML id: "q1", "q2", ...
-    arabic: str  # with an ellipsis at each end where the passage continues
-    arabic_exact: str  # the stored sentences alone
-    translation: str  # the app's own translation
+    #: As shown: the stored sentences without the edition's marks, with an
+    #: ellipsis at each end where the passage continues.
+    arabic: str
+    arabic_exact: str  # the stored sentences alone, byte for byte
+    translation: str  # the app's own translation, as shown
     lead_in: str  # "[Author] writes in [Book]:"
     reported_by: str  # "Reported by [author] in [book]"
     book: str
@@ -174,6 +187,9 @@ class QuoteView:
     #: The translation as (text, is_arabic) pieces: the Quran words a quote
     #: carries stay in Arabic, and a page marks those pieces as Arabic.
     translation_parts: tuple[tuple[str, bool], ...] = ()
+    #: ``arabic`` as (text, is_heading) pieces: a heading line of the book is
+    #: shown as a heading (``edition_pieces``).
+    arabic_parts: tuple[tuple[str, bool], ...] = ()
 
 
 @dataclass
@@ -229,12 +245,15 @@ class WordView:
 
     text: str
     transliteration: str
-    meaning: str  # the source's short English meaning
+    meaning: str  # the source's short meaning
     why: str
     ref: VerseRef
     #: the verse as (text, is_the_word) pieces; one piece when the word cannot be placed
     verse_parts: tuple[tuple[str, bool], ...]
     quote: QuoteView | None  # the dictionary quote, only when approved
+    #: The language the short meaning is in. The word-by-word file is English
+    #: only, so an Urdu page shows it as English and says so.
+    meaning_lang: str = "en"
 
 
 @dataclass(frozen=True)
@@ -284,7 +303,11 @@ class NightView:
     has_audio: bool = False
 
     translation_name: str = ""  # the translation beside the verses
+    translation_source: str = ""  # where it was imported from: "qul" or "quran_foundation"
     ai_source_name: str = ""  # the translation the summary was written from
+    #: True while the printed edition's marks are left out of book passages
+    #: (``HIDE_EDITION_MARKS``): the pages then say so.
+    hides_edition_marks: bool = False
     ai_label: str = ""
     reciter_name: str = ""
     cards: tuple[str, ...] = ()
@@ -385,6 +408,122 @@ def _source_stretches(text: str, source: str, taken: list[tuple[int, int]]) -> l
         return found
     except Exception:  # noqa: BLE001  (marking is a courtesy; a page never fails on it)
         return []
+
+
+# -- The printed edition's marks inside a book passage ---------------------------
+#
+# A passage is stored exactly as Qaf returned it, and that text carries the
+# printed edition's own apparatus: footnote references such as "[¬٣]" (a "¬",
+# U+00AC, with a number) and heading lines that begin with "# ". They are the
+# edition's marks, not the author's words. The ``passage`` table, the bundles
+# and the sentence numbering keep them, byte for byte; only what a page shows
+# (and so what "Copy with citation" copies from the page) changes, here.
+#
+# Narrow on purpose. Only these two shapes are touched. A bracket that holds
+# words, a verse number in ornate brackets, a number in round brackets (in
+# these books that is sometimes a footnote reference and sometimes a verse or
+# surah number) and a "#" in the middle of a line are all left as stored.
+
+#: Qasim's switch. False shows every passage exactly as stored, marks and all.
+HIDE_EDITION_MARKS = True
+
+_DIGITS = "0-9٠-٩۰-۹"  # Western, Arabic-Indic and Urdu digits
+_FOOTNOTE_REF = rf"(?:\[¬[{_DIGITS}]+\]|¬[{_DIGITS}]+)"  # "[¬٣]", or bare "¬٣"
+#: A reference goes together with the space before it ("word [¬٣]:" becomes
+#: "word:"); one that opens a line goes with the space after it instead.
+_FOOTNOTE_REF_AND_SPACE = re.compile(rf"^{_FOOTNOTE_REF}[ \t]*|[ \t]*{_FOOTNOTE_REF}")
+_HEADING_MARK = "# "  # at the very start of a line: the rest of that line is a heading
+
+
+def edition_pieces(text: str, start: int = 0, end: int | None = None) -> tuple[tuple[str, bool], ...]:
+    """A stretch of a stored passage as a page shows it: (text, is_heading) pieces.
+
+    ``text`` is the whole stored passage and ``start``/``end`` the stretch
+    wanted (a sentence, a quote; by default all of it), so that "the start of
+    a line" and "the rest of the heading's line" are judged on the passage
+    itself, wherever the stretch begins and ends.
+
+    Two things change, and nothing else: a footnote reference ("¬" with a
+    number, in square brackets or bare) is left out with the space beside it,
+    and a line that begins with "# " loses that mark and comes back with
+    ``is_heading`` True. Every other character, line breaks included, is
+    returned as stored and in order. With ``HIDE_EDITION_MARKS`` off the
+    stretch comes back whole, as one piece.
+    """
+    text = text or ""
+    end = len(text) if end is None else min(end, len(text))
+    start = max(start, 0)
+    if start >= end:
+        return ()
+    if not HIDE_EDITION_MARKS:
+        return ((text[start:end], False),)
+
+    pieces: list[tuple[str, bool]] = []
+
+    def add(piece: str, heading: bool) -> None:
+        if not piece:
+            return
+        if pieces and pieces[-1][1] == heading:
+            pieces[-1] = (pieces[-1][0] + piece, heading)
+        else:
+            pieces.append((piece, heading))
+
+    line = 0  # where the current line begins
+    while line < end:
+        newline = text.find("\n", line)
+        line_end = len(text) if newline < 0 else newline
+        heading = text.startswith(_HEADING_MARK, line)
+        body = line + len(_HEADING_MARK) if heading else line
+        if line_end > start:  # this line reaches into the stretch
+            shown = text[max(body, start) : min(line_end, end)]
+            add(_FOOTNOTE_REF_AND_SPACE.sub("", shown), heading)
+        if start <= newline < end:
+            add("\n", False)  # a line break is never part of the heading
+        if newline < 0:
+            break
+        line = newline + 1
+    return tuple(pieces)
+
+
+def _pieces_text(pieces: tuple[tuple[str, bool], ...]) -> str:
+    return "".join(text for text, _ in pieces)
+
+
+def _trim_pieces(pieces: tuple[tuple[str, bool], ...]) -> tuple[tuple[str, bool], ...]:
+    """The pieces without white space at either end (as ``quotes.slice_quote`` trims a quote)."""
+    trimmed = list(pieces)
+    while trimmed and not trimmed[0][0].lstrip():
+        del trimmed[0]
+    while trimmed and not trimmed[-1][0].rstrip():
+        del trimmed[-1]
+    if trimmed:
+        trimmed[0] = (trimmed[0][0].lstrip(), trimmed[0][1])
+        trimmed[-1] = (trimmed[-1][0].rstrip(), trimmed[-1][1])
+    return tuple(trimmed)
+
+
+def hide_mirrored_refs(translation: str, arabic: str) -> str:
+    """The app's translation of a quote without a footnote reference carried over from the Arabic.
+
+    Left out: any "¬" with a number, and a lone number in brackets ("[3]",
+    "(3)") when the quoted Arabic holds the footnote reference "[¬3]" and no
+    other bracketed 3 that the translation could be mirroring instead. The
+    stored translation is not changed; this is for display.
+    """
+    if not HIDE_EDITION_MARKS or not translation:
+        return translation
+    shown = re.sub(rf"[ \t]*{_FOOTNOTE_REF}", "", translation)
+    hidden = {int(n) for n in re.findall(rf"¬([{_DIGITS}]+)", arabic or "")}
+    if not hidden:
+        return shown
+    lone = rf"[\[(][ \t]*([{_DIGITS}]+)[ \t]*[\])]"
+    kept = {int(n) for n in re.findall(lone, arabic)}  # "[¬3]" is not matched: the "¬" is in the way
+    mirrored = hidden - kept
+
+    def drop(match: re.Match) -> str:
+        return "" if int(match.group(1)) in mirrored else match.group(0)
+
+    return re.sub(rf"[ \t]*{lone}", drop, shown)
 
 
 # -- Words, dates and times ---------------------------------------------------
@@ -645,17 +784,35 @@ class _Builder:
 
     def _citation(self, passage: Passage) -> tuple[str, str, Citation]:
         arabic_names = self.language == "ur"
-        book = _text(passage.book_title_ar if arabic_names else "") or _text(passage.book_title)
-        book = book or _text(passage.book_title_ar)
-        author = _text(passage.author_name_ar if arabic_names else "") or _text(passage.author_name)
-        author = author or _text(passage.author_name_ar)
+
+        def name(arabic: str | None, latin: str | None) -> tuple[str, str]:
+            """The name to show and the language it is in: Arabic on an Urdu page."""
+            arabic, latin = _text(arabic), _text(latin)
+            if arabic and (arabic_names or not latin):
+                return arabic, "ar"
+            return latin, ("en" if latin else "")
+
+        (book, book_lang) = name(passage.book_title_ar, passage.book_title)
+        (author, author_lang) = name(passage.author_name_ar, passage.author_name)
         pages = _pages_label(passage.pages, self.language)
         comma = "، " if self.language == "ur" else ", "
         who = " — ".join(part for part in (book, author) if part)
         line = comma.join(part for part in (who, pages) if part)
+        parts: list[tuple[str, str]] = []
+        if book:
+            parts.append((book, book_lang))
+        if book and author:
+            parts.append((" — ", ""))
+        if author:
+            parts.append((author, author_lang))
+        if who and pages:
+            parts.append((comma + pages, ""))
         if not who:
             # No citation fields at all: fall back to the ready line Qaf gave.
-            line = _text(passage.title_ar if arabic_names else "") or _text(passage.title_en)
+            line, line_lang = _text(passage.title_ar if arabic_names else ""), "ar"
+            if not line:
+                line, line_lang = _text(passage.title_en), "en"
+            parts = [(line, line_lang)] if line else []
         citation = Citation(
             book=book,
             author=author,
@@ -663,6 +820,7 @@ class _Builder:
             line=line,
             qaf_url=_web_link(passage.url),
             print_url=_web_link(passage.turath_url),
+            line_parts=tuple(parts),
         )
         return book, author, citation
 
@@ -671,17 +829,52 @@ class _Builder:
             neighbours = _record(passage.neighbours).get(side)
             return [_record(n).get("text") for n in _items(neighbours) if _text(_record(n).get("text"))]
 
+        def neighbour(text: str, extra: bool) -> Neighbour:
+            parts = edition_pieces(text)
+            return Neighbour(_pieces_text(parts), extra=extra, parts=parts)
+
         before = texts("before")[-NEIGHBOURS_MAX:]  # reading order: the nearest is last
         after = texts("after")[:NEIGHBOURS_MAX]  # the nearest is first
         far = len(before) - NEIGHBOURS_SHOWN
+        # Each sentence is cut from the whole passage, so a heading line keeps
+        # its look in every sentence it runs through.
+        whole, at, shown = "".join(sentences), 0, []
+        for number, sentence in enumerate(sentences, start=1):
+            parts = edition_pieces(whole, at, at + len(sentence))
+            shown.append(Sentence(_pieces_text(parts), quoted=(number in numbers), parts=parts))
+            at += len(sentence)
         return ReadOn(
-            before=tuple(Neighbour(text, extra=i < far) for i, text in enumerate(before)),
-            sentences=tuple(Sentence(s, quoted=(i in numbers)) for i, s in enumerate(sentences, start=1)),
-            after=tuple(Neighbour(text, extra=i >= NEIGHBOURS_SHOWN) for i, text in enumerate(after)),
+            before=tuple(neighbour(text, i < far) for i, text in enumerate(before)),
+            sentences=tuple(shown),
+            after=tuple(neighbour(text, i >= NEIGHBOURS_SHOWN) for i, text in enumerate(after)),
         )
 
-    def quote(self, raw) -> QuoteView | None:
-        """A primer's quote resolved against its stored passage, or None if it cannot be shown."""
+    @staticmethod
+    def _quote_pieces(
+        sentences: list[str], numbers: list[int], sliced: quotes.Quote
+    ) -> tuple[tuple[str, bool], ...]:
+        """The quoted sentences as shown: edition marks hidden, an ellipsis where the passage goes on."""
+        first, last = numbers[0], numbers[-1]
+        begin = sum(len(s) for s in sentences[: first - 1])
+        stop = begin + sum(len(s) for s in sentences[first - 1 : last])
+        parts = list(_trim_pieces(edition_pieces("".join(sentences), begin, stop)))
+        if not parts:  # nothing but marks: show the stored words rather than nothing
+            return ((sliced.display, False),)
+        # The ellipsis joins the piece beside it, so it never stands on a line of its own.
+        if sliced.continues_before:
+            parts[0] = (quotes.ELLIPSIS + " " + parts[0][0], parts[0][1])
+        if sliced.continues_after:
+            parts[-1] = (parts[-1][0] + " " + quotes.ELLIPSIS, parts[-1][1])
+        return tuple(parts)
+
+    def quote(self, raw, *, needs_attribution: bool = False) -> QuoteView | None:
+        """A primer's quote resolved against its stored passage, or None if it cannot be shown.
+
+        ``needs_attribution`` is for the reports on why a verse was revealed:
+        one is "never shown without its attribution and caution lines"
+        (feature 7), so a passage with neither an author nor a book to name
+        gives no quote at all.
+        """
         raw = _record(raw)
         passage = self.passages.get(raw.get("passage_id")) if raw.get("passage_id") else None
         numbers = raw.get("sentences")
@@ -692,6 +885,8 @@ class _Builder:
         if quotes.sentences_problem(sentences, numbers, max_count=max(len(sentences), 1)):
             return None
         sliced = quotes.slice_quote(sentences, numbers)
+        arabic_parts = self._quote_pieces(sentences, numbers, sliced)
+        translation = hide_mirrored_refs(translation, sliced.text).strip() or translation
         book, author, citation = self._citation(passage)
         if author and book:
             lead_in = t(self.language, "reader_lead_in", author=author, book=book)
@@ -701,11 +896,14 @@ class _Builder:
             reported_by = t(self.language, "reader_reported_in", source=book or author)
         else:
             lead_in = reported_by = ""
+        if needs_attribution and not reported_by:
+            return None
         self._quote_count += 1
         view = QuoteView(
             id=_text(raw.get("id")),
             dom_id=f"q{self._quote_count}",
-            arabic=sliced.display,
+            arabic=_pieces_text(arabic_parts),
+            arabic_parts=arabic_parts,
             arabic_exact=sliced.text,
             translation=translation,
             translation_parts=mark_arabic(translation, self.language, sliced.text),
@@ -864,7 +1062,9 @@ def build_night(
     named = sources.translations.get(language)
     source_named = sources.translations.get(SOURCE_LANGUAGE)
     view.translation_name = named.name if named else ""
+    view.translation_source = named.source if named else ""
     view.ai_source_name = source_named.name if source_named else ""
+    view.hides_edition_marks = HIDE_EDITION_MARKS
     view.reciter_name = sources.reciter.name
     label_key = "reader_ai_label" if language == SOURCE_LANGUAGE else "reader_ai_label_translated"
     view.ai_label = t(language, label_key, translation=view.ai_source_name)
@@ -1018,7 +1218,7 @@ def _fill_from_primer(
             # Only a report that has a listen-for verse to sit under is built.
             if not any(builder.ref(x.get("verse_key")) == ref for x in listen_raw):
                 continue
-            quote = builder.quote(raw)
+            quote = builder.quote(raw, needs_attribution=True)
             if quote is not None:
                 occasions[ref.key] = quote
 

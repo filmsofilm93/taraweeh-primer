@@ -19,7 +19,7 @@
       <div class="range-end">
         <dt>{{ label }}</dt>
         <dd>
-          <span class="range-surah"{% if r.surah_name_lang == 'ar' and r.surah_name %} lang="ar"{% endif %}>{{ r.surah_name or t(lang, 'reader_surah_number', n=r.chapter) }}</span>
+          <span class="range-surah"{% if r.surah_name_lang == 'ar' and r.surah_name %} lang="ar" dir="rtl" translate="no"{% endif %}>{{ r.surah_name or t(lang, 'reader_surah_number', n=r.chapter) }}</span>
           <bdi class="range-key">{{ r.key }}</bdi>
         </dd>
       </div>
@@ -38,7 +38,13 @@
     <p class="cover-chip">
       <a class="chip" href="#sheet-surahs" data-sheet>
         {{ icon('star') }}
+        {#- On an Urdu page the surah's name is Arabic: it is marked as Arabic inside the line. -#}
+        {% if first.name and first.name_lang == 'ar' %}
+        {% set around = t(lang, key, name='{name}', n=view.new_surahs|length - 1).split('{name}') %}
+        <span>{{ around[0] }}<span class="chip-name" lang="ar" dir="rtl" translate="no">{{ first.name }}</span>{{ around[1:]|join('') }}</span>
+        {% else %}
         <span>{{ t(lang, key, name=first_name, n=view.new_surahs|length - 1) }}</span>
+        {% endif %}
         {{ icon('forward', flip=true) }}
       </a>
     </p>

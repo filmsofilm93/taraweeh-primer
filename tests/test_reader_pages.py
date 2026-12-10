@@ -8,16 +8,17 @@ from __future__ import annotations
 
 import html as html_lib
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 
 import pytest
 
 import helpers_reader as h
-from app import db, schedule, security
+from app import db, schedule, security, viewmodel
 from app.i18n import t
-from app.models import Mosque, Primer, Verse
+from app.models import Chapter, Mosque, Passage, Primer, Verse
 from app.routes import reader as reader_routes
+from app.sources import get_sources
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -825,3 +826,229 @@ def test_arabic_inside_a_quote_translation_is_marked_as_arabic(client, session, 
     around = [stack for data, stack in page.texts if "[kept in Arabic]" in data]
     assert around and not any(quran_marked(stack) for stack in around)
 
+
+
+# -- review fixes: attribution, Arabic names, edition marks, the word's meaning ------
+
+
+def _nameless_passage(session, passage_id: str = "nameless-passage") -> None:
+    """A passage with no author and no book: a report from it has no attribution."""
+    h.add_passage(session, passage_id)
+    passage = session.get(Passage, passage_id)
+    for field in ("title_en", "title_ar", "book_title", "book_title_ar", "author_name", "author_name_ar"):
+        setattr(passage, field, "")
+    session.commit()
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_an_occasion_report_without_its_attribution_never_shows(client, session, monkeypatch, language):
+    h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session, languages=())
+    _nameless_passage(session)
+    content = h.full_content(language)
+    content["occasions"] = [{"verse_key": "2:21", **h.quote("occasion-1", "nameless-passage", (3, 4, 5), language)}]
+    h.add_primer(session, content, language=language)
+    h.approve(monkeypatch, "occasion-1")
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    assert len(card_ids(text)) == 6  # the night still reads in full
+    assert 'class="occasion"' not in text
+    assert t(language, "reader_occasion") not in text
+    assert f"[{language} translation of quote occasion-1]" not in text
+    assert t(language, "reader_occasion_caution") not in text
+    # With its attribution the same report does show (so the test above is about the attribution).
+    primer = session.query(Primer).filter_by(language=language).one()
+    content["occasions"] = [{"verse_key": "2:21", **h.quote("occasion-1", h.PLACEHOLDER_PASSAGE, (3, 4, 5), language)}]
+    primer.content = content
+    session.commit()
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    assert 'class="occasion"' in text
+    assert t(language, "reader_reported_by", author="[مؤلف]" if language == "ur" else "[Author]",
+             book="[كتاب]" if language == "ur" else "[Book]") in text
+
+
+@pytest.mark.parametrize(
+    "path", ["/m/test/tonight", "/m/test/night/1", "/m/test/nights", "/m/test/tonight/print", "/m/later/tonight"]
+)
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_an_arabic_surah_name_is_always_marked_as_arabic(client, session, path, language):
+    h.make_mosque(session, fixed_night=2)  # night 1 is a past night, so it is listed and opens
+    h.make_mosque(session, "later", fixed_night=2)  # tonight has no primer: the waiting page
+    h.seed_night_one(session)
+    h.add_primer(session, h.full_content(language), language=language, span=("2:142", "2:252"))
+    names = [session.get(Chapter, n).name_arabic for n in (1, 2)]
+    assert all(names)
+    if path == "/m/later/tonight":
+        session.query(Primer).filter_by(from_key="2:142").delete()
+        session.commit()
+    page = outline(client.get(f"{path}?lang={language}"))
+    held = [(data, stack) for data, stack in page.texts if any(name in data for name in names)]
+    if language == "ur":
+        assert held  # an Urdu page names the surahs in Arabic
+    for data, stack in held:
+        assert quran_marked(stack), data
+        assert data.strip() in names  # the name stands alone in its own marked element
+
+
+def test_the_new_surah_chip_marks_the_arabic_name_inside_its_line(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    name = session.get(Chapter, 1).name_arabic
+    _, text = get(client, "/m/test/tonight?lang=ur")
+    chip = text.split('class="chip"')[1].split("</a>")[0]
+    assert f'<span class="chip-name" lang="ar" dir="rtl" translate="no">{name}</span>' in chip
+    before, after = t("ur", "reader_new_surah_more", name="\x00", n=1).split("\x00")
+    assert before in chip and after.strip() in chip
+    assert "{name}" not in text
+
+
+EDITION_PASSAGE = (
+    "[opening sentence of the placeholder passage, long enough] [¬١].\n"
+    "# [a heading line of the placeholder passage]\n"
+    "[closing sentence of the placeholder passage, long enough] [¬٢] [and a little more]."
+)
+
+
+def _edition_night(session, language: str = "en") -> dict:
+    """Night 1 with a lesson quoted from a passage that carries the edition's marks."""
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "edition-passage", text=EDITION_PASSAGE)
+    stored = session.get(Passage, "edition-passage")
+    assert len(stored.sentences) == 3
+    content = h.full_content(language)
+    content["lesson"] = {"verse_key": "2:21", **h.quote("lesson-1", "edition-passage", (1, 2, 3), language)}
+    h.add_primer(session, content, language=language)
+    return content
+
+
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/tonight/print"])
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_printed_editions_marks_are_not_shown_and_the_stored_passage_is_untouched(
+    client, session, path, language
+):
+    h.make_mosque(session)
+    _edition_night(session, language)
+    _, text = get(client, f"{path}?lang={language}")
+    assert "¬" not in text and "# [a heading" not in text
+    # The Urdu large-print sheet may leave the lesson out to fit two sides; everywhere else it is there.
+    if not (path.endswith("/print") and 'data-lesson="left-out"' in text):
+        assert "[opening sentence of the placeholder passage, long enough]." in text
+        assert "[closing sentence of the placeholder passage, long enough] [and a little more]." in text
+        assert '<b class="book-heading">[a heading line of the placeholder passage]</b>' in text
+    else:
+        assert language == "ur"
+    # Display only: what is stored is what it was.
+    stored = session.get(Passage, "edition-passage")
+    assert stored.text == EDITION_PASSAGE and "".join(stored.sentences) == EDITION_PASSAGE
+
+
+def test_read_on_hides_the_marks_and_keeps_the_quoted_sentences_marked(client, session):
+    h.make_mosque(session)
+    _edition_night(session)
+    _, text = get(client, "/m/test/tonight")
+    sheets = re.findall(r'<section class="sheet sheet--readon".*?</section>', text, flags=re.S)
+    mine = [sheet for sheet in sheets if "[a heading line of the placeholder passage]" in sheet]
+    assert len(mine) == 1
+    assert "¬" not in mine[0] and "# [" not in mine[0]
+    assert mine[0].count("<mark>") == 3  # the three quoted sentences
+    assert '<mark><b class="book-heading">[a heading line of the placeholder passage]</b>' in mine[0]
+    assert t("en", "reader_edition_marks_note") in mine[0]
+
+
+def test_with_the_switch_off_the_passage_shows_exactly_as_stored(client, session, monkeypatch):
+    monkeypatch.setattr(viewmodel, "HIDE_EDITION_MARKS", False)
+    h.make_mosque(session)
+    _edition_night(session)
+    _, text = get(client, "/m/test/tonight")
+    assert "[¬١]" in text and "[¬٢]" in text and "# [a heading line of the placeholder passage]" in text
+    assert "book-heading" not in text
+    assert t("en", "reader_edition_marks_note") not in text
+
+
+def test_the_real_saved_passage_shows_without_its_footnote_marks(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    passage = h.add_fixture_passage(session)
+    assert "¬" in passage.text  # the saved passage does carry the edition's marks
+    count = len(passage.sentences)
+    content = h.full_content("en")
+    content["lesson"] = {"verse_key": "2:21", **h.quote("lesson-1", passage.passage_id, tuple(range(1, count + 1)))}
+    h.add_primer(session, content)
+    for path in ("/m/test/tonight", "/m/test/tonight/print"):
+        _, text = get(client, path)
+        assert "¬" not in text
+    assert session.get(Passage, passage.passage_id).text == h.fixture_json("qaf/passage_radius2.json")["text"]
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_words_short_meaning_is_marked_as_english_and_the_line_says_so(client, session, language):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    page = outline(client.get(f"/m/test/tonight?lang={language}"))
+    meaning = [stack for data, stack in page.texts if data.strip() == "[meaning 2]"]
+    assert len(meaning) == 1
+    tag, attrs = meaning[0][-1]
+    assert attrs.get("class") == "word-meaning" and attrs.get("lang") == "en" and attrs.get("dir") == "ltr"
+    sound = [stack for data, stack in page.texts if data.strip() == "[sound 2]"]
+    assert sound and sound[0][-1][1].get("dir") == "ltr" and sound[0][-1][1].get("translate") == "no"
+    label = [data for data, _ in page.texts if data.strip() == t("ur", "reader_word_meaning_in_en")]
+    assert len(label) == (1 if language == "ur" else 0)  # only where the page is not in English
+    assert not [data for data, _ in page.texts if data.strip() == t("en", "reader_word_meaning_in_en")]
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_how_this_was_made_says_what_is_true_today_and_ends_with_trust_and_report(
+    client, session, monkeypatch, language
+):
+    monkeypatch.setattr(reader_routes, "_report_link", lambda mosque, night: "mailto:someone@example.org?subject=x")
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    how = text.split('id="sheet-how"')[1].split("</section>")[0]
+    plain = " ".join(re.sub(r"<[^>]+>", " ", how).split())
+    sources = get_sources()
+    named = sources.translations[language]
+    # 1. Quran text: the library it is imported from, and what the API adds.
+    assert t(language, "reader_how_1_body") in plain
+    assert "QUL" in t(language, "reader_how_1_body")
+    # 2. The translation, by name, and where its text comes from.
+    assert named.source == "qul"
+    assert t(language, "reader_how_2_body_from", translation=named.name,
+             source=t(language, "reader_source_qul")) in plain
+    # 3. Book quotes, and that the edition's marks are left out.
+    assert t(language, "reader_how_3_body") + " " + t(language, "reader_edition_marks_note") in plain
+    # 4. The summary: written by AI from the English translation, checked, (translated).
+    english = sources.translations["en"].name
+    key = "reader_how_4_body" if language == "en" else "reader_how_4_body_translated"
+    assert t(language, key, translation=english) in plain
+    # It ends with the trust line, then "Report a problem".
+    trust = viewmodel.trust_line(mosque, language)
+    assert trust in plain and plain.index(trust) > plain.index(t(language, key, translation=english))
+    assert plain.index(t(language, "reader_report")) > plain.index(trust)
+    assert how.index("mailto:someone@example.org") > how.index('class="trust trust--sheet"')
+
+
+def test_the_range_set_today_line_closes_how_this_was_made(client, session):
+    mosque = h.make_mosque(session)
+    mosque.range_set_at = datetime.now(timezone.utc)
+    session.commit()
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    how = text.split('id="sheet-how"')[1].split("</section>")[0]
+    start = t("en", "reader_trust_today", time="").strip()
+    assert start == "Range set by the mosque today,"
+    assert start in how
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_citation_marks_each_name_in_the_language_it_is_written_in(client, session, language):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    for path in ("/m/test/tonight", "/m/test/tonight/print"):
+        page = outline(client.get(f"{path}?lang={language}"))
+        arabic = [stack for data, stack in page.texts if data.strip() in ("[كتاب]", "[مؤلف]")]
+        latin = [stack for data, stack in page.texts if "[Book] — [Author]" in data]
+        if language == "ur":
+            assert arabic and not latin
+            assert all(quran_marked(stack) and stack[-1][1].get("class") == "cite-name" for stack in arabic)
+        else:
+            assert latin and not arabic  # English names on an English page need no mark

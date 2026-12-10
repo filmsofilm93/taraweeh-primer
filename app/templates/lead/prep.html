@@ -7,7 +7,7 @@
     The bar on top and the copy buttons show on screen only. Quran and book
     text sit on paper panels on screen and print black on white. -#}
 {% extends "base.html" %}
-{% from "reader/_macros.html" import ref, key_span, translated %}
+{% from "reader/_macros.html" import ref, key_span, translated, book_text, cite_line %}
 
 {#- A verse on paper: the Arabic, then the named translation with its footnotes. -#}
 {% macro prep_verse(verse) -%}
@@ -37,12 +37,12 @@
 <figure class="prep-quote" data-quote>
   {% if q.lead_in %}<figcaption class="prep-leadin">{{ q.lead_in }}</figcaption>{% endif %}
   <div class="paper">
-    <blockquote class="prep-arabic" lang="ar" dir="rtl" translate="no" data-part="arabic"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ q.arabic }}</blockquote>
+    <blockquote class="prep-arabic" lang="ar" dir="rtl" translate="no" data-part="arabic"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ book_text(q.arabic_parts, q.arabic) }}</blockquote>
     <div class="prep-translation" lang="{{ lang }}" dir="{{ dir }}">
       <p class="prep-label" data-part="label">{{ t(lang, 'reader_app_translation') }}</p>
       <p class="prep-text" data-part="translation">{{ translated(q) }}</p>
     </div>
-    {% if q.citation.line %}<p class="prep-cite"><cite data-part="citation">{{ q.citation.line }}</cite></p>{% endif %}
+    {% if q.citation.line %}<p class="prep-cite"><cite data-part="citation">{{ cite_line(q.citation, lang) }}</cite></p>{% endif %}
     {% if q.citation.qaf_url %}
     <p class="prep-source">{{ t(lang, 'lead_prep_on_qaf') }} <a href="{{ q.citation.qaf_url }}" target="_blank" rel="noopener"><bdi data-part="link" translate="no">{{ q.citation.qaf_url }}</bdi></a></p>
     {% endif %}
@@ -169,7 +169,7 @@
   {% endif %}
 
   <footer class="prep-foot">
-    <p>{{ t(lang, 'lead_prep_made', translation=view.translation_name) }}</p>
+    <p>{{ t(lang, 'lead_prep_made', translation=view.translation_name) }}{% if view.hides_edition_marks %} {{ t(lang, 'reader_edition_marks_note') }}{% endif %}</p>
   </footer>
   {% endif %}
 </main>

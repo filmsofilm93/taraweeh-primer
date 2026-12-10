@@ -1,7 +1,7 @@
 {#- Past nights, newest first, each opening its cards. Once the mosque has
     finished the Quran, "Khatm complete" sits above the list. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import icon, tools %}
+{% from "reader/_macros.html" import icon, ref, tools %}
 {% from "reader/_moon.html" import moon_ring %}
 {% block page_class %}reader--single{% endblock %}
 {% block page %}
@@ -36,7 +36,7 @@
             <span class="nights-number" aria-hidden="true"><bdi>{{ row.number }}</bdi></span>
             <span class="nights-text">
               <span class="nights-label">{{ row.label }}</span>
-              <span class="nights-range"><bdi>{{ row.range.start.label }}</bdi> <span>{{ t(lang, 'reader_range_to') }}</span> <bdi>{{ row.range.end.label }}</bdi></span>
+              <span class="nights-range">{{ ref(row.range.start) }} <span>{{ t(lang, 'reader_range_to') }}</span> {{ ref(row.range.end) }}</span>
               <span class="nights-juz">{{ row.progress.label }}{% if not row.ready %} · {{ t(lang, 'reader_nights_not_ready') }}{% endif %}</span>
             </span>
             {{ icon('forward', flip=true) }}

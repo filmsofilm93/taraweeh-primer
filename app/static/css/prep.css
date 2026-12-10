@@ -110,6 +110,7 @@ html[dir="rtl"] .prep-intro { border-radius: 10px 0 0 10px; }
 
 .prep-quran { font-family: var(--font-quran); font-size: max(var(--size-quran), 21px); line-height: var(--line-quran); text-align: start; }
 .prep-arabic { font-family: var(--font-arabic); font-size: var(--size-arabic); line-height: 1.9; text-align: start; white-space: pre-line; }
+.prep-arabic .book-heading { font-weight: 700; }  /* a heading line of the book; its own line is kept by pre-line */
 .prep-translation { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--paper-rule); text-align: start; }
 .prep-label { color: var(--ink-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .prep-text { margin-top: 2px; line-height: 1.6; }

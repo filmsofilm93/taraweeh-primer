@@ -15,7 +15,7 @@ import pytest
 import helpers_reader as h
 from app import generation, viewmodel
 from app.i18n import t
-from app.models import Primer
+from app.models import Passage, Primer
 from helpers_lead import OTHER_PIN, make_mosque, sign_in
 
 SLUG = "test-masjid"
@@ -392,3 +392,91 @@ def test_an_ordinary_mosque_always_gets_tonights_sheet(client, session):
     _, text = page(client, PREP + "?night=2")
     read = words(text)
     assert "Night 1" in read and "[en theme one]" in read
+
+
+# -- review fixes: the edition's marks, citations, and checks that need no browser ----
+
+EDITION_PASSAGE = (
+    "[opening sentence of the placeholder passage, long enough] [¬١].\n"
+    "# [a heading line of the placeholder passage]\n"
+    "[closing sentence of the placeholder passage, long enough] [¬٢] [and a little more]."
+)
+
+
+def test_the_editions_marks_are_left_out_of_what_is_shown_and_of_what_is_copied(client, session):
+    mosque = make_mosque(session, SLUG, night=1)
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "edition-passage", text=EDITION_PASSAGE)
+    content = h.full_content("en")
+    content["lesson"] = {"verse_key": "2:21", **h.quote("lesson-1", "edition-passage", (1, 2, 3))}
+    h.add_primer(session, content)
+    assert sign_in(client, mosque.slug).status_code == 303
+    _, text = page(client)
+    assert "¬" not in text and "# [a heading" not in text
+    # "Copy with citation" copies the text of this element, so it copies no mark either.
+    blocks = re.findall(r'<blockquote class="prep-arabic"[^>]*data-part="arabic"[^>]*>(.*?)</blockquote>', text, flags=re.S)
+    mine = [block for block in blocks if "a heading line" in block]
+    assert len(mine) == 1
+    assert '<b class="book-heading">[a heading line of the placeholder passage]</b>' in mine[0]
+    assert re.sub(r"<[^>]+>", "", mine[0]) == (
+        "[opening sentence of the placeholder passage, long enough].\n"
+        "[a heading line of the placeholder passage]\n"
+        "[closing sentence of the placeholder passage, long enough] [and a little more]."
+    )
+    assert t("en", "reader_edition_marks_note") in words(text)
+    # Display only: the stored passage is what it was.
+    stored = session.get(Passage, "edition-passage")
+    assert stored.text == EDITION_PASSAGE and "".join(stored.sentences) == EDITION_PASSAGE
+
+
+def test_with_the_switch_off_the_sheet_shows_the_passage_as_stored(client, session, monkeypatch):
+    monkeypatch.setattr(viewmodel, "HIDE_EDITION_MARKS", False)
+    mosque = make_mosque(session, SLUG, night=1)
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "edition-passage", text=EDITION_PASSAGE)
+    content = h.full_content("en")
+    content["lesson"] = {"verse_key": "2:21", **h.quote("lesson-1", "edition-passage", (1, 2, 3))}
+    h.add_primer(session, content)
+    sign_in(client, mosque.slug)
+    _, text = page(client)
+    assert "[¬١]" in text and "# [a heading line of the placeholder passage]" in text
+    assert t("en", "reader_edition_marks_note") not in words(text)
+
+
+def test_an_occasion_report_without_attribution_is_not_on_the_sheet_either(client, session, monkeypatch):
+    mosque = make_mosque(session, SLUG, night=1, show_occasions=True)
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "nameless-passage")
+    nameless = session.get(Passage, "nameless-passage")
+    for field in ("title_en", "title_ar", "book_title", "book_title_ar", "author_name", "author_name_ar"):
+        setattr(nameless, field, "")
+    session.commit()
+    content = h.full_content("en")
+    content["occasions"] = [{"verse_key": "2:21", **h.quote("occasion-1", "nameless-passage", (3, 4, 5))}]
+    h.add_primer(session, content)
+    h.approve(monkeypatch, "occasion-1")
+    sign_in(client, mosque.slug)
+    response, text = page(client)
+    assert response.status_code == 200
+    assert "[en translation of quote occasion-1]" not in text
+    assert t("en", "reader_occasion") not in words(text)
+    # The view the sheet is drawn from holds no such report at all.
+    built = viewmodel.build_night(session, mosque, h.make_schedule(mosque), None, "en", max_duas=None)
+    assert built.is_ready and built.listen_for
+    assert all(verse.occasion is None for verse in built.listen_for)
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_citation_on_the_sheet_marks_arabic_names_and_copies_the_same_line(client, session, language):
+    lead(client, session)
+    _, text = page(client, f"{PREP}?lang={language}")
+    cites = re.findall(r'<cite data-part="citation">(.*?)</cite>', text, flags=re.S)
+    assert len(cites) == 3
+    for cite in cites:
+        plain = re.sub(r"<[^>]+>", "", cite)
+        if language == "ur":
+            assert '<span class="cite-name" lang="ar" dir="rtl" translate="no">[كتاب]</span>' in cite
+            assert '<span class="cite-name" lang="ar" dir="rtl" translate="no">[مؤلف]</span>' in cite
+            assert plain.startswith("[كتاب] — [مؤلف]، ")
+        else:
+            assert cite == plain and plain.startswith("[Book] — [Author], ")

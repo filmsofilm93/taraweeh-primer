@@ -16,7 +16,8 @@
         {{ play(verse, lang) }}
       </header>
       {{ verse_paper(verse, lang, dir) }}
-      {% if verse.occasion %}
+      {#- Never without its attribution: the view model builds no report that has none. -#}
+      {% if verse.occasion and verse.occasion.reported_by %}
       <details class="occasion">
         <summary><span>{{ t(lang, 'reader_occasion') }}</span>{{ icon('down') }}</summary>
         <div class="occasion-body">

@@ -3,7 +3,7 @@
     Arabic with the named translation, the lesson quote with its citation, and
     one line on how it was made. It follows the page's language. -#}
 {% extends "base.html" %}
-{% from "reader/_macros.html" import ref, key_span, translated %}
+{% from "reader/_macros.html" import ref, key_span, translated, book_text, cite_line %}
 {% block title %}{{ t(lang, 'reader_print_title') }} · {{ mosque.name }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -87,9 +87,9 @@
   <section class="block">
     <h2>{{ t(lang, 'reader_print_lesson') }}{% if view.lesson.ref %} <span class="p-span">(<bdi>{{ view.lesson.ref.key }}</bdi>)</span>{% endif %}</h2>
     {% if q.lead_in %}<p>{{ q.lead_in }}</p>{% endif %}
-    <blockquote class="p-book" lang="ar" dir="rtl" translate="no">{{ q.arabic }}</blockquote>
+    <blockquote class="p-book" lang="ar" dir="rtl" translate="no">{{ book_text(q.arabic_parts, q.arabic) }}</blockquote>
     <p class="p-translation"><span class="p-label">{{ t(lang, 'reader_app_translation') }}:</span> {{ translated(q) }}</p>
-    {% if q.citation.line %}<p class="p-source"><cite>{{ q.citation.line }}</cite></p>{% endif %}
+    {% if q.citation.line %}<p class="p-source"><cite>{{ cite_line(q.citation, lang) }}</cite></p>{% endif %}
     <p class="p-source">{{ t(lang, 'reader_not_a_ruling') }}</p>
   </section>
   {% endif %}

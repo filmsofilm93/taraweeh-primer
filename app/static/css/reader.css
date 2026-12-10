@@ -340,6 +340,12 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   text-align: start;
 }
 
+/* A heading line of the book (its "# " mark is not shown). In a quote, where the
+   passage's line breaks are not kept, it takes a line of its own; in "Read on"
+   the stored line breaks already give it one. */
+.book-heading { font-weight: 700; }
+.book-arabic .book-heading { display: block; }
+
 .translation { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--paper-rule); text-align: start; }
 .translation-text { font-size: 1rem; line-height: 1.6; }
 .translation-name { margin-top: 8px; color: var(--ink-muted); font-size: 0.8rem; }
@@ -450,6 +456,7 @@ html:not(.js) [data-share] { display: none; }
 .word-gloss { font-size: 1.02rem; line-height: 1.5; }
 .word-sound { font-style: italic; }
 .word-gloss .dot { color: var(--ink-muted); }
+.word-meaning-label { color: var(--ink-muted); font-size: 0.86rem; }
 .word-verse { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--paper-rule); text-align: center; }
 .word-verse mark, .readon mark { background: var(--mark); color: inherit; border-radius: 4px; }
 .word-ref { margin-top: 4px; color: var(--ink-muted); font-size: 0.84rem; }
@@ -622,7 +629,13 @@ html[lang="ur"] .nights-range, html[lang="ur"] .share-link-label { line-height: 
 html[lang="ur"] .word-sound, html[lang="ur"] .caution { font-style: normal; }
 
 /* Latin and Arabic inside an Urdu page keep their own faces and rhythm. */
-html[lang="ur"] [lang="en"] { font-family: var(--font-text); line-height: 1.5; }
+html[lang="ur"] [lang="en"], html[lang="ur"] .word-sound { font-family: var(--font-text); line-height: 1.5; }
+/* The word's sound takes a line; under it, "short meaning, in English:" and the meaning. */
+html[lang="ur"] .word-sound, html[lang="ur"] .word-means { display: block; }
+html[lang="ur"] .word-gloss .dot { display: none; }
+/* The English words stay together: if they do not fit beside the label they go under it. */
+html[lang="ur"] .word-meaning { display: inline-block; }
+html[lang="ur"] .chip-name { font-family: var(--font-urdu); }
 html[lang="ur"] .tool--lang[lang="en"] { line-height: 1; padding-bottom: 0; }
 html[lang="ur"] .ref-name[lang="ar"], html[lang="ur"] .nights-range [lang="ar"] { font-family: var(--font-urdu); }
 html[lang="ur"] .surah-name[lang="en"] { font-family: var(--font-heading); }

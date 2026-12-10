@@ -30,7 +30,7 @@
 
 {#- A verse reference: the surah's name when it is stored, then the key. -#}
 {% macro ref(r) -%}
-{%- if r.surah_name %}<span class="ref-name"{% if r.surah_name_lang == 'ar' %} lang="ar"{% endif %}>{{ r.surah_name }}</span> {% endif %}<bdi class="ref-key">{{ r.key }}</bdi>
+{%- if r.surah_name %}<span class="ref-name"{% if r.surah_name_lang == 'ar' %} lang="ar" dir="rtl" translate="no"{% endif %}>{{ r.surah_name }}</span> {% endif %}<bdi class="ref-key">{{ r.key }}</bdi>
 {%- endmacro %}
 
 {#- "From ... to ..." on one line. -#}
@@ -94,6 +94,27 @@
 {%- endfor -%}
 {%- endmacro %}
 
+{#- Book text as the page shows it. The view model has already left out the printed
+    edition's footnote marks (``edition_pieces``); a heading line of the book is set
+    as a heading here. The line breaks of the passage stay in the text. -#}
+{% macro book_text(parts, plain='') -%}
+{%- for text, heading in parts -%}
+  {%- if heading -%}<b class="book-heading">{{ text }}</b>{%- else -%}{{ text }}{%- endif -%}
+{%- else -%}{{ plain }}
+{%- endfor -%}
+{%- endmacro %}
+
+{#- A citation line. A book's or an author's name kept in Arabic (every name on an
+    Urdu page) or in Latin letters is marked as what it is. -#}
+{% macro cite_line(c, lang) -%}
+{%- for text, name_lang in c.line_parts -%}
+  {%- if name_lang == 'ar' -%}<span class="cite-name" lang="ar" dir="rtl" translate="no">{{ text }}</span>
+  {%- elif name_lang and name_lang != lang -%}<span class="cite-name" lang="{{ name_lang }}" dir="ltr">{{ text }}</span>
+  {%- else -%}{{ text }}{%- endif -%}
+{%- else -%}{{ c.line }}
+{%- endfor -%}
+{%- endmacro %}
+
 {#- A book quote: lead-in (built by code), the Arabic as stored, the app's translation,
     the citation, and the two ways to read further. ``heading`` replaces the lead-in
     where the brief gives the quote its own heading. -#}
@@ -101,12 +122,12 @@
 <figure class="quote" id="quote-{{ q.dom_id }}">
   {% if heading or q.lead_in %}<figcaption class="lead-in">{{ heading or q.lead_in }}</figcaption>{% endif %}
   <div class="paper quote-paper">
-    <blockquote class="book-arabic" lang="ar" dir="rtl" translate="no"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ q.arabic }}</blockquote>
+    <blockquote class="book-arabic" lang="ar" dir="rtl" translate="no"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ book_text(q.arabic_parts, q.arabic) }}</blockquote>
     <div class="app-translation" lang="{{ lang }}" dir="{{ dir }}">
       <p class="app-translation-label">{{ t(lang, 'reader_app_translation') }}</p>
       <p class="app-translation-text">{{ translated(q) }}</p>
     </div>
-    {% if q.citation.line %}<p class="citation"><cite>{{ q.citation.line }}</cite></p>{% endif %}
+    {% if q.citation.line %}<p class="citation"><cite>{{ cite_line(q.citation, lang) }}</cite></p>{% endif %}
   </div>
   {% if caution %}<p class="caution">{{ caution }}</p>{% endif %}
   <p class="quote-actions">

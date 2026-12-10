@@ -11,7 +11,7 @@ from datetime import date, datetime, timezone
 import pytest
 
 from app import quotes, viewmodel
-from app.models import Primer
+from app.models import Passage, Primer
 from app.schedule import ACTIVE, BEFORE, COMPLETE
 from app.viewmodel import build_night, build_nights
 
@@ -80,7 +80,9 @@ def test_listen_for_verse_carries_arabic_translation_footnotes_and_audio(session
     assert verse.translation.footnotes == ("translator's note on 2:2",)
 
 
-def test_quote_arabic_is_the_stored_sentences_character_for_character(session):
+def test_quote_arabic_is_the_stored_sentences_character_for_character(session, monkeypatch):
+    # With the edition-marks switch off, what is shown is the stored text, byte for byte.
+    monkeypatch.setattr(viewmodel, "HIDE_EDITION_MARKS", False)
     mosque = h.make_mosque(session)
     h.seed_night_one(session, languages=())
     passage = h.add_fixture_passage(session)
@@ -123,6 +125,230 @@ def test_read_on_shows_two_neighbours_each_side_and_more_up_to_five(session):
     assert [n.extra for n in read_on.before] == [True, True, True, False, False]
     assert [n.extra for n in read_on.after] == [False, False, True, True, True]
     assert read_on.has_more
+
+
+# -- the printed edition's marks inside a passage ---------------------------------
+#
+# Placeholders stand in for the book's words. The shapes of the marks are the
+# ones the stored passages carry: "[¬N]" for a footnote reference and "# " at
+# the start of a heading line.
+
+
+def shown(text: str, start: int = 0, end: int | None = None) -> str:
+    return "".join(piece for piece, _ in viewmodel.edition_pieces(text, start, end))
+
+
+@pytest.mark.parametrize(
+    "stored, expected",
+    [
+        ("[one] [¬٣]: [two] [¬٤] [three]", "[one]: [two] [three]"),  # with the space before it
+        ("[one] [¬٣]، [two] [¬١٢].", "[one]، [two]."),
+        ("[one] [¬3] [two] ¬٤ [three] ¬15.", "[one] [two] [three]."),  # Western digits; no brackets
+        ("و[¬٢] [two]", "و [two]"),  # no space before it: none is taken
+        ("[¬١] [one]\n[¬٢] [two] [¬۳]", "[one]\n[two]"),  # opening a line: the space after it goes
+        ("﴿[verse] [¬٥]﴾ [one]", "﴿[verse]﴾ [one]"),
+    ],
+)
+def test_a_footnote_reference_is_left_out_with_the_space_beside_it(stored, expected):
+    assert viewmodel.edition_pieces(stored) == ((expected, False),)
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        "[a bracket that holds words] [أن لا] []",
+        "﴿٣﴾ ﴿١ - ٧﴾ [verse numbers in ornate brackets]",
+        "[one] (٣) [two] (١٢). (*) [a number or a star in round brackets]",
+        "[١٣٥] [an entry number] ⦗٤٠⦘ [a page number] «٣٧١» [a report number]",
+        "[one] * [two] [a star between verses]",
+        "[a not-sign without a number] ¬ [¬] [¬x]",
+        "[one]# [a number sign inside a line] [two] # [three]",
+        "#[no space after it]\n## [two of them]\n #  [a space before it]",
+        "[البقرة: ٢٥٥] [a verse reference]",
+    ],
+)
+def test_nothing_else_is_taken_for_an_edition_mark(stored):
+    assert viewmodel.edition_pieces(stored) == ((stored, False),)
+
+
+def test_a_heading_line_loses_its_mark_and_is_marked_as_a_heading():
+    stored = "# [heading one]\n\n[body one]. [body two].\n# [heading two] [¬١]\n[body three]."
+    assert viewmodel.edition_pieces(stored) == (
+        ("[heading one]", True),
+        ("\n\n[body one]. [body two].\n", False),
+        ("[heading two]", True),
+        ("\n[body three].", False),
+    )
+
+
+def test_a_stretch_is_judged_on_the_whole_passage():
+    stored = "[before]. # [not a heading: the line began earlier]\n# [heading. In two sentences]\n[after]."
+    first_line_end = stored.index("\n")
+    middle = stored.index("In two")
+    # A "# " that does not begin a line of the passage stays, even at the start of a stretch.
+    assert viewmodel.edition_pieces(stored, stored.index("#"), first_line_end) == (
+        ("# [not a heading: the line began earlier]", False),
+    )
+    # A stretch that begins part-way through a heading line is still that heading.
+    assert viewmodel.edition_pieces(stored, middle, len(stored)) == (
+        ("In two sentences]", True),
+        ("\n[after].", False),
+    )
+    # Cut anywhere, the stretches read together as the whole does.
+    for cut in range(len(stored) + 1):
+        assert shown(stored, 0, cut) + shown(stored, cut) == shown(stored)
+    assert viewmodel.edition_pieces(stored, 5, 5) == () and viewmodel.edition_pieces("") == ()
+    assert viewmodel.edition_pieces(None) == ()
+
+
+def test_the_switch_shows_every_passage_as_stored(monkeypatch):
+    stored = "# [heading]\n[one] [¬٣]: [two]."
+    monkeypatch.setattr(viewmodel, "HIDE_EDITION_MARKS", False)
+    assert viewmodel.edition_pieces(stored) == ((stored, False),)
+    assert viewmodel.edition_pieces(stored, 2, 11) == ((stored[2:11], False),)
+    assert viewmodel.hide_mirrored_refs("[one] [3] [two] ¬3", stored) == "[one] [3] [two] ¬3"
+
+
+def _letters(text: str) -> str:
+    """The text without the characters an edition mark is made of (and without spaces)."""
+    return "".join(c for c in text if c not in "[]¬# \t" and not c.isdigit())
+
+
+def test_the_real_passage_is_shown_without_its_footnote_references(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    passage = h.add_fixture_passage(session)
+    assert "¬" in passage.text  # the saved Qaf passage carries the edition's marks
+    h.add_primer(session, h.full_content(passage_id=passage.passage_id))
+
+    quote = night_one(session, mosque).lesson.quote
+
+    stored = quotes.slice_quote(passage.sentences, [2, 3])
+    assert quote.arabic_exact == stored.text and "¬" in stored.text  # what is stored is not touched
+    assert "¬" not in quote.arabic and quote.arabic != stored.display
+    assert quote.arabic.startswith("… ") and quote.arabic.endswith(" …")
+    assert "".join(text for text, _ in quote.arabic_parts) == quote.arabic
+    # Nothing but the marks went: every other character is there, in order.
+    assert _letters(quote.arabic) == _letters(stored.display)
+    assert quote.arabic.count("[") == stored.display.count("[") - stored.display.count("¬")
+    assert quote.arabic.count("(") == stored.display.count("(")
+    assert quote.arabic.count("\ufd3f") == stored.display.count("\ufd3f")
+    assert "  " not in quote.arabic and " ]" not in quote.arabic and " ." not in quote.arabic
+
+    read_on = quote.read_on
+    assert [s.quoted for s in read_on.sentences] == [False, True, True, False, False]
+    whole = "".join(s.text for s in read_on.sentences)
+    assert "¬" not in whole and _letters(whole) == _letters(passage.text)
+    for neighbour, before in zip(read_on.before, passage.neighbours["before"]):
+        assert "¬" not in neighbour.text and _letters(neighbour.text) == _letters(before["text"])
+        assert "".join(text for text, _ in neighbour.parts) == neighbour.text
+    assert session.get(Passage, passage.passage_id).text == passage.text  # the row is as it was
+
+
+def test_a_quote_that_opens_on_a_heading_line_keeps_its_ellipsis_on_that_line(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    text = (
+        "[sentence one of the placeholder passage, long enough]. \n"
+        "# [a heading line of the placeholder book]\n\n"
+        "[sentence three of the placeholder passage] [¬١], [long enough]. "
+        "[sentence four of the placeholder passage, long enough]. "
+    )
+    passage = h.add_passage(session, "headed-passage", text=text)
+    assert len(passage.sentences) == 4 and passage.sentences[1].startswith("# ")
+    content = h.full_content()
+    content["lesson"] = {"verse_key": "2:21", **h.quote("lesson-1", "headed-passage", (2, 3))}
+    h.add_primer(session, content)
+
+    quote = night_one(session, mosque).lesson.quote
+
+    assert quote.arabic_parts == (
+        ("… [a heading line of the placeholder book]", True),
+        ("\n\n[sentence three of the placeholder passage], [long enough]. …", False),
+    )
+    assert quote.arabic_exact.startswith("# [a heading line") and "[¬١]" in quote.arabic_exact
+    assert [s.parts for s in quote.read_on.sentences][1] == (
+        ("[a heading line of the placeholder book]", True),
+        ("\n\n", False),
+    )
+    assert "".join(s.text for s in quote.read_on.sentences) == text.replace("# ", "").replace(" [¬١]", "")
+
+
+@pytest.mark.parametrize(
+    "translation, arabic, expected",
+    [
+        ("[one] [¬3]: [two] ¬٤ [three].", "[x]", "[one]: [two] [three]."),  # the mark itself, anywhere
+        ("[one] [3]: [two] (4) [three].", "[x] [¬٣] [y] [¬٤]", "[one]: [two] [three]."),  # mirrored
+        ("[one] [۳] [two].", "[x] [¬٣]", "[one] [two]."),  # Urdu digits mirror Arabic ones
+        ("[one] [3] [two] (5).", "[x] [¬٤]", "[one] [3] [two] (5)."),  # another number: not a mirror
+        ("[one] [135] [two].", "[x] [١٣٥] [y]", "[one] [135] [two]."),  # no footnote mark in the Arabic
+        ("[one] (3) [two].", "[x] [¬٣] [y] (٣)", "[one] (3) [two]."),  # the Arabic has its own (3)
+        ("[one] [word 3] [two].", "[x] [¬٣]", "[one] [word 3] [two]."),  # a bracket that holds words
+        ("", "[x] [¬٣]", ""),
+    ],
+)
+def test_a_reference_carried_into_the_translation_is_hidden_the_same_way(translation, arabic, expected):
+    assert viewmodel.hide_mirrored_refs(translation, arabic) == expected
+
+
+def test_a_quote_translation_is_shown_without_a_mirrored_reference_and_stays_stored(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    text = "[sentence one of the placeholder passage] [¬٣], [long enough]. [sentence two, long enough too]. "
+    h.add_passage(session, "marked-passage", text=text)
+    content = h.full_content()
+    stored_translation = "[translation of sentence one] [3], [long enough]."
+    content["lesson"] = {
+        "id": "lesson-1",
+        "verse_key": "2:21",
+        "passage_id": "marked-passage",
+        "sentences": [1],
+        "quote_translation": stored_translation,
+    }
+    primer = h.add_primer(session, content)
+
+    quote = night_one(session, mosque).lesson.quote
+
+    assert quote.translation == "[translation of sentence one], [long enough]."
+    assert "".join(text for text, _ in quote.translation_parts) == quote.translation
+    assert quote.arabic == "[sentence one of the placeholder passage], [long enough]. …"
+    assert primer.content["lesson"]["quote_translation"] == stored_translation
+
+
+def test_the_shipped_bundles_lose_only_their_marks():
+    """Every passage and neighbour in data/primers/: the marks go and nothing else does."""
+    import json
+    from pathlib import Path
+
+    bundles = sorted((Path(viewmodel.__file__).parent.parent / "data" / "primers").glob("*.json"))
+    assert bundles, "no bundles to read"
+    blocks: set[str] = set()
+    for path in bundles:
+        for passage in json.loads(path.read_text(encoding="utf-8"))["passages"]:
+            blocks.add(passage["text"])
+            for side in ("before", "after"):
+                blocks.update(n.get("text") or "" for n in (passage.get("neighbours") or {}).get(side) or [])
+    references = headings = 0
+    for stored in blocks:
+        pieces = viewmodel.edition_pieces(stored)
+        text = "".join(piece for piece, _ in pieces)
+        marks = stored.count("¬")
+        heading_lines = sum(1 for line in stored.split("\n") if line.startswith("# "))
+        references += marks
+        headings += heading_lines
+        assert "¬" not in text
+        assert not any(line.startswith("# ") for line in text.split("\n"))
+        assert sum(1 for _, heading in pieces if heading) == heading_lines
+        assert all("\n" not in piece for piece, heading in pieces if heading)
+        # Only the marks' own characters went.
+        assert _letters(text) == _letters(stored)
+        assert text.count("[") == stored.count("[") - marks and text.count("]") == stored.count("]") - marks
+        assert text.count("#") == stored.count("#") - heading_lines
+        assert text.count("\n") == stored.count("\n")
+        for kept in "()\ufd3e\ufd3f\u2997\u2998*«»":
+            assert text.count(kept) == stored.count(kept)
+        assert sum(c.isdigit() for c in stored) - sum(c.isdigit() for c in text) <= 2 * marks
+    assert references and headings  # the shipped passages do carry both kinds of mark
 
 
 # -- things that are missing ---------------------------------------------------
@@ -240,6 +466,41 @@ def test_occasion_needs_the_switch_and_approval(session, monkeypatch, switch_on,
     assert (verse.occasion is not None) is shown
     if shown:
         assert verse.occasion.reported_by == "Reported by [Author] in [Book]"
+
+
+@pytest.mark.parametrize(
+    "named, reported_by",
+    [
+        ({}, None),  # neither an author nor a book: the report is not built at all
+        ({"book_title": "[Book]"}, "Reported in [Book]"),
+        ({"author_name": "[Author]"}, "Reported in [Author]"),
+        ({"book_title": "[Book]", "author_name": "[Author]"}, "Reported by [Author] in [Book]"),
+    ],
+)
+def test_an_occasion_is_never_built_without_its_attribution(session, monkeypatch, named, reported_by):
+    mosque = h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "unnamed-passage")
+    passage = session.get(Passage, "unnamed-passage")
+    for field in ("book_title", "book_title_ar", "author_name", "author_name_ar"):
+        setattr(passage, field, named.get(field, ""))
+    passage.title_en = "[a ready citation line from Qaf]"  # a citation line alone is not an attribution
+    session.commit()
+    content = h.full_content()
+    content["occasions"] = [{"verse_key": "2:21", **h.quote("occasion-1", "unnamed-passage", (3, 4, 5))}]
+    h.add_primer(session, content)
+    h.approve(monkeypatch, "occasion-1")
+
+    view = night_one(session, mosque)
+    occasion = view.listen_for[2].occasion
+
+    if reported_by is None:
+        assert occasion is None
+        assert all(v.occasion is None for v in view.listen_for)
+        assert "occasion-1" not in [q.id for q in view.quotes]  # and it gets no "Read on" sheet
+    else:
+        assert occasion.reported_by == reported_by
+        assert "occasion-1" in [q.id for q in view.quotes]
 
 
 def test_word_quote_is_hidden_until_approved(session, monkeypatch):

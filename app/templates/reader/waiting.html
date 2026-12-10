@@ -1,7 +1,7 @@
 {#- A night with no primer to read yet: before the first night, a primer still
     being prepared, one that failed, or one that is not in this language. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import icon, tools %}
+{% from "reader/_macros.html" import icon, ref, tools %}
 {% from "reader/_moon.html" import moon_ring %}
 {% block page_class %}reader--single{% endblock %}
 {% block page %}
@@ -31,7 +31,7 @@
       <p class="cover-night cover-night--small">{{ view.night_label }}</p>
       <p class="cover-juz">{{ view.progress.label }}</p>
       {% if view.range %}
-      <p class="cover-span"><bdi>{{ view.range.start.label }}</bdi> <span>{{ t(lang, 'reader_range_to') }}</span> <bdi>{{ view.range.end.label }}</bdi></p>
+      <p class="cover-span">{{ ref(view.range.start) }} <span>{{ t(lang, 'reader_range_to') }}</span> {{ ref(view.range.end) }}</p>
       {% endif %}
       {% endif %}
 

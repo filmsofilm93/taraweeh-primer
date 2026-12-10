@@ -71,6 +71,7 @@ body.printable {
 .p-verse:first-of-type { border-top: 0; padding-top: 0; margin-top: 2pt; }
 .p-quran { font-family: var(--font-quran); font-size: 22pt; line-height: 1.9; text-align: start; }
 .p-book { font-family: var(--font-arabic); font-size: 22pt; line-height: 1.75; text-align: start; margin-top: 4pt; }
+.p-book .book-heading { display: block; font-weight: 700; }  /* a heading line of the book */
 .p-translation { margin-top: 2pt; }
 .p-label { font-weight: 600; }
 .in-arabic { font-family: var(--font-arabic); font-size: 22pt; line-height: 1; unicode-bidi: isolate; }
