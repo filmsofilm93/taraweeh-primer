@@ -187,12 +187,31 @@ def _import_chapters(session: Session, raw_chapters: list[dict]) -> None:
             row.meanings = {**(row.meanings or {}), **missing}
 
 
+def stored_passages(session: Session, content: dict) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """For the passages a primer quotes, as the ``passage`` table has them: sentences, and book ids.
+
+    The stored row is what a page will show, so it is what the checks read
+    (a stored passage is never rewritten by a bundle).
+    """
+    sentences: dict[str, list[str]] = {}
+    books: dict[str, str] = {}
+    for _, quote, _ in checks.iter_quotes(content):
+        row = session.get(Passage, quote["passage_id"])
+        if row is not None:
+            sentences[quote["passage_id"]] = list(row.sentences)
+            books[quote["passage_id"]] = str(row.book_id or "")
+    return sentences, books
+
+
 def import_bundle(session: Session, bundle: dict) -> bool:
     """Upsert one bundle, keyed by its primer key. True when the primer was added or changed.
 
     The primer is checked against the stored passages first (every sentence
-    number must exist), so a seeded primer can always be rendered. Raises
-    ValueError for a bundle that cannot be used.
+    number must exist), so a seeded primer can always be rendered, and every
+    quote must come from a book pinned for it in data/sources.json (the
+    lesson and the themes from the tafsir books, the word from the
+    dictionary, a report from the book of occasions). Raises ValueError for
+    a bundle that cannot be used.
     """
     if bundle.get("format") != BUNDLE_FORMAT:
         raise ValueError(f"unknown bundle format {bundle.get('format')!r}")
@@ -203,14 +222,13 @@ def import_bundle(session: Session, bundle: dict) -> bool:
     _import_chapters(session, bundle.get("chapters") or [])
     session.flush()
 
-    sentences = {}
-    for _, quote, _ in checks.iter_quotes(content):
-        row = session.get(Passage, quote["passage_id"])
-        if row is not None:
-            sentences[quote["passage_id"]] = list(row.sentences)
+    sentences, books = stored_passages(session, content)
     problems = checks.content_problems(content, sentences, language=raw["language"])
     if problems:
         raise ValueError("the primer fails its checks: " + "; ".join(problems[:3]))
+    unpinned = checks.book_problems(content, books)
+    if unpinned:
+        raise ValueError("the primer quotes a book that is not pinned: " + "; ".join(unpinned[:3]))
 
     primer = session.scalar(select(Primer).where(Primer.primer_key == raw["primer_key"]))
     if primer is None:

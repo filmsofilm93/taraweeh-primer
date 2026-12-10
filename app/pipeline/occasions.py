@@ -188,7 +188,9 @@ def find_occasions(
                 key, verse.display_text, translation_name, plain_text(translations.get(key, ""))
             )
             for hit in likely:
-                passage = passages.get(hit.id)
+                passage = passages.get(hit.id, [occasions_book_id], stage=FEATURE, item=key)
+                if passage is None:  # not from the pinned occasions book: noted in the report
+                    continue
                 sentences = list(passage.sentences or [])
                 entry = entry_at(verse, "".join(sentences))
                 if entry is None:  # the stored copy differs from the search result: not relied on

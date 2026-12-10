@@ -156,7 +156,7 @@ def build_english(
     themes, listen_for = plan["themes"], plan["listen_for"]
 
     budget = SearchBudget(qaf, report, label=label)
-    passages = PassageStore(session, budget)
+    passages = PassageStore(session, budget, report)
     tafsir_books = [a.book_id for a in sources.tafsir_authors if a.book_id]
     dictionary_book = sources.dictionary_author.book_id if sources.dictionary_author else ""
     occasions_book = sources.occasions_author.book_id if sources.occasions_author else ""
@@ -237,6 +237,7 @@ def build_english(
 
     step("check")
     problems = checks.content_problems(content, passages.sentences(), language="en", meta=meta)
+    problems += checks.book_problems(content, passages.books(), checks.pinned_books(sources))
     if problems:
         raise PipelineError("the finished primer failed its checks: " + "; ".join(problems[:5]))
     return content, passages
@@ -309,6 +310,7 @@ def build_translation(
         content, {pid: list(row.sentences) for pid, row in passages.items()},
         language=language, meta=meta,
     )
+    problems += checks.book_problems(content, {pid: str(row.book_id or "") for pid, row in passages.items()})
     if problems:
         raise PipelineError("the translated primer failed its checks: " + "; ".join(problems[:5]))
     return content

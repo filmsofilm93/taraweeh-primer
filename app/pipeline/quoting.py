@@ -8,6 +8,13 @@ later slice the very same sentences out of the ``passage`` table
 
 Also here: the run's report (what failed, what was dropped and why), the
 per-night Qaf search budget, and the store of passages a build has read.
+
+Pinned sources only (build brief, "Content rules"): every search is filtered
+to the pinned book or books of its feature, and code does not take Qaf's
+word for it. A search result from any other book is dropped as it arrives
+(``SearchBudget.search``), a passage is read only when its stored or fetched
+copy belongs to one of those books (``PassageStore.get``), and both write
+what they dropped into the report.
 """
 
 from __future__ import annotations
@@ -121,11 +128,21 @@ def quietly(report: Report, stage: str, item: str):
 # Qaf: the per-night search budget
 
 
+def not_pinned(book_id, book_ids) -> bool:
+    """True when a passage's book is not one of the books a search was filtered to."""
+    return str(book_id or "") not in {str(b) for b in book_ids or () if b}
+
+
 class SearchBudget:
     """Qaf for one night's build: counts searches by feature and enforces the limits.
 
     The limits are the build brief's: lesson 3, go deeper 5, word of the
     night 1, why it was revealed 3. Fetching a passage is not a search.
+
+    It also keeps the searches to the pinned books. A search that names no
+    book is not sent at all (there is no open search across all of Qaf's
+    books), and a result from a book the search did not name is dropped
+    here, before anything reads it, with a line in the report.
     """
 
     def __init__(
@@ -146,18 +163,40 @@ class SearchBudget:
         except (TypeError, ValueError):
             self._takes_label = False
 
+    @property
+    def report(self) -> Report:
+        return self._report
+
     def left(self, feature: str) -> int:
         return self.limits[feature] - self._report.searches.get(feature, 0)
 
     def search(self, feature: str, query: str, **filters) -> list[QafPassage]:
-        """One search for a feature, or an empty list once its budget is spent."""
+        """One search for a feature, or an empty list once its budget is spent.
+
+        Only passages from the books named in ``book_ids`` come back.
+        """
+        book_ids = [str(b) for b in filters.get("book_ids") or () if b]
+        if not book_ids:
+            self._report.note(feature, "a search that names no pinned book is never sent")
+            return []
         if self.left(feature) <= 0:
             self._report.note(feature, "search budget for this night is spent")
             return []
         self._report.searches[feature] = self._report.searches.get(feature, 0) + 1
         if self._takes_label and self._label:
             filters["label"] = f"{self._label}|{feature}"
-        return list(self._qaf.search(query[:MAX_QUERY_CHARS], **filters))
+        kept: list[QafPassage] = []
+        for found in self._qaf.search(query[:MAX_QUERY_CHARS], **filters):
+            if not_pinned(found.book_id, book_ids):
+                self._report.drop(
+                    feature, "search result",
+                    f"not from a pinned book: Qaf returned a passage of book {found.book_id or '(none)'}, "
+                    "which this search was not filtered to",
+                    passage_id=found.id,
+                )
+                continue
+            kept.append(found)
+        return kept
 
     def get_passage(self, passage_id: str, radius: int = 0) -> QafPassage:
         return self._qaf.get_passage(passage_id, radius=radius)
@@ -202,23 +241,42 @@ class PassageStore:
     numbers always refer to the stored text. A new one is fetched from Qaf
     once, with its neighbours, and is written to the table only if a quote
     is taken from it.
+
+    A passage is handed out only for the books its feature is pinned to. The
+    copy that would be quoted (the stored row, or what Qaf's fetch returned)
+    is what is checked, not the search result that pointed at it.
     """
 
-    def __init__(self, session: Session, qaf: SearchBudget | QafClient):
+    def __init__(self, session: Session, qaf: SearchBudget | QafClient, report: Report | None = None):
         self._session = session
         self._qaf = qaf
+        self._report = report or getattr(qaf, "report", None) or Report()
         self._rows: dict[str, Passage] = {}
         self._new: set[str] = set()
         self._quoted: set[str] = set()
 
-    def get(self, passage_id: str) -> Passage:
+    def get(self, passage_id: str, book_ids, *, stage: str, item: str) -> Passage | None:
+        """The passage, or None when it is not from one of ``book_ids`` (noted in the report).
+
+        ``book_ids`` are the pinned books the search was filtered to;
+        ``stage`` and ``item`` say in the report what was being looked for.
+        """
         if passage_id not in self._rows:
             row = self._session.get(Passage, passage_id)
             if row is None:
                 row = passage_row(self._qaf.get_passage(passage_id, radius=NEIGHBOUR_RADIUS))
                 self._new.add(passage_id)
             self._rows[passage_id] = row
-        return self._rows[passage_id]
+        row = self._rows[passage_id]
+        if not_pinned(row.book_id, book_ids):
+            self._report.drop(
+                stage, item,
+                f"not from a pinned book: the passage belongs to book {row.book_id or '(none)'}, "
+                "which this search was not filtered to",
+                passage_id=passage_id,
+            )
+            return None
+        return row
 
     def keep(self, passage_id: str) -> None:
         """Mark a passage as quoted, so ``save`` stores it."""
@@ -229,6 +287,10 @@ class PassageStore:
 
     def sentences(self) -> dict[str, list[str]]:
         return {pid: list(row.sentences) for pid, row in self.quoted().items()}
+
+    def books(self) -> dict[str, str]:
+        """The book of each quoted passage, for the last check (``checks.book_problems``)."""
+        return {pid: str(row.book_id or "") for pid, row in self.quoted().items()}
 
     def save(self) -> None:
         """Add the quoted passages that are not in the table yet (the caller commits)."""

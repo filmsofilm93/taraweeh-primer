@@ -11,7 +11,7 @@ from sqlalchemy import select
 from app import quotes, versions
 from app.models import Passage, Primer
 from app.pipeline import PipelineError, build_range, checks, current_primer_key
-from app.pipeline.quoting import SEARCH_LIMITS, Report, SearchBudget
+from app.pipeline.quoting import SEARCH_LIMITS, PassageStore, Report, SearchBudget, passage_row
 from app.pipeline.translate import collect_strings, ids_problem
 from app.providers.types import LLMError, QafBudgetReached
 from app.sources import get_sources
@@ -23,6 +23,7 @@ from tests.helpers_pipeline import (
     FakeLLM,
     FakeQaf,
     chain_passage,
+    dictionary_passage,
     entry_on,
     good_outline,
     main_passage,
@@ -30,6 +31,7 @@ from tests.helpers_pipeline import (
     quote_reply,
     seed_verses,
     strings_reply,
+    unpinned,
     urdu_text,
     verse_text,
 )
@@ -447,15 +449,152 @@ def test_search_counts_never_exceed_the_nights_budget(seeded):
 def test_the_search_budget_refuses_a_search_past_its_limit():
     qaf, report = FakeQaf(), Report()
     budget = SearchBudget(qaf, report)
+    book = [main_passage().book_id]
     for feature, limit in SEARCH_LIMITS.items():
         for _ in range(limit + 2):
-            budget.search(feature, "[query]")
+            budget.search(feature, "[query]", book_ids=book)
         assert budget.left(feature) == 0
     assert len(qaf.searches) == 12 and report.searches == SEARCH_LIMITS
-    assert len(budget.search("lesson", "[query]")) == 0 and len(qaf.searches) == 12
+    assert len(budget.search("lesson", "[query]", book_ids=book)) == 0 and len(qaf.searches) == 12
     long_query = "x" * 5000
-    SearchBudget(qaf, Report()).search("word", long_query)
+    SearchBudget(qaf, Report()).search("word", long_query, book_ids=book)
     assert len(qaf.searches[-1]["query"]) == 2000
+
+
+# -- pinned books only ----------------------------------------------------------
+#
+# Every search is filtered to its feature's pinned book or books. These tests
+# are about what code does when a passage of another book comes back anyway.
+
+
+def _feature_searched(query: str, book_ids) -> str:
+    """Which feature a search belongs to, told from its book filter and its query."""
+    sources = get_sources()
+    if book_ids == [sources.dictionary_author.book_id]:
+        return "word"
+    if book_ids == [sources.occasions_author.book_id]:
+        return "occasions"
+    return "deeper" if "search phrase" in query else "lesson"
+
+
+class StrayQaf(FakeQaf):
+    """A Qaf that answers one feature's searches with passages of a book that is not pinned."""
+
+    def __init__(self, feature: str):
+        super().__init__()
+        self.feature = feature
+        self.strays: set[str] = set()
+
+    def search(self, query, *, author_ids=None, book_ids=None, genres=None, limit=5):
+        found = super().search(query, author_ids=author_ids, book_ids=book_ids, genres=genres, limit=limit)
+        if _feature_searched(query, book_ids) != self.feature:
+            return found
+        found = [unpinned(passage) for passage in found]
+        self._handed.update((passage.id, passage) for passage in found)
+        self.strays.update(passage.id for passage in found)
+        return found
+
+
+def _quotes_kept(content: dict) -> dict[str, bool]:
+    return {
+        "lesson": bool(content["lesson"]),
+        "deeper": any(theme["deeper"] for theme in content["themes"]),
+        "word": "passage_id" in (content["word"] or {}),
+        "occasions": bool(content["occasions"]),
+    }
+
+
+def _not_pinned_drops(content: dict) -> list[dict]:
+    return [d for d in content["report"]["dropped"] if "not from a pinned book" in d["reason"]]
+
+
+@pytest.mark.parametrize("feature", ["lesson", "deeper", "word", "occasions"])
+def test_nothing_is_kept_from_a_book_that_is_not_pinned(seeded, feature):
+    qaf = StrayQaf(feature)
+    primers, _, llm = build(seeded, qaf=qaf, languages=("en",))
+    content = primers["en"].content
+
+    # That feature has no quote; the three others are untouched, and the primer ships.
+    assert primers["en"].status == Primer.READY
+    assert _quotes_kept(content) == {name: name != feature for name in SEARCH_LIMITS}
+    # The report names every passage that was dropped, and why.
+    drops = _not_pinned_drops(content)
+    assert drops and {d["stage"] for d in drops} == {feature}
+    assert {d["passage_id"] for d in drops} == qaf.strays
+    assert all("99999999-not-a-pinned-book" in d["reason"] for d in drops)
+    # It was dropped as it arrived: never fetched, never shown to the model, never stored.
+    assert not qaf.strays & {passage_id for passage_id, _ in qaf.fetches}
+    assert not any("[a book that is not pinned]" in prompt for prompt in llm.prompts("quote"))
+    pinned = set().union(*checks.pinned_books().values())
+    stored = seeded.scalars(select(Passage)).all()
+    assert stored and all(row.book_id in pinned for row in stored)
+    assert not qaf.strays & {q["passage_id"] for _, q, _ in checks.iter_quotes(content)}
+
+
+def test_a_qaf_that_ignores_the_book_filter_gets_no_quote_into_a_primer(seeded):
+    stray = unpinned()
+    qaf = FakeQaf([stray], entries=[entry_on(key, stray) for key in NEUTRAL_VERSES], honours_filter=False)
+    primers, _, llm = build(seeded, qaf=qaf)
+    for language in ("en", "ur"):
+        content = primers[language].content
+        assert primers[language].status == Primer.READY
+        assert _quotes_kept(content) == dict.fromkeys(SEARCH_LIMITS, False)
+        assert list(checks.iter_quotes(content)) == []
+    drops = _not_pinned_drops(primers["en"].content)
+    assert {d["stage"] for d in drops} == set(SEARCH_LIMITS)
+    assert qaf.fetches == [] and llm.count("quote") == 0 and llm.count("quote_translation") == 0
+    assert seeded.scalars(select(Passage)).all() == []
+
+
+def test_a_passage_is_read_only_when_its_own_copy_is_from_a_pinned_book(seeded):
+    # The search result looks right, but the passage Qaf then hands over is another book's.
+    class MislabelledQaf(FakeQaf):
+        def get_passage(self, passage_id, radius=0):
+            from dataclasses import replace
+
+            found = super().get_passage(passage_id, radius)
+            return replace(found, book_id="99999999-not-a-pinned-book")
+
+    primers, qaf, llm = build(seeded, qaf=MislabelledQaf(), languages=("en",))
+    content = primers["en"].content
+    assert _quotes_kept(content) == dict.fromkeys(SEARCH_LIMITS, False)
+    drops = _not_pinned_drops(content)
+    assert {d["stage"] for d in drops} == set(SEARCH_LIMITS)
+    assert all("the passage belongs to book 99999999-not-a-pinned-book" in d["reason"] for d in drops)
+    assert qaf.fetches and llm.count("quote") == 0
+    assert seeded.scalars(select(Passage)).all() == []
+
+
+def test_a_stored_passage_of_another_book_is_not_quoted(seeded):
+    # The passage table already holds this id under a book that is not pinned.
+    from dataclasses import replace
+
+    seeded.add(passage_row(replace(main_passage(), book_id="99999999-not-a-pinned-book")))
+    seeded.commit()
+    report = Report()
+    qaf = FakeQaf()
+    store = PassageStore(seeded, SearchBudget(qaf, report))
+    tafsir = [a.book_id for a in get_sources().tafsir_authors]
+    assert store.get(main_passage().id, tafsir, stage="lesson", item="1:5") is None
+    assert qaf.fetches == []  # the stored copy is the one a page would show
+    assert [(d["stage"], d["item"], d["passage_id"]) for d in report.dropped] == [
+        ("lesson", "1:5", main_passage().id)
+    ]
+    # The dictionary's copy of the text has its own id, and is handed out for the dictionary only.
+    entry = dictionary_passage()
+    qaf._handed[entry.id] = entry
+    assert store.get(entry.id, [entry.book_id], stage="word", item="[word]").passage_id == entry.id
+    assert store.get(entry.id, tafsir, stage="lesson", item="1:5") is None
+
+
+def test_a_search_that_names_no_book_is_never_sent():
+    qaf, report = FakeQaf(), Report()
+    budget = SearchBudget(qaf, report)
+    assert budget.search("lesson", "[query]") == []
+    assert budget.search("lesson", "[query]", book_ids=[]) == []
+    assert budget.search("lesson", "[query]", book_ids=[""], genres=["quran-commentary"]) == []
+    assert qaf.searches == [] and report.searches == {}
+    assert [n["note"] for n in report.notes] == ["a search that names no pinned book is never sent"] * 3
 
 
 def test_go_deeper_takes_the_top_passage_of_each_author(seeded):
@@ -778,13 +917,13 @@ def test_a_dictionary_passage_that_defines_the_word_is_preferred(seeded):
 
     qaf = FakeQaf([first, second])
     primers, _, llm = build(seeded, qaf=qaf, llm=FakeLLM(quote=quote), languages=("en",))
-    assert primers["en"].content["word"]["passage_id"] == second.id
+    assert primers["en"].content["word"]["passage_id"] == dictionary_passage(second).id
     assert len([p for p in llm.prompts("quote") if "Purpose: dictionary entry" in p]) == 2
 
     # A defining passage found first ends the looking.
     primers, _, llm = build(seeded, qaf=FakeQaf([second, first]), llm=FakeLLM(quote=quote),
                             languages=("en",), force=True)
-    assert primers["en"].content["word"]["passage_id"] == second.id
+    assert primers["en"].content["word"]["passage_id"] == dictionary_passage(second).id
     assert len([p for p in llm.prompts("quote") if "Purpose: dictionary entry" in p]) == 1
 
 

@@ -4,7 +4,8 @@ For each listen-for verse in turn, until one gives a usable result: search
 Qaf with the verse's simple Arabic text, filtered to the pinned tafsir books
 and the tafsir genre; fetch the top passage with its neighbours; split it
 into numbered sentences; let the model pick. Code slices the quote from the
-stored passage. At most 3 searches a night.
+stored passage. At most 3 searches a night. A passage from any book but the
+pinned ones is never read, whatever the search returned.
 
 The lesson sits on a phone card, so it should be short (checks.LESSON). One
 search returns several passages: the same place in other printings of the
@@ -120,7 +121,9 @@ def find_lesson(
                 key, verse.display_text, translation_name, plain_text(translations.get(key, ""))
             )
             for hit in candidates(found, verse.text_simple):
-                passage = passages.get(hit.id)
+                passage = passages.get(hit.id, book_ids, stage=FEATURE, item=key)
+                if passage is None:  # not from a pinned book: noted in the report
+                    continue
                 choice = choose_quote(
                     llm, checks.LESSON, subject=subject, passage=passage,
                     label=label, report=report, item=key,

@@ -157,7 +157,9 @@ def go_deeper(
             if not found:
                 report.drop(FEATURE, item, "the search found no passage")
             for hit in top_per_author(found):
-                passage = passages.get(hit.id)
+                passage = passages.get(hit.id, book_ids, stage=FEATURE, item=item)
+                if passage is None:  # not from a pinned book: noted in the report
+                    continue
                 choice = choose_quote(
                     llm, checks.THEME, subject=theme_subject(theme), passage=passage,
                     label=label, report=report, item=item,

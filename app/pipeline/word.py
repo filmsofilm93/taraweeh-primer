@@ -189,7 +189,9 @@ def find_word(
         )
         best: Choice | None = None
         for hit in found[:PASSAGES_TO_TRY]:
-            passage = passages.get(hit.id)
+            passage = passages.get(hit.id, [dictionary_book_id], stage=FEATURE, item=item)
+            if passage is None:  # not from the pinned dictionary: noted in the report
+                continue
             choice = choose_quote(
                 llm, checks.DICTIONARY, subject=subject, passage=passage,
                 label=label, report=report, item=item,

@@ -22,6 +22,7 @@ from pathlib import Path
 
 from .. import quotes
 from ..quran_meta import QuranMeta, get_meta
+from ..sources import Sources, get_sources
 from . import arabic
 
 # --------------------------------------------------------------------------
@@ -737,6 +738,68 @@ def content_problems(
                 problems.append(f"{where}: model-written text is written the way Quran text is")
         elif arabic.has_arabic(text):
             problems.append(f"{where}: model-written text contains Arabic")
+    return problems
+
+
+# --------------------------------------------------------------------------
+# Pinned sources only
+
+#: What each kind of quote (as ``iter_quotes`` names them) is called in a message.
+QUOTE_KINDS = {
+    "lesson": "lesson",
+    "deeper": "theme quote",
+    "word": "dictionary entry",
+    "occasion": "report on why a verse was revealed",
+}
+
+
+def pinned_books(sources: Sources | None = None) -> dict[str, frozenset[str]]:
+    """The Qaf books each kind of quote may come from, as data/sources.json names them.
+
+    The lesson and the themes' quotes come from the pinned tafsir books, the
+    word's entry from the pinned dictionary, a report on why a verse was
+    revealed from the pinned book of occasions. A kind with no pinned book
+    gets an empty set: nothing may be quoted for it.
+    """
+    sources = sources or get_sources()
+    tafsir = frozenset(a.book_id for a in sources.tafsir_authors if a.book_id)
+
+    def one(author) -> frozenset[str]:
+        return frozenset({author.book_id}) if author is not None and author.book_id else frozenset()
+
+    return {
+        "lesson": tafsir,
+        "deeper": tafsir,
+        "word": one(sources.dictionary_author),
+        "occasion": one(sources.occasions_author),
+    }
+
+
+def book_problems(
+    content: dict,
+    passage_books: dict[str, str],
+    pinned: dict[str, frozenset[str]] | None = None,
+) -> list[str]:
+    """Quotes whose passage is not from a book pinned for that kind of quote.
+
+    "Pinned sources only" is a content rule, so code checks it and does not
+    lean on the search filter alone: before a primer is saved, and again
+    before a pre-generated one is loaded. ``passage_books`` maps each stored
+    passage id to its book id. A passage that is not stored at all is
+    ``content_problems``'s to report, and is passed over here. An empty
+    list means every quote is from a pinned book.
+    """
+    pinned = pinned if pinned is not None else pinned_books()
+    problems: list[str] = []
+    for kind, quote, _ in iter_quotes(content):
+        book = passage_books.get(quote["passage_id"])
+        if book is None:
+            continue
+        if not book or book not in pinned.get(kind, frozenset()):
+            problems.append(
+                f"{kind} {quote.get('id')}: its passage is from book {book or '(none)'}, which is "
+                f"not a pinned book for a {QUOTE_KINDS.get(kind, kind)}"
+            )
     return problems
 
 

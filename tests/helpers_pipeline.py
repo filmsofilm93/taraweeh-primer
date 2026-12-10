@@ -6,6 +6,12 @@
 - The two verses the tests listen for carry a plain everyday Arabic sentence
   instead (``NEUTRAL_VERSES``), because an occasion of revelation is found
   by comparing a verse's letters with a passage. No Quran text is typed here.
+- The saved passage is from one of the pinned tafsir books. Where a test
+  needs a passage of the pinned dictionary or of the book of occasions, the
+  same saved text is filed under that book with an id of its own
+  (``filed_under``). ``FakeQaf`` does this by itself for every search, the
+  way the real Qaf honours a book filter; ``honours_filter=False`` makes it
+  hand back whatever it holds, for the tests of what code does then.
 """
 
 from __future__ import annotations
@@ -64,6 +70,26 @@ def chain_passage() -> QafPassage:
     return _passage(_raw()["after"][0])
 
 
+def filed_under(passage: QafPassage, book_id: str) -> QafPassage:
+    """The same text as a passage of another book: that book's id, and a passage id of its own."""
+    if passage.book_id == book_id:
+        return passage
+    tag = f"-{book_id[:6]}"
+    return replace(passage, id=passage.id[: -len(tag)] + tag, book_id=book_id)
+
+
+def dictionary_passage(passage: QafPassage | None = None) -> QafPassage:
+    """A saved passage as the pinned dictionary's: what a search of that book returns."""
+    return filed_under(passage or main_passage(), get_sources().dictionary_author.book_id)
+
+
+def unpinned(passage: QafPassage | None = None) -> QafPassage:
+    """A saved passage filed under a book and an author that are pinned for nothing."""
+    passage = filed_under(passage or main_passage(), "99999999-not-a-pinned-book")
+    return replace(passage, book_title="[a book that is not pinned]", author_id=999999,
+                   author_name="[an author who is not pinned]")
+
+
 def other_author(passage: QafPassage, author_id: int = 128, suffix: str = "-b") -> QafPassage:
     """The same text filed under a second author, so "top passage per author" has two."""
     return replace(passage, id=passage.id[: -len(suffix)] + suffix, author_id=author_id)
@@ -94,8 +120,12 @@ def entry_on(key: str, passage: QafPassage | None = None, words: int = 4) -> Qaf
     chapter, number = key.split(":")
     opening = " ".join(NEUTRAL_VERSES[key].split()[:words])
     tag = f"o{chapter}{number}"
+    book_id = passage.book_id
+    if book_id in {a.book_id for a in get_sources().tafsir_authors}:
+        book_id = get_sources().occasions_author.book_id  # an entry is the occasions book's
     return replace(
-        passage, id=passage.id[: -len(tag)] + tag, text=f"{opening} [{number}] {passage.text}"
+        passage, id=passage.id[: -len(tag)] + tag, book_id=book_id,
+        text=f"{opening} [{number}] {passage.text}",
     )
 
 
@@ -105,6 +135,11 @@ class FakeQaf:
     A search of the occasions book returns ``entries``: by default the first
     passage dressed as an entry on each stand-in verse (``entry_on``). Every
     other search returns ``passages``.
+
+    Like the real Qaf, it honours a search's book filter: a passage it holds
+    under another book is handed back as that book's (``filed_under``).
+    With ``honours_filter=False`` every passage comes back as it is held,
+    whatever book the search asked for.
     """
 
     def __init__(
@@ -112,14 +147,17 @@ class FakeQaf:
         passages: list[QafPassage] | None = None,
         error: Exception | None = None,
         entries: list[QafPassage] | None = None,
+        honours_filter: bool = True,
     ):
         self.passages = passages if passages is not None else [main_passage()]
         if entries is None:
             entries = [entry_on(key, self.passages[0]) for key in NEUTRAL_VERSES] if self.passages else []
         self.entries = entries
         self.error = error
+        self.honours_filter = honours_filter
         self.searches: list[dict] = []
         self.fetches: list[tuple[str, int]] = []
+        self._handed: dict[str, QafPassage] = {}  # every passage a search returned, by id
 
     def search(self, query, *, author_ids=None, book_ids=None, genres=None, limit=5):
         self.searches.append(
@@ -128,12 +166,17 @@ class FakeQaf:
         )
         if self.error is not None:
             raise self.error
-        if book_ids == [get_sources().occasions_author.book_id]:
-            return list(self.entries[:limit])
-        return list(self.passages[:limit])
+        held = self.entries if book_ids == [get_sources().occasions_author.book_id] else self.passages
+        found = list(held[:limit])
+        if self.honours_filter and book_ids:
+            found = [p if p.book_id in book_ids else filed_under(p, book_ids[0]) for p in found]
+        self._handed.update((p.id, p) for p in found)
+        return found
 
     def get_passage(self, passage_id, radius=0):
         self.fetches.append((passage_id, radius))
+        if passage_id in self._handed:
+            return self._handed[passage_id]
         for passage in [*self.passages, *self.entries]:
             if passage.id == passage_id:
                 return passage

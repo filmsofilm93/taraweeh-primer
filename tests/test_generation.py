@@ -18,6 +18,7 @@ from tests.helpers_pipeline import (
     TO_KEY,
     FakeLLM,
     FakeQaf,
+    dictionary_passage,
     entry_on,
     good_outline,
     main_passage,
@@ -407,9 +408,12 @@ def test_bundles_are_named_by_range_and_language(seed_files):
     bundle = json.loads(paths[0].read_text(encoding="utf-8"))
     assert set(bundle) == {"format", "primer", "passages", "verses", "chapters"}
     assert bundle["primer"]["primer_key"] == current_primer_key(FROM_KEY, TO_KEY, "en")
-    # Every quoted passage travels with the primer: the tafsir passage and the two occasion entries.
+    # Every quoted passage travels with the primer: the tafsir passage, the
+    # dictionary's entry and the two occasion entries.
     carried = {p["passage_id"]: p for p in bundle["passages"]}
-    assert set(carried) == {main_passage().id, entry_on("1:5").id, entry_on("2:2").id}
+    assert set(carried) == {
+        main_passage().id, dictionary_passage().id, entry_on("1:5").id, entry_on("2:2").id,
+    }
     assert carried[main_passage().id]["neighbours"]["before"] and carried[main_passage().id]["sentences"]
     # Only the verses the pages show are carried: listen-for verses, du'as, the word's verse.
     assert [v["verse_key"] for v in bundle["verses"]] == ["1:5", "2:2", "2:5"]
@@ -441,7 +445,7 @@ def test_load_seeds_twice_changes_nothing(session, seed_files):
     session.commit()
     assert _counts(session) == before
     assert session.get(Meta, generation.SEEDS_META_KEY).value == record
-    assert len(before["primers"]) == 2 and len(before["passages"]) == 3
+    assert len(before["primers"]) == 2 and len(before["passages"]) == 4
 
 
 def test_load_seeds_never_replaces_what_a_verse_already_has(session, seed_files):
@@ -487,6 +491,70 @@ def test_a_broken_seed_file_is_skipped_and_the_rest_load(session, seed_files, tm
     session.commit()
     assert generation.find_primer(session, FROM_KEY, TO_KEY, "en").status == Primer.READY
     assert generation.find_primer(session, FROM_KEY, TO_KEY, "ur") is None
+
+
+def _with_book(bundle: dict, kind: str, book_id: str) -> tuple[dict, str]:
+    """The bundle with the passage of its first quote of one kind filed under another book."""
+    from app.pipeline import checks
+
+    quote = next(q for found, q, _ in checks.iter_quotes(bundle["primer"]["content"]) if found == kind)
+    for passage in bundle["passages"]:
+        if passage["passage_id"] == quote["passage_id"]:
+            passage["book_id"] = book_id
+    return bundle, quote["passage_id"]
+
+
+@pytest.mark.parametrize("kind", ["lesson", "deeper", "word", "occasion"])
+def test_a_bundle_that_quotes_a_book_not_pinned_for_that_purpose_is_refused(session, seed_files, kind):
+    from app.pipeline import checks
+
+    paths, _ = seed_files
+    pinned = checks.pinned_books()
+    # A book pinned for another purpose is no better than a book pinned for nothing.
+    elsewhere = next(iter(pinned["word" if kind != "word" else "lesson"]))
+    for book_id in ("99999999-not-a-pinned-book", "", elsewhere):
+        bundle, passage_id = _with_book(json.loads(paths[0].read_text(encoding="utf-8")), kind, book_id)
+        with pytest.raises(ValueError, match="quotes a book that is not pinned"):
+            with session.begin_nested():
+                bundles.import_bundle(session, bundle)
+        assert session.scalars(select(Primer)).all() == []
+        assert session.get(Passage, passage_id) is None  # nothing of the refused bundle stays
+
+    # At start-up such a file is skipped with a warning, and the other files still load.
+    bundle, _ = _with_book(json.loads(paths[0].read_text(encoding="utf-8")), kind, "99999999-not-a-pinned-book")
+    paths[0].write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    assert generation.load_seeds(session) == 1
+    session.commit()
+    assert [p.language for p in session.scalars(select(Primer))] == ["ur"]
+
+
+def test_a_bundle_is_checked_against_the_passage_as_it_is_stored(session, seed_files):
+    # The table already holds the lesson's passage under another book. A stored passage
+    # is never rewritten, so the bundle's own copy of it does not make the quote pinned.
+    paths, _ = seed_files
+    bundle = json.loads(paths[0].read_text(encoding="utf-8"))
+    lesson = bundle["primer"]["content"]["lesson"]
+    raw = next(p for p in bundle["passages"] if p["passage_id"] == lesson["passage_id"])
+    session.add(Passage(**{**raw, "book_id": "99999999-not-a-pinned-book"}))
+    session.commit()
+    with pytest.raises(ValueError, match="quotes a book that is not pinned"):
+        with session.begin_nested():
+            bundles.import_bundle(session, bundle)
+
+
+def test_every_shipped_bundle_imports_into_an_empty_database(session):
+    # The files in data/primers/ are real stored output. Each must pass the last check
+    # and the pinned-book check, or the published app starts without that night.
+    files = bundles.read_bundles()
+    assert len(files) == len(list(bundles.PRIMERS_DIR.glob("*.json")))  # every file is readable
+    for path, bundle in files:
+        assert bundles.import_bundle(session, bundle) is True, path.name
+    session.commit()
+    rows = session.scalars(select(Primer)).all()
+    assert len(rows) == len(files) and all(row.status == Primer.READY for row in rows)
+    assert {(row.from_key, row.to_key, row.language) for row in rows} == {
+        (b["primer"]["from_key"], b["primer"]["to_key"], b["primer"]["language"]) for _, b in files
+    }
 
 
 def test_a_seed_loaded_before_the_verses_is_read_again_later(session, seed_files):

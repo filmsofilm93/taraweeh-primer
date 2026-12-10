@@ -443,6 +443,44 @@ def test_the_last_check_rejects_keys_outside_the_range_and_bad_sentences():
     assert checks.content_problems(bad, sentences)
 
 
+def test_a_quote_must_come_from_a_book_pinned_for_its_kind():
+    from app.sources import get_sources
+
+    sources = get_sources()
+    pinned = checks.pinned_books(sources)
+    tafsir = {a.book_id for a in sources.tafsir_authors}
+    assert pinned == {
+        "lesson": tafsir, "deeper": tafsir,
+        "word": {sources.dictionary_author.book_id},
+        "occasion": {sources.occasions_author.book_id},
+    }
+    dictionary, occasions = sources.dictionary_author.book_id, sources.occasions_author.book_id
+
+    content, _ = _content()
+    quote = {k: v for k, v in content["lesson"].items() if k != "verse_key"}
+    content["themes"][0]["deeper"] = [{**quote, "id": "deeper-1"}]
+    content["word"].update({**quote, "id": "word-1", "passage_id": "p-word"})
+    content["occasions"] = [{**quote, "id": "occasion-1", "verse_key": "2:2", "passage_id": "p-occasion"}]
+    lesson_passage = content["lesson"]["passage_id"]
+    books = {lesson_passage: main_passage().book_id, "p-word": dictionary, "p-occasion": occasions}
+    assert checks.book_problems(content, books) == []
+
+    # Each kind has its own books: a tafsir is no dictionary, and a dictionary is no tafsir.
+    problems = checks.book_problems(content, {**books, "p-word": main_passage().book_id})
+    assert len(problems) == 1 and problems[0].startswith("word word-1: ")
+    assert "not a pinned book for a dictionary entry" in problems[0]
+    problems = checks.book_problems(content, {**books, lesson_passage: dictionary})
+    assert [p.split(":")[0] for p in problems] == ["deeper deeper-1", "lesson lesson-2-2-aaaa1111"]
+    problems = checks.book_problems(content, {**books, "p-occasion": "99999999-not-a-pinned-book"})
+    assert len(problems) == 1 and "99999999-not-a-pinned-book" in problems[0]
+    # A passage with no book at all is not from a pinned book.
+    assert len(checks.book_problems(content, {**books, "p-occasion": ""})) == 1
+    # A passage that is not stored is the last check's to report, not this one's.
+    assert checks.book_problems(content, {lesson_passage: main_passage().book_id}) == []
+    # With no dictionary pinned, nothing may be quoted as a dictionary entry.
+    assert len(checks.book_problems(content, books, {**pinned, "word": frozenset()})) == 1
+
+
 def test_the_last_check_rejects_arabic_in_english_content():
     content, sentences = _content()
     content["themes"][0]["gist"] += " " + arabic.arabic_words(main_passage().text)[0]
