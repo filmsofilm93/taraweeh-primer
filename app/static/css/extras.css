@@ -1,7 +1,8 @@
 /* The in-depth summary and the quiz: the two parts a night's cards open in sheets.
 
    Loaded after reader.css, only on a night that has one of them. Everything is
-   built from the design tokens (tokens.css) and sits inside the reader's own
+   built from the design tokens (tokens.css: colours, the raised surface and its
+   shadow, the touch target, the motion timings) and sits inside the reader's own
    pieces (sheets, quiet buttons, row links, paper panels, the AI label), so the
    look of those is decided in reader.css and only what is new is drawn here.
 
@@ -32,7 +33,7 @@
 
 /* A fold-out's handle, here and in the quiz without scripts: a quiet pill. */
 .detail-verses > summary, .quiz-answer > summary {
-  min-height: 44px; padding: 6px 16px; cursor: pointer; list-style: none;
+  min-height: var(--tap); padding: 6px 16px; cursor: pointer; list-style: none;
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid var(--hairline); border-radius: 999px;
   color: var(--text); font-size: 0.9rem; font-weight: 500; line-height: 1.3;
@@ -81,7 +82,7 @@
   width: 100%; min-height: 52px; padding: 12px 16px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px;
   border: 1px solid var(--hairline); border-radius: var(--radius);
-  background: rgba(22, 29, 63, 0.86); color: var(--text);
+  background: var(--surface-veil); color: var(--text);
   font-size: 1rem; font-weight: 500; line-height: 1.4; text-align: start;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
@@ -123,7 +124,8 @@
 /* After the last question. */
 .quiz-result {
   padding: 24px 18px; text-align: center;
-  background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius);
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--lift-soft);
 }
 .quiz-score { font-weight: 400; }
 .quiz-score-count { display: block; color: var(--gold); font-family: var(--font-heading); font-size: 2.5rem; line-height: 1.2; }
@@ -166,8 +168,8 @@ html[lang="ur"] .quiz-score-words { font-family: var(--font-urdu); font-weight: 
 
 /* The only motion in this file, and only for a reader who has not asked for less. */
 @media (prefers-reduced-motion: no-preference) {
-  .quiz-option { transition: border-color 0.15s ease, background-color 0.15s ease; }
-  .detail-verses > summary .icon, .quiz-answer > summary .icon { transition: transform 0.2s ease; }
+  .quiz-option { transition: border-color var(--t-quick) var(--ease-out), background-color var(--t-quick) var(--ease-out); }
+  .detail-verses > summary .icon, .quiz-answer > summary .icon { transition: transform var(--t-quick) var(--ease-out); }
 }
 
 @media (forced-colors: active) {

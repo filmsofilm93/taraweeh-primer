@@ -1459,8 +1459,12 @@ def test_the_new_styles_move_only_for_readers_who_have_not_asked_for_less():
     assert "transition" not in calm
     block = moving[: moving.index("@media")]
     assert block.count("transition") == 2
-    # Built on the design tokens: no colour of its own beyond the palette's translucent surface and gold.
+    # Their timing comes from the shared motion tokens, never a number of their own.
+    assert not re.search(r"transition:[^;}]*\d", block) and "var(--t-quick)" in block
+    # Built on the design tokens: no colour of its own beyond a fainter surface and a wash of the palette's gold.
     assert set(re.findall(r"#[0-9A-Fa-f]{3,8}\b", css)) == set()
-    assert set(re.findall(r"rgba\([^)]*\)", css)) <= {
-        "rgba(22, 29, 63, 0.6)", "rgba(22, 29, 63, 0.86)", "rgba(230, 190, 122, 0.1)",
-    }
+    assert set(re.findall(r"rgba\([^)]*\)", css)) <= {"rgba(22, 29, 63, 0.6)", "rgba(230, 190, 122, 0.1)"}
+    # Every token it names is one tokens.css defines.
+    tokens = (STATIC / "css" / "tokens.css").read_text(encoding="utf-8")
+    for name in set(re.findall(r"var\((--[a-z0-9-]+)\)", css)):
+        assert f"{name}:" in tokens, name
