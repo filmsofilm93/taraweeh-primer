@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "84a8b7ac1f30e9b2becf4ccf3f43416cfb43c8bcec33b820a4d78954e2fa4495",
+  "primer_key": "64653590cb339c7a996689ae92dc55aed8135121b1c155682608aa33e88241ef",
   "from_key": "1:1",
   "to_key": "2:141",
   "language": "ur",
   "translation_id": 183,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper4.duas1.lesson4.occasions4.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper4.duas2.lesson4.occasions4.outline2.phrases1.translate4.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T10:04:47",
+  "created_at": "2026-12-10T10:45:35",
   "content": {
    "range": {
     "from": "1:1",
@@ -128,8 +128,6 @@
     "1:5",
     "1:6",
     "1:7",
-    "2:58",
-    "2:124",
     "2:126",
     "2:127",
     "2:128",
@@ -158,7 +156,7 @@
     "term_hits": [],
     "notes": [],
     "searches": {},
-    "generated_at": "2026-12-10T10:41:20+00:00",
+    "generated_at": "2026-12-10T10:45:35+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
@@ -1129,307 +1127,6 @@
     }
    ],
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002030.mp3"
-  },
-  {
-   "verse_key": "2:58",
-   "text_uthmani": "وَإِذْ قُلْنَا ٱدْخُلُوا۟ هَـٰذِهِ ٱلْقَرْيَةَ فَكُلُوا۟ مِنْهَا حَيْثُ شِئْتُمْ رَغَدًا وَٱدْخُلُوا۟ ٱلْبَابَ سُجَّدًا وَقُولُوا۟ حِطَّةٌ نَّغْفِرْ لَكُمْ خَطَـٰيَـٰكُمْ ۚ وَسَنَزِيدُ ٱلْمُحْسِنِينَ",
-   "words": [
-    {
-     "position": 1,
-     "text": "وَإِذْ",
-     "char_type": "word",
-     "translation": "And when",
-     "transliteration": "wa-idh"
-    },
-    {
-     "position": 2,
-     "text": "قُلْنَا",
-     "char_type": "word",
-     "translation": "We said",
-     "transliteration": "qul'nā"
-    },
-    {
-     "position": 3,
-     "text": "ٱدْخُلُوا۟",
-     "char_type": "word",
-     "translation": "Enter",
-     "transliteration": "ud'khulū"
-    },
-    {
-     "position": 4,
-     "text": "هَـٰذِهِ",
-     "char_type": "word",
-     "translation": "this",
-     "transliteration": "hādhihi"
-    },
-    {
-     "position": 5,
-     "text": "ٱلْقَرْيَةَ",
-     "char_type": "word",
-     "translation": "town",
-     "transliteration": "l-qaryata"
-    },
-    {
-     "position": 6,
-     "text": "فَكُلُوا۟",
-     "char_type": "word",
-     "translation": "then eat",
-     "transliteration": "fakulū"
-    },
-    {
-     "position": 7,
-     "text": "مِنْهَا",
-     "char_type": "word",
-     "translation": "from",
-     "transliteration": "min'hā"
-    },
-    {
-     "position": 8,
-     "text": "حَيْثُ",
-     "char_type": "word",
-     "translation": "wherever",
-     "transliteration": "ḥaythu"
-    },
-    {
-     "position": 9,
-     "text": "شِئْتُمْ",
-     "char_type": "word",
-     "translation": "you wish[ed]",
-     "transliteration": "shi'tum"
-    },
-    {
-     "position": 10,
-     "text": "رَغَدًۭا",
-     "char_type": "word",
-     "translation": "abundantly",
-     "transliteration": "raghadan"
-    },
-    {
-     "position": 11,
-     "text": "وَٱدْخُلُوا۟",
-     "char_type": "word",
-     "translation": "and enter",
-     "transliteration": "wa-ud'khulū"
-    },
-    {
-     "position": 12,
-     "text": "ٱلْبَابَ",
-     "char_type": "word",
-     "translation": "the gate",
-     "transliteration": "l-bāba"
-    },
-    {
-     "position": 13,
-     "text": "سُجَّدًۭا",
-     "char_type": "word",
-     "translation": "prostrating",
-     "transliteration": "sujjadan"
-    },
-    {
-     "position": 14,
-     "text": "وَقُولُوا۟",
-     "char_type": "word",
-     "translation": "And say",
-     "transliteration": "waqūlū"
-    },
-    {
-     "position": 15,
-     "text": "حِطَّةٌۭ",
-     "char_type": "word",
-     "translation": "Repentance",
-     "transliteration": "ḥiṭṭatun"
-    },
-    {
-     "position": 16,
-     "text": "نَّغْفِرْ",
-     "char_type": "word",
-     "translation": "We will forgive",
-     "transliteration": "naghfir"
-    },
-    {
-     "position": 17,
-     "text": "لَكُمْ",
-     "char_type": "word",
-     "translation": "for you",
-     "transliteration": "lakum"
-    },
-    {
-     "position": 18,
-     "text": "خَطَـٰيَـٰكُمْ ۚ",
-     "char_type": "word",
-     "translation": "your sins",
-     "transliteration": "khaṭāyākum"
-    },
-    {
-     "position": 19,
-     "text": "وَسَنَزِيدُ",
-     "char_type": "word",
-     "translation": "And We will increase",
-     "transliteration": "wasanazīdu"
-    },
-    {
-     "position": 20,
-     "text": "ٱلْمُحْسِنِينَ",
-     "char_type": "word",
-     "translation": "the good-doers (in reward)",
-     "transliteration": "l-muḥ'sinīna"
-    },
-    {
-     "position": 21,
-     "text": "٥٨",
-     "char_type": "end",
-     "translation": "(58)",
-     "transliteration": ""
-    }
-   ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002058.mp3"
-  },
-  {
-   "verse_key": "2:124",
-   "text_uthmani": "۞ وَإِذِ ٱبْتَلَىٰٓ إِبْرَٰهِـۧمَ رَبُّهُۥ بِكَلِمَـٰتٍ فَأَتَمَّهُنَّ ۖ قَالَ إِنِّى جَاعِلُكَ لِلنَّاسِ إِمَامًا ۖ قَالَ وَمِن ذُرِّيَّتِى ۖ قَالَ لَا يَنَالُ عَهْدِى ٱلظَّـٰلِمِينَ",
-   "words": [
-    {
-     "position": 1,
-     "text": "۞ وَإِذِ",
-     "char_type": "word",
-     "translation": "And when",
-     "transliteration": "wa-idhi"
-    },
-    {
-     "position": 2,
-     "text": "ٱبْتَلَىٰٓ",
-     "char_type": "word",
-     "translation": "tried",
-     "transliteration": "ib'talā"
-    },
-    {
-     "position": 3,
-     "text": "إِبْرَٰهِـۧمَ",
-     "char_type": "word",
-     "translation": "Ibrahim",
-     "transliteration": "ib'rāhīma"
-    },
-    {
-     "position": 4,
-     "text": "رَبُّهُۥ",
-     "char_type": "word",
-     "translation": "his Lord",
-     "transliteration": "rabbuhu"
-    },
-    {
-     "position": 5,
-     "text": "بِكَلِمَـٰتٍۢ",
-     "char_type": "word",
-     "translation": "with words",
-     "transliteration": "bikalimātin"
-    },
-    {
-     "position": 6,
-     "text": "فَأَتَمَّهُنَّ ۖ",
-     "char_type": "word",
-     "translation": "and he fulfilled them",
-     "transliteration": "fa-atammahunna"
-    },
-    {
-     "position": 7,
-     "text": "قَالَ",
-     "char_type": "word",
-     "translation": "He said",
-     "transliteration": "qāla"
-    },
-    {
-     "position": 8,
-     "text": "إِنِّى",
-     "char_type": "word",
-     "translation": "Indeed I",
-     "transliteration": "innī"
-    },
-    {
-     "position": 9,
-     "text": "جَاعِلُكَ",
-     "char_type": "word",
-     "translation": "(am) the One to make you",
-     "transliteration": "jāʿiluka"
-    },
-    {
-     "position": 10,
-     "text": "لِلنَّاسِ",
-     "char_type": "word",
-     "translation": "for the mankind",
-     "transliteration": "lilnnāsi"
-    },
-    {
-     "position": 11,
-     "text": "إِمَامًۭا ۖ",
-     "char_type": "word",
-     "translation": "a leader",
-     "transliteration": "imāman"
-    },
-    {
-     "position": 12,
-     "text": "قَالَ",
-     "char_type": "word",
-     "translation": "He said",
-     "transliteration": "qāla"
-    },
-    {
-     "position": 13,
-     "text": "وَمِن",
-     "char_type": "word",
-     "translation": "And from",
-     "transliteration": "wamin"
-    },
-    {
-     "position": 14,
-     "text": "ذُرِّيَّتِى ۖ",
-     "char_type": "word",
-     "translation": "my offspring",
-     "transliteration": "dhurriyyatī"
-    },
-    {
-     "position": 15,
-     "text": "قَالَ",
-     "char_type": "word",
-     "translation": "He said",
-     "transliteration": "qāla"
-    },
-    {
-     "position": 16,
-     "text": "لَا",
-     "char_type": "word",
-     "translation": "(Does) not",
-     "transliteration": "lā"
-    },
-    {
-     "position": 17,
-     "text": "يَنَالُ",
-     "char_type": "word",
-     "translation": "reach",
-     "transliteration": "yanālu"
-    },
-    {
-     "position": 18,
-     "text": "عَهْدِى",
-     "char_type": "word",
-     "translation": "My Covenant",
-     "transliteration": "ʿahdī"
-    },
-    {
-     "position": 19,
-     "text": "ٱلظَّـٰلِمِينَ",
-     "char_type": "word",
-     "translation": "(to) the wrongdoers",
-     "transliteration": "l-ẓālimīna"
-    },
-    {
-     "position": 20,
-     "text": "١٢٤",
-     "char_type": "end",
-     "translation": "(124)",
-     "transliteration": ""
-    }
-   ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002124.mp3"
   },
   {
    "verse_key": "2:126",

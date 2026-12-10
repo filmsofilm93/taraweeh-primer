@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "25e56a0534ce892eecd146a10a5b44f2f47a924010e31844aa201246e9767e9c",
+  "primer_key": "546b919d53114c6a7c6c97596bf7274622b36060c6a8d9ac568f730c2323e0ce",
   "from_key": "3:93",
   "to_key": "4:23",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper4.duas1.lesson4.occasions4.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper4.duas2.lesson4.occasions4.outline2.phrases1.translate4.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T10:22:35",
+  "created_at": "2026-12-10T10:45:40",
   "content": {
    "range": {
     "from": "3:93",
@@ -242,7 +242,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T10:41:21+00:00",
+    "generated_at": "2026-12-10T10:45:40+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

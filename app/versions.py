@@ -16,7 +16,7 @@ STAGE_VERSIONS: dict[str, int] = {
     "deeper": 4,  # Prompt 2, go deeper
     "word": 5,  # Prompts 6 and 2, word of the night
     "occasions": 4,  # Prompt 2, why it was revealed
-    "duas": 1,  # Prompt 5
+    "duas": 2,  # Prompt 5
     "translate": 4,  # Prompts 3 and 7
 }
 

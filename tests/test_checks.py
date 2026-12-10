@@ -665,3 +665,10 @@ def test_prompt_7_carries_the_urdu_rules_only_for_urdu():
     english = prompt("en")
     assert "vowel marks" not in english and "honorific" not in english
     assert "{" not in english.split("<quote>")[0]
+
+
+def test_prompt_5_leaves_out_verses_that_only_tell_people_to_supplicate():
+    prompt = prompts.duas_prompt("1:1|[text]")
+    assert "verses that only mention the Lord or describe prayer;" in prompt
+    assert "tell people to call on Him without giving the words\n  of a supplication;" in prompt
+    assert "<verses>\n1:1|[text]\n</verses>" in prompt

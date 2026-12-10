@@ -386,6 +386,11 @@ def phrases_prompt(themes: list[dict]) -> str:
 
 # --------------------------------------------------------------------------
 # Prompt 5: pick out the du'as
+#
+# One leave-out line is added to the brief's text. Night 8's list held 7:55
+# and 7:56, which tell people to call on their Lord but hold no supplication
+# of their own. The brief's "describe prayer" was meant to cover that and
+# did not, so it is now said outright.
 
 PROMPT_5 = """\
 Below is tonight's range, one verse per line as key|translation.
@@ -394,6 +399,8 @@ addressed to Allah: words someone says to Him in asking.
 
 Leave out:
 - verses that only mention the Lord or describe prayer;
+- verses that tell people to call on Him without giving the words
+  of a supplication;
 - words spoken by Iblis, by people being punished, or by people
   the passage presents as rejecting faith.
 
