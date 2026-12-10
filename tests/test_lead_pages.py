@@ -15,7 +15,7 @@ import pytest
 import segno
 from sqlalchemy import func, select
 
-from app import generation, nights, schedule, security
+from app import generation, nights, providers, schedule, security
 from app.config import reset_settings
 from app.models import EventLog, Mosque, Override, Primer
 from app.routes import lead
@@ -772,6 +772,181 @@ def test_a_generation_cap_on_save_is_a_friendly_message(client, session, monkeyp
     assert session.scalar(select(func.count()).select_from(Override)) == 1  # the change is kept
     page = text(client.get(saved.headers["Location"]))
     assert "Saved" in page and "limit of 3 new primers" in page
+
+
+# -- a copy of the app with no service keys ---------------------------------------------
+#
+# Here the pages run the real ``app.generation``, with the settings really
+# empty, so the whole way from the button to the answer is what is tested.
+
+KEY_SETTINGS = ("QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "QF_CLIENT_ID", "QF_CLIENT_SECRET")
+NOT_SET_UP = "cannot write new primers yet, because its service keys are not set"
+READER_NOT_READY = ("Tonight's primer is not ready yet", "Please look again a little later.")
+
+
+@pytest.fixture()
+def no_service_keys(monkeypatch):
+    """No key for Qaf, the model or the Quran API, as on a host where none has been added."""
+    for name in KEY_SETTINGS:  # set to empty: a deleted variable would be refilled from .env
+        monkeypatch.setenv(name, "")
+    reset_settings()
+    providers.reset_providers()
+    yield
+    monkeypatch.undo()
+    reset_settings()
+    providers.reset_providers()
+
+
+def _generation_rows(session) -> tuple[int, int]:
+    """How many primers are on record, and how many runs have been counted."""
+    session.expire_all()
+    return (
+        session.scalar(select(func.count()).select_from(Primer)),
+        session.scalar(
+            select(func.count()).select_from(EventLog).where(EventLog.kind == EventLog.GENERATION)
+        ),
+    )
+
+
+def _plain(response) -> str:
+    return text(response).replace("&#39;", "'")
+
+
+def _notices(page: str) -> dict[str, str]:
+    """The notices at the top of a lead page, by kind ("ok" for "Saved.", "warn" for a problem)."""
+    found = re.findall(r'<p class="lead-note lead-note--(\w+)" role="status">(.*?)</p>', page, re.S)
+    assert len(found) == len(dict(found))  # one of each kind at most
+    return dict(found)
+
+
+def test_saving_without_service_keys_saves_the_range_and_says_no_primer_can_be_written(
+    app, client, session, no_service_keys, monkeypatch
+):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    surah, ayah = nights.compute_nights("juz")[2].from_key.split(":")
+
+    # More saves than the mosque has runs in a day.
+    for step in range(1, generation.MAX_RUNS_PER_MOSQUE_PER_DAY + 3):
+        saved = post(
+            client,
+            "/m/test-masjid/edit",
+            {"form": "range", "action": "save", "end_surah": surah, "end_ayah": int(ayah) + step},
+        )
+        assert saved.status_code == 303
+        notices = _notices(_plain(client.get(saved.headers["Location"])))
+        # The range itself is saved, and the page says so, without promising a primer ...
+        assert notices["ok"] == f"Saved. Tonight now ends at {surah}:{int(ayah) + step}."
+        assert session.scalars(select(Override.end_key)).all() == [f"{surah}:{int(ayah) + step}"]
+        # ... and says plainly why none will come. It is never the daily limit's message.
+        assert NOT_SET_UP in notices["warn"] and "Nothing was counted against today's limit" in notices["warn"]
+        assert "limit of 3" not in notices["warn"] and "Save again tomorrow" not in notices["warn"]
+        assert _generation_rows(session) == (0, 0)  # nothing queued, no run counted
+
+    # The settings form and its "Saved." go the same way.
+    saved = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "settings", "action": "save", "preset": "juz",
+         "first_night": mosques(session)[0].first_night.isoformat()},
+    )
+    notices = _notices(_plain(client.get(saved.headers["Location"])))
+    assert notices["ok"] == "Saved." and NOT_SET_UP in notices["warn"]
+    assert _generation_rows(session) == (0, 0)
+
+    # A reader sees the wording a night without a primer always had.
+    reader = _plain(app.test_client().get("/m/test-masjid/tonight"))
+    assert all(line in reader for line in READER_NOT_READY) and "Check again" in reader
+    assert "service keys" not in reader and "Try again" not in reader
+
+    # The keys are added. The same save now queues the primers as one run: the
+    # day's allowance was not touched by anything above.
+    monkeypatch.setattr(generation, "_providers", lambda: (object(), object()))
+    monkeypatch.setattr(generation, "_qaf_searches_this_week", lambda: 0)
+    saved = post(
+        client,
+        "/m/test-masjid/edit",
+        {"form": "range", "action": "save", "end_surah": surah, "end_ayah": int(ayah) + 1},
+    )
+    notices = _notices(_plain(client.get(saved.headers["Location"])))
+    assert notices == {
+        "ok": f"Saved. Tonight now ends at {surah}:{int(ayah) + 1}. "
+        "If this range is new, its primer takes a few minutes to write."
+    }
+    assert _generation_rows(session) == (4, 1)  # tonight and tomorrow, in two languages
+
+
+def test_try_again_without_service_keys_starts_nothing_and_counts_nothing(
+    app, client, session, no_service_keys
+):
+    make_mosque(session, night=3)
+    tonight = nights.compute_nights("juz")[2]
+    for language in ("en", "ur"):
+        row = generation._new_row(tonight.from_key, tonight.to_key, language)
+        row.status, row.error = Primer.FAILED, "[why it failed]"
+        session.add(row)
+    session.commit()
+    sign_in(client, "test-masjid")
+    assert "Try again" in text(client.get("/m/test-masjid/tonight"))  # the lead is offered the button
+
+    for _ in range(generation.MAX_RUNS_PER_MOSQUE_PER_DAY + 2):
+        answer = post(client, "/m/test-masjid/retry", {"night": "3"})
+        # Not the "Not today" page of a daily limit: the edit page, with the reason.
+        assert answer.status_code == 303 and answer.headers["Location"] == "/m/test-masjid/edit"
+        notices = _notices(_plain(client.get(answer.headers["Location"])))
+        assert set(notices) == {"warn"}
+        assert notices["warn"].startswith("Nothing was tried again") and NOT_SET_UP in notices["warn"]
+        assert "Nothing was counted against today's limit" in notices["warn"]
+        session.expire_all()
+        failed = session.scalars(select(Primer)).all()
+        assert [(p.status, p.error) for p in failed] == [("failed", "[why it failed]")] * 2
+        assert _generation_rows(session) == (2, 0)
+    # The notice was shown once with its page; it does not turn up again.
+    assert _notices(_plain(client.get("/m/test-masjid/edit"))) == {}
+
+    reader = _plain(app.test_client().get("/m/test-masjid/tonight"))
+    assert all(line in reader for line in READER_NOT_READY)
+    assert "service keys" not in reader and "Try again" not in reader
+
+
+def test_creating_a_mosque_without_service_keys_creates_it_and_says_so(
+    client, session, setup_code, no_service_keys
+):
+    done = post(client, "/new", new_mosque_form(first_night=date.today().isoformat()))
+    assert done.status_code == 200
+    assert len(mosques(session)) == 1 and PIN in text(done)  # made, and its PIN shown this once
+    assert NOT_SET_UP in _notices(_plain(done))["warn"]
+    assert _generation_rows(session) == (0, 0)
+
+
+def test_the_notice_about_missing_keys_never_shows_a_key(client, session, monkeypatch):
+    """One key is set and one is not: the notice names neither, and nothing of the one that is set."""
+    made_up = "made-up-qaf-key-0123456789"
+    try:
+        for name in KEY_SETTINGS:
+            monkeypatch.setenv(name, "")
+        monkeypatch.setenv("QAF_API_KEY", made_up)
+        reset_settings()
+        providers.reset_providers()
+        make_mosque(session, night=3)
+        sign_in(client, "test-masjid")
+        surah, ayah = nights.compute_nights("juz")[2].from_key.split(":")
+        saved = post(
+            client,
+            "/m/test-masjid/edit",
+            {"form": "range", "action": "save", "end_surah": surah, "end_ayah": int(ayah) + 9},
+        )
+        page = _plain(client.get(saved.headers["Location"]))
+        notice = _notices(page)["warn"]
+        assert NOT_SET_UP in notice
+        assert made_up not in page and made_up[:8] not in page
+        # No setting's name, and no number at all (so no length either).
+        assert "QAF" not in notice and "ANTHROPIC" not in notice and "KEY" not in notice
+        assert not any(character.isdigit() for character in notice)
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+        providers.reset_providers()
 
 
 # -- the demo mosque ------------------------------------------------------------------

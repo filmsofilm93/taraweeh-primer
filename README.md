@@ -307,7 +307,10 @@ page says "Taraweeh has not started at this mosque yet", the first night you
 chose is still ahead.
 
 A night that has not been written yet says so on the page. Without the keys it
-cannot be written on your Mac; that is expected.
+cannot be written on your Mac; that is expected. If you save a range on the
+edit page without them, the page says "Saved" and then "This copy of the app
+cannot write new primers yet, because its service keys are not set". Nothing
+is started, and nothing is counted against the mosque's limit for the day.
 
 ### Step 11. Stop the app, and start it again later
 
@@ -642,6 +645,14 @@ yet", and a lead who has entered the PIN also sees a "Try again" button
 there. Pressing it has the model asked afresh, because a night that failed
 leaves none of the model's replies behind to be served again. It counts as
 one more of the day's runs.
+
+On a copy of the app whose Qaf key or Anthropic key is not set, no primer can
+be written at all. There a save or "Try again" starts nothing and uses up
+none of the day's runs: the lead is told "This copy of the app cannot write
+new primers yet, because its service keys are not set", the range itself is
+still saved, and readers go on seeing "Tonight's primer is not ready yet".
+Once the keys are added (Replit step 4), save once more on the edit page, or
+press "Try again" on a night that had failed.
 
 Five wrong PINs within 15 minutes lock the PIN page for that visitor. The
 lock ends 15 minutes after the fifth wrong PIN. Until then no PIN is looked

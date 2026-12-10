@@ -13,6 +13,11 @@ can run side by side without building the same primer twice. A primer left
 Caps (build brief): 3 runs per mosque per day, 40 across the app per day,
 and everything that needs a search stops at 2,000 Qaf searches in a week.
 
+A copy of the app whose Qaf or model key is not set cannot write a primer
+at all. There a save or a retry queues nothing and counts no run
+(``NotSetUp``): a primer queued anyway would fail the moment the worker took
+it, and three of those would use up the mosque's day.
+
 An idle worker is cheap on purpose. The production database is billed by
 compute time and goes to sleep after five minutes with no query, so a look
 at an empty queue is one read and no write, and the worker then sleeps for
@@ -40,6 +45,7 @@ from .pipeline import bundles
 from .pipeline.build import build_language, find_current
 from .pipeline.errors import PipelineError
 from .pipeline.keys import current_primer_key, normal_range, pinned_author_set
+from .providers import ProviderNotConfigured
 from .providers.types import QafBudgetReached
 from .sources import get_sources
 
@@ -84,6 +90,13 @@ class CapReached(RuntimeError):
     def __init__(self, reason: str):
         super().__init__(reason)
         self.reason = reason
+
+
+class NotSetUp(RuntimeError):
+    """This copy of the app cannot write a new primer: Qaf or the model has no key.
+
+    Raised in place of queueing. Nothing was queued and no run was counted.
+    """
 
 
 def _now() -> datetime:
@@ -208,6 +221,8 @@ def _enqueue(
     wanted = [(a, b, lang) for a, b in ranges for lang in versions.LANGUAGES]
     missing = [w for w in wanted if find_current(session, *w) is None]
     if missing:
+        if not can_write_primers():
+            raise NotSetUp()
         check_caps(session, mosque)
         try:
             with session.begin_nested():
@@ -227,8 +242,10 @@ def enqueue_range(
     """Queue the primers of one range (every language) unless they exist already.
 
     Counts one run against the caps when anything new is queued; raises
-    CapReached when a cap stops it. Returns the primers, new or existing.
-    Commits the session when it queues something, so the worker sees the rows.
+    CapReached when a cap stops it, and NotSetUp (before anything is counted)
+    when this copy of the app has no key to write a primer with. Returns the
+    primers, new or existing. Commits the session when it queues something,
+    so the worker sees the rows.
     """
     return _enqueue(session, [(from_key, to_key)], mosque, "range")
 
@@ -238,7 +255,8 @@ def enqueue_for_mosque(session: Session, mosque: Mosque) -> list[Primer]:
 
     One save is one run against the caps, however many of the two ranges are
     new. Before the first night, when there is no "tonight" or "tomorrow"
-    yet, night 1 is queued so the first evening has its primer.
+    yet, night 1 is queued so the first evening has its primer. Raises
+    CapReached or NotSetUp as ``enqueue_range`` does.
     """
     if mosque.is_demo:
         return []
@@ -258,11 +276,15 @@ def retry_failed(session: Session, primer: Primer, *, mosque: Mosque | None = No
 
     The failed primers of the same range in the other languages go back with
     it, as one run against the caps, because a translation needs its English
-    primer. Raises CapReached when a cap stops it. A primer that is not
-    failed is returned untouched. Commits the session.
+    primer. Raises CapReached when a cap stops it, and NotSetUp (the primer
+    stays failed, no run is counted) when this copy of the app has no key to
+    write a primer with. A primer that is not failed is returned untouched.
+    Commits the session.
     """
     if primer.status != Primer.FAILED:
         return primer
+    if not can_write_primers():
+        raise NotSetUp()
     current_key = current_primer_key(primer.from_key, primer.to_key, primer.language)
     if primer.primer_key != current_key:
         # Made under older sources or prompts: queue today's primers of the range instead.
@@ -297,6 +319,24 @@ def _providers():
     from .providers import get_llm, get_qaf
 
     return get_qaf(), get_llm()
+
+
+def can_write_primers() -> bool:
+    """Whether this copy of the app can write a new primer at all.
+
+    It cannot while Qaf or the model has no key. The question is put the way
+    the worker will put it: its first step for any primer, a translation
+    included, is ``_providers()``, and that raises ``ProviderNotConfigured``
+    when a key is missing. Asking is cheap and sends nothing: each client is
+    built once, and building one reaches no service. Whether a key that is
+    set also works is not known until it is used; a primer that fails for
+    that reason fails as before.
+    """
+    try:
+        _providers()
+    except ProviderNotConfigured:
+        return False
+    return True
 
 
 def _safe_error(exc: BaseException) -> str:

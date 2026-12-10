@@ -14,9 +14,11 @@ from sqlalchemy.orm import Session
 
 from app import db, generation, nights, schedule, versions
 from app.config import reset_settings
-from app.generation import CapReached
+from app import providers
+from app.generation import CapReached, NotSetUp
 from app.models import Chapter, EventLog, Meta, Mosque, Passage, Primer, Verse
 from app.pipeline import build_range, bundles, current_primer_key
+from app.providers import ProviderNotConfigured
 from app.providers.types import QafBudgetReached
 from tests.helpers_pipeline import (
     FROM_KEY,
@@ -29,6 +31,11 @@ from tests.helpers_pipeline import (
     main_passage,
     seed_verses,
 )
+
+
+#: The real function, kept before the fixture below puts stand-ins in its place.
+REAL_PROVIDERS = generation._providers
+KEY_SETTINGS = ("QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "QF_CLIENT_ID", "QF_CLIENT_SECRET")
 
 
 @pytest.fixture(autouse=True)
@@ -189,6 +196,116 @@ def test_the_weekly_qaf_stop_blocks_new_runs(session, monkeypatch):
     assert stopped.value.reason == "qaf_week"
     monkeypatch.setattr(generation, "_qaf_searches_this_week", lambda: 1999)
     assert len(generation.enqueue_range(session, FROM_KEY, TO_KEY)) == 2
+
+
+# -- a copy of the app with no service keys --------------------------------------
+
+
+def _no_keys():
+    raise ProviderNotConfigured("[a service is not set up]")
+
+
+def test_without_service_keys_nothing_is_queued_and_no_run_is_counted(session, monkeypatch, no_outside_calls):
+    mosque = make_mosque(session)
+    mosque.first_night = schedule.taraweeh_date(mosque)
+    session.commit()
+    monkeypatch.setattr(generation, "_providers", _no_keys)
+    assert not generation.can_write_primers()
+
+    # More tries than the mosque has runs in a day: each is refused the same way.
+    for _ in range(generation.MAX_RUNS_PER_MOSQUE_PER_DAY + 2):
+        with pytest.raises(NotSetUp):
+            generation.enqueue_for_mosque(session, mosque)
+        with pytest.raises(NotSetUp):
+            generation.enqueue_range(session, FROM_KEY, TO_KEY, mosque=mosque)
+    assert statuses(session) == {} and runs(session) == []
+    assert generation.runs_today(session, mosque.slug) == 0
+    assert generation.run_pending() == 0  # and so the worker has nothing to fail
+
+    # The keys arrive: the day's three runs are all still there.
+    monkeypatch.setattr(generation, "_providers", lambda: (no_outside_calls["qaf"], no_outside_calls["llm"]))
+    assert generation.can_write_primers()
+    assert len(generation.enqueue_for_mosque(session, mosque)) == 4  # two nights, two languages
+    assert len(runs(session)) == 1
+    for a, b in _ranges(2):
+        generation.enqueue_range(session, a, b, mosque=mosque)
+    with pytest.raises(CapReached):
+        generation.enqueue_range(session, "2:10", "2:10", mosque=mosque)
+
+
+def test_without_service_keys_a_range_that_is_already_written_is_still_found(session, monkeypatch):
+    primers = generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    monkeypatch.setattr(generation, "_providers", _no_keys)
+    # Nothing new would be queued, so there is nothing to refuse.
+    assert [p.id for p in generation.enqueue_range(session, FROM_KEY, TO_KEY)] == [p.id for p in primers]
+    assert len(runs(session)) == 1
+
+
+def test_without_service_keys_try_again_leaves_the_primer_failed_and_counts_nothing(session, monkeypatch):
+    mosque = make_mosque(session)
+    english, urdu = generation.enqueue_range(session, FROM_KEY, TO_KEY, mosque=mosque)
+    for row in (english, urdu):
+        row.status, row.error = Primer.FAILED, "[why it failed]"
+    session.commit()
+    monkeypatch.setattr(generation, "_providers", _no_keys)
+
+    for _ in range(generation.MAX_RUNS_PER_MOSQUE_PER_DAY + 2):
+        for row in (english, urdu):
+            with pytest.raises(NotSetUp):
+                generation.retry_failed(session, row, mosque=mosque)
+    assert set(statuses(session).values()) == {"failed"}
+    assert {p.error for p in session.scalars(select(Primer))} == {"[why it failed]"}
+    assert len(runs(session)) == 1  # the save that queued them, and nothing since
+
+    # A primer made under older prompts goes the other way round (it is queued
+    # afresh), and is refused just the same.
+    english.primer_key = "[an older key]"
+    session.commit()
+    with pytest.raises(NotSetUp):
+        generation.retry_failed(session, english, mosque=mosque)
+    assert len(runs(session)) == 1
+    # A primer that did not fail is handed back as it is, keys or no keys.
+    urdu.status = Primer.READY
+    session.commit()
+    assert generation.retry_failed(session, urdu, mosque=mosque) is urdu
+
+
+@pytest.mark.parametrize(
+    "qaf_key, model_key, able",
+    [
+        ("", "", False),
+        ("", "[a made-up model key]", False),  # Qaf alone is missing
+        ("[a made-up Qaf key]", "", False),  # the model alone is missing
+        ("[a made-up Qaf key]", "[a made-up model key]", True),
+    ],
+)
+def test_the_app_can_write_primers_only_with_both_the_qaf_key_and_the_model_key(
+    monkeypatch, qaf_key, model_key, able
+):
+    """The question is the worker's own first step, asked of the real settings."""
+    monkeypatch.setattr(generation, "_providers", REAL_PROVIDERS)
+    try:
+        for name in KEY_SETTINGS:  # set to empty: a deleted variable would be refilled from .env
+            monkeypatch.setenv(name, "")
+        monkeypatch.setenv("QAF_API_KEY", qaf_key)
+        monkeypatch.setenv("PRIMER_ANTHROPIC_API_KEY", model_key)
+        reset_settings()
+        providers.reset_providers()
+        assert generation.can_write_primers() is able
+        assert generation.can_write_primers() is able  # asked twice, answered the same
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+        providers.reset_providers()
+
+
+def test_a_fault_that_is_not_a_missing_key_is_not_taken_for_one(monkeypatch):
+    def broken():
+        raise RuntimeError("[something else is wrong]")
+
+    monkeypatch.setattr(generation, "_providers", broken)
+    with pytest.raises(RuntimeError):
+        generation.can_write_primers()
 
 
 # -- running the queue --------------------------------------------------------

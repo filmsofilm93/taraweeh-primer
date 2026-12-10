@@ -283,6 +283,10 @@ def _queue_primers(mosque: Mosque) -> str | None:
     try:
         generation.enqueue_for_mosque(db.session, mosque)
         db.session.commit()
+    except generation.NotSetUp:
+        # No service keys on this copy of the app: nothing was queued or counted.
+        db.session.rollback()
+        return t(LANG, "lead_not_set_up")
     except generation.CapReached as stop:
         db.session.rollback()
         return t(
@@ -850,8 +854,10 @@ def _edit_range(mosque: Mosque, now: schedule.Schedule):
             errors={"end": _range_problem(refused.reason, tonight.from_key, surah)},
             end_value=(surah, ayah),
         )
-    flash(t(LANG, "lead_saved_range", end=meta.normalize(end_key)), "ok")
     notice = _queue_primers(mosque)
+    # "Its primer takes a few minutes to write" is said only when that is so.
+    saved = "lead_saved_range" if notice is None else "lead_saved_range_only"
+    flash(t(LANG, saved, end=meta.normalize(end_key)), "ok")
     if notice:
         flash(notice, "warn")
     return redirect(url_for("lead.edit", slug=mosque.slug), 303)
@@ -910,7 +916,12 @@ def _edit_settings(mosque: Mosque, now: schedule.Schedule):
 
 @bp.post("/m/<slug>/retry")
 def retry_primer(slug: str):
-    """The lead's retry button on a night whose primer failed. Returns to that night's page."""
+    """The lead's retry button on a night whose primer failed. Returns to that night's page.
+
+    On a copy of the app with no service keys nothing is queued and no run is
+    counted: the lead is sent to the edit page, which says so. (The night's
+    own page is a reader's page and shows no notices.)
+    """
     mosque = _mosque_or_404(slug)
     number = _int(request.form.get("night"))
     if number is None:
@@ -932,6 +943,10 @@ def retry_primer(slug: str):
             if primer is not None and primer.status == Primer.FAILED:
                 generation.retry_failed(db.session, primer, mosque=mosque)
         db.session.commit()
+    except generation.NotSetUp:
+        db.session.rollback()
+        flash(t(LANG, "lead_not_set_up_retry"), "warn")
+        return redirect(url_for("lead.edit", slug=slug), 303)
     except generation.CapReached as stop:
         db.session.rollback()
         message = t(

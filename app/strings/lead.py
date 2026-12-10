@@ -201,6 +201,8 @@ STRINGS: dict[str, dict[str, str]] = {
             "Saved. Tonight now ends at {end}. If this range is new, its primer "
             "takes a few minutes to write."
         ),
+        # The same without its second sentence, for when the primer was not queued.
+        "lead_saved_range_only": "Saved. Tonight now ends at {end}.",
         "lead_saved_settings": "Saved.",
         "lead_cap_mosque_day": (
             "But this mosque has reached today's limit of {mosque_cap} new primers, "
@@ -216,6 +218,20 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "lead_queue_failed": (
             "But the primer could not be put in the queue. Save again in a few minutes."
+        ),
+        # No Qaf key or no model key on this copy of the app (generation.NotSetUp):
+        # after a save or a new mosque, and after "Try again".
+        "lead_not_set_up": (
+            "This copy of the app cannot write new primers yet, because its service "
+            "keys are not set. Nights that are already written can still be read. "
+            "When whoever runs the app has added the keys, save once more on the edit "
+            "page. Nothing was counted against today's limit."
+        ),
+        "lead_not_set_up_retry": (
+            "Nothing was tried again: this copy of the app cannot write new primers "
+            "yet, because its service keys are not set. Nothing was counted against "
+            "today's limit. When whoever runs the app has added the keys, press "
+            "“Try again” on the night's page once more."
         ),
         # The preview of a change
         "lead_preview_title": "If you save this",
