@@ -291,6 +291,24 @@ def test_duas_show_seven_then_and_n_more_and_drop_keys_outside_the_range(session
     assert duas.total == 9 and duas.more == 2
 
 
+def test_the_prep_sheet_can_ask_for_every_dua_or_for_fewer(session):
+    mosque = h.make_mosque(session)
+    keys = [f"2:{n}" for n in range(30, 39)]
+    h.add_verses(session, keys)
+    content = h.full_content()
+    content["duas"] = keys
+    h.add_primer(session, content)
+
+    every = night_one(session, mosque, max_duas=None).duas
+    assert [v.ref.key for v in every.verses] == keys and every.total == 9 and every.more == 0
+
+    three = night_one(session, mosque, max_duas=3).duas
+    assert [v.ref.key for v in three.verses] == keys[:3] and three.total == 9 and three.more == 6
+
+    none = night_one(session, mosque, max_duas=-2).duas  # a careless caller cannot slice from the end
+    assert none is None or (not none.verses and none.more == none.total == 9)
+
+
 def test_new_surahs_follow_the_primer_list_but_only_for_surahs_that_begin(session):
     mosque = h.make_mosque(session)
     h.seed_night_one(session, languages=())
@@ -383,6 +401,63 @@ def test_a_past_night_and_a_night_that_does_not_exist(session):
 
     nowhere = build_night(session, mosque, schedule, 99, "en")
     assert nowhere.state == viewmodel.FAILED and nowhere.night is None and nowhere.range is None
+
+
+# -- the nearest night that can be read -----------------------------------------
+
+
+def _ready(session, plan, numbers, language="en"):
+    for number in numbers:
+        night = plan.night(number)
+        h.add_primer(session, h.full_content(language), language=language, span=(night.from_key, night.to_key))
+
+
+def test_nearest_ready_night_is_the_closest_one_and_the_earlier_on_a_tie(session):
+    mosque = h.make_mosque(session, "demo", fixed_night=8)
+    plan = h.make_schedule(mosque, tonight=8)
+    assert viewmodel.nearest_ready_night(session, plan, 8, "en") is None  # nothing written yet
+
+    _ready(session, plan, (2, 6, 10))
+    assert viewmodel.nearest_ready_night(session, plan, 8, "en") == 6  # 6 and 10 are equally near
+    assert viewmodel.nearest_ready_night(session, plan, 9, "en") == 10
+    assert viewmodel.nearest_ready_night(session, plan, 1, "en") == 2
+    assert viewmodel.nearest_ready_night(session, plan, 30, "en") == 10
+    assert viewmodel.nearest_ready_night(session, plan, 6, "en") == 6
+    assert viewmodel.nearest_ready_night(session, plan, 8, "ur") is None  # another language's do not count
+
+
+def test_nearest_ready_night_ignores_unfinished_primers_and_other_plans(session):
+    mosque = h.make_mosque(session, "demo", fixed_night=8)
+    plan = h.make_schedule(mosque, tonight=8)
+    seventh, ninth = plan.night(7), plan.night(9)
+    h.add_primer(session, None, span=(seventh.from_key, seventh.to_key), status=Primer.QUEUED)
+    h.add_primer(session, None, span=(ninth.from_key, ninth.to_key), status=Primer.FAILED)
+    # A ready primer whose range is no night of this plan (a mosque's own custom end).
+    h.add_primer(session, h.full_content(), span=(seventh.from_key, "6:20"))
+    assert viewmodel.nearest_ready_night(session, plan, 8, "en") is None
+
+
+def test_only_the_demo_is_pointed_to_another_night(session):
+    demo = h.make_mosque(session, "demo", fixed_night=8)
+    plan = h.make_schedule(demo, tonight=8)
+    _ready(session, plan, (2,))
+    view = build_night(session, demo, plan, None, "en")
+    assert view.state == viewmodel.FAILED and view.primer_status is None
+    assert view.ready_night == 2 and view.ready_night_label == "Night 2"
+
+    other = h.make_mosque(session, "other", fixed_night=None)  # an ordinary mosque on its eighth night
+    view = build_night(session, other, h.make_schedule(other, tonight=8), None, "en")
+    assert view.state == viewmodel.FAILED
+    assert view.ready_night is None and view.ready_night_label == ""
+
+
+def test_the_demo_offers_english_before_it_offers_another_night(session):
+    demo = h.make_mosque(session, "demo", fixed_night=8)
+    plan = h.make_schedule(demo, tonight=8)
+    _ready(session, plan, (8,), language="en")
+    _ready(session, plan, (2,), language="ur")
+    view = build_night(session, demo, plan, None, "ur")
+    assert view.offer_language == "en" and view.ready_night is None
 
 
 # -- Urdu ------------------------------------------------------------------------

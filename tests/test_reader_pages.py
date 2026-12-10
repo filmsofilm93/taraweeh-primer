@@ -343,6 +343,78 @@ def test_no_retry_button_on_the_demo_or_when_nothing_was_ever_queued(client, ses
         assert "<form" not in text
 
 
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_demo_night_with_no_primer_points_to_the_nearest_night_that_has_one(client, session, language):
+    h.make_mosque(session, "demo", fixed_night=8)
+    h.seed_night_one(session)  # night 1 is the only one written
+    for path in ("/m/demo/tonight", "/m/demo/night/5"):
+        response, text = get(client, f"{path}?lang={language}")
+        assert response.status_code == 200
+        assert 'data-state="failed"' in text
+        assert t(language, "reader_demo_missing_heading") in text
+        assert t(language, "reader_demo_missing_note") in text
+        assert 'href="/m/demo/night/1"' in text
+        # Nothing on the page suggests waiting: the demo never starts a generation.
+        assert "data-refresh" not in text and "<form" not in text
+        assert t(language, "reader_failed_note") not in text
+        assert t(language, "reader_preparing_heading") not in text
+
+
+def test_a_demo_with_no_primer_at_all_still_says_something_true(client, session):
+    h.make_mosque(session, "demo", fixed_night=8)
+    h.add_chapters(session)
+    response, text = get(client, "/m/demo/tonight")
+    assert response.status_code == 200
+    assert t("en", "reader_demo_missing_heading") in text
+    assert "/m/demo/night/" not in text.split('class="single-links"')[0]  # no night to offer
+
+
+def test_the_demo_offers_the_nearer_night_and_the_earlier_one_on_a_tie(client, session):
+    h.make_mosque(session, "demo", fixed_night=8)
+    h.add_chapters(session)
+    now = schedule.get_schedule(db.session, db.session.query(Mosque).one())
+    for number in (2, 6, 10):
+        night = now.night(number)
+        h.add_primer(session, h.full_content("en"), span=(night.from_key, night.to_key))
+    _, text = get(client, "/m/demo/tonight")  # night 8: 6 and 10 are equally near
+    assert 'href="/m/demo/night/6"' in text
+    _, text = get(client, "/m/demo/night/3")
+    assert 'href="/m/demo/night/2"' in text
+    _, text = get(client, "/m/demo/night/30")
+    assert 'href="/m/demo/night/10"' in text
+
+
+def test_when_nothing_was_queued_the_lead_gets_a_link_to_set_the_range(client, session, monkeypatch):
+    ordinary_mosque(session, "empty", days_ago=3, preset="finish27")  # no primer row at all
+    h.add_chapters(session)
+    _, as_reader = get(client, "/m/empty/tonight")
+    assert 'href="/m/empty/edit"' not in as_reader
+    assert t("en", "reader_set_range") not in as_reader
+    assert t("en", "reader_check_again") in as_reader
+
+    monkeypatch.setattr(security, "is_lead", lambda slug: slug == "empty")
+    _, as_lead = get(client, "/m/empty/tonight")
+    assert 'href="/m/empty/edit"' in as_lead
+    assert t("en", "reader_set_range") in as_lead and t("en", "reader_set_range_note") in as_lead
+    assert "<form" not in as_lead  # the edit page's save is the only thing that queues a primer
+    # A past night is not tonight's range to set.
+    _, past = get(client, "/m/empty/night/1")
+    assert 'href="/m/empty/edit"' not in past
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_past_night_that_never_had_a_primer_does_not_ask_the_reader_to_look_again(client, session, language):
+    ordinary_mosque(session, "empty", days_ago=3, preset="finish27")
+    h.add_chapters(session)
+    response, text = get(client, f"/m/empty/night/1?lang={language}")
+    assert response.status_code == 200
+    assert t(language, "reader_failed_heading_past") in text
+    assert t(language, "reader_missing_note_past") in text
+    assert t(language, "reader_failed_note") not in text
+    assert t(language, "reader_check_again") not in text
+    assert 'href="/m/empty/tonight"' in text and 'href="/m/empty/nights"' in text
+
+
 def test_a_lead_check_that_breaks_never_breaks_the_readers_page(client, session, monkeypatch):
     def broken(slug):
         raise RuntimeError("session store is down")
@@ -579,6 +651,63 @@ def test_a_night_outside_the_plan_is_not_found(client, session):
     response, text = get(client, "/m/test/night/31")
     assert "Test Masjid" in text  # the page still knows the mosque and links back to it
     assert 'href="/m/test/tonight"' in text
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_night_that_does_not_exist_and_a_night_not_open_yet_say_different_things(client, session, language):
+    ordinary_mosque(session, "real", days_ago=3)  # tonight is night 4 of 30
+    h.add_chapters(session)
+    for number in (0, 31, 99):
+        response, text = get(client, f"/m/real/night/{number}?lang={language}")
+        assert response.status_code == 404
+        assert t(language, "reader_no_such_night_heading") in text
+        assert t(language, "reader_no_such_night_note", n=30) in text
+        assert t(language, "reader_no_night_heading") not in text
+        assert 'href="/m/real/tonight"' in text
+    response, text = get(client, f"/m/real/night/9?lang={language}")
+    assert response.status_code == 404
+    assert t(language, "reader_no_night_heading") in text and t(language, "reader_no_night_note") in text
+    assert t(language, "reader_no_such_night_heading") not in text
+    assert 'href="/m/real/tonight"' in text
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_any_other_unknown_address_gets_the_apps_own_page(client, session, language):
+    h.make_mosque(session)
+    for path, way_out in (
+        ("/nothing-here", 'href="/"'),
+        ("/m/test/night/abc", 'href="/m/test/tonight"'),
+        ("/m/test/nothing", 'href="/m/test/tonight"'),
+    ):
+        response, text = get(client, f"{path}?lang={language}")
+        assert response.status_code == 404
+        assert t(language, "reader_no_page_heading") in text and t(language, "reader_no_page_note") in text
+        assert way_out in text
+        assert "css/reader.css" in text  # the app's own page, not the server's bare one
+        assert f'<html lang="{language}"' in text
+    # Pages outside the reader's own (the lead's, the preview image) get it too.
+    for path in ("/m/no-such-mosque/edit", "/m/no-such-mosque/prep", "/og/no-such-mosque/1.png"):
+        response, text = get(client, f"{path}?lang={language}")
+        assert response.status_code == 404
+        assert t(language, "reader_not_found_heading") in text
+
+
+def test_a_page_that_breaks_says_so_plainly_and_shows_no_detail(app, client, session, monkeypatch):
+    app.config["PROPAGATE_EXCEPTIONS"] = False  # as in production: the error page, not a traceback
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("an inner detail nobody should see")
+
+    monkeypatch.setattr(reader_routes.viewmodel, "build_night", broken)
+    h.make_mosque(session)
+    for language in ("en", "ur"):
+        response, text = get(client, f"/m/test/tonight?lang={language}")
+        assert response.status_code == 500
+        assert t(language, "reader_error_heading") in text and t(language, "reader_error_note") in text
+        assert "inner detail" not in text and "Traceback" not in text and "RuntimeError" not in text
+        assert 'href="/"' in text
+    # The rest of the app is unharmed.
+    assert client.get("/healthz").status_code == 200
 
 
 def test_the_demo_opens_any_night_of_the_plan(client, session):

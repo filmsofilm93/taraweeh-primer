@@ -1,4 +1,6 @@
-{#- A friendly page for a mosque link that does not exist, or a night that is not open. -#}
+{#- A friendly page for an address that leads nowhere: an unknown mosque, a night
+    that does not exist or is not open yet, any other unknown page, and a page
+    that broke (``what`` says which). -#}
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import tools %}
 {% block title %}{{ t(lang, 'app_name') }}{% endblock %}
@@ -14,13 +16,25 @@
   <main class="single" id="cards">
     <div class="card-body cover">
       <div class="notice notice--alone">
-        {% if mosque %}
-        <h1 class="notice-title">{{ t(lang, 'reader_no_night_heading') }}</h1>
-        <p>{{ t(lang, 'reader_no_night_note') }}</p>
-        <p class="notice-actions"><a class="button button--gold" href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a></p>
-        {% else %}
+        {% if what == 'mosque' %}
         <h1 class="notice-title">{{ t(lang, 'reader_not_found_heading') }}</h1>
         <p>{{ t(lang, 'reader_not_found_note') }}</p>
+        {% elif what == 'night_none' %}
+        <h1 class="notice-title">{{ t(lang, 'reader_no_such_night_heading') }}</h1>
+        <p>{{ t(lang, 'reader_no_such_night_note', n=last_night) }}</p>
+        {% elif what == 'night_closed' %}
+        <h1 class="notice-title">{{ t(lang, 'reader_no_night_heading') }}</h1>
+        <p>{{ t(lang, 'reader_no_night_note') }}</p>
+        {% elif what == 'error' %}
+        <h1 class="notice-title">{{ t(lang, 'reader_error_heading') }}</h1>
+        <p>{{ t(lang, 'reader_error_note') }}</p>
+        {% else %}
+        <h1 class="notice-title">{{ t(lang, 'reader_no_page_heading') }}</h1>
+        <p>{{ t(lang, 'reader_no_page_note') }}</p>
+        {% endif %}
+        {% if mosque %}
+        <p class="notice-actions"><a class="button button--gold" href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a></p>
+        {% else %}
         <p class="notice-actions"><a class="button button--ghost" href="{{ paths.home }}">{{ t(lang, 'reader_home') }}</a></p>
         {% endif %}
       </div>

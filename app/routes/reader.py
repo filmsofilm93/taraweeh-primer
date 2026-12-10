@@ -17,9 +17,11 @@ otherwise the cookie, then the browser's own preference, then English
 
 from __future__ import annotations
 
+import logging
+import re
 from urllib.parse import quote
 
-from flask import Blueprint, Response, abort, make_response, render_template, request
+from flask import Blueprint, Response, abort, g, make_response, render_template, request
 from sqlalchemy import select
 
 from .. import db, schedule, security, viewmodel
@@ -29,6 +31,7 @@ from ..models import Mosque, Primer
 from .language import other_language, page_language, remember_language
 
 bp = Blueprint("reader", __name__)
+log = logging.getLogger(__name__)
 
 #: Card names, in the order of the brief's table. A card with nothing to show is left out.
 CARD_TITLES = {
@@ -118,19 +121,54 @@ def _page(template: str, language: str, chosen: bool, status: int = 200, **conte
     return response
 
 
-@bp.errorhandler(404)
+#: Why a night's address has no page: there is no such night, or its evening has not come.
+NO_SUCH_NIGHT = "none"
+NIGHT_NOT_OPEN = "closed"
+
+_MOSQUE_PATH = re.compile(r"^/m/([^/]+)(?:/|$)")
+
+
+@bp.app_errorhandler(404)
 def _not_found(error):
+    """One tidy page for every address that leads nowhere, on any page of the app.
+
+    It says what is true: the mosque is unknown, the night does not exist,
+    the night has not opened yet, or simply that there is no such page. When
+    the address names a mosque we know, the page links back to its tonight.
+    """
     language, chosen = page_language()
-    slug = (request.view_args or {}).get("slug")
-    known = db.session.scalar(select(Mosque).where(Mosque.slug == slug)) if slug else None
+    named = _MOSQUE_PATH.match(request.path)
+    slug = (request.view_args or {}).get("slug") or (named.group(1) if named else None)
+    known = db.session.scalar(select(Mosque).where(Mosque.slug == slug.strip().lower())) if slug else None
+    night = getattr(g, "missing_night", None)
+    if slug and known is None:
+        what = "mosque"
+    elif known is not None and night:
+        what = "night_" + night[0]
+    else:
+        what = "page"
     return _page(
         "reader/not_found.html",
         language,
         chosen,
         404,
+        what=what,
+        last_night=night[1] if night else None,
         mosque=known,
         paths=_paths(known.slug) if known else {"home": "/"},
     )
+
+
+@bp.app_errorhandler(500)
+def _went_wrong(error):
+    """A page that breaks says so plainly, in the app's own look, and never shows why."""
+    try:
+        db.session.rollback()
+        language, _ = page_language()
+        return _page("reader/not_found.html", language, False, 500, what="error", mosque=None, paths={"home": "/"})
+    except Exception:  # noqa: BLE001  (the page that reports an error must not raise one)
+        log.exception("the error page could not be drawn")
+        return Response("Something went wrong. Please try again in a minute.", 500, mimetype="text/plain")
 
 
 # -- the night's cards ---------------------------------------------------------
@@ -211,9 +249,11 @@ def night(slug: str, number: int):
     mosque = _mosque_or_404(slug)
     now = _schedule(mosque)
     if now.night(number) is None:
+        g.missing_night = (NO_SUCH_NIGHT, now.last_night)
         abort(404)
     reached = now.state != schedule.BEFORE and number <= now.tonight
     if not (reached or mosque.is_demo):
+        g.missing_night = (NIGHT_NOT_OPEN, now.last_night)
         abort(404)
     return _night_page(mosque, now, number)
 
