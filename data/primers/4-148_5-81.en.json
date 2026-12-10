@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "c9f6d9ca698d4bfe4f60306eac3783d882bef5038b51609d9629f83917019c16",
+  "primer_key": "389ac0b91c32dbc6ce1e64f84d208d38e1318b7f2c796ad11fb01897c6ff63eb",
   "from_key": "4:148",
   "to_key": "5:81",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper4.duas2.lesson4.occasions4.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T10:45:45",
+  "created_at": "2026-12-10T11:12:31",
   "content": {
    "range": {
     "from": "4:148",
@@ -31,7 +31,7 @@
         3,
         4
        ],
-       "quote_translation": "God forbids the People of the Book from exaggeration in religion, which is exceeding the proper limit and measure prescribed, going into what is not prescribed. This is like the saying of the Christians in their exaggeration about Jesus (peace be upon him), raising him from the station of prophethood and messengerhood to the station of lordship, which is not fitting for anyone but God. Just as shortcoming and neglect are among the things forbidden, so too is exaggeration; hence He said: ﴿وَلا تَقُولُوا عَلَى اللَّهِ إِلا الْحَقَّ﴾ This statement includes three things: two matters that are forbidden, namely speaking falsehood about God and speaking without knowledge about His names, attributes, acts, law and messengers; and the third is what is commanded, namely speaking the truth in these matters."
+       "quote_translation": "Allah the Exalted forbids the People of the Book from excess in religion, which is exceeding the legitimate limit and measure and going into what is not legitimate. This is like the saying of the Christians in their excess regarding Jesus (peace be upon him), raising him from the rank of prophethood and messengership to the rank of lordship, which is not fitting for anyone but Allah. Just as negligence and slackness are among the things forbidden, so too is excess; hence He said: ﴿وَلا تَقُولُوا عَلَى اللَّهِ إِلا الْحَقَّ﴾ and this statement includes three things: two matters that are forbidden, namely speaking falsehood about Allah, and speaking without knowledge about His names, attributes, actions, law and messengers; and the third is commanded, which is speaking the truth in these matters."
       }
      ]
     },
@@ -48,7 +48,7 @@
         2,
         3
        ],
-       "quote_translation": "This is a command from God, Exalted is He, to His believing servants, as faith requires, to fulfil the covenants, that is, to complete them, perfect them, and not break them or diminish them. And this includes the covenants between the servant and his Lord: committing to His worship, carrying it out in the most complete manner, and not diminishing any of its rights; those between him and the Messenger, through obeying him and following him; and those between him and his parents and relatives, through kindness to them and maintaining ties with them, and not severing them."
+       "quote_translation": "This is a command from Allah, Exalted is He, to His believing servants, as faith requires, to fulfil contracts, that is, to complete them, bring them to full completion, and not break them or diminish them. And this includes the covenants between the servant and his Lord, by committing to His worship and performing it in the most complete manner, without diminishing any of its rights in the least; and those between him and the Messenger, by obeying him and following him; and those between him and his parents and relatives, by being dutiful to them and keeping ties with them, and not severing them."
       }
      ]
     },
@@ -64,7 +64,7 @@
        "sentences": [
         4
        ],
-       "quote_translation": "The correct view is that this verse is general, applying to the polytheists and to others who commit these same acts;"
+       "quote_translation": "The correct view is that this verse is general in scope, applying to the polytheists and to others who commit these attributes;"
       }
      ]
     },
@@ -75,12 +75,12 @@
      "gist": "Torah, Gospel and Quran; judging fairly; alliances",
      "deeper": [
       {
-       "id": "deeper-5-44-5-66-cad9eeab",
+       "id": "deeper-5-44-5-66-fa8b5f87",
        "passage_id": "38058f11-1585-566d-a656-79d556cb015d",
        "sentences": [
-        1
+        7
        ],
-       "quote_translation": "The One who knows everything, who is able to do everything, and who is just in everything."
+       "quote_translation": "Allah, Blessed and Exalted, forbids His believing servants from taking the Jews and Christians as allies, those who are enemies of Islam and its people, may Allah fight them. Then He informs us that they are allies of one another, and then He threatens and warns whoever does that, saying: ﴿وَمَنْ يَتَوَلَّهُمْ مِنْكُمْ فَإِنَّهُ مِنْهُمْ﴾."
       }
      ]
     },
@@ -97,7 +97,7 @@
         1,
         2
        ],
-       "quote_translation": "And since this was a general, comprehensive principle, and the context concerned Jesus (peace be upon him), He stated explicitly the true statement about him, which contradicts the way of Judaism and Christianity, saying: ﴿إِنَّمَا الْمَسِيحُ عِيسَى ابْنُ مَرْيَمَ رَسُولُ اللَّهِ﴾ that is: the utmost of the Messiah (peace be upon him), and the furthest of the ranks of perfection he reaches, is the highest state that any created being can have, which is the rank of messengership, the highest of ranks and most majestic of rewards. And that he is ﴿كَلِمَتُهُ﴾ which ﴿أَلْقَاهَا إِلَى مَرْيَمَ﴾, that is: a word God spoke, and by it Jesus came to be; he was not that word itself, but came to be by it, and this is an attribution of honour and esteem."
+       "quote_translation": "Since this is a general, comprehensive principle, and the context concerns Jesus (peace be upon him), He stated the truth about him, which contradicts the way of Judaism and Christianity, saying: ﴿إِنَّمَا الْمَسِيحُ عِيسَى ابْنُ مَرْيَمَ رَسُولُ اللَّهِ﴾ meaning: the utmost of the Messiah (peace be upon him), and the furthest of the ranks of perfection he reaches, is the highest state that creatures can have, which is the rank of messengership, the highest of ranks and the most majestic of rewards. And he is ﴿كَلِمَتُهُ﴾ which ﴿أَلْقَاهَا إِلَى مَرْيَمَ﴾, meaning: a word that Allah spoke, and by it Jesus came to be. He was not that word itself; rather he came to be by it, and this is by way of an attribution of honour and esteem."
       }
      ]
     }
@@ -117,14 +117,13 @@
     }
    ],
    "lesson": {
-    "id": "lesson-4-171-ae004c00",
+    "id": "lesson-4-171-1f491097",
     "verse_key": "4:171",
     "passage_id": "f42ddca5-255a-558e-b9aa-0da256f22fc6",
     "sentences": [
-     3,
-     4
+     2
     ],
-    "quote_translation": "And that is like the Christians' saying in their excess regarding Jesus (peace be upon him), raising him from the station of prophethood and messengership to the station of lordship, which is not fitting for anyone but God. Just as shortcoming and neglect are among the things forbidden, so too is excess; hence He said: ﴿وَلا تَقُولُوا عَلَى اللَّهِ إِلا الْحَقَّ﴾ and this statement includes three things: two that are forbidden, namely speaking falsehood about God and speaking without knowledge about His names, attributes, actions, law and messengers; and the third is commanded, which is speaking the truth in these matters."
+    "quote_translation": "The Exalted forbids the People of the Scripture from excess in religion, which is going beyond the prescribed limit and measure into what is not prescribed."
    },
    "duas": [
     "5:25"
@@ -218,7 +217,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T10:45:45+00:00",
+    "generated_at": "2026-12-10T11:12:31+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

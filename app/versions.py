@@ -11,11 +11,12 @@ import hashlib
 
 STAGE_VERSIONS: dict[str, int] = {
     "outline": 2,  # Prompt 1
-    "lesson": 4,  # Prompt 2, lesson on a verse
+    "lesson": 5,  # Prompt 2, lesson on a verse
     "phrases": 1,  # Prompt 4, the search phrase for each theme
-    "deeper": 4,  # Prompt 2, go deeper
-    "word": 5,  # Prompts 6 and 2, word of the night
-    "occasions": 4,  # Prompt 2, why it was revealed
+    "deeper": 5,  # Prompt 2, go deeper
+    "word": 5,  # Prompt 6, which word is the word of the night
+    "dictionary": 1,  # Prompt 2, the word's dictionary entry
+    "occasions": 5,  # Prompt 2, why it was revealed
     "duas": 2,  # Prompt 5
     "translate": 4,  # Prompts 3 and 7
 }

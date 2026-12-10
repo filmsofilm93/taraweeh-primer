@@ -1,36 +1,36 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "54846842a44d4994f5c3aaf959534ea3d730d98a5231702bd510679b9004f507",
+  "primer_key": "911cae03a64fe07188c32777a6de77a4fd11a2e68d76f693f1f514e0213993f2",
   "from_key": "2:142",
   "to_key": "2:252",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper4.duas2.lesson4.occasions4.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T10:45:36",
+  "created_at": "2026-12-10T11:00:15",
   "content": {
    "range": {
     "from": "2:142",
     "to": "2:252"
    },
-   "summary": "The passage opens with the change of the prayer direction toward al-Masjid al-Ḥarām, and describes the believers as a median community and witnesses. It calls them to remember Allāh, be grateful, and seek help through patience and prayer, while warning of tests and hardship. It speaks of Allāh's signs in creation, the dangers of blind imitation, and what true righteousness is. Then it gives laws on retribution, bequests, and fasting in Ramaḍān.\n\nNext come verses on Allāh being near to those who call, rules on fighting and pilgrimage, and a call to enter Islām completely. It also covers trials, spending, marriage, divorce, nursing and widows, and care for prayer. It ends with the story of Saul, Goliath and David, and affirms the Prophet is among the messengers.",
+   "summary": "The passage opens with the change of the prayer direction toward al-Masjid al-Haram, and describes the believers as a median community and witnesses. It calls them to remember Allah, be grateful, and seek help through patience and prayer, while warning of tests and hardship. It speaks of Allah's signs in creation, the dangers of blind imitation, and what true righteousness is. Then it gives laws on retribution, bequests, and fasting in Ramadan.\n\nNext come verses on Allah being near to those who call, rules on fighting and pilgrimage, and a call to enter Islam completely. It also covers trials, spending, marriage, divorce, nursing and widows, and care for prayer. It ends with the story of Saul, Goliath and David, and affirms the Prophet is among the messengers.",
    "themes": [
     {
-     "title": "The qiblah and remembering Allāh",
+     "title": "The qiblah and remembering Allah",
      "from_key": "2:142",
      "to_key": "2:167",
      "gist": "New prayer direction, patience, gratitude, signs in creation",
      "deeper": [
       {
-       "id": "deeper-2-142-2-167-ddeddb92",
+       "id": "deeper-2-142-2-167-9a1a3e70",
        "passage_id": "bb49cb75-4d5f-5ac6-bc1f-21666440454e",
        "sentences": [
-        1,
-        2
+        2,
+        3
        ],
-       "quote_translation": "Some of the wrongdoers put forward their argument, and it is a refuted one, saying: This man claims to be on the religion of Abraham; if his facing Bayt al-Maqdis was in accordance with the creed of Abraham, why did he turn away from it? The answer: Allah, Most High, chose for him to face Bayt al-Maqdis at first, because of a wisdom He has in that, and he obeyed his Lord in this; then He turned him to the qiblah of Abraham, which is the Kaaba, and he complied with Allah's command in that too. So he, may Allah's blessings and peace be upon him, is obedient to Allah in all his states, never departing from Allah's command for the blink of an eye, and his community follows him."
+       "quote_translation": "The answer: Allah, the Exalted, first chose for him to face Bayt al-Maqdis, because of the wisdom He had in that, and he obeyed his Lord in it. Then He turned him to the qiblah of Ibrahim, which is the Kaaba, and he complied with Allah's command in that as well. So he, blessings and peace of Allah be upon him, is obedient to Allah in all his circumstances, never departing from Allah's command for the blink of an eye, and his community follows him. And His saying: (فَلا تَخْشَوْهُمْ وَاخْشَوْنِي) means: do not fear the doubts raised by the obstinate wrongdoers, and devote fear to Me alone, for He, the Exalted, is the One worthy of being feared."
       },
       {
        "id": "deeper-2-142-2-167-afea2d4e",
@@ -38,7 +38,7 @@
        "sentences": [
         2
        ],
-       "quote_translation": "God Most High says: Our favor to you in turning toward the Kaaba, and in completing it with the laws and the perfecting blessings, is not a novelty of our kindness, nor its first. Rather, we favored you with the foundations of blessings and their completions, and the greatest of them is our sending to you this noble Messenger from among you, whose lineage and truthfulness, trustworthiness, perfection and sincere counsel you know."
+       "quote_translation": "The Exalted says: Our favour upon you in turning to face the Kaaba, and in completing it with the laws and the perfecting blessings, is no novelty among our acts of kindness, nor the first of them. Rather, we favoured you with the foundations of blessings and their completions, and the greatest of them is our sending to you this noble Messenger from among you, whose lineage and truthfulness, trustworthiness, perfection and sincere counsel you know."
       }
      ]
     },
@@ -46,14 +46,14 @@
      "title": "Righteousness, justice and fasting",
      "from_key": "2:168",
      "to_key": "2:188",
-     "gist": "Lawful food, true righteousness, retribution, Ramaḍān rules",
+     "gist": "Lawful food, true righteousness, retribution, Ramadan rules",
      "deeper": []
     },
     {
      "title": "Fighting, pilgrimage and trials",
      "from_key": "2:189",
      "to_key": "2:220",
-     "gist": "Rules of war and ḥajj, spending, hardship, help is near",
+     "gist": "Rules of war and hajj, spending, hardship, help is near",
      "deeper": []
     },
     {
@@ -61,13 +61,22 @@
      "from_key": "2:221",
      "to_key": "2:242",
      "gist": "Marriage, oaths, divorce, nursing, widows, guarding prayer",
-     "deeper": []
+     "deeper": [
+      {
+       "id": "deeper-2-221-2-242-2f32045a",
+       "passage_id": "84260a02-6fd2-5c88-b942-47d2a9072325",
+       "sentences": [
+        4
+       ],
+       "quote_translation": "And His saying, the Most High: ﴿فَمَتِّعُوهُنَّ وَسَرِّحُوهُنَّ سَرَاحًا جَمِيلًا﴾ The provision here is broader than being half of the named dowry or the special provision, if none had been named for her."
+      }
+     ]
     },
     {
      "title": "Saul, Goliath and David",
      "from_key": "2:243",
      "to_key": "2:252",
-     "gist": "Patience in battle and Allāh granting victory",
+     "gist": "Patience in battle and Allah granting victory",
      "deeper": [
       {
        "id": "deeper-2-243-2-252-b8e333b0",
@@ -76,7 +85,7 @@
         2,
         3
        ],
-       "quote_translation": "That is: when the party of faith, who were few among the companions of Ṭālūt, confronted their enemy, the companions of Jālūt, who were many, they said ﴿رَبَّنَا أَفْرِغْ عَلَينَا صَبْرًا﴾ meaning: send down patience upon us from You, ﴿وَثَبِّتْ أَقْدَامَنَا﴾ meaning: in meeting the enemies, and spare us from fleeing and from weakness, ﴿وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾. Allāh the Exalted said: ﴿فَهَزَمُوهُمْ بِإِذْنِ اللَّهِ﴾ meaning: they overcame them and subdued them through Allāh's help to them."
+       "quote_translation": "That is: when the party of faith, who were few among the companions of Talut, faced their enemy, the companions of Jalut, who were many, they said ﴿رَبَّنَا أَفْرِغْ عَلَينَا صَبْرًا﴾ meaning: send down patience upon us from You; ﴿وَثَبِّتْ أَقْدَامَنَا﴾ meaning: in meeting the enemies, and keep us from flight and weakness; ﴿وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾. Allah the Exalted said: ﴿فَهَزَمُوهُمْ بِإِذْنِ اللَّهِ﴾ meaning: they overcame them and subdued them through Allah's help to them."
       }
      ]
     }
@@ -88,11 +97,11 @@
     },
     {
      "verse_key": "2:185",
-     "why": "Ramaḍān and the Qur'ān"
+     "why": "Ramadan and the Qur'an"
     },
     {
      "verse_key": "2:186",
-     "why": "Allāh is near, answers"
+     "why": "Allah is near, answers"
     }
    ],
    "lesson": {
@@ -102,7 +111,7 @@
     "sentences": [
      3
     ],
-    "quote_translation": "When He, the Exalted, had finished explaining the command to give thanks, He began to explain patience, and the guidance to seek help through patience and prayer. For a servant is either in a blessing, for which he gives thanks, or in an affliction, which he bears with patience, as it came in the hadith: \"How wondrous is the affair of the believer: God decrees nothing for him except that it is good for him. If prosperity touches him and he gives thanks, it is good for him, and if hardship touches him and he is patient, it is good for him.\""
+    "quote_translation": "When Allah, the Exalted, had finished explaining the command to give thanks, He began to explain patience, and to guide to seeking help through patience and prayer. For a servant is either in a blessing, for which he gives thanks, or in an affliction, which he bears with patience, as it came in the hadith: \"How wondrous is the affair of the believer: Allah does not decree any decree for him except that it is good for him. If prosperity befalls him and he gives thanks, it is good for him, and if hardship befalls him and he is patient, it is good for him.\""
    },
    "duas": [
     "2:201",
@@ -113,12 +122,12 @@
     "id": "word-2-153-5-55d4d76d",
     "verse_key": "2:153",
     "position": 5,
-    "why": "Patience (ṣabr) is central to the qiblah theme and Saul story",
+    "why": "Patience (sabr) is central to the qiblah theme and Saul story",
     "passage_id": "52535d7c-d6e2-5ea2-8afe-ddea82540602",
     "sentences": [
      1
     ],
-    "quote_translation": "Sabr (patience): restraint in a state of distress. It is said: \"I restrained the animal\", meaning I confined it without fodder; and \"I left so-and-so\", meaning I left him behind in a confinement from which he has no way out. Sabr is holding the self back according to what reason and the Sharia require, or from what the two require it be held back from. So sabr is a general term, and its names are sometimes varied according to the different situations in which it occurs. If it is holding the self back in the face of a calamity, it is called sabr and nothing else, and its opposite is impatience (jaza'). If it is in fighting, it is called courage, and its opposite is cowardice. If it is in a vexing misfortune, it is called breadth of chest, and its opposite is vexation. If it is in holding back speech, it is called concealment (kitman), and its opposite is divulging (mudhal). God Almighty has called all of this sabr, and drew attention to it with His words: وَالصَّابِرِينَ فِي الْبَأْساءِ وَالضَّرَّاءِ"
+    "quote_translation": "Ṣabr: restraint in a state of constraint. It is said: \"I did ṣabr to the animal\", meaning I confined it without fodder; and \"I did ṣabr to so-and-so\", meaning I left him behind in a place of confinement from which he has no way out. Ṣabr is restraining the self in line with what reason and the Sharia require, or from what they require it to be restrained from. So ṣabr is a general word, and its names are sometimes varied according to the different situations in which it occurs. If the restraining of the self is because of a calamity, it is called ṣabr and nothing else, and its opposite is impatience (jaza'). If it is in fighting, it is called courage, and its opposite is cowardice. If it is in a vexing misfortune, it is called broad-heartedness, and its opposite is vexation. If it is in holding back speech, it is called concealment, and its opposite is divulging. Allah the Exalted has called all of this ṣabr, and drew attention to it in His saying: وَالصَّابِرِينَ فِي الْبَأْساءِ وَالضَّرَّاءِ"
    },
    "occasions": [],
    "report": {
@@ -145,12 +154,6 @@
      {
       "stage": "deeper",
       "item": "theme 4",
-      "reason": "the passage's topic is 'legal', which does not fit a theme",
-      "passage_id": "84260a02-6fd2-5c88-b942-47d2a9072325"
-     },
-     {
-      "stage": "deeper",
-      "item": "theme 4",
       "reason": "the passage is not about the subject",
       "passage_id": "ba419267-33fc-5add-9d09-f70f81962ca4"
      },
@@ -161,7 +164,7 @@
       "passage_id": "9dc58a35-97a9-581e-bc87-ecf24604df6f"
      },
      {
-      "stage": "word",
+      "stage": "dictionary",
       "item": "2:153 word 5",
       "reason": "the passage is not about the subject",
       "passage_id": "b3943539-745a-56c3-ac11-641ea57974a2"
@@ -170,7 +173,7 @@
     "term_hits": [],
     "notes": [
      {
-      "stage": "word",
+      "stage": "dictionary",
       "note": "2:153 word 5: the dictionary quotation is 576 characters, 126 over the limit of 450, kept because it is the passage that defines the word"
      },
      {
@@ -192,7 +195,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T10:45:36+00:00",
+    "generated_at": "2026-12-10T11:04:54+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
@@ -533,6 +536,95 @@
      {
       "id": "c7dd32f9-31d7-5f86-8986-69a134042069",
       "text": "وقال الإمام أحمد (٣): حدثنا يزيد وعباد بن عباد قالا: حدثنا هشام بن أبي هشام حدثنا عباد بن زياد عن أمه عن فاطمة ابنة الحسين عن أبيها الحسين بن علي عن النبي ﷺ قال: «ما من مسلم ولا مسلمة يصاب بمصيبة فيذكرها وإن طال عهدها-وقال عباد قدم عهدها-فيحدث لذلك استرجاعا إلا جدد الله له عن ذلك فأعطاه مثل أجرها يوم أصيب». ورواه ابن ماجة في سننه عن أبي بكر بن أبي شيبة عن وكيع عن هشام بن زياد عن أمه عن فاطمة بنت الحسين عن أبيها.\nوقد رواه إسماعيل بن علية ويزيد بن هارون عن هشام بن زياد عن أبيه (كذا) عن فاطمة عن أبيها.\n\n"
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "84260a02-6fd2-5c88-b942-47d2a9072325",
+   "text": "وقد ورد الحديث بذلك عن عمرو بن شعيب، عن أبيه، عن جده قال: قال رسول الله ﷺ:»لا طلاق لابن آدم فيما لا يملك\" رواه أحمد وأبو داود والترمذي وابن ماجه. وقال الترمذي:\n\nهذا حديث حسن، وهو أحسن شيء روي في هذا الباب (١)، وهكذا روى ابن ماجه، عن علي والمسور بن مخرمة (رضي الله عنهما)، عن رسول الله ﷺ أنه قال:»لا طلاق قبل نكاح\" (٢).\nوقوله (عز وجل): ﴿فَمَا لَكُمْ عَلَيْهِنَّ مِنْ عِدَّةٍ تَعْتَدُّونَهَا﴾ هذا أمر مجمع عليه بين العلماء، أن المرأة إذا طلقت قبل الدخول بها لا عدة عليها، فتذهب فتتزوج في فورها من شاءت، ولا يستثنى من هذا إلا المتوفى عنها زوجها، فإنها تعتد منه أربعة أشهر وعشرًا، وإن لم يكن دخل بها بالإجماع أيضًا.\nوقوله تعالى: ﴿فَمَتِّعُوهُنَّ وَسَرِّحُوهُنَّ سَرَاحًا جَمِيلًا﴾ المتعة ههنا أعم من أن تكون نصف الصداق المسمى أو المتعة الخاصة إن لم يكن قد سمي لها.\nقال الله تعالى: ﴿وَإِنْ طَلَّقْتُمُوهُنَّ مِنْ قَبْلِ أَنْ تَمَسُّوهُنَّ وَقَدْ فَرَضْتُمْ لَهُنَّ فَرِيضَةً فَنِصْفُ مَا فَرَضْتُمْ﴾ [البقرة: ٢٣٧] وقال (عز وجل): ﴿لَا جُنَاحَ عَلَيْكُمْ إِنْ طَلَّقْتُمُ النِّسَاءَ مَا لَمْ تَمَسُّوهُنَّ أَوْ تَفْرِضُوا لَهُنَّ فَرِيضَةً وَمَتِّعُوهُنَّ عَلَى الْمُوسِعِ قَدَرُهُ وَعَلَى الْمُقْتِرِ قَدَرُهُ مَتَاعًا بِالْمَعْرُوفِ حَقًّا عَلَى الْمُحْسِنِينَ ۝٢٣٦﴾ [البقرة].\nوفي صحيح البخاري، عن سهل بن سعد وأبي أُسيد (رضي الله عنهما) قالا: إن رسول الله ﷺ تزوج أُميمة بنت شراحيل، فلما أن دخلت عليه ﷺ بسط يده إليها فكأنها كرهت ذلك فأمر أبا أُسيد أن يجهزها ويكسوها ثوبين رازقيين (٣) (٤).\nقال علي بن أبي طلحة، عن ابن عباس (رضي الله عنهما): إن كان سمي لها صداقًا فليس لها إلا النصف، وإن لم يكن سمى لها صداقًا أمتعها على قدر عسره ويسره، وهو السراح الجميل (٥).\n\n",
+   "sentences": [
+    "وقد ورد الحديث بذلك عن عمرو بن شعيب، عن أبيه، عن جده قال: قال رسول الله ﷺ:»لا طلاق لابن آدم فيما لا يملك\" رواه أحمد وأبو داود والترمذي وابن ماجه. وقال الترمذي:\n\n",
+    "هذا حديث حسن، وهو أحسن شيء روي في هذا الباب (١)، وهكذا روى ابن ماجه، عن علي والمسور بن مخرمة (رضي الله عنهما)، عن رسول الله ﷺ أنه قال:»لا طلاق قبل نكاح\" (٢).\n",
+    "وقوله (عز وجل): ﴿فَمَا لَكُمْ عَلَيْهِنَّ مِنْ عِدَّةٍ تَعْتَدُّونَهَا﴾ هذا أمر مجمع عليه بين العلماء، أن المرأة إذا طلقت قبل الدخول بها لا عدة عليها، فتذهب فتتزوج في فورها من شاءت، ولا يستثنى من هذا إلا المتوفى عنها زوجها، فإنها تعتد منه أربعة أشهر وعشرًا، وإن لم يكن دخل بها بالإجماع أيضًا.\n",
+    "وقوله تعالى: ﴿فَمَتِّعُوهُنَّ وَسَرِّحُوهُنَّ سَرَاحًا جَمِيلًا﴾ المتعة ههنا أعم من أن تكون نصف الصداق المسمى أو المتعة الخاصة إن لم يكن قد سمي لها.\n",
+    "قال الله تعالى: ﴿وَإِنْ طَلَّقْتُمُوهُنَّ مِنْ قَبْلِ أَنْ تَمَسُّوهُنَّ وَقَدْ فَرَضْتُمْ لَهُنَّ فَرِيضَةً فَنِصْفُ مَا فَرَضْتُمْ﴾ [البقرة: ٢٣٧] وقال (عز وجل): ﴿لَا جُنَاحَ عَلَيْكُمْ إِنْ طَلَّقْتُمُ النِّسَاءَ مَا لَمْ تَمَسُّوهُنَّ أَوْ تَفْرِضُوا لَهُنَّ فَرِيضَةً وَمَتِّعُوهُنَّ عَلَى الْمُوسِعِ قَدَرُهُ وَعَلَى الْمُقْتِرِ قَدَرُهُ مَتَاعًا بِالْمَعْرُوفِ حَقًّا عَلَى الْمُحْسِنِينَ ۝٢٣٦﴾ [البقرة].\n",
+    "وفي صحيح البخاري، عن سهل بن سعد وأبي أُسيد (رضي الله عنهما) قالا: إن رسول الله ﷺ تزوج أُميمة بنت شراحيل، فلما أن دخلت عليه ﷺ بسط يده إليها فكأنها كرهت ذلك فأمر أبا أُسيد أن يجهزها ويكسوها ثوبين رازقيين (٣) (٤).\n",
+    "قال علي بن أبي طلحة، عن ابن عباس (رضي الله عنهما): إن كان سمي لها صداقًا فليس لها إلا النصف، وإن لم يكن سمى لها صداقًا أمتعها على قدر عسره ويسره، وهو السراح الجميل (٥).\n\n"
+   ],
+   "title_en": "Tafsir Ibn Kathir — Ibn Kathir, vol. 6, p. 209",
+   "title_ar": "تفسير ابن كثير — ابن كثير، ج 6، ص 209",
+   "url": "https://qaf.ai/passages/84260a02-6fd2-5c88-b942-47d2a9072325",
+   "turath_url": "https://app.turath.io/book/1503?print_page=6%2C209",
+   "book_id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+   "book_title": "Tafsir Ibn Kathir",
+   "book_title_ar": "تفسير ابن كثير",
+   "author_id": 3,
+   "author_name": "Ibn Kathir",
+   "author_name_ar": "ابن كثير",
+   "pages": [
+    {
+     "vol": "6",
+     "page": 209
+    },
+    {
+     "vol": "6",
+     "page": 210
+    }
+   ],
+   "footnotes": [
+    "(١) في سنده آدم مولى خالد وهو: ابن سليمان مولى خالد بن عقبة بن أبي معيط كذا ذكره ابن أبي حاتم وقال: صالح (الجرح والتعديل ٢/ ٢٦٨) ويتقوى بالروايات والأحاديث التي تليه.",
+    "(٢) في سنده الحسن بن مسلم لم يسمع من ابن عباس رضي الله عنهما ويتقوى بما يليه.",
+    "(٣) سنده حسن بسابقه ولاحقه.",
+    "(١) أخرجه الإمام أحمد من طريق عمرو بن شعيب به (المسند ١١/ ٢٨٢ ح ٦٧٦٩)، وحسن سنده محققوه، وكذا أخرجه أبو داود (السنن، الطلاق، باب في الطلاق قبل النكاح ح ٢١٩١)، والترمذي (السنن، الطلاق، باب ما جاء لا طلاق قبل النكاح ح ١١٨١)، وابن ماجه (السنن، الطلاق، باب ما جاء لا طلاق قبل النكاح ح ٢٠٤٧)، وحسنه الألباني في صحيح سنن أبي داود (ح ١٩١٦).",
+    "(٢) سنن ابن ماجه، الباب السابق (ح ٢٠٤٧) وحسنه البوصيري (مصباح الزجاجة ٢/ ١٣٢) ويشهد له سابقه.",
+    "(٣) وهي ثياب من قطن أبيض.",
+    "(٤) صحيح البخاري، الطلاق، باب وهل يواجه الرجل امرأته بالطلاق (ح ٥٢٥٦).",
+    "(٥) أخرجه الطبري بسند ثابت من طريق علي بن أبي طلحة به."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "d9c3e1ee-a076-5ff7-85a9-7c330e8eaa63",
+      "text": "ورواه ابن أبي حاتم، عن أبيه، عن عبد الله بن رجاء، عن عبد العزيز بن أبي سلمة الماجشون به.\nوقال البخاري في البيوع: وقال سعيد: عن هلال، عن عطاء، عن عبد الله بن سلام (رضي الله عنه) (٤)، وقال وهب بن منبه: إن الله تعالى أوحى إلى نبي من أنبياء بني إسرائيل يقال له شعياء: أن قُم في قومك بني إسرائيل فإني مُنطق لسانك بوحي وأبعث أميًا من الأميين، أبعثه ليس بفظ ولا غليظ ولا صخاب في الأسواق، لو يمرُّ إلى جنب سراج لم يطفئه من سكينته، ولو يمشي على القصب لم يسمع من تحت قدميه، أبعثه مبشرًا ونذيرًا لا يقول الخنا، أفتح به أعينًا كمهًا (٥) وآذانًا صمًا وقلوبًا غلفًا، أسدده لكل أمر جميل، وأهبَ له كل خلق كريم، وأجعل السكينة لباسه، والبر شعاره، والتقوى ضميره، والحكمة منطقه، والصدق والوفاء طبيعته، والعفو والمعروف خلقه، والحق شريعته، والعدل سيرته والهدى إمامه، والإسلام ملته، وأحمد: اسمه، أهدي به بعد الضلال، وأُعلِّم به بعد الجهالة، وأرفع به بعد الخمالة، وأُعرف به بعد النكرة، وأُكثر به بعد القلة، وأغني به بعد العيلة، وأجمع به بعد الفرقة، وأؤلف به بين أمم متفرقة وقلوب مختلفة، وأهواء متشتتة، وأستنقذ به فئامًا من الناس عظيمة من الهلكة، وأجعل أمته خير أمة "
+     },
+     {
+      "id": "de169543-00e1-581b-a231-7b11370a0c8d",
+      "text": "أخرجت للناس يأمرون بالمعروف وينهون عن المنكر، موحدين مؤمنين مخلصين مصدقين لما جاءت به رسلي، ألهمهم التسبيح والتحميد، والثناء والتكبير والتوحيد، في مساجدهم ومجالسهم ومضاجعهم ومنقلبهم ومثواهم يصلون لي قيامًا وقعودًا ويقاتلون في سبيل الله صفوفًا وزحوفًا، ويخرجون من ديارهم ابتغاء مرضاتي ألوفًا، يطهرون الوجوه والأطراف ويشدون الثياب في الأنصاف، قربانهم دماؤهم، وأناجيلهم في صدورهم، رهبان بالليل ليوث بالنهار، وأجعل في أهل بيته، وذريته السابقين والصديقين والشهداء والصالحين، أمته من بعده يهدون بالحق وبه يعدلون، وأعزُّ من نصرهم وأؤيد من دعا لهم، وأجعل دائرة السوء على من خالفهم، أو بغى عليهم أو أراد أن ينتزع شيئًا مما في أيديهم، أجعلهم ورثة لنبيهم، والداعية إلى ربهم، يأمرون بالمعروف وينهون عن المنكر، ويقيمون الصلاة، ويؤتون الزكاة، ويوفون بعهدهم أختم بهم الخير الذي بدأته بأولهم، ذلك فضلي أوتيه من أشاء وأنا ذو الفضل العظيم. هكذا رواه ابن أبي حاتم عن وهب بن منبه اليماني (١) (رحمه الله).\n"
+     },
+     {
+      "id": "60e23550-3284-51cf-b3b3-fd183999ed73",
+      "text": "ثم قال ابن أبي حاتم: حدثنا أبي، حدثنا عبد الرحمن بن صالح، حدثنا عبد الرحمن بن محمد بن عبيد الله العرزمي، عن شيبان النحوي، أخبرني قتادة، عن عكرمة، عن ابن عباس (رضي الله عنهما) قال: لما نزلت ﴿يَاأَيُّهَا النَّبِيُّ إِنَّا أَرْسَلْنَاكَ شَاهِدًا وَمُبَشِّرًا وَنَذِيرًا ۝٤٥﴾ وقد كان أمر عليًا ومعاذًا (رضي الله عنهما) أن يسيرا إلى اليمن فقال:»انطلقا فبشرا ولا تنفرا، ويسرا ولا تعسرا، إنه قد أُنزل عليّ ﴿يَاأَيُّهَا النَّبِيُّ إِنَّا أَرْسَلْنَاكَ شَاهِدًا وَمُبَشِّرًا وَنَذِيرًا ۝٤٥﴾ «(٢). ورواه الطبراني عن محمد بن نصر بن حميد البزاز البغدادي، عن عبد الرحمن بن صالح الأزدي، عن عبد الرحمن بن محمد بن عبيد الله العرزمي بإسناده مثله، وقال في آخره:»فإنه قد أنزل علي يا أيها النبي إنا أرسلناك شاهدًا على أمتك ومبشرًا بالجنة ونذيرًا من النار وداعيًا إلى شهادة أن لا إله إلا الله بإذنه وسراجًا منيرًا بالقرآن\" (٣).\nفقوله تعالى: ﴿شَاهِدًا﴾ أي: لله بالوحدانية، وأنه لا إله غيره، وعلى الناس بأعمالهم يوم القيامة وجئنا بك على هؤلاء شهيدًا كقوله: ﴿لِتَكُونُوا شُهَدَاءَ عَلَى النَّاسِ وَيَكُونَ الرَّسُولُ عَلَيْكُمْ شَهِيدًا﴾ [البقرة: ١٤٣].\nوقوله (عز وجل): ﴿وَمُبَشِّرًا وَنَذِيرًا﴾ أي: بشيرًا للمؤمنين بجزيل الثواب، ونذيرًا للكافرين من وبيل العقاب.\n\nوقوله جلت عظمته: ﴿وَدَاعِيًا إِلَى اللَّهِ بِإِذْنِهِ﴾ أي: داعيًا للخلق إلى عبادة ربهم عن أمره لك بذلك ﴿وَسِرَاجًا مُنِيرًا﴾ أي: وأمرك ظاهر فيما جئت به من الحق كالشمس في إشراقها وإضاءتها لا يجحدها إلا معاند.\n\nوقوله جلَّ وعلا: ﴿وَلَا تُطِعِ الْكَافِرِينَ وَالْمُنَافِقِينَ وَدَعْ أَذَاهُمْ﴾ أي: لا تطعهم وتسمع منهم في الذي يقولونه. ﴿وَدَعْ أَذَاهُمْ﴾ أي: اصفح وتجاوز عنهم، وكِلْ أمرهم إلى الله تعالى، فإن فيه كفاية لهم، ولهذا قال ﷻ: ﴿وَتَوَكَّلْ عَلَى اللَّهِ وَكَفَى بِاللَّهِ وَكِيلًا﴾.\n\n"
+     },
+     {
+      "id": "48c29dbb-28b0-5dff-bca2-c36f54554b5d",
+      "text": "﴿يَاأَيُّهَا الَّذِينَ آمَنُوا إِذَا نَكَحْتُمُ الْمُؤْمِنَاتِ ثُمَّ طَلَّقْتُمُوهُنَّ مِنْ قَبْلِ أَنْ تَمَسُّوهُنَّ فَمَا لَكُمْ عَلَيْهِنَّ مِنْ عِدَّةٍ تَعْتَدُّونَهَا فَمَتِّعُوهُنَّ وَسَرِّحُوهُنَّ سَرَاحًا جَمِيلًا ۝٤٩﴾.\nهذه الآية الكريمة فيها أحكام كثيرة منها إطلاق النكاح على العقد وحده، وليس في القرآن آية أصرح في ذلك منها، وقد اختلفوا في النكاح: هل هو حقيقة في العقد وحده أو في الوطء أو فيهما؟ على ثلاثة أقوال، واستعمال القرآن إنما هو في العقد والوطء بعده إلا في هذه الآية، فإنه استعمل في العقد وحده لقوله (تبارك وتعالى): ﴿إِذَا نَكَحْتُمُ الْمُؤْمِنَاتِ ثُمَّ طَلَّقْتُمُوهُنَّ مِنْ قَبْلِ أَنْ تَمَسُّوهُنَّ﴾ وفيها دلالة لإباحة طلاق المرأة قبل الدخول بها.\nوقوله تعالى: ﴿الْمُؤْمِنَاتِ﴾ خرج مخرج الغالب إذ لا فرق في الحكم بين المؤمنة والكتابية في ذلك بالاتفاق، وقد استدل ابن عباس (رضي الله عنهما) وسعيد بن المسيب والحسن البصري وعلي بن الحسين زين العابدين وجماعة من السلف بهذه الآية على أن الطلاق لا يقع إلا إذا تقدمه نكاح، لأن الله تعالى قال: ﴿إِذَا نَكَحْتُمُ الْمُؤْمِنَاتِ ثُمَّ طَلَّقْتُمُوهُنَّ﴾ فعقب النكاح بالطلاق، فدلَّ على أنه لا يصح ولا يقع قبله، وهذا مذهب الشافعي وأحمد بن حنبل وطائفة كثيرة من السلف والخلف رحمهم الله تعالى.\n"
+     },
+     {
+      "id": "4328b2ab-d942-59ae-9cdb-45432ea67440",
+      "text": "وذهب مالك وأبو حنيفة رحمهما الله تعالى إلى صحة الطلاق قبل النكاح فيما إذا قال: إن تزوجت فلانة فهي طالق فعندهما متى تزوجها طلقت منه، واختلفا فيما إذا قال كل امرأة أتزوجها فهي طالق فقال مالك: لا تطلق حتى يعين المرأة.\nوقال أبو حنيفة (رحمه الله): كل امرأة يتزوجها بعد هذا الكلام تطلق منه، فأما الجمهور فاحتجوا على عدم وقوع الطلاق بهذه الآية.\nقال ابن أبي حاتم: حدثنا أحمد بن منصور المروزي، حدثنا النضر بن شميل، حدثنا يونس يعني ابن أبي إسحاق، قال: سمعت آدم مولى خالد، عن سعيد بن جبير، عن ابن عباس رضي الله تعالى عنهما قال: إذا قال: كل امرأة أتزوجها فهي طالق، قال: ليس بشيء من أجل أن الله تعالى يقول: ﴿يَاأَيُّهَا الَّذِينَ آمَنُوا إِذَا نَكَحْتُمُ الْمُؤْمِنَاتِ ثُمَّ طَلَّقْتُمُوهُنَّ﴾ الآية (١).\nوحدثنا محمد بن إسماعيل الأحمسي، حدثنا وكيع، عن مطر، عن الحسن بن مسلم بن يناق، عن ابن عباس (رضي الله عنهما) قال: إنما قال الله (عز وجل): ﴿إِذَا نَكَحْتُمُ الْمُؤْمِنَاتِ ثُمَّ طَلَّقْتُمُوهُنَّ﴾ ألا ترى أن الطلاق بعد النكاح (٢)، وهكذا روى محمد بن إسحاق، عن داود بن الحصين، عن عكرمة، عن ابن عباس (رضي الله عنهما) قال: قال الله تعالى: ﴿إِذَا نَكَحْتُمُ الْمُؤْمِنَاتِ ثُمَّ طَلَّقْتُمُوهُنَّ﴾ فلا طلاق قبل النكاح (٣).\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "a152757c-4b6e-5e7c-945e-91622d80b72b",
+      "text": "﴿يَاأَيُّهَا النَّبِيُّ إِنَّا أَحْلَلْنَا لَكَ أَزْوَاجَكَ اللَّاتِي آتَيْتَ أُجُورَهُنَّ وَمَا مَلَكَتْ يَمِينُكَ مِمَّا أَفَاءَ اللَّهُ عَلَيْكَ وَبَنَاتِ عَمِّكَ وَبَنَاتِ عَمَّاتِكَ وَبَنَاتِ خَالِكَ وَبَنَاتِ خَالَاتِكَ اللَّاتِي هَاجَرْنَ مَعَكَ وَامْرَأَةً مُؤْمِنَةً إِنْ وَهَبَتْ نَفْسَهَا لِلنَّبِيِّ إِنْ أَرَادَ النَّبِيُّ أَنْ يَسْتَنْكِحَهَا خَالِصَةً لَكَ مِنْ دُونِ الْمُؤْمِنِينَ قَدْ عَلِمْنَا مَا فَرَضْنَا عَلَيْهِمْ فِي أَزْوَاجِهِمْ وَمَا مَلَكَتْ أَيْمَانُهُمْ لِكَيْلَا يَكُونَ عَلَيْكَ حَرَجٌ وَكَانَ اللَّهُ غَفُورًا رَحِيمًا ۝٥٠﴾.\nيقول تعالى مخاطبًا نبيه ﷺ بأنه قد أحلَّ له من النساء أزواجه اللاتي أعطاهن مهورهن وهي الأجور ههنا، كما قاله مجاهد وغير واحد. وقد كان مهره لنسائه اثنتي عشرة أوقية ونشًا وهو نصف أوقية، فالجميع خمسمائة درهم إلا أُم حبيبة بنت أبي سفيان، فإنه أمهرها عنه النجاشي رحمه الله تعالى أربعمائة دينار وإلا صفية بنت حيي فإنه اصطفاها من سبي خيبر، ثم أعتقها وجعل عتقها صداقها، كذلك جويرية بنت الحارث المصطلقية أدَّى عنها كتابتها إلى ثابت بن قيس بن شماس وتزوجها (رضي الله عنهن) أجمعين.\n"
+     },
+     {
+      "id": "5838d9aa-eede-58ee-95a7-5178519b9dce",
+      "text": "وقوله تعالى: ﴿وَمَا مَلَكَتْ يَمِينُكَ مِمَّا أَفَاءَ اللَّهُ عَلَيْكَ﴾ أي: وأباح لك التسري مما أخذت من المغانم، وقد ملكَ صفية وجويرية فأعتقهما وتزوجهما، وملكَ ريحانة بنت شمعون النضرية ومارية القبطية أم ابنه إبراهيم (عليه السلام)، وكانتا من السراري (رضي الله عنهما).\nوقوله تعالى: ﴿وَبَنَاتِ عَمِّكَ وَبَنَاتِ عَمَّاتِكَ وَبَنَاتِ خَالِكَ وَبَنَاتِ خَالَاتِكَ اللَّاتِي هَاجَرْنَ مَعَكَ﴾، هذا عدل وسط بين الإفراط والتفريط، فإن النصارى لا يتزوجون المرأة إلا إذا كان الرجل بينه وبينها سبعة أجداد فصاعدًا، واليهود يتزوج أحدهم بنت أخيه وبنت أخته، فجاءت هذه الشريعة الكاملة الطاهرة بهدم إفراط النصارى، فأباح بنت العم والعمة، وبنت الخال والخالة، وتحريم ما فرطت فيه اليهود من إباحة بنت الأخ والأخت وهذا شنيع فظيع، وإنما قال: ﴿وَبَنَاتِ عَمِّكَ وَبَنَاتِ عَمَّاتِكَ وَبَنَاتِ خَالِكَ وَبَنَاتِ خَالَاتِكَ﴾ فوحَّد لفظ الذكر لشرفه، وجمع الإناث لنقصهن كقوله: ﴿عَنِ الْيَمِينِ وَالشَّمَائِلِ﴾ [النحل: ٤٨]، ﴿يُخْرِجُهُمْ مِنَ الظُّلُمَاتِ إِلَى النُّورِ﴾ [البقرة: ٢٥٧]، ﴿وَجَعَلَ الظُّلُمَاتِ وَالنُّورَ﴾ [الأنعام: ١] وله نظائر كثيرة.\n"
+     },
+     {
+      "id": "e7670338-b306-5ca3-b5a0-165d43d1e5fe",
+      "text": "وقوله تعالى: ﴿اللَّاتِي هَاجَرْنَ مَعَكَ﴾ قال ابن أبي حاتم (رحمه الله): حدثنا محمد بن عمار بن الحارث الرازي، حدثنا عبيد الله بن موسى، حدثنا إسرائيل، عن السدي، عن أبي صالح، عن أُم هانئ قالت: خطبني رسول الله ﷺ فاعتذرت إليه فعذرني، ثم أنزل الله تعالى: ﴿يَاأَيُّهَا النَّبِيُّ إِنَّا أَحْلَلْنَا لَكَ أَزْوَاجَكَ اللَّاتِي آتَيْتَ أُجُورَهُنَّ وَمَا مَلَكَتْ يَمِينُكَ مِمَّا أَفَاءَ اللَّهُ عَلَيْكَ وَبَنَاتِ عَمِّكَ وَبَنَاتِ عَمَّاتِكَ وَبَنَاتِ خَالِكَ وَبَنَاتِ خَالَاتِكَ اللَّاتِي هَاجَرْنَ مَعَكَ﴾ قالت: فلم أكن أحلّ له، ولم أكن ممن هاجر معه كنت من الطلقاء (١). ورواه ابن جرير، عن أبي كريب، عن عبيد الله بن موسى به (٢)، ثم رواه ابن أبي حاتم من حديث إسماعيل بن أبي خالد، عن أبي صالح عنها بنحوه (٣)، ورواه الترمذي في جامعه (٤). وهكذا قال أبو رزين وقتادة إن المراد من هاجر معه إلى المدينة.\nوفي رواية عن قتادة: ﴿اللَّاتِي هَاجَرْنَ مَعَكَ﴾ أي: أسلمنَّ.\nوقال الضحاك: قرأ ابن مسعود: ﴿واللاتي هاجرن معك﴾ (٥).\nوقوله تعالى: ﴿وَامْرَأَةً مُؤْمِنَةً إِنْ وَهَبَتْ نَفْسَهَا لِلنَّبِيِّ إِنْ أَرَادَ النَّبِيُّ أَنْ يَسْتَنْكِحَهَا خَالِصَةً لَكَ﴾ أي: ويحل لك أيها النبي المرأة المؤمنة إن وهبت نفسها لك أن تتزوجها بغير مهر إن شئت ذلك. وهذه الآية توالى فيها شرطان، كقوله تعالى إخبارًا عن نوح (عليه السلام) أنه قال لقومه: ﴿وَلَا يَنْفَعُكُمْ نُصْحِي إِنْ أَرَدْتُ أَنْ أَنْصَحَ لَكُمْ إِنْ كَانَ اللَّهُ يُرِيدُ أَنْ يُغْوِيَكُمْ﴾ [هود: ٣٤]، وكقول موسى (عليه السلام) ﴿يَاقَوْمِ إِنْ كُنْتُمْ آمَنْتُمْ بِاللَّهِ فَعَلَيْهِ تَوَكَّلُوا إِنْ كُنْتُمْ مُسْلِمِينَ﴾ [يونس: ٨٤]، وقال ههنا: ﴿وَامْرَأَةً مُؤْمِنَةً إِنْ وَهَبَتْ نَفْسَهَا لِلنَّبِيِّ إِنْ أَرَادَ النَّبِيُّ أَنْ يَسْتَنْكِحَهَا﴾\n\n"
+     },
+     {
+      "id": "d1614fff-5b98-57b3-9f65-6aa757804d87",
+      "text": "وقد قال الإمام أحمد: حدثنا إسحاق، أخبرنا مالك، عن أبي حازم، عن سهل بن سعد الساعدي، أن رسول الله ﷺ جاءته امرأة فقالت: يا رسول الله إني قد وهبت نفسي لك، فقامت قيامًا طويلًا، فقام رجل فقال: يا رسول الله زوجنيها إن لم يكن لك بها حاجة، فقال رسول الله ﷺ:»هل عندك من شيء تصدقها إياه؟ «فقال: ما عندي إلا إزاري هذا، فقال رسول الله ﷺ:»إن أعطيتها إزارك جلست لا إزار لك، فالتمس شيئًا«فقال: لا أجد شيئًا، فقال:»التمس ولو خاتمًا من حديد«فالتمس فلم يجد شيئًا، فقال له النبي ﷺ:»هل معك من القرآن شيء؟ «قال: نعم سورة كذا وسورة كذا - لِسُور يسميها - فقال له النبي ﷺ:»زوجتكها بما معك من القرآن«(١). أخرجاه من حديث مالك (٢).\nوقال الإمام أحمد: حدثنا عفان، حدثنا مرحوم، سمعت ثابتًا يقول: كنت مع أنس جالسًا وعنده ابنة له، فقال أنس: جاءت امرأة إلى النبي ﷺ فقالت: يا نبي الله هل لك في حاجة؟ فقالت ابنته: ما كان أقل حياءها، فقال:»هي خير منك رغبت في النبي فعرضت عليه نفسها«(٣). انفرد بإخراجه البخاري من حديث مرحوم بن عبد العزيز، عن ثابت البناني، عن أنس به (٤).\n"
+     },
+     {
+      "id": "6a5fe88c-f114-5ee1-99a4-5166ccb171e1",
+      "text": "وقال أحمد أيضًا: حدثنا عبد الله بن بكر، حدثنا سنان بن ربيعة، عن الحضرمي، عن أنس بن مالك أن امرأة أتت النبي ﷺ فقالت: يا رسول الله ابنة لي كذا وكذا، فذكرت من حسنها وجمالها فآثرتك بها، فقال:»قد قَبِلتُها«فلم تزل تمدحها حتى ذكرت أنها لم تُصدَّع ولم تشتك شيئًا قط، فقال:»لا حاجة لي في ابنتكِ\" (٥). لم يخرجوه.\nوقال ابن أبي حاتم: حدثنا أبي، حدثنا منصور بن أبي مزاحم، حدثنا ابن أبي الوضاح يعني: محمد بن مسلم، عن هشام بن عروة، عن أبيه، عن عائشة قالت: التي وهبت نفسها للنبي ﷺ خولة بنت حكيم (٦).\nوقال ابن وهب: عن سعيد بن عبد الرحمن وابن أبي الزناد، عن هشام بن عروة، عن أبيه: أن خولة بنت حكيم بن الأوقص من بني سليم كانت من اللاتي وهبنَ أنفسهنَّ لرسول الله ﷺ (٧).\nوفي رواية له عن سعيد بن عبد الرحمن، عن هشام، عن أبيه: كنا نتحدث أن خولة بنت حكيم كانت وهبت نفسها لرسول الله ﷺ وكانت امرأة صالحة. فيحتمل أن أُم سليم هي: خولة بنت حكيم أو هي امرأة أخرى.\n"
      }
     ]
    }

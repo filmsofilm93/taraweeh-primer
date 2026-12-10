@@ -168,9 +168,17 @@ def outline_prompt(from_key: str, to_key: str, translation_name: str, verse_line
 #   words between them, so its translation was mostly Arabic; another broke
 #   off in the middle of a list, at a semicolon. A rule now asks for a
 #   complete thought in the author's own words.
+# - The translations wrote the name of Allah now as "Allah" and now as
+#   "God": on nights 1 to 8 about half of the quotes each way, often on one
+#   page, beside a Quran translation and a summary that both say Allah.
+#   "quote_translation" now says which, in the brief's own spelling.
+# - Rebuilt with that line, night 2 gave its theme on family law a sentence
+#   on what a divorced woman is to be paid: a ruling in substance, though
+#   it calls nothing obligatory or forbidden. The rule against legal
+#   rulings now also names what the law requires in a case.
 #
-# The stages that use this prompt (lesson, deeper, word, occasions) were
-# raised in app/versions.py with each change.
+# The stages that use this prompt (lesson, deeper, dictionary, occasions)
+# were raised in app/versions.py with each change.
 
 PROMPT_2 = """\
 Choose a quotation for a taraweeh primer.
@@ -198,14 +206,16 @@ Return JSON with:
   attribution. {length_rule}
 - "quote_translation": a faithful English translation of them,
   complete: every chosen sentence in full, with nothing left out.
-  Leave any words of the Quran inside the quote in Arabic.
+  Leave any words of the Quran inside the quote in Arabic. Write
+  the name of Allah as "Allah".
 
 Rules:
 - Use only the passage above. No other sources, no opinions.
 - Except for an occasion, do not choose sentences that carry a
   chain of narrators, grade a hadith, or state a legal ruling,
   even in passing: nothing that calls an act obligatory,
-  recommended, disliked or forbidden.
+  recommended, disliked or forbidden, or sets out what the law
+  requires in a case (a payment, a share, a penalty, a term).
 - Choose sentences that read as a complete thought on their own,
   mostly in the author's own words. Quoted verses stay in Arabic
   in the translation, so a quotation made mostly of them tells

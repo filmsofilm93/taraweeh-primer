@@ -20,6 +20,7 @@ and every quotation is sliced by code from the stored passage.
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -206,18 +207,25 @@ def build_english(
             **common,
         )
 
+    # The model's own lines are stored in plain spelling (see plain_latin).
+    # This comes last, so every prompt above saw the outline as it was written.
     content = {
         "range": {"from": data.from_key, "to": data.to_key},
-        "summary": plan["summary"],
+        "summary": plain_latin(plan["summary"]),
         "themes": [
-            {**theme, "deeper": quotes_by_theme.get(number, [])}
+            {
+                **theme,
+                "title": plain_latin(theme["title"]),
+                "gist": plain_latin(theme["gist"]),
+                "deeper": quotes_by_theme.get(number, []),
+            }
             for number, theme in enumerate(themes, start=1)
         ],
-        "listen_for": listen_for,
+        "listen_for": [{**item, "why": plain_latin(item["why"])} for item in listen_for],
         "lesson": the_lesson,
         "duas": the_duas,
         "new_surahs": meta.surahs_starting_in(data.from_key, data.to_key),
-        "word": the_word,
+        "word": {**the_word, "why": plain_latin(the_word["why"])} if the_word else the_word,
         "occasions": the_occasions,
     }
     content["report"] = report.as_dict(
@@ -232,6 +240,30 @@ def build_english(
     if problems:
         raise PipelineError("the finished primer failed its checks: " + "; ".join(problems[:5]))
     return content, passages
+
+
+#: Signs a transliteration uses for the Arabic letters ayn and hamza.
+_AYN_HAMZA = dict.fromkeys(map(ord, "\u02bf\u02be\u02bb\u02bc"), "'")
+
+
+def plain_latin(text: str) -> str:
+    """The text with the marks of a transliteration taken off its Latin letters.
+
+    Seen on 10 Dec 2026: the outlines of nights 2 and 5 spelt names with
+    long-vowel marks and dots, as the Saheeh International translation they
+    read does, while the other six nights, the interface and the brief
+    spell them plainly ("Allah", "Ramadan"). So the model's own English
+    lines (summary, titles, gists, reasons) are stored in the plain
+    spelling: a letter keeps its base and loses its marks. Nothing else
+    changes, and the app's translations of quotes are left alone, because a
+    dictionary entry may spell out a word's forms.
+    """
+    letters = []
+    for char in text.translate(_AYN_HAMZA):
+        base, *marks = unicodedata.normalize("NFD", char)
+        plain = base.isascii() and base.isalpha() and marks and all(map(unicodedata.combining, marks))
+        letters.append(base if plain else char)
+    return "".join(letters)
 
 
 def approval_ids(content: dict) -> list[str]:

@@ -672,3 +672,17 @@ def test_prompt_5_leaves_out_verses_that_only_tell_people_to_supplicate():
     assert "verses that only mention the Lord or describe prayer;" in prompt
     assert "tell people to call on Him without giving the words\n  of a supplication;" in prompt
     assert "<verses>\n1:1|[text]\n</verses>" in prompt
+
+
+def test_prompt_2_names_the_spelling_of_the_name_of_allah():
+    prompt = prompts.quotation_prompt(
+        checks.LESSON.text, "[subject]", "[book]", "[author]", [], ["[sentence 1]"], checks.LESSON.aim_chars
+    )
+    assert 'Leave any words of the Quran inside the quote in Arabic. Write\n  the name of Allah as "Allah".' in prompt
+
+
+def test_prompt_2_rules_out_what_the_law_requires_in_a_case():
+    prompt = prompts.quotation_prompt(
+        checks.THEME.text, "[subject]", "[book]", "[author]", [], ["[sentence 1]"], checks.THEME.aim_chars
+    )
+    assert "recommended, disliked or forbidden, or sets out what the law\n  requires in a case" in prompt

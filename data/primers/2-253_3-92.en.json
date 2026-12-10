@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "8d5c13fd0e475dc8ad4e7ba6f7ab4010fc9f3612ccdf4a652b2862ac95e6caf3",
+  "primer_key": "36adad002d6f6c5ca4173595200cfde9e61ff500b85d2503386fb4c294305c34",
   "from_key": "2:253",
   "to_key": "3:92",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper4.duas2.lesson4.occasions4.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T10:45:38",
+  "created_at": "2026-12-10T11:06:54",
   "content": {
    "range": {
     "from": "2:253",
@@ -36,7 +36,7 @@
        "sentences": [
         1
        ],
-       "quote_translation": "Then He said: ﴿يمحق الله الربا﴾ that is, He destroys it and removes its blessing, in its substance and its quality, so it becomes a cause for afflictions befalling it and for blessing being stripped from it; and if one spends from it, he is not rewarded for it, but it becomes provision for him to the Fire. ﴿ويربي الصدقات﴾ that is, He makes them grow and sends down blessing upon the wealth from which they were given, and increases the reward of the giver. This is because the recompense matches the deed: the usurer has wronged people and taken their wealth in an unlawful way, so he is repaid with the loss of his wealth, while the one who does good to them in various ways has a Lord more generous than he, who does good to him just as he did good to His servants. ﴿والله لا يحب كل كفار﴾ ungrateful for God's blessings, who does not pay what was made obligatory upon him of charity, and from whom and from whose evil God's servants are not safe, ﴿أثيم﴾ that is, he has done what causes his sin and his punishment."
+       "quote_translation": "Then Allah the Exalted said: ﴿يمحق الله الربا﴾ meaning: He destroys it and removes its blessing, in its essence and in its attributes, so it becomes a cause for afflictions to befall it and for blessing to be stripped from it; and if a person spends from it, he is not rewarded for it, rather it becomes provision for him toward the Fire. ﴿ويربي الصدقات﴾ meaning: He makes them grow and sends down blessing upon the wealth from which they were given, and increases the reward of the one who gave them. This is because recompense is of the same kind as the deed: the one who takes interest has wronged people and taken their wealth in an unlawful way, so he is recompensed with the loss of his wealth; while the one who does good to people in all kinds of good, his Lord is more generous than he, so He does good to him just as he did good to His servants. ﴿والله لا يحب كل كفار﴾ ungrateful for the blessings of Allah, who does not pay what he is obliged to give of charity, and from whom and from whose evil the servants of Allah are not safe; ﴿أثيم﴾ meaning: he has done what is a cause of his sin and punishment."
       }
      ]
     },
@@ -52,7 +52,7 @@
        "sentences": [
         3
        ],
-       "quote_translation": "He, the Exalted, informs us that to Him belongs the dominion of the heavens and the earth and all that is in them and between them, and that He is fully aware of what is in them. Nothing is hidden from Him, neither the outward matters nor the secrets and inner thoughts, however subtle and concealed they may be. He also informed us that He will hold His servants to account for what they did and for what they hid in their breasts, as the Exalted said: ﴿قُلْ إِنْ تُخْفُوا ما فِي صُدُورِكُمْ أَوْ تُبْدُوهُ يَعْلَمْهُ اللهُ وَيَعْلَمُ ما فِي السَّماواتِ وَما فِي الْأَرْضِ وَاللهُ عَلى كُلِّ شَيْءٍ قَدِيرٌ﴾ [Al Imran: 29] and He said: ﴿يَعْلَمُ السِّرَّ وَأَخْفى﴾ [Ta-Ha: 7]. The verses on this are very many, and in this verse He has informed us of something beyond knowledge, namely the reckoning for it. For this reason, when this verse was revealed, it weighed heavily on the Companions (may God be pleased with them) and they feared it, and feared God's reckoning of them for deeds both great and small. This was due to the strength of their faith and their certainty."
+       "quote_translation": "Allah, Exalted, informs us that to Him belongs the dominion of the heavens and the earth and all that is in them and between them, and that He is fully aware of all that is in them: neither the outward things nor the inner secrets and thoughts are hidden from Him, however subtle and concealed. He also informed us that He will take His servants to account for what they did and for what they concealed in their breasts, as the Exalted said: ﴿قُلْ إِنْ تُخْفُوا ما فِي صُدُورِكُمْ أَوْ تُبْدُوهُ يَعْلَمْهُ اللهُ وَيَعْلَمُ ما فِي السَّماواتِ وَما فِي الْأَرْضِ وَاللهُ عَلى كُلِّ شَيْءٍ قَدِيرٌ﴾ [آل عمران: ٢٩] and He said: ﴿يَعْلَمُ السِّرَّ وَأَخْفى﴾ [طه: ٧] The verses on this are very many, and in this verse He has informed us of something more than knowledge, namely the reckoning for it. Therefore, when this verse was revealed, it weighed heavily upon the Companions (may Allah be pleased with them), and they feared it, and feared Allah's reckoning of them for deeds great and small; and this was from the intensity of their faith and certainty."
       },
       {
        "id": "deeper-2-284-3-32-46ea677a",
@@ -61,7 +61,7 @@
         3,
         4
        ],
-       "quote_translation": "These supplications are certainly accepted from the believers as a whole, and from individuals among them, if nothing in the individuals prevents that. This is because God has lifted from them accountability for error and forgetfulness, and God has made His law extremely easy for them, and has not burdened them with the hardships, burdens and shackles He laid upon those before them, nor burdened them beyond their capacity; He has forgiven them, had mercy on them, and given them victory over the disbelieving people. So we ask God Almighty, by His names and attributes, and by the favor He has shown us in committing us to His religion, to make that come true for us, to fulfil for us what He promised us through the tongue of His Prophet, and to set right the conditions of the believers."
+       "quote_translation": "These supplications are certainly accepted from the believers as a whole, and from individuals among them, if nothing in the individual prevents it. That is because Allah has lifted from them accountability for error and forgetfulness, and Allah has made His law easy for them to the utmost degree, and has not burdened them with the hardships, the heavy burdens and the shackles that He laid on those before them, nor has He burdened them beyond their capacity; He has forgiven them, had mercy on them, and given them victory over the disbelieving people. So we ask Allah, the Exalted, by His names and attributes, and by what He has bestowed on us of commitment to His religion, to fulfil that for us, to accomplish for us what He promised us through the tongue of His Prophet, and to set right the conditions of the believers."
       }
      ]
     },
@@ -78,7 +78,7 @@
         2,
         3
        ],
-       "quote_translation": "Thus God Almighty paired the story of Mary and her son Jesus, peace be upon him, with the story of Zechariah and his son John, peace be upon them both; He mentions the story of Zechariah first, then follows it with the story of Mary; because that one is a preparation for this one, for it is the creation of a child from a very old man who has advanced in age, and from an elderly barren woman who did not bear children even in her youth; then He mentions the story of Mary, which is more wondrous, for it is the creation of a child from a female without a male."
+       "quote_translation": "Thus Allah, the Exalted, pairs the story of Mary and her son Jesus, peace be upon him, with the story of Zechariah and his son John, peace be upon them both: He mentions the story of Zechariah first, and then follows it with the story of Mary; because that one is a preparation for this one, for it is the creation of a child from a very old man who has advanced in age, and from an old, barren woman who did not bear children even in her youth; then He mentions the story of Mary, which is more wondrous, for it is the creation of a child from a female without a male."
       }
      ]
     },
@@ -112,7 +112,7 @@
      3,
      4
     ],
-    "quote_translation": "So it informs us that He is ﴿اللهُ﴾, to whom belong all the meanings of divinity, and that none deserves divinity and worship except Him, so the divinity of anyone else and the worship of anyone else is false. And that He is ﴿الْحَيُّ﴾, to whom belong all the meanings of perfect life, including hearing, sight, power, will, and others, and the essential attributes."
+    "quote_translation": "So he informed us that He is ﴿اللهُ﴾, who has all the meanings of divinity, and that none deserves divinity and worship except Him, so the divinity of anyone else and the worship of anyone else is false. And that He is ﴿الْحَيُّ﴾, who has all the meanings of perfect life, such as hearing, sight, power, will and others, and the essential attributes."
    },
    "duas": [
     "2:260",
@@ -142,7 +142,7 @@
      1,
      2
     ],
-    "quote_translation": "نَفَقَ الشَّيْءُ: a thing passes away and runs out, yanfuqu, either through sale, as in: the sale was brisk (nafaqa al-bay' nafāqan), and from this comes nafāq al-ayyim (the demand for a widow); and a people \"nafaqa\" when their market is brisk; or through death, as in: the animal died (nafaqat al-dābba nufūqan); or through running out, as in: the dirhams were spent (nafiqat al-darāhim), they are spent (tunfaq), and I spent them (anfaqtuhā)."
+    "quote_translation": "نَفَقَ الشَّيْءُ: it passed and was used up, yanfuqu, either through sale, as in: nafaqa al-bay' nafāqan (the sale went briskly), and from it comes nafāq al-ayyim (the demand for a widow); and nafaqa al-qawm when their market is brisk; or through death, as in: nafaqat al-dābba nufūqan (the animal died); or through running out, as in: nafiqat al-darāhim (the dirhams ran out), tunfaqu (they are spent), and anfaqtuhā (I spent them)."
    },
    "occasions": [],
    "report": {
@@ -173,14 +173,6 @@
      },
      {
       "stage": "deeper",
-      "item": "theme 2",
-      "attempt": 2,
-      "problems": [
-       "53% of the chosen sentences is quoted Quran text, which the translation must leave in Arabic; choose sentences that explain in the author's own words, or answer \"on_subject\": false if there are none"
-      ]
-     },
-     {
-      "stage": "deeper",
       "item": "theme 5",
       "attempt": 1,
       "problems": [
@@ -204,7 +196,7 @@
      {
       "stage": "deeper",
       "item": "theme 2",
-      "reason": "failed its checks twice: 53% of the chosen sentences is quoted Quran text, which the translation must leave in Arabic; choose sentences that explain in the author's own words, or answer \"on_subject\": false if there are none",
+      "reason": "the passage is not about the subject",
       "passage_id": "08d4e7bd-9623-501c-b9d2-dd959a9d981e"
      },
      {
@@ -226,13 +218,13 @@
       "passage_id": "b41ce214-be00-5785-8289-f0ff728df638"
      },
      {
-      "stage": "word",
+      "stage": "dictionary",
       "item": "2:261 word 3",
       "reason": "the passage is not about the subject",
       "passage_id": "ebc5dcee-0ce0-5a73-ab0b-1c1fb08965b9"
      },
      {
-      "stage": "word",
+      "stage": "dictionary",
       "item": "2:261 word 3",
       "reason": "the passage is not about the subject",
       "passage_id": "2f8a5ae0-9f17-54cf-b57b-58b28c700ee3"
@@ -263,7 +255,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T10:45:38+00:00",
+    "generated_at": "2026-12-10T11:06:54+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

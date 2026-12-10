@@ -330,9 +330,11 @@ THEME = Purpose(
     "theme", "explanation of a theme", "deeper", ("meaning",),
     aim_chars=600, max_chars=900, hard_limit=True, max_quran_share=0.5,
 )
-#: The dictionary entry is "a quoted line" in a panel on the Share card.
+#: The dictionary entry is "a quoted line" in a panel on the Share card. Its
+#: stage is apart from Prompt 6's ("word"), so that a change to Prompt 2
+#: leaves the chosen word as it was, and with it the one Qaf search for it.
 DICTIONARY = Purpose(
-    "dictionary", "dictionary entry for a word", "word", ("definition", "meaning"),
+    "dictionary", "dictionary entry for a word", "dictionary", ("definition", "meaning"),
     aim_chars=300, max_chars=450,
 )
 #: An occasion must hold the whole report with its attribution, so it is

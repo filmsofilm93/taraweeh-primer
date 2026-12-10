@@ -299,7 +299,7 @@ def test_the_term_filter_drops_a_lesson_but_spares_an_occasion_report(seeded):
 
     hits = content["report"]["term_hits"]
     assert hits and all(h["terms"] == ["chain:1"] for h in hits)
-    assert {h["stage"] for h in hits} == {"lesson", "deeper", "word"}  # never "occasions"
+    assert {h["stage"] for h in hits} == {"lesson", "deeper", "dictionary"}  # never "occasions"
     assert any("chain of narrators" in p for p in llm.prompts("quote"))  # the retry said why
 
 
@@ -368,6 +368,16 @@ def test_the_word_prompt_sees_themes_by_title_not_by_number(seeded):
     (word_prompt,) = llm.prompts("word")
     assert '"title": ' in word_prompt and '"theme": ' not in word_prompt
     assert all('"theme": 1' in p for p in llm.prompts("phrases"))
+
+
+def test_choosing_the_word_and_quoting_its_entry_are_separate_stages(seeded):
+    # A change to Prompt 2 raises "dictionary" and leaves "word" alone, so the
+    # word already chosen, its one search and its approval ID stay as they were.
+    _, _, llm = build(seeded, languages=("en",))
+    assert {c["stage"] for c in llm.calls if c["kind"] == "word"} == {"word"}
+    entries = [c for c in llm.calls if "Purpose: dictionary entry for a word" in c["prompt"]]
+    assert entries and {c["stage"] for c in entries} == {"dictionary"}
+    assert checks.DICTIONARY.stage == "dictionary" and "dictionary" in versions.STAGE_VERSIONS
 
 
 def test_the_word_is_skipped_quietly_without_word_data(session):
@@ -1004,3 +1014,42 @@ def test_a_search_phrase_a_word_over_is_asked_about_then_used(seeded):
     assert any(
         d["item"] == "theme 3" and "no usable search phrase" in d["reason"] for d in content["report"]["dropped"]
     )
+
+
+# -- plain spelling of the model's own lines ------------------------------------
+
+
+def test_plain_latin_takes_the_marks_of_a_transliteration_off_latin_letters():
+    from app.pipeline.build import plain_latin
+
+    assert plain_latin("All\u0101h, Rama\u1e0d\u0101n, \u1e24ajj, \u1e63abr") == "Allah, Ramadan, Hajj, sabr"
+    assert plain_latin("Qur\u02be\u0101n and Ka\u02bfbah") == "Qur'an and Ka'bah"
+    # Text that is already plain, and letters that are not Latin, pass untouched.
+    for text in ("Allah's plan (2:30)", verse_text("1:5"), URDU_SUMMARY, "[\u0627\u0653 \u0623]"):
+        assert plain_latin(text) == text
+
+
+def test_the_models_own_lines_are_stored_plain_but_prompts_see_them_as_written(seeded):
+    outline = good_outline()
+    outline["summary"] = outline["summary"].replace("[summary placeholder]", "[All\u0101h placeholder]")
+    outline["themes"][0]["title"] = "[Rama\u1e0d\u0101n title]"
+    outline["themes"][0]["gist"] = "[\u1e63abr gist]"
+    outline["listen_for"][0]["why"] = "[why All\u0101h]"
+    llm = FakeLLM(
+        outline=[outline],
+        word=[{"verse_key": "2:2", "position": 2, "why": "[why \u1e63abr]"}],
+    )
+    primers, _, llm = build(seeded, llm=llm, languages=("en", "ur"))
+    content = primers["en"].content
+
+    assert content["summary"].startswith("[Allah placeholder]")
+    assert content["themes"][0]["title"] == "[Ramadan title]"
+    assert content["themes"][0]["gist"] == "[sabr gist]"
+    assert content["listen_for"][0]["why"] == "[why Allah]"
+    assert content["word"]["why"] == "[why sabr]"
+    # The stages after the outline read it as the model wrote it, so storing
+    # the plain spelling changes no later prompt (and no saved search).
+    assert any("[Rama\u1e0d\u0101n title]" in p for p in llm.prompts("phrases"))
+    # The translation is made from the stored English.
+    (strings_prompt,) = llm.prompts("strings")
+    assert "[Ramadan title]" in strings_prompt and "Rama\u1e0d" not in strings_prompt

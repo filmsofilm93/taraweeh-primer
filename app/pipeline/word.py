@@ -16,6 +16,10 @@ preferred to one that only explains a use of it; between two of a kind, the
 one inside the length limit, then the shorter. The entry is "a quoted line"
 in a panel, so a long one is kept only when nothing better was found, and
 the report says so.
+
+Prompt 6 runs on the stage "word" and Prompt 2 on the stage "dictionary"
+(app/versions.py), so a change to Prompt 2 does not choose the word again:
+the word, its one Qaf search and the ID Qasim may have approved stay put.
 """
 
 from __future__ import annotations

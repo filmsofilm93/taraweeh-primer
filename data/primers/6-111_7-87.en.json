@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "be8371a03f798b4ae8a1cab2fac4b8710729c3981d263e1059dfb90c61ffa50c",
+  "primer_key": "14401891499030cf43f9e06636cf8f3082ffd3ca4bf02b6386f660d6cb68f02a",
   "from_key": "6:111",
   "to_key": "7:87",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper4.duas2.lesson4.occasions4.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T10:45:48",
+  "created_at": "2026-12-10T11:15:57",
   "content": {
    "range": {
     "from": "6:111",
@@ -24,12 +24,12 @@
      "gist": "Deceptive speech, food, guidance and the Day of gathering",
      "deeper": [
       {
-       "id": "deeper-6-111-6-135-bcabfbe9",
+       "id": "deeper-6-111-6-135-3238b89d",
        "passage_id": "d269d5cb-9c91-5c91-910d-10903f0dae83",
        "sentences": [
-        3
+        5
        ],
-       "quote_translation": "The Most High commands His believing servants, as the requirement of faith, that if they are believers, they should eat of that over which God's name has been mentioned, of the grazing livestock and other lawful animals, and believe it to be lawful, and not do as the people of the Jahiliyya do in declaring much of what is lawful to be forbidden, as an innovation from their own selves and a misguidance from their devils. So God mentioned that the sign of the believer is to differ from the people of the Jahiliyya in this blameworthy custom, which involves changing God's law."
+       "quote_translation": "That is, what could prevent them from eating that over which the name of Allah has been mentioned, when Allah has detailed for His servants what He has forbidden to them, and has made it clear and plain?"
       }
      ]
     },
@@ -46,7 +46,7 @@
         8,
         9
        ],
-       "quote_translation": "God the Exalted rebuked those who declare unlawful what God has made lawful, or declare lawful what He has made unlawful, on the basis of mere opinions and whims that have no support and no evidence. Then He warned them of this on the Day of Resurrection, saying: (وَمَا ظَنُّ الَّذِينَ يَفْتَرُونَ عَلَى اللَّهِ الْكَذِبَ يَوْمَ الْقِيَامَة) meaning: what do they think will be done to them on the day of their return to Us, the Day of Resurrection?"
+       "quote_translation": "Allah the Exalted rebuked those who forbade what Allah had made lawful, or made lawful what He had forbidden, merely by opinions and desires that have no basis and no evidence. Then He warned them of this on the Day of Resurrection, saying: (وَمَا ظَنُّ الَّذِينَ يَفْتَرُونَ عَلَى اللَّهِ الْكَذِبَ يَوْمَ الْقِيَامَة) that is: what do they think will be done to them on the day of their return to Us, the Day of Resurrection."
       },
       {
        "id": "deeper-6-136-6-165-c1a3e1f8",
@@ -56,7 +56,7 @@
         7,
         8
        ],
-       "quote_translation": "When He had made clear the falsehood and corruption of their claim, He said to them something whose consequence they have no way to escape, except by following God's law: ﴿أَمْ كُنْتُمْ شُهَدَاءَ إِذْ وَصَّاكُمُ اللَّهُ﴾ that is: nothing remains for you but a claim, and you have no way to show that it is true or sound. It is that you say: God enjoined this upon us, and revealed to us as He revealed to His messengers; indeed, He revealed to us a revelation contrary to what the messengers called to and the Books came down with. This is a fabrication that no one is unaware of, and so He said: ﴿فَمَنْ أَظْلَمُ مِمَّنِ افْتَرَى عَلَى اللَّهِ كَذِبًا لِيُضِلَّ النَّاسَ بِغَيْرِ عِلْمٍ﴾ that is: along with his lying and fabricating against God, his aim in it is to lead God's servants astray from God's path, without any clear proof or demonstration from him, neither reason nor transmitted text."
+       "quote_translation": "When He had shown the falsehood and corruption of their claim, He said to them something whose consequence they have no way to escape, except by following the law of Allah. ﴿أَمْ كُنْتُمْ شُهَدَاءَ إِذْ وَصَّاكُمُ اللَّهُ﴾ That is: nothing remains for you but a claim whose truth and soundness you have no way to establish. It is that you say: \"Allah enjoined this on us, and revealed to us as He revealed to His messengers; indeed, He revealed to us a revelation contrary to what the messengers called to and the books came down with.\" This is a fabrication that no one is unaware of, which is why He said: ﴿فَمَنْ أَظْلَمُ مِمَّنِ افْتَرَى عَلَى اللَّهِ كَذِبًا لِيُضِلَّ النَّاسَ بِغَيْرِ عِلْمٍ﴾ That is: along with his lying and fabricating against Allah, his aim in this is to lead Allah's servants astray from the path of Allah, without any clear proof from him, and with neither reason nor transmitted evidence."
       }
      ]
     },
@@ -72,7 +72,7 @@
        "sentences": [
         4
        ],
-       "quote_translation": "And the saying of Iblis, may God curse him, ﴿أَنَا خَيْرٌ مِنْهُ﴾ is an excuse that is greater than the sin itself, as though he refused obedience because the superior is not commanded to prostrate to the inferior, meaning, may God curse him: \"I am better than him, so how can You command me to prostrate to him?\""
+       "quote_translation": "And Iblis's saying, may Allah curse him, ﴿أَنَا خَيْرٌ مِنْهُ﴾ is an excuse that is greater than the sin itself, as though he refused obedience because the superior is not commanded to prostrate to the inferior. He means, may Allah curse him: \"I am better than him, so how can You command me to prostrate to him?\""
       }
      ]
     },
@@ -88,7 +88,7 @@
        "sentences": [
         2
        ],
-       "quote_translation": "That is: between the people of Paradise and the people of the Fire there is a barrier called ﴿الأعْرَاف﴾, which is neither part of Paradise nor of the Fire. It overlooks both abodes, and from atop it the condition of the two groups can be seen. On this barrier are men who recognize each of the people of Paradise and the Fire by their marks, that is, their signs by which they are known and distinguished. When they look at the people of Paradise, they call out to them ﴿أَنْ سَلامٌ عَلَيْكُمْ﴾, that is, they greet them and offer them peace. They have not yet entered Paradise, but they hope to enter it, and Allah placed that hope in their hearts only because of the honor He intends for them."
+       "quote_translation": "That is: between the people of Paradise and the people of the Fire there is a barrier called ﴿الأعْرَاف﴾, which is neither part of Paradise nor part of the Fire. It overlooks both abodes, and whoever is upon it sees the state of the two groups. On this barrier are men who recognise each of the people of Paradise and of the Fire by their marks, that is, their signs by which they are known and distinguished. When they look at the people of Paradise, they call out to them ﴿أَنْ سَلامٌ عَلَيْكُمْ﴾, that is, they greet them and offer them salaam. They have not yet entered Paradise, but they hope to enter it, and Allah did not place hope in their hearts except because of the honour He intends for them."
       }
      ]
     },
@@ -115,13 +115,14 @@
     }
    ],
    "lesson": {
-    "id": "lesson-6-151-af130a39",
+    "id": "lesson-6-151-259586b4",
     "verse_key": "6:151",
     "passage_id": "597fcdf0-b61f-5cfc-ae36-e228e49f4e67",
     "sentences": [
-     6
+     4,
+     5
     ],
-    "quote_translation": "Then he began with the most emphasized of rights after His own right, so he said: ﴿وَبِالْوَالِدَيْنِ إِحْسَانًا﴾ — through kind and good words and beautiful, commendable deeds. Every word and deed that brings benefit to the parents or gladness to them is part of good treatment, and when good treatment is present, disobedience is negated."
+    "quote_translation": "﴿أَلا تُشْرِكُوا بِهِ شَيْئًا﴾ that is: not a little and not a lot. The reality of associating partners with Allah is that a created being is worshipped as Allah is worshipped, or is revered as Allah is revered, or is given some kind of the particular attributes of lordship and divinity. When a servant leaves shirk entirely, he becomes a monotheist, sincere to Allah in all his states. This is Allah's right over His servants: that they worship Him and do not associate anything with Him."
    },
    "duas": [
     "7:23",
@@ -209,7 +210,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T10:45:48+00:00",
+    "generated_at": "2026-12-10T11:15:57+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
