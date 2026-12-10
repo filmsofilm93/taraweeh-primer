@@ -85,6 +85,15 @@
 </div>
 {%- endmacro %}
 
+{#- The app's translation of a quote. Quran words inside it stay in Arabic
+    (copied from the passage by the pipeline) and are marked as Arabic here. -#}
+{% macro translated(q) -%}
+{%- for text, arabic in q.translation_parts -%}
+  {%- if arabic -%}<span class="in-arabic" lang="ar" dir="rtl" translate="no">{{ text }}</span>{%- else -%}{{ text }}{%- endif -%}
+{%- else -%}{{ q.translation }}
+{%- endfor -%}
+{%- endmacro %}
+
 {#- A book quote: lead-in (built by code), the Arabic as stored, the app's translation,
     the citation, and the two ways to read further. ``heading`` replaces the lead-in
     where the brief gives the quote its own heading. -#}
@@ -95,7 +104,7 @@
     <blockquote class="book-arabic" lang="ar" dir="rtl" translate="no"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ q.arabic }}</blockquote>
     <div class="app-translation" lang="{{ lang }}" dir="{{ dir }}">
       <p class="app-translation-label">{{ t(lang, 'reader_app_translation') }}</p>
-      <p class="app-translation-text">{{ q.translation }}</p>
+      <p class="app-translation-text">{{ translated(q) }}</p>
     </div>
     {% if q.citation.line %}<p class="citation"><cite>{{ q.citation.line }}</cite></p>{% endif %}
   </div>

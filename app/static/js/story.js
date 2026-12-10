@@ -116,8 +116,13 @@
 
     var body = sheet.querySelector('.sheet-body');
     if (body) body.scrollTop = 0;
+    // "Read on" opens at the quoted sentences, with a little of what comes before in view.
     var main = sheet.querySelector('[data-readon-main]');
-    if (main && body) body.scrollTop = Math.max(0, main.offsetTop - body.offsetTop - 8);
+    var quoted = main && (main.querySelector('mark') || main);
+    if (quoted && body) {
+      var gap = quoted.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      body.scrollTop = Math.max(0, gap - 72);
+    }
     var close = sheet.querySelector('[data-sheet-close]');
     (close || sheet).focus({ preventScroll: true });
   }

@@ -267,7 +267,12 @@ def nights(slug: str):
 
 @bp.get("/m/<slug>/tonight/print")
 def tonight_print(slug: str):
-    """One sheet, two sides at most, black on white. It follows the page's language."""
+    """One sheet, two sides at most, black on white. It follows the page's language.
+
+    When the whole night is too long for two sides at large-print sizes, the
+    view model's print plan leaves out the translator's footnotes, then the
+    lesson quote, and the sheet says so.
+    """
     mosque = _mosque_or_404(slug)
     now = _schedule(mosque)
     language, chosen = _language()
@@ -282,4 +287,5 @@ def tonight_print(slug: str):
         paths=paths,
         here=paths["print"],
         link=_public_base() + paths["tonight"],
+        plan=viewmodel.plan_print(view) if view.is_ready else None,
     )

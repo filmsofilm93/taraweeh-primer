@@ -606,3 +606,61 @@ def test_the_print_sheet_has_the_whole_night_on_it(client, session, language):
     assert "http://localhost/m/test/tonight" in text
     # No play buttons, sheets or scripts that need a network on paper.
     assert "data-audio" not in text and "data-sheet" not in text
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_night_too_long_for_two_sides_prints_without_its_lesson_and_says_so(client, session, language):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content(language)
+    content["lesson"]["quote_translation"] = "[a very long translation] " * 120
+    h.add_primer(session, content, language=language)
+    response, text = get(client, f"/m/test/tonight/print?lang={language}")
+    assert response.status_code == 200
+    assert 'data-lesson="left-out"' in text
+    assert "[a very long translation]" not in text
+    assert "of the placeholder passage" not in text  # the lesson's Arabic goes with its translation
+    pointer = t(language, "reader_print_lesson_left_out", ref="").split("{")[0][:20]
+    assert pointer in text
+    assert "http://localhost/m/test/tonight" in text  # where the rest is
+    # The cards themselves still show the whole lesson.
+    _, cards = get(client, f"/m/test/tonight?lang={language}")
+    assert "[a very long translation]" in cards
+
+
+def test_the_print_sheet_says_what_it_shows(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight/print")
+    assert 'data-notes="shown" data-lesson="shown" data-gists="shown"' in text
+    assert "[en gist one]" in text and "translator's note on 2:2" in text
+    assert t("en", "reader_print_what_notes") not in text
+
+
+# -- Arabic kept inside a quote's translation --------------------------------------
+
+
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/tonight/print"])
+def test_arabic_inside_a_quote_translation_is_marked_as_arabic(client, session, path):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "arabic-passage", text=h.NEUTRAL_ARABIC)
+    content = h.full_content("en")
+    content["lesson"] = {
+        "verse_key": "2:21",
+        "id": "lesson-ar",
+        "passage_id": "arabic-passage",
+        "sentences": [1],
+        "quote_translation": f"[the first sentence, with] ﴿{h.NEUTRAL_ARABIC_WORDS}﴾ [kept in Arabic]",
+    }
+    h.add_primer(session, content)
+    page = outline(client.get(path))
+    kept = [(data, stack) for data, stack in page.texts if h.NEUTRAL_ARABIC_WORDS in data]
+    assert len(kept) >= 2  # in the Arabic quote itself, and inside its translation
+    assert all(quran_marked(stack) for _, stack in kept)
+    inline = [stack for data, stack in kept if data.strip() == f"﴿{h.NEUTRAL_ARABIC_WORDS}﴾"]
+    assert inline and all(stack[-1][1].get("class") == "in-arabic" for stack in inline)
+    # The words around it stay in the page's language.
+    around = [stack for data, stack in page.texts if "[kept in Arabic]" in data]
+    assert around and not any(quran_marked(stack) for stack in around)
+

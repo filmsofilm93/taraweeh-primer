@@ -3,7 +3,7 @@
     Arabic with the named translation, the lesson quote with its citation, and
     one line on how it was made. It follows the page's language. -#}
 {% extends "base.html" %}
-{% from "reader/_macros.html" import ref, key_span %}
+{% from "reader/_macros.html" import ref, key_span, translated %}
 {% block title %}{{ t(lang, 'reader_print_title') }} · {{ mosque.name }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -19,7 +19,7 @@
   </span>
 </nav>
 
-<main class="page">
+<main class="page"{% if plan %} data-notes="{{ 'shown' if plan.show_notes else 'left-out' }}" data-lesson="{{ 'shown' if plan.show_lesson else 'left-out' }}" data-gists="{{ 'shown' if plan.show_gists else 'left-out' }}"{% endif %}>
   {% if view.is_ready %}
   <header class="page-head">
     <p class="page-mosque">{{ mosque.name }}{% if mosque.city %} · {{ mosque.city }}{% endif %}</p>
@@ -45,7 +45,7 @@
       <li>
         <strong>{{ theme.title }}</strong>
         {%- if theme.start %} <span class="p-span">({{ key_span(theme.start, theme.end, lang) }})</span>{% endif %}
-        {%- if theme.gist %}<br>{{ theme.gist }}{% endif %}
+        {%- if theme.gist and plan.show_gists %}<br>{{ theme.gist }}{% endif %}
       </li>
       {% endfor %}
     </ol>
@@ -61,11 +61,14 @@
       <p class="p-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
       {% if verse.translation %}
       <p class="p-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
+        {%- if plan.show_notes -%}
         {%- for kind, value in verse.translation.parts -%}
           {%- if kind == 'note' -%}<sup>{{ value }}</sup>{%- else -%}{{ value }}{%- endif -%}
         {%- endfor -%}
+        {%- else -%}{{ verse.translation.plain }}
+        {%- endif -%}
       </p>
-      {% if verse.translation.footnotes %}
+      {% if plan.show_notes and verse.translation.footnotes %}
       <ol class="p-notes" lang="{{ verse.translation.language }}" dir="{{ dir }}">
         {% for note in verse.translation.footnotes %}<li>{{ note }}</li>{% endfor %}
       </ol>
@@ -77,13 +80,17 @@
   </section>
   {% endif %}
 
-  {% if view.lesson %}
+  {% if view.lesson and not plan.show_lesson %}
+  <section class="block">
+    <p>{{ t(lang, 'reader_print_lesson_left_out', ref=view.lesson.ref.label if view.lesson.ref else '') }}</p>
+  </section>
+  {% elif view.lesson %}
   {% set q = view.lesson.quote %}
   <section class="block">
     <h2>{{ t(lang, 'reader_print_lesson') }}{% if view.lesson.ref %} <span class="p-span">(<bdi>{{ view.lesson.ref.key }}</bdi>)</span>{% endif %}</h2>
     {% if q.lead_in %}<p>{{ q.lead_in }}</p>{% endif %}
     <blockquote class="p-book" lang="ar" dir="rtl" translate="no">{{ q.arabic }}</blockquote>
-    <p class="p-translation"><span class="p-label">{{ t(lang, 'reader_app_translation') }}:</span> {{ q.translation }}</p>
+    <p class="p-translation"><span class="p-label">{{ t(lang, 'reader_app_translation') }}:</span> {{ translated(q) }}</p>
     {% if q.citation.line %}<p class="p-source"><cite>{{ q.citation.line }}</cite></p>{% endif %}
     <p class="p-source">{{ t(lang, 'reader_not_a_ruling') }}</p>
   </section>
@@ -97,6 +104,10 @@
       {{ t(lang, 'reader_print_made_translated', translation=view.translation_name, source=view.ai_source_name) }}
       {%- endif -%}
     </p>
+    {% set left_out = [] %}
+    {% if not plan.show_notes %}{% set _ = left_out.append(t(lang, 'reader_print_what_notes')) %}{% endif %}
+    {% if not plan.show_gists %}{% set _ = left_out.append(t(lang, 'reader_print_what_gists')) %}{% endif %}
+    {% if left_out %}<p>{{ t(lang, 'reader_print_notes_left_out', what=left_out|join(t(lang, 'reader_print_what_join'))) }}</p>{% endif %}
     <p class="page-link"><bdi>{{ link }}</bdi></p>
   </footer>
   {% else %}

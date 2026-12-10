@@ -495,3 +495,117 @@ def test_page_labels():
     assert label([{"vol": "2", "page": 600}, {"vol": "3", "page": 1}], "en") == "vol. 2, p. 600 – vol. 3, p. 1"
     assert label([{"page": 12}], "en") == "p. 12"
     assert label([], "en") == "" and label(None, "en") == ""
+
+
+# -- Arabic kept inside a translation ----------------------------------------------
+
+
+def test_arabic_inside_an_english_translation_is_marked_and_nothing_is_changed():
+    text = f"[before] ﴿{h.NEUTRAL_ARABIC_WORDS}﴾ [between] البيت. [after]"
+    parts = viewmodel.mark_arabic(text, "en")
+    assert "".join(piece for piece, _ in parts) == text
+    assert [piece for piece, arabic in parts if arabic] == [f"﴿{h.NEUTRAL_ARABIC_WORDS}﴾", "البيت"]
+    assert all("[" in piece for piece, arabic in parts if not arabic and piece.strip(" ."))
+
+
+def test_text_without_arabic_is_one_plain_piece_and_empty_text_is_nothing():
+    assert viewmodel.mark_arabic("[plain words]", "en") == (("[plain words]", False),)
+    assert viewmodel.mark_arabic("", "en") == ()
+    assert viewmodel.mark_arabic(None, "ur") == ()
+
+
+def test_in_urdu_only_bracketed_words_and_words_copied_from_the_source_are_marked():
+    urdu = f"یہ ایک جملہ ہے ﴿{h.NEUTRAL_ARABIC_WORDS}﴾ اور پھر البيت الكبير یہاں، اور کتاب اکیلی"
+    parts = viewmodel.mark_arabic(urdu, "ur", h.NEUTRAL_ARABIC)
+    assert "".join(piece for piece, _ in parts) == urdu
+    assert [piece for piece, arabic in parts if arabic] == [f"﴿{h.NEUTRAL_ARABIC_WORDS}﴾", "البيت الكبير"]
+    # Without the source, only the bracketed words can be told from Urdu.
+    alone = viewmodel.mark_arabic(urdu, "ur")
+    assert [piece for piece, arabic in alone if arabic] == [f"﴿{h.NEUTRAL_ARABIC_WORDS}﴾"]
+
+
+def test_a_quote_carries_its_translation_in_marked_pieces(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    h.add_passage(session, "arabic-passage", text=h.NEUTRAL_ARABIC)
+    content = h.full_content("en")
+    content["lesson"] = {
+        "verse_key": "2:21",
+        "id": "lesson-ar",
+        "passage_id": "arabic-passage",
+        "sentences": [1],
+        "quote_translation": f"[the first sentence, with] ﴿{h.NEUTRAL_ARABIC_WORDS}﴾ [kept in Arabic]",
+    }
+    h.add_primer(session, content)
+    view = viewmodel.build_night(session, mosque, h.make_schedule(mosque), None, "en")
+    quote = view.lesson.quote
+    assert "".join(piece for piece, _ in quote.translation_parts) == quote.translation
+    assert [piece for piece, arabic in quote.translation_parts if arabic] == [f"﴿{h.NEUTRAL_ARABIC_WORDS}﴾"]
+
+
+# -- the large-print sheet's plan ------------------------------------------------
+
+
+def _night_one_view(session, content=None, language="en"):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=() if content else ("en", "ur"))
+    if content:
+        h.add_primer(session, content, language=language)
+    return viewmodel.build_night(session, mosque, h.make_schedule(mosque), None, language)
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_short_night_prints_whole(session, language):
+    plan = viewmodel.plan_print(_night_one_view(session, language=language))
+    assert (plan.show_notes, plan.show_lesson, plan.show_gists) == (True, True, True)
+    assert plan.fits and 0 < plan.points <= viewmodel.PRINT_BUDGET
+
+
+def test_the_estimate_counts_every_part_and_ignores_vowel_marks(session):
+    view = _night_one_view(session)
+    parts = viewmodel.estimate_print(view)
+    assert set(parts) == {"head", "summary", "themes", "listen", "lesson", "foot"}
+    assert all(points > 0 for points in parts.values())
+    assert viewmodel.estimate_print(view, lesson=False)["lesson"] < parts["lesson"]
+    assert viewmodel.estimate_print(view, notes=False)["listen"] < parts["listen"]
+    assert viewmodel.estimate_print(view, gists=False)["themes"] < parts["themes"]
+    # Marks sit above and below letters and take no room on the line.
+    assert viewmodel._printed_width("ab\u064e\u064f\u0650c") == 3
+
+
+def test_a_long_night_leaves_out_footnotes_first_then_the_lesson_then_the_gists(session):
+    view = _night_one_view(session)
+    whole = sum(viewmodel.estimate_print(view).values())
+    without_notes = sum(viewmodel.estimate_print(view, notes=False).values())
+    without_lesson = sum(viewmodel.estimate_print(view, notes=False, lesson=False).values())
+    assert whole > without_notes > without_lesson
+
+    def shown(budget: float) -> tuple[bool, bool, bool]:
+        plan = viewmodel.plan_print(view, budget=budget)
+        return plan.show_notes, plan.show_lesson, plan.show_gists
+
+    assert shown(whole) == (True, True, True)
+    assert shown(whole - 1) == (False, True, True)
+    assert shown(without_notes - 1) == (False, False, True)
+    assert shown(without_lesson - 1) == (False, False, False)
+    assert shown(1) == (False, False, False)  # nothing more to leave out
+    assert not viewmodel.plan_print(view, budget=1).fits
+
+
+def test_a_night_too_long_for_two_sides_drops_the_lesson_and_says_it_does_not_fit(session):
+    content = h.full_content("en")
+    content["summary"] = "\n\n".join(["[summary filler] " * 60] * 2)  # far longer than a real summary
+    content["themes"] = content["themes"] * 4
+    plan = viewmodel.plan_print(_night_one_view(session, content))
+    assert (plan.show_notes, plan.show_lesson, plan.show_gists) == (False, False, False)
+    assert not plan.fits  # nothing more to leave out: it prints, and runs over
+
+
+def test_a_night_without_a_lesson_or_footnotes_has_nothing_to_leave_out(session):
+    content = h.full_content("ur")
+    content["lesson"] = None
+    for theme in content["themes"]:
+        theme["gist"] = ""
+    plan = viewmodel.plan_print(_night_one_view(session, content, language="ur"))
+    assert (plan.show_notes, plan.show_lesson, plan.show_gists) == (True, True, True)
+

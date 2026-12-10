@@ -27,7 +27,9 @@ There is no request handling in this module.
 
 from __future__ import annotations
 
+import math
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -164,6 +166,9 @@ class QuoteView:
     author: str
     citation: Citation
     read_on: ReadOn
+    #: The translation as (text, is_arabic) pieces: the Quran words a quote
+    #: carries stay in Arabic, and a page marks those pieces as Arabic.
+    translation_parts: tuple[tuple[str, bool], ...] = ()
 
 
 @dataclass
@@ -304,9 +309,85 @@ class NightsView:
     moon: moon.MoonRing | None = None
 
 
+# -- Arabic inside a translation ------------------------------------------------
+#
+# "Quran words inside a book quote stay in Arabic in the app's translation"
+# (build brief). The pipeline copies those words from the stored passage; a
+# page has to mark them, because Quran text always carries lang="ar",
+# dir="rtl" and translate="no".
+
+_ARABIC_SCRIPT = "\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF"
+_ARABIC_STRETCH = re.compile(rf"[{_ARABIC_SCRIPT}]+(?:[\s\u200c-\u200f]+[{_ARABIC_SCRIPT}]+)*")
+_ORNATE_BRACKETS = re.compile("\uFD3F[^\uFD3E\uFD3F]*\uFD3E")  # Quran words in a book: between these
+
+
+def mark_arabic(text: str, language: str, source: str = "") -> tuple[tuple[str, bool], ...]:
+    """Split a translation into (text, is_arabic) pieces, in order.
+
+    In English every stretch of Arabic script is Arabic. Urdu is written in
+    the same script, so there only two things are marked: words between the
+    ornate brackets a book puts round Quran words, and two or more words
+    standing together exactly as they stand in ``source`` (the quoted Arabic).
+    Nothing is added, removed or reordered: joining the pieces gives ``text``.
+    """
+    text = text or ""
+    if not text:
+        return ()
+    if language == "ur":
+        spans = [match.span() for match in _ORNATE_BRACKETS.finditer(text)]
+        spans += _source_stretches(text, source, spans)
+    else:
+        spans = [match.span() for match in _ARABIC_STRETCH.finditer(text)]
+    parts: list[tuple[str, bool]] = []
+    last = 0
+    for start, end in sorted(spans):
+        if start < last:  # inside a stretch already marked
+            continue
+        if start > last:
+            parts.append((text[last:start], False))
+        parts.append((text[start:end], True))
+        last = end
+    if last < len(text):
+        parts.append((text[last:], False))
+    return tuple(parts)
+
+
+def _source_stretches(text: str, source: str, taken: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Where two or more words of ``text`` stand together exactly as in ``source``."""
+    if not source:
+        return []
+    try:
+        from .pipeline import arabic as arabic_text
+
+        index = arabic_text.Source(source)
+        found: list[tuple[int, int]] = []
+        for run in arabic_text.token_runs(text):
+            first = 0
+            while first + 2 <= len(run):
+                span = len(run) - first
+                while span >= 2 and index.find([w.text for w in run[first : first + span]], loosest=0) is None:
+                    span -= 1
+                if span < 2:
+                    first += 1
+                    continue
+                start, end = run[first].start, run[first + span - 1].end
+                if not any(a < end and start < b for a, b in taken):
+                    found.append((start, end))
+                first += span
+        return found
+    except Exception:  # noqa: BLE001  (marking is a courtesy; a page never fails on it)
+        return []
+
+
 # -- Words, dates and times ---------------------------------------------------
 
-_UR_FIRST_NIGHTS = {1: "پہلی", 2: "دوسری", 3: "تیسری", 4: "چوتھی", 5: "پانچویں", 6: "چھٹی"}
+#: Urdu ordinals for the thirty nights, written as words the way people say them.
+_UR_NIGHT_ORDINALS = (
+    "پہلی", "دوسری", "تیسری", "چوتھی", "پانچویں", "چھٹی", "ساتویں", "آٹھویں", "نویں", "دسویں",
+    "گیارہویں", "بارہویں", "تیرہویں", "چودہویں", "پندرہویں", "سولہویں", "سترہویں", "اٹھارہویں",
+    "انیسویں", "بیسویں", "اکیسویں", "بائیسویں", "تئیسویں", "چوبیسویں", "پچیسویں", "چھبیسویں",
+    "ستائیسویں", "اٹھائیسویں", "انتیسویں", "تیسویں",
+)  # fmt: skip
 _EN_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _UR_DAYS = ("پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار")
 _EN_MONTHS = (
@@ -322,8 +403,9 @@ _UR_MONTHS = (
 def night_label(number: int, language: str) -> str:
     """"Night 8", or its Urdu ordinal."""
     if language == "ur":
-        ordinal = _UR_FIRST_NIGHTS.get(number, f"{number}ویں")
-        return f"{ordinal} رات"
+        if 1 <= number <= len(_UR_NIGHT_ORDINALS):
+            return f"{_UR_NIGHT_ORDINALS[number - 1]} رات"
+        return f"{number}ویں رات"
     return t(language, "reader_night", n=number)
 
 
@@ -627,6 +709,7 @@ class _Builder:
             arabic=sliced.display,
             arabic_exact=sliced.text,
             translation=translation,
+            translation_parts=mark_arabic(translation, self.language, sliced.text),
             lead_in=lead_in,
             reported_by=reported_by,
             book=book,
@@ -998,6 +1081,156 @@ def build_nights(
     )
 
 
+# -- The large-print sheet --------------------------------------------------------
+#
+# Feature 13: one sheet, two sides at most, body text 16 pt or larger and
+# Arabic 22 pt or larger. At those sizes a full night is often longer than two
+# sides, and type cannot shrink to make room. So the sheet's length is
+# estimated before it is drawn and, when it would run to a third side, parts
+# are left out in a fixed order: the translator's footnotes, then the lesson
+# quote, then the one-line gist under each theme. The sheet says what was left
+# out and gives the page's address.
+#
+# The numbers below describe app/static/css/print.css on US Letter, the
+# shorter of the two common papers (A4 then has room to spare). They lean a
+# little towards over-estimating, so a sheet that is said to fit does fit.
+
+
+@dataclass(frozen=True)
+class _SheetType:
+    """How much one language's text takes on paper (points; characters per line)."""
+
+    body_chars: int
+    body_line: float
+    small_chars: int
+    small_line: float
+    head: float  # mosque, night and range, with the rule under them
+    heading: float  # a section heading and the space above it
+
+
+_SHEET_TYPE = {
+    "en": _SheetType(body_chars=72, body_line=21.6, small_chars=100, small_line=16.8, head=84.0, heading=37.0),
+    "ur": _SheetType(body_chars=82, body_line=33.6, small_chars=110, small_line=25.2, head=122.0, heading=52.0),
+}
+_QURAN_CHARS, _QURAN_LINE = 47, 41.8  # Amiri Quran, 22 pt
+_BOOK_CHARS, _BOOK_LINE = 62, 38.5  # Amiri, 22 pt
+_INLINE_ARABIC_WIDTH = 1.4  # a 22 pt Arabic letter inside 16 pt text
+
+#: Two sides of US Letter inside the stylesheet's 10 mm margins, in points,
+#: less the room lost where a block moves whole to the next side.
+PRINT_BUDGET = 2 * (792 - 2 * 28.35) - 110
+
+
+@dataclass(frozen=True)
+class PrintPlan:
+    """What the large-print sheet shows so that it fits on two sides."""
+
+    show_notes: bool = True  # the translator's footnotes under each verse
+    show_lesson: bool = True  # the lesson quote (when the night has one)
+    show_gists: bool = True  # the one-line gist under each theme
+    points: float = 0.0  # estimated length of the sheet as planned
+    budget: float = PRINT_BUDGET
+
+    @property
+    def fits(self) -> bool:
+        return self.points <= self.budget
+
+
+def _printed_width(text: str) -> int:
+    """Characters that take room on a line: vowel marks and invisible signs take none."""
+    return sum(1 for c in text or "" if unicodedata.category(c)[0] != "M" and unicodedata.category(c) != "Cf")
+
+
+def _printed_lines(text: str, per_line: int, extra: float = 0.0) -> int:
+    return max(1, math.ceil((_printed_width(text) + extra) / per_line))
+
+
+def _has_notes(view: NightView) -> bool:
+    return any(v.translation and v.translation.footnotes for v in view.listen_for)
+
+
+def estimate_print(
+    view: NightView, *, notes: bool = True, lesson: bool = True, gists: bool = True
+) -> dict[str, float]:
+    """The printed length of each part of the sheet, in points (an estimate that leans long)."""
+    kind = _SHEET_TYPE.get(view.language, _SHEET_TYPE["en"])
+
+    def body(text: str, extra: float = 0.0) -> float:
+        return _printed_lines(text, kind.body_chars, extra) * kind.body_line
+
+    def small(text: str) -> float:
+        return _printed_lines(text, kind.small_chars) * kind.small_line
+
+    parts = {"head": kind.head, "summary": 0.0, "themes": 0.0, "listen": 0.0, "lesson": 0.0}
+    if view.summary:
+        parts["summary"] = kind.heading + sum(body(p) for p in view.summary) + 5 * (len(view.summary) - 1)
+    if view.themes:
+        parts["themes"] = kind.heading + sum(
+            body(f"{theme.title} (000:000 - 000:000)") + (body(theme.gist) if gists and theme.gist else 0) + 2
+            for theme in view.themes
+        )
+    if view.listen_for:
+        total = kind.heading + kind.small_line + 3  # the heading, and the translation's name
+        for verse in view.listen_for:
+            total += body(f"{verse.ref.label} - {verse.why}") + 14
+            total += _printed_lines(verse.arabic, _QURAN_CHARS) * _QURAN_LINE
+            if verse.translation:
+                total += body(verse.translation.plain) + 2
+                if notes and verse.translation.footnotes:
+                    total += 3 + sum(small(note) for note in verse.translation.footnotes)
+        parts["listen"] = total
+    if view.lesson and lesson:
+        q = view.lesson.quote
+        arabic = sum(_printed_width(text) for text, is_arabic in q.translation_parts if is_arabic)
+        label = t(view.language, "reader_app_translation")
+        parts["lesson"] = (
+            kind.heading
+            + (body(q.lead_in) if q.lead_in else 0)
+            + 4
+            + _printed_lines(q.arabic, _BOOK_CHARS) * _BOOK_LINE
+            + body(f"{label}: {q.translation}", arabic * (_INLINE_ARABIC_WIDTH - 1))
+            + (small(q.citation.line) + 3 if q.citation.line else 0)
+            + kind.small_line
+            + 3
+        )
+    elif view.lesson:
+        ref = view.lesson.ref.label if view.lesson.ref else ""
+        parts["lesson"] = 9 + body(t(view.language, "reader_print_lesson_left_out", ref=ref))
+    made_key = "reader_print_made" if view.language == SOURCE_LANGUAGE else "reader_print_made_translated"
+    made = t(view.language, made_key, translation=view.translation_name, source=view.ai_source_name)
+    parts["foot"] = 14 + small(made) + kind.small_line + 3
+    if (not notes and _has_notes(view)) or (not gists and any(theme.gist for theme in view.themes)):
+        parts["foot"] += kind.small_line
+    return parts
+
+
+def plan_print(view: NightView, budget: float = PRINT_BUDGET) -> PrintPlan:
+    """Choose what the large-print sheet shows: everything, if it fits on two sides.
+
+    Otherwise parts are left out one after another until it fits: the
+    translator's footnotes, then the lesson quote, then the gist under each
+    theme. A night whose summary and verses alone are longer than two sides
+    still prints them, and runs over.
+    """
+    steps = [{}]
+    if _has_notes(view):
+        steps.append({"show_notes": False})
+    if view.lesson:
+        steps.append({**steps[-1], "show_lesson": False})
+    if any(theme.gist for theme in view.themes):
+        steps.append({**steps[-1], "show_gists": False})
+    plan = PrintPlan(budget=budget)
+    for step in steps:
+        plan = PrintPlan(**step, budget=budget)
+        points = sum(
+            estimate_print(view, notes=plan.show_notes, lesson=plan.show_lesson, gists=plan.show_gists).values()
+        )
+        plan = PrintPlan(**step, points=round(points, 1), budget=budget)
+        if plan.fits:
+            break
+    return plan
+
+
 def night_date(mosque: Mosque, number: int) -> date | None:
     """The calendar date of a night's evening, or None for the demo (its night is fixed)."""
     if mosque.is_demo:
@@ -1011,16 +1244,21 @@ __all__ = [
     "FAILED",
     "PAST",
     "PREPARING",
+    "PRINT_BUDGET",
     "TONIGHT",
     "NightView",
     "NightsView",
+    "PrintPlan",
     "QuoteView",
     "VerseView",
     "build_night",
     "build_nights",
+    "estimate_print",
     "find_primer",
     "format_date",
     "format_time",
+    "mark_arabic",
     "night_label",
+    "plan_print",
     "trust_line",
 ]

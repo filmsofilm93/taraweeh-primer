@@ -138,11 +138,22 @@ def placeholder_sentences(count: int = 5) -> list[str]:
     return [f"[sentence {i} of the placeholder passage, long enough]. " for i in range(1, count + 1)]
 
 
+#: Neutral, non-religious Arabic for tests that need Arabic script: two plain
+#: sentences about a book on a table and a pen in a house. Not scripture.
+NEUTRAL_ARABIC = "هذا كتاب جديد على الطاولة في البيت الكبير. القلم بجانب الكتاب في البيت الكبير."
+NEUTRAL_ARABIC_WORDS = "كتاب جديد"  # two words that stand together in the first sentence
+
+
 def add_passage(
-    session, passage_id: str = PLACEHOLDER_PASSAGE, *, sentences: int = 5, neighbours: int = 5
+    session,
+    passage_id: str = PLACEHOLDER_PASSAGE,
+    *,
+    sentences: int = 5,
+    neighbours: int = 5,
+    text: str | None = None,
 ) -> Passage:
-    """A passage of placeholder sentences with placeholder neighbours each side."""
-    text = "".join(placeholder_sentences(sentences))
+    """A passage of placeholder sentences (or ``text``) with placeholder neighbours each side."""
+    text = text if text is not None else "".join(placeholder_sentences(sentences))
     passage = Passage(
         passage_id=passage_id,
         text=text,
