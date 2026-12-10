@@ -315,14 +315,18 @@ def test_in_urdu_only_bracketed_words_must_be_in_the_quote():
     typed = " ".join(arabic.letters(w) for w in words[2:5])
     long_cut = quote[found[6].start : found[9].end]
     long_typed = " ".join(arabic.letters(w) for w in words[6:10])
-    pair = " ".join(arabic.letters(w) for w in words[12:14])
+    single = arabic.letters(words[12])
+    assert single != words[12]
 
     # Inside the brackets the passage's own characters replace the model's typing;
-    # outside, four words standing together are copied too, and two are left alone.
-    text = f"[urdu] ﴿{typed}﴾ [urdu] {long_typed} [urdu] {pair} [urdu]"
+    # outside, words standing together are copied too, and one word alone is left.
+    text = f"[urdu] ﴿{typed}﴾ [urdu] {long_typed} [urdu] {single} [urdu]"
     fixed, problems = checks.copy_quran_words(text, quote, "ur")
     assert problems == []
-    assert fixed == f"[urdu] ﴿{cut}﴾ [urdu] {long_cut} [urdu] {pair} [urdu]"
+    assert fixed == f"[urdu] ﴿{cut}﴾ [urdu] {long_cut} [urdu] {single} [urdu]"
+    pair_cut = quote[found[12].start : found[13].end]
+    pair = " ".join(arabic.letters(w) for w in words[12:14])
+    assert checks.copy_quran_words(f"[urdu] {pair} [urdu]", quote, "ur") == (f"[urdu] {pair_cut} [urdu]", [])
     assert checks.arabic_not_copied(fixed, quote, "ur") == []
     assert checks.arabic_not_copied(text, quote, "ur")  # strict: the brackets held the model's typing
 

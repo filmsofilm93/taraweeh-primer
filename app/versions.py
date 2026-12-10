@@ -16,7 +16,7 @@ STAGE_VERSIONS: dict[str, int] = {
     "word": 3,  # Prompts 6 and 2, word of the night
     "occasions": 2,  # Prompt 2, why it was revealed
     "duas": 1,  # Prompt 5
-    "translate": 2,  # Prompts 3 and 7
+    "translate": 3,  # Prompts 3 and 7
 }
 
 LANGUAGES = ("en", "ur")

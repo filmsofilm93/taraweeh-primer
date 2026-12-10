@@ -219,8 +219,10 @@ _BRACKETED = re.compile("﴿([^﴾]*)﴾")
 
 #: Outside the ornate brackets, a stretch in Arabic-script prose (Urdu) is
 #: taken for the source's own words only when at least this many stand
-#: together in the source's order.
-_LOOSE_MINIMUM = 3
+#: together, letter for letter, in the source's order. Two is enough: Urdu
+#: spells most shared words with its own letters, and where two words do
+#: match, the passage's own writing of them is what belongs there.
+_LOOSE_MINIMUM = 2
 
 
 def copy_into_arabic_script(text: str, source: str) -> tuple[str, int]:
@@ -231,9 +233,10 @@ def copy_into_arabic_script(text: str, source: str) -> tuple[str, int]:
     - Everything inside the ornate brackets ﴿ ﴾ must stand in the source and
       is replaced by the source's own characters. ``missing`` counts brackets
       whose words are not there.
-    - Elsewhere, three or more words standing together exactly as in the
-      source are taken to be the source's words and replaced the same way.
-      Nothing is refused there.
+    - Elsewhere, two or more words standing together with the same letters
+      as in the source are taken to be the source's words and replaced the
+      same way. Nothing is refused there, and a single Arabic word outside
+      brackets cannot be told from Urdu, so it stays as the model wrote it.
     """
     text = text or ""
     index = Source(source)
