@@ -179,7 +179,9 @@ html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu);
   .prep-theme__title, .prep-verse__ref { font-size: 12.5pt; break-after: avoid; page-break-after: avoid; }
   .prep-theme__n { font-size: 15pt; }
   .prep-gist, .prep-leadin { break-after: avoid; page-break-after: avoid; }
-  .prep-verse { margin-top: 9pt; }
+  /* A verse stays on one sheet with its translation and the translator's
+     notes; a verse longer than a sheet still breaks where it must. */
+  .prep-verse { margin-top: 9pt; break-inside: avoid; page-break-inside: avoid; }
   .prep-verse__ref { margin-bottom: 2pt; }
   .prep-quote { margin-top: 7pt; }
   .prep-leadin { margin-bottom: 2pt; }
@@ -195,7 +197,7 @@ html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu);
   .prep-text { line-height: 1.4; }
   .prep-text:has(.in-arabic) { line-height: 1.6; }
   .prep-mark, .prep-cite, .prep-source { color: #000; }
-  .prep-notes { margin-top: 3pt; font-size: 9.5pt; line-height: 1.35; }
+  .prep-notes { margin-top: 3pt; font-size: 9.5pt; line-height: 1.35; break-before: avoid; page-break-before: avoid; }
   .prep-notes li + li { margin-top: 1pt; }
   .prep-cite { margin-top: 3pt; font-size: 9.5pt; line-height: 1.35; break-before: avoid; page-break-before: avoid; }
   .prep-source { font-size: 9pt; line-height: 1.35; break-before: avoid; page-break-before: avoid; }
