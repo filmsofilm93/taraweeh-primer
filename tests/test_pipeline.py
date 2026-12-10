@@ -1061,23 +1061,64 @@ def test_latin_letters_in_urdu_strings_are_asked_about_once(seeded):
     assert "In Urdu, write every word in Urdu script" in llm.prompts("strings")[0]
 
 
-def test_vowel_marks_on_an_urdu_word_are_taken_off_the_saved_strings(seeded):
-    from app.pipeline import arabic
+def _strings_with(written_by_try: dict[int, str], position: int = 1):
+    """A Prompt 3 fake: on each numbered try, ``written`` is added to the string at ``position``."""
+    calls = {"n": 0}
+
+    def strings(prompt):
+        calls["n"] += 1
+        reply = strings_reply(prompt)
+        written = written_by_try.get(calls["n"])
+        if written:
+            reply[position]["text"] = f"[اردو] {written}"
+        return reply
+
+    return strings
+
+
+def test_an_urdu_string_with_a_vocalised_word_is_asked_about_once_and_then_fails(seeded):
+    # One word with its vowel marks, in each kind of string Prompt 3 returns.
+    from app.pipeline import arabic, translate
 
     plain, marked = _urdu_word_with_marks()
     assert arabic.is_vocalised(marked) and not arabic.is_vocalised(plain)
+    english, _, _ = build(seeded, languages=("en",))
+    ids = [item["id"] for item in translate.collect_strings(english["en"].content)]
+    assert {i.split(".")[-1] for i in ids} == {"summary", "title", "gist", "why"} and "word.why" in ids
 
-    def strings(prompt):
-        reply = strings_reply(prompt)
-        reply[1]["text"] = f"[اردو] {marked}"
-        return reply
+    for position, string_id in enumerate(ids):
+        llm = FakeLLM(strings=_strings_with({1: marked, 2: marked}, position))
+        with pytest.raises(PipelineError, match="vowel marks or inside ornate brackets") as failure:
+            build(seeded, llm=llm)
+        assert f"(failed: {string_id})" in str(failure.value)
+        assert llm.count("strings") == 2 and "without Arabic vowel marks" in llm.prompts("strings")[1]
+    # Nothing was repaired and nothing was saved: only the English primer is stored.
+    assert [p.language for p in seeded.scalars(select(Primer))] == ["en"]
 
-    primers, _, llm = build(seeded, llm=FakeLLM(strings=strings))
+
+def test_an_urdu_string_put_right_on_the_second_try_is_used(seeded):
+    plain, marked = _urdu_word_with_marks()
+    for written in (marked, f"﴿{plain}﴾", f"{marked} {marked}"):
+        llm = FakeLLM(strings=_strings_with({1: written}))
+        primers, _, llm = build(seeded, llm=llm, force=True)
+        urdu = primers["ur"].content
+        assert llm.count("strings") == 2 and primers["ur"].status == Primer.READY
+        assert urdu["themes"][0]["title"] == urdu_text(2)
+        assert [f["item"] for f in urdu["report"]["failed_checks"] if f["stage"] == "translate"] == ["strings"]
+        assert urdu["report"]["notes"] == []
+
+
+def test_of_two_urdu_replies_the_one_free_of_quran_signs_is_kept(seeded):
+    # The first reply has a smaller fault (a Latin word); the second is written like Quran text.
+    _, marked = _urdu_word_with_marks()
+    llm = FakeLLM(strings=_strings_with({1: "(sabr)", 2: marked}))
+    primers, _, llm = build(seeded, llm=llm)
     urdu = primers["ur"].content
-    assert llm.count("strings") == 2 and "without Arabic vowel marks" in llm.prompts("strings")[1]
-    assert urdu["themes"][0]["title"] == f"[اردو] {plain}"
-    assert any("which code took off" in n["note"] for n in urdu["report"]["notes"])
-    assert primers["ur"].status == Primer.READY
+    assert llm.count("strings") == 2 and primers["ur"].status == Primer.READY
+    assert urdu["themes"][0]["title"] == "[اردو] (sabr)"
+    assert any("kept with these faults for review" in n["note"] for n in urdu["report"]["notes"])
+    stored = {p.passage_id: list(p.sentences) for p in seeded.scalars(select(Passage))}
+    assert checks.content_problems(urdu, stored, language="ur") == []
 
 
 def test_arabic_written_out_as_quran_text_in_urdu_strings_fails_the_translation(seeded):

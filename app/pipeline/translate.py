@@ -14,10 +14,12 @@ Urdu is written in Arabic script, so code cannot tell an Urdu word from an
 Arabic one by its letters. It goes by the two signs that mark Quran text on
 a page: the ornate brackets, and vowel marks on a word. Inside a quote's
 translation those may only be the stored passage's own words, copied by
-code. In the model's own strings they may not appear at all. An Urdu word
-the model chose to write with vowel marks is asked about once, and then
-its marks are taken off, so that a saved Urdu primer holds no vocalised
-word that code has not checked against its source.
+code. In the model's own strings (Prompt 3) they may not appear at all: a
+string that holds an ornate bracket, or a word with two or more vowel
+marks, is asked about once, and a reply that still holds one is never
+kept. Code does not repair such a string, because it cannot tell an Urdu
+word the model chose to vocalise from a word of a verse the model wrote
+out; when neither reply is free of them the translation fails.
 """
 
 from __future__ import annotations
@@ -126,14 +128,21 @@ def quran_signs(text: str) -> bool:
     """True when a model-written Urdu string holds what only Quran text may look like.
 
     An ornate bracket, or two or more words side by side written with their
-    vowel marks: that is Arabic the model wrote out, not an Urdu word.
+    vowel marks: that is Arabic the model wrote out, not an Urdu word. It
+    only chooses which of two notes the model is sent; neither kind of
+    string is kept (see ``written_as_quran_text``).
     """
     return arabic.has_ornate_bracket(text) or arabic.unverified_vocalised(text, "")[0] > 0
 
 
-def plain_urdu(texts: dict[str, str]) -> dict[str, str]:
-    """The strings with the vowel marks taken off any single Urdu word that carries them."""
-    return {key: arabic.strip_all_vowel_marks(text) for key, text in texts.items()}
+def written_as_quran_text(texts: dict[str, str]) -> list[str]:
+    """The ids of the Urdu strings that may not be kept: the saved primer's own rule.
+
+    An ornate bracket anywhere, or any word with two or more vowel marks
+    (``checks.written_like_quran_text``, which ``checks.content_problems``
+    runs again before a primer is saved or loaded from a bundle).
+    """
+    return [key for key, text in texts.items() if checks.written_like_quran_text(text)]
 
 
 def translate_strings(
@@ -144,9 +153,10 @@ def translate_strings(
     A reply whose ids differ is rejected and asked for once more; a second
     mismatch fails the translation. Smaller faults are asked about once and
     then kept and listed in the report, because a summary cannot be dropped.
-    Two things are never kept in Urdu: Arabic written out as Quran text is
-    (the translation fails), and vowel marks on single Urdu words (code
-    takes them off).
+    One fault is never kept in Urdu: a string written the way Quran text is
+    (an ornate bracket, or a word with two or more vowel marks). Of two
+    replies the one free of it is used; when neither is, those strings have
+    failed their check twice and the translation fails.
     """
     base = prompts.strings_prompt(language, items)
     problems: list[str] = []
@@ -179,16 +189,15 @@ def translate_strings(
     if not answers:
         raise PipelineError("the translation was rejected twice: " + "; ".join(problems))
     if language == "ur":
-        answers = [(texts, faults) for texts, faults in answers if not any(map(quran_signs, texts.values()))]
+        refused = [written_as_quran_text(texts) for texts, _ in answers]
+        answers = [answer for answer, ids in zip(answers, refused) if not ids]
         if not answers:
-            raise PipelineError(f"the Urdu strings {_QURAN_SIGNS}, after a second try")
+            raise PipelineError(
+                f"the Urdu strings {_QURAN_SIGNS}, after a second try "
+                f"(failed: {', '.join(refused[-1])})"
+            )
     # The reply with fewer faults is kept; the later one when they are level.
     kept, kept_faults = min(reversed(answers), key=lambda answer: len(answer[1]))
-    if language == "ur" and any(arabic.vocalised_words(text) for text in kept.values()):
-        kept = plain_urdu(kept)
-        kept_faults = wording_problems(items, kept, language) + [
-            "vowel marks on Urdu words, which code took off"
-        ]
     report.note(STAGE, "kept with these faults for review: " + "; ".join(kept_faults))
     return kept
 

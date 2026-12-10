@@ -498,17 +498,6 @@ def vocalised_words(text: str) -> int:
     return sum(1 for token in tokens(text or "") if is_vocalised(token.text))
 
 
-def strip_all_vowel_marks(text: str) -> str:
-    """The text with the vowel marks taken off every vocalised word (other words untouched)."""
-    text = text or ""
-    swaps = [
-        (token.start, token.end, strip_vowel_marks(token.text))
-        for token in tokens(text)
-        if is_vocalised(token.text)
-    ]
-    return _swap(text, swaps)
-
-
 def not_copied(text: str, source: str, *, only_bracketed: bool = False) -> int:
     """How many stretches of Arabic in a saved translation are not, exactly, in the source.
 
