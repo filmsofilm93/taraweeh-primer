@@ -8,16 +8,23 @@
 
     The app has no page for an arbitrary verse and this is not a Quran reader.
     What a reader can open from a part is the night's own listen-for verses that
-    fall inside it, on the same paper panel as everywhere else. -#}
-{% from "reader/_macros.html" import icon, ref, span, verse_paper, sheet %}
+    fall inside it, on the same paper panel as everywhere else.
+
+    It is a three-minute read on a phone, so a reader must always know where
+    they are: each part says which it is ("Part 2 of 7") over its heading, and
+    the sheet opens again where it was left (``keep``; story.js remembers the
+    place). At the foot: the quiz, on a night that has one, and a way out
+    within reach of the thumb. -#}
+{% from "reader/_macros.html" import icon, ref, span, verse_paper, sheet, way_in %}
 {% from "reader/cards/_nav.html" import ai_label %}
 {% if view.detail %}
-{% call sheet('sheet-detail', t(lang, 'reader_detail_title' if view.is_tonight else 'reader_detail_title_past'), lang, kind='detail') %}
+{% call sheet('sheet-detail', t(lang, 'reader_detail_title' if view.is_tonight else 'reader_detail_title_past'), lang, kind='detail', keep=true) %}
   <p class="card-range detail-range">{{ span(view.range.start, view.range.end, lang) }}</p>
   {{ ai_label(view, lang) }}
   {% for part in view.detail.sections %}
   <div class="detail-part">
-    <h3 class="detail-heading">{{ part.heading }}</h3>
+    {#- The count is part of the heading, so a screen reader says it with the heading. -#}
+    <h3 class="detail-heading"><span class="detail-count">{{ t(lang, 'reader_detail_part', n=loop.index, total=loop.length) }}</span> <span class="detail-heading-text">{{ part.heading }}</span></h3>
     <p class="detail-span">{% if part.start.key == part.end.key %}{{ ref(part.start) }}{% else %}{{ span(part.start, part.end, lang) }}{% endif %}</p>
     <div class="prose detail-prose">
       {% for paragraph in part.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
@@ -42,5 +49,14 @@
     {% endif %}
   </div>
   {% endfor %}
+  <div class="detail-end">
+    {% if view.quiz %}
+    {% set count = view.quiz.questions|length %}
+    {% set key = 'reader_quiz_invite_' ~ ('one' if count == 1 else 'many') ~ ('' if view.is_tonight else '_past') %}
+    {{ way_in('#sheet-quiz', 'question', t(lang, 'reader_quiz_invite'), t(lang, key, n=count), extra='detail-next') }}
+    {% endif %}
+    {#- The script's way out; without scripts the sheet's own "Back to the cards" link follows. -#}
+    <p class="detail-done"><button type="button" class="button button--ghost button--wide" data-sheet-close>{{ t(lang, 'reader_close') }}</button></p>
+  </div>
 {% endcall %}
 {% endif %}

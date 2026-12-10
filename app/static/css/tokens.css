@@ -33,8 +33,11 @@
   --star-cap: #363E68;      /* the brightest a star behind text may be */
   --star-bright: #F6F1E4;   /* open sky only */
   --surface-veil: rgba(22, 29, 63, 0.86);   /* a raised surface that lets a little sky through */
+  --surface-faint: rgba(22, 29, 63, 0.6);   /* a quieter surface: a list inside a sheet, an option not yet chosen */
   --gold-dim: #B99A63;      /* gold at rest: the ring's recited segments */
   --gold-bright: #F5D69B;   /* gold lit up: tonight's segment */
+  --gold-wash: rgba(230, 190, 122, 0.08);   /* a tint of gold on a chosen or marked thing */
+  --glow-lit: drop-shadow(0 0 3px rgba(245, 214, 155, 0.7));   /* round a lit point: tonight's segment, a lit star */
   --glow-gold: 0 4px 16px rgba(230, 190, 122, 0.16);   /* under a gold button; all but gone 14px below it, where text may begin */
   --glow-moon: rgba(150, 164, 232, 0.24);               /* the haze round the moon */
   --lift: 0 14px 34px rgba(0, 0, 0, 0.28);              /* a paper panel's shadow */
@@ -220,7 +223,7 @@ html[data-size="3"] { --scale: 1.3; }
 .moonring { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
 .seg { fill: var(--hairline); }
 .seg-fill { fill: var(--gold-dim); }
-.seg-fill--tonight { fill: var(--gold-bright); filter: drop-shadow(0 0 3px rgba(245, 214, 155, 0.7)); }
+.seg-fill--tonight { fill: var(--gold-bright); filter: var(--glow-lit); }
 .seg-dot { fill: var(--gold); }
 .moon-dark { stroke: var(--hairline); stroke-width: 1; }
 .moon-limb { fill: none; stroke: #9AA7E6; stroke-opacity: 0.22; stroke-width: 1; }

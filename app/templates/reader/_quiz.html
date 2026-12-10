@@ -19,14 +19,6 @@
 {% from "reader/_macros.html" import icon, ref, verse_paper, sheet %}
 {% from "reader/cards/_nav.html" import ai_label %}
 
-{% macro glyph(name) -%}
-<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-{%- if name == 'check' %}<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>
-{%- elif name == 'cross' %}<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>
-{%- endif -%}
-</svg>
-{%- endmacro %}
-
 {% if view.quiz %}
 {% set quiz = view.quiz %}
 {% set count = quiz.questions|length %}
@@ -35,6 +27,11 @@
        data-right="{{ t(lang, 'reader_quiz_right') }}"
        data-wrong="{{ t(lang, 'reader_quiz_wrong') }}"
        data-score="{{ t(lang, 'reader_quiz_score', n='{n}', total='{total}') }}">
+    {#- How far along: one mark a question, like the marks over the cards. The words
+        "Question 2 of 4" say the same to a screen reader. Shown by the script. -#}
+    <div class="progress quiz-progress" aria-hidden="true">
+      {% for q in quiz.questions %}<span class="progress-seg"></span>{% endfor %}
+    </div>
     {% for q in quiz.questions %}
     <div class="quiz-item" id="quiz-q{{ q.number }}" data-quiz-item data-answer="{{ q.answer }}">
       {#- The count is part of the heading, so a screen reader says it when the question takes the focus. -#}
@@ -69,8 +66,15 @@
     </div>
     {% endfor %}
 
-    {#- After the last question. Shown by the script only; the same kind line whatever the number. -#}
+    {#- After the last question. Shown by the script only; the same kind line whatever the number.
+        Over the number, one small star a question, in order: lit where the answer matched its
+        verse, an outline where it did not. A picture of the count beside it, nothing more. -#}
     <div class="quiz-result" data-quiz-result hidden>
+      <p class="quiz-stars" aria-hidden="true">
+        {%- for q in quiz.questions %}{% set x = loop.index0 - (count - 1) / 2 -%}
+        <svg class="quiz-star" data-quiz-star viewBox="-12 -12 24 24" focusable="false" style="--i:{{ loop.index0 }};--dy:{{ '%.1f'|format(x * x * 2.5) }}px"><path d="M0-11C.8-3.2 3.2-.8 11 0C3.2.8 .8 3.2 0 11C-.8 3.2-3.2.8-11 0C-3.2-.8-.8-3.2 0-11Z"/></svg>
+        {%- endfor -%}
+      </p>
       <h3 class="quiz-score" tabindex="-1" data-quiz-score>
         <span class="quiz-score-count" data-quiz-score-count></span>
         <span class="quiz-score-words">{{ t(lang, 'reader_quiz_score_words') }}</span>
@@ -82,9 +86,9 @@
       </p>
     </div>
 
-    <template data-quiz-mark="chosen-right"><span class="quiz-mark quiz-mark--right">{{ glyph('check') }}<span>{{ t(lang, 'reader_quiz_mark_chosen_right') }}</span></span></template>
-    <template data-quiz-mark="right"><span class="quiz-mark quiz-mark--right">{{ glyph('check') }}<span>{{ t(lang, 'reader_quiz_mark_right') }}</span></span></template>
-    <template data-quiz-mark="chosen"><span class="quiz-mark quiz-mark--chosen">{{ glyph('cross') }}<span>{{ t(lang, 'reader_quiz_mark_chosen') }}</span></span></template>
+    <template data-quiz-mark="chosen-right"><span class="quiz-mark quiz-mark--right">{{ icon('check') }}<span>{{ t(lang, 'reader_quiz_mark_chosen_right') }}</span></span></template>
+    <template data-quiz-mark="right"><span class="quiz-mark quiz-mark--right">{{ icon('check') }}<span>{{ t(lang, 'reader_quiz_mark_right') }}</span></span></template>
+    <template data-quiz-mark="chosen"><span class="quiz-mark quiz-mark--chosen">{{ icon('cross') }}<span>{{ t(lang, 'reader_quiz_mark_chosen') }}</span></span></template>
   </div>
 
   <p class="quiz-private">{{ t(lang, 'reader_quiz_private') }}</p>

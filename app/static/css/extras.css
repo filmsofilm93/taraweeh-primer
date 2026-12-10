@@ -1,34 +1,53 @@
 /* The in-depth summary and the quiz: the two parts a night's cards open in sheets.
 
    Loaded after reader.css, only on a night that has one of them. Everything is
-   built from the design tokens (tokens.css: colours, the raised surface and its
-   shadow, the touch target, the motion timings) and sits inside the reader's own
-   pieces (sheets, quiet buttons, row links, paper panels, the AI label), so the
-   look of those is decided in reader.css and only what is new is drawn here.
+   built from the design tokens (tokens.css: colours, the raised surfaces and
+   their shadow, the touch target, the motion timings) and sits inside the
+   reader's own pieces (sheets, row links, buttons, paper panels, the progress
+   marks, the AI label), so the look of those is decided in reader.css and only
+   what is new is drawn here.
 
    Kept from the brief: text contrast of 4.5 to 1 or better, touch targets of
    44px or more, a visible focus ring, pages that work at 320px wide, logical
-   properties so the Urdu pages mirror without a second stylesheet. The only
-   motion is two small transitions at the end of this file, and they exist only
-   when the reader has not asked for reduced motion. */
+   properties so the Urdu pages mirror without a second stylesheet.
 
-/* -- The Summary card: the way in to the in-depth summary ------------------- */
+   Motion: everything that moves is at the foot of this file, inside the one
+   block for readers who have not asked for reduced motion. It moves only
+   transform and opacity, with the shared timings (--t-*) and easings
+   (--ease-*), and it borrows the cards' own two movements from reader.css:
+   "settle" (a part rises a little and fades in) and "lay" (a paper panel is
+   laid down). */
 
-.detail-open { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.detail-time { color: var(--text-muted); font-size: 0.84rem; }
+/* -- The ways in: one row on the Summary card, one on the last card ------------ */
+
+.reader .way-in { margin-top: 18px; }
+.way-title { display: block; }
+.way-sub { display: block; color: var(--text-2); font-size: 0.9rem; font-weight: 400; line-height: 1.4; }
 
 /* -- The in-depth summary --------------------------------------------------- */
 
 .reader .detail-range { margin-top: 0; }
 .sheet--detail .ai-label { margin-top: 14px; }
 
-.detail-part { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--hairline); }
-.detail-heading { font-family: var(--font-heading); font-size: 1.34rem; font-weight: 400; line-height: 1.3; }
-.detail-span { margin-top: 4px; color: var(--text-muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
-.reader .detail-prose { margin-top: 12px; }
+/* A part: which one it is, its heading, the verses it covers, then its text. */
+.detail-part { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+.detail-heading { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 400; line-height: 1.28; }
+.detail-count, .quiz-count {
+  display: block; margin-bottom: 6px;
+  color: var(--gold); font-family: var(--font-text); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+}
+/* The verses a part covers: a short gold rule, then the span. */
+.detail-span {
+  margin-top: 8px; display: flex; align-items: center; gap: 10px;
+  color: var(--text-2); font-size: 0.88rem; line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.detail-span::before { content: ""; flex: none; width: 18px; height: 1px; background: var(--gold-dim); }
+/* A long read: a line no longer than reads well, with room between the lines. */
+.reader .detail-prose { margin-top: 14px; max-width: 34em; }
+.detail-prose p { line-height: 1.72; }
 
 /* The night's listen-for verses inside a part: a fold-out, closed until asked for. */
-.detail-verses { margin-top: 14px; }
+.detail-verses { margin-top: 16px; }
 .detail-verses-body > .listen:first-child { margin-top: 14px; }
 
 /* A fold-out's handle, here and in the quiz without scripts: a quiet pill. */
@@ -46,17 +65,30 @@
   outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 999px;
 }
 
-/* -- The Share card: the way in to the quiz --------------------------------- */
-
-/* A row, quieter than the gold Share button above it. */
-.reader .quiz-invite { margin-top: 14px; }
-.quiz-invite-title { display: block; }
-.quiz-invite-count { display: block; color: var(--text-2); font-size: 0.9rem; font-weight: 400; line-height: 1.4; }
+/* The foot of the read: the quiz, on a night that has one, and a way out
+   within reach of the thumb. */
+.detail-end { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+.reader .detail-end .way-in { margin-top: 0; }
+.detail-done { margin-top: 14px; }
+.detail-end > .detail-done:first-child { margin-top: 0; }
+html:not(.js) .detail-done { display: none; }
 
 /* -- The quiz --------------------------------------------------------------- */
 
 /* A class that sets "display" would otherwise win over the hidden attribute. */
 .quiz [hidden] { display: none !important; }
+
+/* With scripts the sheet keeps one height from the first question to the end,
+   so nothing jumps when an answer brings its verse with it. The lines about
+   privacy and AI rest at its foot. */
+.js .sheet--quiz .sheet-panel { height: calc(100vh - 44px); height: calc(100dvh - 44px); }
+.js .sheet--quiz .sheet-body { display: flex; flex-direction: column; }
+.js .sheet--quiz .quiz { flex: 1 0 auto; display: flex; flex-direction: column; }
+.js .sheet--quiz .quiz-private { margin-top: 26px; }
+
+/* How far along: the cards' own progress marks, one a question. */
+.quiz-progress { padding-block: 2px 16px; }
+.quiz:not(.is-live) .quiz-progress { display: none; }
 
 /* Without scripts: every question, one under another. */
 .quiz-item + .quiz-item { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--hairline); }
@@ -64,10 +96,6 @@
 .quiz.is-live .quiz-item { margin-top: 0; padding-top: 0; border-top: 0; }
 
 .quiz-question { font-family: var(--font-text); font-size: 1.14rem; font-weight: 600; line-height: 1.4; }
-.quiz-count {
-  display: block; margin-bottom: 6px;
-  color: var(--gold); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-}
 /* The question takes the focus when it changes, so a screen reader reads it. It is
    not a control: like a card that takes the focus, it draws no ring. */
 .reader .quiz-question:focus-visible, .reader .quiz-score:focus-visible { outline: none; }
@@ -75,7 +103,7 @@
 .quiz-options { margin-top: 14px; display: grid; gap: 10px; }
 .quiz:not(.is-live) .quiz-choice {
   padding: 10px 16px; border: 1px solid var(--hairline); border-radius: var(--radius);
-  background: rgba(22, 29, 63, 0.6); line-height: 1.4;
+  background: var(--surface-faint); line-height: 1.4;
 }
 
 .quiz-option {
@@ -93,7 +121,7 @@
    carry an icon and words (.quiz-mark); the border only underlines that. */
 .quiz-option[aria-disabled="true"] { cursor: default; }
 .quiz-option[aria-disabled="true"]:hover { border-color: var(--hairline); }
-.quiz-option.is-right, .quiz-option.is-right:hover { border-color: var(--gold); background: rgba(230, 190, 122, 0.1); }
+.quiz-option.is-right, .quiz-option.is-right:hover { border-color: var(--gold); background-image: linear-gradient(var(--gold-wash), var(--gold-wash)); }
 .quiz-option.is-chosen:not(.is-right), .quiz-option.is-chosen:not(.is-right):hover { border-color: var(--text-2); border-style: dashed; }
 .quiz-item.is-answered .quiz-option:not(.is-chosen):not(.is-right) { color: var(--text-muted); }
 .quiz-mark { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
@@ -121,18 +149,28 @@
 .quiz-verse .listen-head { margin-bottom: 8px; }
 .quiz-step { margin-top: 22px; }
 
-/* After the last question. */
-.quiz-result {
-  padding: 24px 18px; text-align: center;
-  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
-  box-shadow: var(--lift-soft);
+/* After the last question: a small row of stars, one a question, in a shallow
+   arc; lit where the answer matched its verse, an outline where it did not.
+   Then the number in the text face (in the heading face a 0 reads as an O and
+   a 1 as an I), one kind line, and the two ways on. It stands in the middle of
+   the sheet with nothing boxed round it. */
+.quiz-result { margin-block: auto; padding: 18px 0 10px; text-align: center; }
+.quiz-stars { display: flex; justify-content: center; gap: 16px; padding-bottom: 8px; }
+.quiz-star {
+  flex: none; width: 22px; height: 22px; overflow: visible;
+  fill: none; stroke: var(--text-muted); stroke-width: 1.1; stroke-linejoin: round;
+  transform: translateY(var(--dy, 0px));
 }
-.quiz-score { font-weight: 400; }
-.quiz-score-count { display: block; color: var(--gold); font-family: var(--font-heading); font-size: 2.5rem; line-height: 1.2; }
+.quiz-star.is-lit { fill: var(--gold-bright); stroke: var(--gold-bright); filter: var(--glow-lit); }
+.quiz-score { margin-top: 12px; font-weight: 400; }
+.quiz-score-count {
+  display: block; color: var(--gold); font-family: var(--font-text); font-size: 2.3rem; font-weight: 600; line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
 .quiz-score-words { display: block; margin-top: 2px; color: var(--text-2); font-family: var(--font-text); font-size: 1rem; font-weight: 500; line-height: 1.5; }
-.quiz-kind { margin-top: 14px; }
-.quiz-result-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.quiz-result-actions .button { flex: 1 1 8.5rem; }
+.quiz-kind { max-width: 22em; margin: 16px auto 0; }
+.quiz-result-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.quiz-result-actions .button { flex: 1 1 auto; min-width: 8.5rem; white-space: nowrap; }
 
 /* Under the quiz: where the answers stay (only once the script has taken over), and the AI line. */
 .quiz-private { display: none; margin-top: 22px; color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
@@ -141,38 +179,84 @@
 
 /* -- Urdu: Nastaliq is never letter-spaced or upper-cased, and its lines are tall -- */
 
-html[lang="ur"] .detail-heading { font-family: var(--font-urdu-heading); font-size: 1.24rem; line-height: 2; }
-html[lang="ur"] .detail-span, html[lang="ur"] .detail-time, html[lang="ur"] .quiz-private { line-height: 2; }
+html[lang="ur"] .way-sub { line-height: 2; }
+html[lang="ur"] .detail-heading { font-family: var(--font-urdu-heading); font-size: 1.28rem; line-height: 2; }
+html[lang="ur"] .detail-span, html[lang="ur"] .quiz-private { line-height: 2; }
+html[lang="ur"] .detail-prose p { line-height: 2.35; }
 html[lang="ur"] .detail-verses > summary, html[lang="ur"] .quiz-answer > summary {
   font-family: var(--font-urdu); font-weight: 400; line-height: 1.9; padding-bottom: 8px;
 }
-html[lang="ur"] .quiz-invite-count { line-height: 2; }
-html[lang="ur"] .quiz-count, html[lang="ur"] .quiz-verse-label {
-  letter-spacing: 0; text-transform: none; font-size: 0.86rem; font-weight: 400;
+html[lang="ur"] .detail-count, html[lang="ur"] .quiz-count, html[lang="ur"] .quiz-verse-label {
+  font-family: var(--font-urdu); letter-spacing: 0; text-transform: none; font-size: 0.86rem; font-weight: 400; line-height: 2;
 }
+html[lang="ur"] .detail-count { margin-bottom: 0; }
 html[lang="ur"] .quiz-question { font-family: var(--font-urdu); font-weight: 700; line-height: 2.1; }
 html[lang="ur"] .quiz-option, html[lang="ur"] .quiz:not(.is-live) .quiz-choice { font-weight: 400; line-height: 2; padding-block: 8px 12px; }
 html[lang="ur"] .quiz-mark { font-weight: 400; line-height: 1.9; }
 html[lang="ur"] .quiz-verdict, html[lang="ur"] .quiz-right, html[lang="ur"] .quiz-explain, html[lang="ur"] .quiz-kind { line-height: 2.2; }
 html[lang="ur"] .quiz-verdict, html[lang="ur"] .quiz-right-text { font-weight: 700; }
-html[lang="ur"] .quiz-score-count { font-family: var(--font-urdu-heading); font-size: 2.1rem; line-height: 1.9; }
+/* The digits of the count come from the text face here too (see above). */
+html[lang="ur"] .quiz-score-count { font-family: var(--font-urdu); font-size: 2rem; font-weight: 700; line-height: 1.9; }
 html[lang="ur"] .quiz-score-words { font-family: var(--font-urdu); font-weight: 400; line-height: 2; }
 
-/* -- Small screens, calm motion, forced colours ----------------------------- */
+/* -- Small screens, wide screens, forced colours ------------------------------- */
 
 @media (max-width: 359px) {
   .quiz-option, .quiz:not(.is-live) .quiz-choice { padding-inline: 12px; }
-  .quiz-result { padding-inline: 12px; }
   .detail-verses > summary, .quiz-answer > summary { padding-inline: 14px; }
+  .quiz-stars { gap: 12px; }
 }
 
-/* The only motion in this file, and only for a reader who has not asked for less. */
-@media (prefers-reduced-motion: no-preference) {
-  .quiz-option { transition: border-color var(--t-quick) var(--ease-out), background-color var(--t-quick) var(--ease-out); }
-  .detail-verses > summary .icon, .quiz-answer > summary .icon { transition: transform var(--t-quick) var(--ease-out); }
+@media (min-width: 40rem) {
+  /* A panel in the middle of the screen: it keeps one height there too. */
+  .js .sheet--quiz .sheet-panel { height: min(46rem, calc(100vh - 60px)); }
 }
 
 @media (forced-colors: active) {
   .quiz-option.is-right { border-color: Highlight; }
   .quiz-option.is-chosen:not(.is-right) { border-color: CanvasText; }
+  .quiz-star { stroke: GrayText; }
+  .quiz-star.is-lit { fill: Highlight; stroke: Highlight; filter: none; }
+  .detail-span::before { background: CanvasText; }
 }
+
+/* -- Motion ---------------------------------------------------------------------
+
+   Only for a reader who has not asked for less, and only transform and opacity.
+   quiz.js names the moment with a class and takes it away again a second later,
+   so nothing here runs when a sheet is merely opened again:
+
+   .is-arriving   a question, or the end, that the reader has just stepped to;
+   .is-fresh      a question the reader has just answered. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A fold-out's arrow turns. */
+  .detail-verses > summary .icon, .quiz-answer > summary .icon { transition: transform var(--t-quick) var(--ease-out); }
+
+  /* The next question: its heading, then each option, settle in one after another. */
+  .quiz-item.is-arriving .quiz-question, .quiz-item.is-arriving .quiz-choice {
+    animation: settle var(--t-turn) var(--ease-out) backwards;
+  }
+  .quiz-item.is-arriving .quiz-choice:nth-child(1) { animation-delay: calc(var(--t-press) * 0.5); }
+  .quiz-item.is-arriving .quiz-choice:nth-child(2) { animation-delay: var(--t-press); }
+  .quiz-item.is-arriving .quiz-choice:nth-child(3) { animation-delay: calc(var(--t-press) * 1.5); }
+
+  /* An answer: the marks appear on the options, the verdict settles in under
+     them, then the verse is laid down on its paper like a verse on a card. */
+  .quiz-item.is-fresh .quiz-mark { animation: quiz-show var(--t-quick) linear backwards; }
+  .quiz-item.is-fresh .quiz-said { animation: settle var(--t-turn) var(--ease-out) var(--t-press) backwards; }
+  .quiz-item.is-fresh .quiz-after { animation: settle var(--t-turn) var(--ease-out) var(--t-quick) backwards; }
+  .quiz-item.is-fresh .quiz-after .paper { animation: lay var(--t-settle) var(--ease-out) var(--t-quick) backwards; }
+
+  /* The end: the stars come out one after another, then the words settle in. */
+  .quiz-result.is-arriving .quiz-star {
+    animation: quiz-star var(--t-settle) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--t-leave));
+  }
+  .quiz-result.is-arriving .quiz-score, .quiz-result.is-arriving .quiz-kind, .quiz-result.is-arriving .quiz-result-actions {
+    animation: settle var(--t-settle) var(--ease-out) var(--t-turn) backwards;
+  }
+  .quiz-result.is-arriving .quiz-kind { animation-delay: calc(var(--t-turn) + var(--t-press)); }
+  .quiz-result.is-arriving .quiz-result-actions { animation-delay: calc(var(--t-turn) + var(--t-quick)); }
+}
+@keyframes quiz-show { from { opacity: 0; } }
+@keyframes quiz-star { from { opacity: 0; transform: translateY(var(--dy, 0px)) scale(0.4); } }

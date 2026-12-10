@@ -11,8 +11,11 @@
      with an icon and words (the page's own <template> elements), the
      explanation is said through a live region, and the cited verse appears
      under it on its paper panel, exactly as the page drew it;
-   - then "Next question"; after the last, the number in words, the same kind
-     line whatever it is, "Try again" and "Close".
+   - then "Next question"; after the last, a small row of stars (one a
+     question, lit where the answer matched), the number in words, the same
+     kind line whatever it is, "Try again" and "Close";
+   - marks over the question show how far along the reader is, like the marks
+     over the cards.
 
    Until the reader has chosen, the answer, the explanation and the verse are
    not in the page at all: this script holds them aside. (They are in the page's
@@ -24,7 +27,11 @@
    where it was left. Opening and closing the sheet, and focus going back to the
    card, are story.js's work; this file never touches them.
 
-   Nothing here animates. */
+   Nothing here animates. Two classes name the moments the stylesheet may
+   move something (extras.css, and only for a reader who has not asked for
+   reduced motion): "is-arriving" on a question or the end the reader has just
+   stepped to, "is-fresh" on a question just answered. Each is taken away
+   again after a second, so a sheet that is merely opened again stays still. */
 (function () {
   'use strict';
 
@@ -37,6 +44,8 @@
   var scoreHeading = quiz.querySelector('[data-quiz-score]');
   var scoreCount = quiz.querySelector('[data-quiz-score-count]');
   var again = quiz.querySelector('[data-quiz-again]');
+  var steps = quiz.querySelectorAll('.quiz-progress .progress-seg');
+  var stars = quiz.querySelectorAll('[data-quiz-star]');
   var storeKey = 'tp-quiz-' + (quiz.getAttribute('data-quiz-key') || '');
   if (!result || !scoreHeading || !scoreCount) return;
 
@@ -133,6 +142,19 @@
     at = Math.max(0, Math.min(wanted, reached));
   }
 
+  // A moment the stylesheet may answer with a little movement: named, then forgotten.
+  var moments = [];
+  function moment(node, name) {
+    node.classList.add(name);
+    moments.push(window.setTimeout(function () { node.classList.remove(name); }, 1100));
+  }
+  function forget() {
+    moments.forEach(function (timer) { window.clearTimeout(timer); });
+    moments = [];
+    questions.forEach(function (q) { q.item.classList.remove('is-arriving', 'is-fresh'); });
+    result.classList.remove('is-arriving');
+  }
+
   // -- Drawing ------------------------------------------------------------------------
 
   function clear(node) {
@@ -173,15 +195,30 @@
   // Show the question the reader is on, or the closing panel.
   function show(moveFocus) {
     var done = at >= questions.length;
+    forget();
     questions.forEach(function (q, index) { q.item.hidden = index !== at; });
     result.hidden = !done;
+    // The marks over the question: those behind the reader, and the one they are on.
+    Array.prototype.forEach.call(steps, function (step, index) {
+      step.classList.toggle('is-done', done || index < at);
+      step.classList.toggle('is-current', !done && index === at);
+    });
     if (done) {
-      var matched = chosen.filter(function (value, index) { return value === questions[index].answer; }).length;
+      var matched = 0;
+      chosen.forEach(function (value, index) {
+        var right = value === questions[index].answer;
+        if (right) matched += 1;
+        if (stars[index]) stars[index].classList.toggle('is-lit', right);
+      });
       scoreCount.textContent = (quiz.getAttribute('data-score') || '{n} / {total}')
         .replace('{n}', String(matched)).replace('{total}', String(questions.length));
     }
     if (body) body.scrollTop = 0;
-    if (moveFocus) (done ? scoreHeading : questions[at].heading).focus({ preventScroll: true });
+    if (moveFocus) {
+      // The reader has just stepped here (not merely opened the sheet again).
+      moment(done ? result : questions[at].item, 'is-arriving');
+      (done ? scoreHeading : questions[at].heading).focus({ preventScroll: true });
+    }
     save();
   }
 
@@ -190,7 +227,9 @@
   function choose(index, number) {
     if (index !== at || chosen[index]) return;  // one choice a question
     chosen[index] = number;
+    forget();
     draw(index);
+    moment(questions[index].item, 'is-fresh');
     save();
     bringIntoView(questions[index], number);
   }

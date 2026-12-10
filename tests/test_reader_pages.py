@@ -1411,8 +1411,9 @@ def test_the_new_parts_are_shown_as_text_never_as_markup(client, session):
 def test_the_two_new_sheets_are_named_sections_that_close_like_the_others(client, session, language):
     extras_night(session)
     _, text = get(client, f"/m/test/tonight?lang={language}")
-    for sheet_id, kind in (("sheet-detail", "detail"), ("sheet-quiz", "quiz")):
-        assert f'<section class="sheet sheet--{kind}" id="{sheet_id}" aria-labelledby="{sheet_id}-title" tabindex="-1">' in text
+    # The long read is marked as one the script reopens where it was left; the quiz starts at its top.
+    for sheet_id, kind, keep in (("sheet-detail", "detail", " data-keep-place"), ("sheet-quiz", "quiz", "")):
+        assert f'<section class="sheet sheet--{kind}" id="{sheet_id}" aria-labelledby="{sheet_id}-title" tabindex="-1"{keep}>' in text
         sheet = sheet_of(text, sheet_id)
         assert f'<h2 class="sheet-title" id="{sheet_id}-title">' in sheet
         assert f'data-sheet-close aria-label="{t(language, "reader_close")}"' in sheet
@@ -1454,17 +1455,111 @@ def test_the_quiz_script_sends_nothing_and_keeps_its_place_only_for_the_tab():
 def test_the_new_styles_move_only_for_readers_who_have_not_asked_for_less():
     css = (STATIC / "css" / "extras.css").read_text(encoding="utf-8")
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
-    assert "@keyframes" not in css and "animation" not in css
+    # Everything that moves is declared inside the one block for readers who have not asked for less.
+    assert css.count("@media (prefers-reduced-motion: no-preference)") == 1
     calm, moving = css.split("@media (prefers-reduced-motion: no-preference)")
-    assert "transition" not in calm
-    block = moving[: moving.index("@media")]
-    assert block.count("transition") == 2
-    # Their timing comes from the shared motion tokens, never a number of their own.
-    assert not re.search(r"transition:[^;}]*\d", block) and "var(--t-quick)" in block
-    # Built on the design tokens: no colour of its own beyond a fainter surface and a wash of the palette's gold.
+    assert "transition" not in calm and "animation" not in calm
+    block, after = moving.split("@keyframes", 1)
+    assert "animation" in block and "transition" in block
+    # Only transform and opacity are ever moved: by the one transition, and by every set of keyframes.
+    assert set(re.findall(r"transition:\s*([a-z-]+)", block)) == {"transform"}
+    frames = "@keyframes" + after
+    assert "@media" not in frames  # nothing but keyframes follows the block
+    moved = set(re.findall(r"([a-z-]+)\s*:", re.sub(r"@keyframes\s+[a-z-]+", "", frames)))
+    assert moved <= {"opacity", "transform"}, moved
+    # Their timing comes from the shared motion tokens, never a time of their own.
+    assert not re.search(r"\d\s*m?s\b", css)
+    for used in re.findall(r"(?:animation|transition)[a-z-]*:[^;}]*", block):
+        assert "var(--t-" in used or "var(--i" in used, used
+    # The movements it borrows are the cards' own two, defined in reader.css.
+    reader = (STATIC / "css" / "reader.css").read_text(encoding="utf-8")
+    own = set(re.findall(r"@keyframes\s+([a-z-]+)", frames))
+    for name in set(re.findall(r"animation:\s*([a-z-]+)", block)) - own:
+        assert f"@keyframes {name} " in reader, name
+    # Built on the design tokens: no colour of its own at all.
     assert set(re.findall(r"#[0-9A-Fa-f]{3,8}\b", css)) == set()
-    assert set(re.findall(r"rgba\([^)]*\)", css)) <= {"rgba(22, 29, 63, 0.6)", "rgba(230, 190, 122, 0.1)"}
+    assert re.findall(r"rgba?\([^)]*\)", css) == []
     # Every token it names is one tokens.css defines.
     tokens = (STATIC / "css" / "tokens.css").read_text(encoding="utf-8")
     for name in set(re.findall(r"var\((--[a-z0-9-]+)\)", css)):
         assert f"{name}:" in tokens, name
+
+
+# -- round five: the two parts made to belong to the rest of the app -----------------
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_both_ways_in_are_the_same_kind_of_row(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    summary, share = card_of(text, "summary"), card_of(text, "share")
+    assert '<p class="row-link way-in detail-open">' in summary
+    assert '<p class="row-link way-in quiz-invite">' in share
+    for card, title in ((summary, "reader_detail_open"), (share, "reader_quiz_invite")):
+        assert f'<span class="way-title">{t(language, title)}</span>' in card
+        assert card.count('class="way-sub"') == 1
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_each_part_of_the_in_depth_summary_says_which_it_is(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-detail")
+    for number in (1, 2, 3):
+        count = t(language, "reader_detail_part", n=number, total=3)
+        # Inside the heading, so it is read with it.
+        assert f'<h3 class="detail-heading"><span class="detail-count">{count}</span>' in sheet
+    assert t(language, "reader_detail_part", n=4, total=3) not in sheet
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_in_depth_summary_ends_with_the_quiz_and_a_way_out(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-detail")
+    foot = sheet.split('class="detail-end"')[1]
+    assert sheet.index("detail 3 paragraph two]") < sheet.index('class="detail-end"')
+    assert 'href="#sheet-quiz" data-sheet' in foot and t(language, "reader_quiz_invite_many", n=3) in foot
+    assert f'data-sheet-close>{t(language, "reader_close")}</button>' in foot
+    # The one gold button of the Share card is still the only one on the cards.
+    assert card_of(text, "share").count("button--gold") == 1
+
+
+def test_the_in_depth_summary_alone_ends_with_the_way_out_only(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.with_extras(h.full_content())
+    del content["quiz"]
+    h.add_primer(session, content)
+    _, text = get(client, "/m/test/tonight")
+    foot = sheet_of(text, "sheet-detail").split('class="detail-end"')[1]
+    assert "#sheet-quiz" not in foot and "data-sheet-close" in foot
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_quiz_has_a_mark_and_a_star_for_each_question_and_neither_is_read_out(client, session, language):
+    extras_night(session)
+    response, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-quiz")
+    marks = sheet.split('class="progress quiz-progress" aria-hidden="true"')[1].split("</div>")[0]
+    assert marks.count('class="progress-seg"') == 3
+    stars = sheet.split('class="quiz-stars" aria-hidden="true"')[1].split("</p>")[0]
+    assert stars.count("data-quiz-star") == 3
+    # The stars sit inside the closing panel, which only the script shows, over the number.
+    result = sheet.split("data-quiz-result hidden")[1]
+    assert result.index("quiz-stars") < result.index("data-quiz-score")
+    # No star carries words: the count beside them says it.
+    assert not re.search(r"<svg class=\"quiz-star\"[^>]*aria-label", sheet)
+
+
+def test_the_scripts_remember_a_long_reads_place_and_name_the_quizs_moments():
+    story = (STATIC / "js" / "story.js").read_text(encoding="utf-8")
+    assert "data-keep-place" in story and "places[" in story
+    # The cards' progress marks are the ones in the header; the quiz's row is its own script's.
+    assert "all('.top .progress-seg')" in story
+    quiz = (STATIC / "js" / "quiz.js").read_text(encoding="utf-8")
+    for name in ("is-arriving", "is-fresh", "is-lit", "is-done", "is-current"):
+        assert f"'{name}'" in quiz, name
+    css = (STATIC / "css" / "extras.css").read_text(encoding="utf-8")
+    for name in ("is-arriving", "is-fresh", "is-lit"):
+        assert f".{name}" in css, name

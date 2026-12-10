@@ -223,6 +223,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_detail_minutes_many": "about {n} minutes",
         "reader_detail_title": "Tonight in more depth",
         "reader_detail_title_past": "This night in more depth",
+        "reader_detail_part": "Part {n} of {total}",
         "reader_detail_listen_one": "A verse to listen for in this part",
         "reader_detail_listen_many": "{n} verses to listen for in this part",
         # The quiz: a sheet opened from the last card. Nothing is sent or graded.
@@ -474,6 +475,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_detail_minutes_many": "تقریباً {n} منٹ",
         "reader_detail_title": "آج رات کا تفصیلی خلاصہ",
         "reader_detail_title_past": "اس رات کا تفصیلی خلاصہ",
+        "reader_detail_part": "حصہ {n}، کل {total}",
         "reader_detail_listen_one": "اس حصے میں غور سے سننے کی ایک آیت",
         "reader_detail_listen_many": "اس حصے میں غور سے سننے کی {n} آیات",
         # The quiz: a sheet opened from the last card. Nothing is sent or graded.

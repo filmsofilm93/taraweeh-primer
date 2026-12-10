@@ -120,6 +120,7 @@
   // -- Sheets ----------------------------------------------------------------
 
   var open = []; // the open sheets, bottom first: {el, opener, y}
+  var places = {}; // how far down a long read was when it was closed, by the sheet's id
   // Going back in the history must not move the page; where it stands is ours to keep.
   try { history.scrollRestoration = 'manual'; } catch (err) { /* ignore */ }
   // History entries this page view made for its sheets carry this mark, so an
@@ -143,7 +144,8 @@
     try { history.pushState({ tpSheets: open.length, tpVisit: visit }, ''); } catch (err) { /* ignore */ }
 
     var body = sheet.querySelector('.sheet-body');
-    if (body) body.scrollTop = 0;
+    // A long read (data-keep-place) opens again where the reader left it; any other sheet at its top.
+    if (body) body.scrollTop = (sheet.hasAttribute('data-keep-place') && places[sheet.id]) || 0;
     // "Read on" opens at the quoted sentences, with a little of what comes before in view.
     var main = sheet.querySelector('[data-readon-main]');
     var quoted = main && (main.querySelector('mark') || main);
@@ -159,6 +161,8 @@
     var item = open.pop();
     if (!item) return;
     if (playing && item.el.contains(playing)) stopAudio();
+    var body = item.el.querySelector('.sheet-body');
+    if (body && item.el.hasAttribute('data-keep-place')) places[item.el.id] = body.scrollTop;
     item.el.classList.remove('is-open');
     item.el.removeAttribute('role');
     item.el.removeAttribute('aria-modal');
@@ -279,7 +283,7 @@
 
   var cardsHost = document.querySelector('.cards');
   var cards = cardsHost ? all('.card', cardsHost) : [];
-  var segments = all('.progress-seg');
+  var segments = all('.top .progress-seg'); // the cards' own marks (the quiz has a row of its own)
   var langLink = document.querySelector('[data-lang-link]');
   var current = 0;
   var leaving = null; // the card that is fading away: {card, timer}
