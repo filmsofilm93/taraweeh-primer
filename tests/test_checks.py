@@ -320,7 +320,19 @@ def test_a_footnote_number_between_two_words_of_the_passage_is_passed_over():
     assert arabic.copy_from_source(f"[x] {a} {c}", source)[1] == 1
 
 
-def test_in_urdu_only_bracketed_words_must_be_in_the_quote():
+def test_in_urdu_unmarked_words_outside_brackets_are_copied_only_when_four_stand_together():
+    """What code does with Arabic-script words that carry no sign of Quran text.
+
+    Words inside ornate brackets must be the quotation's, and so must a word
+    with vowel marks (the test of that is further down:
+    ``test_in_urdu_a_word_with_vowel_marks_is_the_quotes_own_or_is_not_kept``).
+    This test is about what is left: words with no marks and no brackets.
+    Four or more of the quotation's words standing together are replaced by
+    the passage's own characters. One to three are left as typed. That is a
+    known limit, not a guarantee: Urdu and Arabic share their letters, so
+    code cannot tell a short unmarked Quran phrase from Urdu words, and a
+    name must not come out dressed in the Arabic's case endings.
+    """
     sentences = quotes.split_sentences(main_passage().text)
     quote = quotes.slice_quote(sentences, [4]).text
     found = arabic.tokens(quote)

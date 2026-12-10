@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 
@@ -22,6 +23,7 @@ from tests.helpers_pipeline import (
     URDU_SUMMARY,
     FakeLLM,
     FakeQaf,
+    arabic_in,
     chain_passage,
     dictionary_passage,
     entry_on,
@@ -96,13 +98,77 @@ def test_a_full_run_gives_content_in_the_contract_shape(seeded):
     assert english["report"]["failed_checks"] == []
 
 
-def test_stored_primers_hold_no_arabic(seeded):
-    primers, _, _ = build(seeded)
-    assert not ARABIC.search(json.dumps(primers["en"].content, ensure_ascii=False))
-    # Urdu is written in the same script, so there it is the signs of Quran
-    # text that must be absent: ornate brackets and words with vowel marks.
-    urdu = json.dumps(primers["ur"].content, ensure_ascii=False)
-    assert ARABIC.search(urdu) and not checks.written_like_quran_text(urdu)
+def _stored_sentences(session) -> dict[str, list[str]]:
+    return {p.passage_id: list(p.sentences) for p in session.scalars(select(Passage))}
+
+
+def test_the_only_arabic_in_a_stored_primer_is_quran_words_copied_from_the_quoted_sentences(seeded):
+    """Checked by ``arabic_in``, which is written apart from the app's own checks."""
+    from app.pipeline import arabic
+
+    # The fake model answers as the real one does: it leaves Quran words in its
+    # translations, typed its own way (here, without their marks).
+    sentences = quotes.split_sentences(main_passage().text)
+    quoted = quotes.slice_quote(sentences, [2]).text
+    found = arabic.tokens(quoted)
+    cut = quoted[found[1].start : found[3].end]
+    typed = " ".join(arabic.letters(t.text) for t in found[1:4])
+    assert typed != cut and typed not in quoted
+    llm = FakeLLM(
+        quote=lambda prompt: quote_reply(prompt, sentences=[2], quote_translation=f"[it says] {typed} [and more]"),
+        quote_translation=[{"quote_translation": f"[اردو] ﴿{typed}﴾ [اردو]"}],
+    )
+    primers, _, _ = build(seeded, llm=llm)
+    english, urdu = primers["en"].content, primers["ur"].content
+    stored = _stored_sentences(seeded)
+
+    # A stored primer does hold Arabic: inside its quotes' translations, and nowhere else.
+    assert ARABIC.search(english["lesson"]["quote_translation"])
+    in_english, in_urdu = arabic_in(english, stored, "en"), arabic_in(urdu, stored, "ur")
+    assert in_english.problems == [] and in_english.copied >= 1
+    assert in_urdu.problems == [] and in_urdu.copied >= 1
+    without = copy.deepcopy(english)
+    for quote in [q for _, q, _ in checks.iter_quotes(without)]:
+        quote["quote_translation"] = ""
+    assert not ARABIC.search(json.dumps(without, ensure_ascii=False))
+
+    # The check does see each thing it is there to catch.
+    def broken(content, language, change) -> list[str]:
+        changed = copy.deepcopy(content)
+        change(changed)
+        return arabic_in(changed, stored, language).problems
+
+    elsewhere = quotes.slice_quote(sentences, [5]).text.split()[0]
+    _, marked = _urdu_word_with_marks()  # a word of the commentary, a mark on every letter
+    assert marked not in quoted
+    assert broken(english, "en", lambda c: c.update(summary=c["summary"] + " " + cut))
+    assert broken(english, "en", lambda c: c["themes"][0].update(gist=cut))
+    assert broken(english, "en", lambda c: c["lesson"].update(quote_translation=f"[it says] {typed}"))
+    assert broken(english, "en", lambda c: c["lesson"].update(passage_id="[a passage that is not stored]"))
+    assert elsewhere not in quoted
+    assert broken(english, "en", lambda c: c["lesson"].update(quote_translation=f"[it says] {elsewhere}"))
+    assert broken(urdu, "ur", lambda c: c.update(summary=c["summary"] + f" ﴿{cut}﴾"))
+    assert broken(urdu, "ur", lambda c: c["listen_for"][0].update(why=marked))
+    assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] ﴿{typed}﴾"))
+    assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] {marked} [اردو]"))
+    assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] ﴿{cut} [اردو]"))
+
+
+def test_the_shipped_bundles_hold_arabic_only_where_code_copied_it_from_the_passage():
+    """The same check over the real stored output in data/primers/ (read, never changed)."""
+    from app.pipeline import bundles
+
+    shipped = bundles.read_bundles()
+    assert len(shipped) >= 16
+    copied = {"en": 0, "ur": 0}
+    for path, bundle in shipped:
+        primer = bundle["primer"]
+        stored = {p["passage_id"]: p["sentences"] for p in bundle["passages"]}
+        found = arabic_in(primer["content"], stored, primer["language"])
+        assert found.problems == [], f"{path.name}: {found.problems[:3]}"
+        copied[primer["language"]] += found.copied
+    # Not an empty check: the real primers do carry Quran words in their quotes' translations.
+    assert copied["en"] > 0 and copied["ur"] > 0
 
 
 def test_the_urdu_primer_keeps_the_same_keys_ids_and_sentence_numbers(seeded):

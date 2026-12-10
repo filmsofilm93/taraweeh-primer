@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import replace
+import re
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import jsonschema
@@ -382,3 +383,119 @@ def seed_verses(session, from_key: str = FROM_KEY, to_key: str = TO_KEY, words: 
                 )
             )
     session.commit()
+
+
+# --------------------------------------------------------------------------
+# Where a stored primer holds Arabic
+#
+# Written apart from app/pipeline/checks.py and app/pipeline/arabic.py on
+# purpose: a test that used the app's own check to grade the app's own
+# output would pass whenever both were wrong the same way.
+
+_ARABIC_CHARS = "\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF"
+#: Arabic-script words standing together, with nothing but single spaces between them.
+_ARABIC_STRETCH = re.compile(f"[{_ARABIC_CHARS}]+(?:[ \u200c\u200d][{_ARABIC_CHARS}]+)*")
+_ARABIC_WORD = re.compile(f"[{_ARABIC_CHARS}]+")
+_VOWEL_MARK = re.compile("[\u064B-\u0652]")
+_IN_BRACKETS = re.compile("\uFD3F(.*?)\uFD3E", re.S)  # between the ornate brackets
+_BRACKETS = ("\uFD3E", "\uFD3F")
+
+
+@dataclass
+class ArabicFound:
+    """What ``arabic_in`` found in one stored primer."""
+
+    problems: list[str] = field(default_factory=list)
+    copied: int = 0  # stretches of Arabic that are, character for character, in their quote
+
+
+def _strings(value, path=()):
+    """Every string in a JSON value, with the path of keys that leads to it."""
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, inner in value.items():
+            yield from _strings(inner, (*path, str(key)))
+    elif isinstance(value, list):
+        for number, inner in enumerate(value, start=1):
+            yield from _strings(inner, (*path, str(number)))
+
+
+def _quotes(value):
+    """Every book quote in a primer: any object that points at sentences of a passage."""
+    if isinstance(value, dict):
+        if {"passage_id", "sentences", "quote_translation"} <= set(value):
+            yield value
+        for inner in value.values():
+            yield from _quotes(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from _quotes(inner)
+
+
+def _vocalised(text: str) -> list[str]:
+    """The words written the way Quran text is: two or more vowel marks."""
+    return [w for w in _ARABIC_WORD.findall(text) if len(_VOWEL_MARK.findall(w)) >= 2]
+
+
+def arabic_in(content: dict, passage_sentences: dict[str, list[str]], language: str) -> ArabicFound:
+    """Check the one true rule about Arabic in a stored primer.
+
+    English: the only Arabic anywhere in the primer is inside a quote's
+    translation, and every stretch of it there occurs, character for
+    character, in the quoted sentences of the stored passage (code copied
+    it from there).
+
+    Urdu is written in the same script, so there the rule is about the two
+    signs of Quran text. Outside a quote's translation: no ornate bracket
+    and no word with two or more vowel marks. Inside one: whatever stands
+    between ornate brackets, and every such word outside them, occurs in
+    the quoted sentences.
+    """
+    found = ArabicFound()
+    quotes = list(_quotes(content))
+    translations = {id(quote) for quote in quotes}
+
+    for quote in quotes:
+        where = f"quote {quote.get('id')}"
+        sentences = passage_sentences.get(quote["passage_id"])
+        if sentences is None:
+            found.problems.append(f"{where}: its passage is not stored")
+            continue
+        quoted = "".join(sentences[number - 1] for number in quote["sentences"])
+        text = quote["quote_translation"]
+        if language == "en":
+            stretches = _ARABIC_STRETCH.findall(text)
+        else:
+            if text.count(_BRACKETS[0]) != text.count(_BRACKETS[1]):
+                found.problems.append(f"{where}: an ornate bracket has no partner")
+            stretches = [inside.strip() for inside in _IN_BRACKETS.findall(text)]
+            stretches += _vocalised(_IN_BRACKETS.sub(" ", text))
+        for stretch in stretches:
+            if stretch and stretch in quoted:
+                found.copied += 1
+            else:
+                found.problems.append(f"{where}: Arabic that is not in its quoted sentences ({len(stretch)} characters)")
+
+    def outside(value, path=()):
+        if isinstance(value, dict):
+            for key, inner in value.items():
+                if key == "quote_translation" and id(value) in translations:
+                    continue
+                outside(inner, (*path, str(key)))
+        elif isinstance(value, list):
+            for number, inner in enumerate(value, start=1):
+                outside(inner, (*path, str(number)))
+        elif isinstance(value, str):
+            where = ".".join(path)
+            if language == "en":
+                if _ARABIC_WORD.search(value):
+                    found.problems.append(f"{where}: Arabic outside a quote's translation")
+            else:
+                if any(bracket in value for bracket in _BRACKETS):
+                    found.problems.append(f"{where}: an ornate bracket outside a quote's translation")
+                if _vocalised(value):
+                    found.problems.append(f"{where}: a word with vowel marks outside a quote's translation")
+
+    outside(content)
+    return found
