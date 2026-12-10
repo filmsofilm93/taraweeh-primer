@@ -309,6 +309,9 @@ def _queue_primers(mosque: Mosque) -> str | None:
 def home():
     demo = security.find_mosque("demo")
     base = public_base()
+    # The picture's address changes when the kept file does, so a chat app
+    # that keeps pictures by address fetches one that was drawn again.
+    picture = url_for("static", filename=og.HOME_IMAGE, v=og.home_image_tag() or None)
     return render_template(
         "lead/home.html",
         lang=LANG,
@@ -319,7 +322,7 @@ def home():
         # What a chat app shows when the app's own address is pasted.
         preview={
             "url": base + "/",
-            "image": base + url_for("static", filename=og.HOME_IMAGE),
+            "image": base + picture,
             "width": og.WIDTH,
             "height": og.HEIGHT,
         },
@@ -1224,6 +1227,10 @@ def og_image(slug: str, number: int):
     (``reader.night``): tonight and the nights before it, and any night of
     the demo. A night that is not open yet has no picture, so the address
     cannot be used to read a mosque's plan ahead of time.
+
+    A night's page asks for it with ``?v=`` and the picture's tag
+    (``reader._picture_path``). That mark only makes the address new when the
+    picture is; whatever it says, the answer is the picture as it stands now.
     """
     mosque = _mosque_or_404(slug)
     now = schedule.get_schedule(db.session, mosque)

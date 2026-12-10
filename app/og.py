@@ -33,7 +33,9 @@ from .quran_meta import get_meta
 
 WIDTH, HEIGHT = 1200, 630
 _SCALE = 2  # drawn at twice the size, then shrunk: smooth arcs and edges
-_VERSION = "3"  # raise when the drawing changes, so cached copies are replaced
+#: Raise when the drawing changes. Every kept copy is then replaced: the
+#: picture's tag changes, and with it the address a night's page gives for it.
+VERSION = "3"
 
 # The palette of the build brief (the same values as static/css/tokens.css).
 GROUND = (11, 16, 38)
@@ -406,26 +408,43 @@ def _draw_name(draw, name: str, left: int, baseline: int, max_width: int) -> Non
 # -- the cache ---------------------------------------------------------------------
 
 
+def _surahs_line(surah_names: tuple[str, str]) -> str:
+    """The surahs a night runs through, as the picture names them: "A", "A to B" or ""."""
+    first, last = surah_names
+    if not (first and last):
+        return ""
+    return first if first == last else f"{first} to {last}"
+
+
+def picture_tag(name: str, night: Night, surah_names: tuple[str, str] = ("", "")) -> str:
+    """A short name for one exact picture: everything that is drawn goes into it.
+
+    A new drawing (``VERSION``), another range, other surah names or another
+    name for the mosque each give another tag. It is the picture's ETag, and
+    a night's page puts it in the picture's address (``?v=``): a chat app
+    keeps a link's picture by its address, so the address has to change when
+    the picture does.
+    """
+    parts = [VERSION, name, str(night.number), night.from_key, night.to_key, _surahs_line(surah_names)]
+    return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()[:24]
+
+
 def image_for(
     slug: str, name: str, night: Night, surah_names: tuple[str, str] = ("", "")
 ) -> tuple[bytes, str]:
     """The preview for one night of one mosque: (PNG bytes, a tag for that exact picture).
 
     One picture is kept per mosque and night, and drawn again when its range,
-    the surah names or the mosque's name change.
+    the surah names or the mosque's name change (``picture_tag``).
     """
     meta = get_meta()
     before_key = meta.prev_key(night.from_key)
     before = meta.quarters_done(before_key) if before_key else 0.0
     after = meta.quarters_done(night.to_key)
-    first, last = surah_names
-    surahs = ""
-    if first and last:
-        surahs = first if first == last else f"{first} to {last}"
+    surahs = _surahs_line(surah_names)
     range_text = f"{night.from_key} to {night.to_key}"
 
-    parts = [_VERSION, name, str(night.number), night.from_key, night.to_key, surahs]
-    tag = hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()[:24]
+    tag = picture_tag(name, night, surah_names)
     key = (slug, night.number)
     with _lock:
         hit = _cache.get(key)
@@ -445,6 +464,25 @@ def image_for(
 
 def home_image_path() -> Path:
     return Path(__file__).resolve().parent / "static" / HOME_IMAGE
+
+
+@lru_cache(maxsize=4)
+def _file_tag(path: Path, modified: int, size: int) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
+def home_image_tag() -> str:
+    """A short name for the home page's picture as the kept file stands now ("" if it is missing).
+
+    The home page puts it in the picture's address, like a night's page does,
+    so a picture drawn again is fetched again by a chat app that kept the old one.
+    """
+    path = home_image_path()
+    try:
+        facts = path.stat()
+        return _file_tag(path, facts.st_mtime_ns, facts.st_size)
+    except OSError:
+        return ""
 
 
 def write_home_image() -> Path:

@@ -159,7 +159,8 @@ def test_home_has_the_tags_a_chat_app_reads_for_a_link_preview(client):
     assert tags["og:url"] == "http://localhost/"
     assert '<link rel="canonical" href="http://localhost/">' in page
     # One fixed picture, 1200 by 630, at a full address.
-    assert tags["og:image"] == "http://localhost/static/img/home-preview.png"
+    # (Its address ends in a mark that changes when the file does: tests/test_og.py.)
+    assert tags["og:image"].split("?v=")[0] == "http://localhost/static/img/home-preview.png"
     assert tags["twitter:image"] == tags["og:image"]
     assert (tags["og:image:width"], tags["og:image:height"]) == ("1200", "630")
     assert tags["twitter:card"] == "summary_large_image"
@@ -179,7 +180,7 @@ def test_homes_preview_uses_the_public_address_in_production(client, monkeypatch
         monkeypatch.undo()
         reset_settings()
     assert tags["og:url"] == "https://primer.example.org/"
-    assert tags["og:image"] == "https://primer.example.org/static/img/home-preview.png"
+    assert tags["og:image"].split("?v=")[0] == "https://primer.example.org/static/img/home-preview.png"
 
 
 # -- the two files asked for by name ---------------------------------------------------

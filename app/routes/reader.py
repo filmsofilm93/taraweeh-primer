@@ -24,10 +24,11 @@ from urllib.parse import quote
 from flask import Blueprint, Response, abort, g, make_response, render_template, request
 from sqlalchemy import select
 
-from .. import db, schedule, security, viewmodel
+from .. import db, og, schedule, security, viewmodel
 from ..config import get_settings
 from ..i18n import LANGUAGES, t, text_dir
-from ..models import Mosque, Primer
+from ..models import Chapter, Mosque, Primer
+from ..nights import Night
 from .language import other_language, page_language, remember_language
 
 bp = Blueprint("reader", __name__)
@@ -210,6 +211,25 @@ def _night_page(mosque: Mosque, now: schedule.Schedule, number: int | None) -> R
     return _page("reader/night.html", language, chosen, cards=cards, **context)
 
 
+def _picture_path(view: viewmodel.NightView) -> str:
+    """The address of this night's link picture, marked with the picture's own tag.
+
+    A chat app keeps a link's picture by its address. Without the mark the
+    address never changed, so the old picture stayed after the lead moved
+    tonight's range or the drawing changed. The tag is the one the picture is
+    served with (``og.picture_tag``; the surah names as ``lead.og_image``
+    reads them), and the picture's route takes no notice of it.
+    """
+    from_key, to_key = view.range.keys
+    names = []
+    for key in (from_key, to_key):
+        chapter = db.session.get(Chapter, int(key.split(":")[0]))  # loaded with the night: no query
+        names.append((chapter.name_simple or "") if chapter is not None else "")
+    night = Night(view.night, from_key, to_key, "")
+    tag = og.picture_tag(view.mosque.name, night, (names[0], names[1]))
+    return f"/og/{view.mosque.slug}/{view.night}.png?v={tag}"
+
+
 def _link_preview(view: viewmodel.NightView, base: str, here: str) -> dict[str, str]:
     """The tags a chat app reads when the link is pasted: title, description, image."""
     language = view.language
@@ -222,7 +242,7 @@ def _link_preview(view: viewmodel.NightView, base: str, here: str) -> dict[str, 
             start=view.range.start.label,
             end=view.range.end.label,
         )
-        image = f"{base}/og/{view.mosque.slug}/{view.night}.png"
+        image = base + _picture_path(view)
     else:
         description = t(language, "reader_og_description_plain", mosque=view.mosque.name)
         image = ""

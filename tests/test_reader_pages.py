@@ -570,7 +570,8 @@ def test_share_button_and_link_preview_tags(client, session):
     assert 'data-url="http://localhost/m/test/tonight"' in text
     assert f'<meta property="og:title" content="{t("en", "reader_title")}">' in text
     assert '<meta property="og:url" content="http://localhost/m/test/tonight">' in text
-    assert '<meta property="og:image" content="http://localhost/og/test/1.png">' in text
+    # The picture's address ends in a mark that changes when the picture does (tests/test_og.py).
+    assert re.search(r'<meta property="og:image" content="http://localhost/og/test/1\.png\?v=[0-9a-f]{24}">', text)
     assert '<meta name="twitter:card" content="summary_large_image">' in text
     description = re.search(r'<meta property="og:description" content="([^"]*)"', text).group(1)
     assert "Test Masjid" in description and "Night 1" in description

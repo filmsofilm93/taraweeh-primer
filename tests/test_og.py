@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 
 import pytest
 from PIL import Image
@@ -87,14 +88,139 @@ def test_the_picture_answers_exactly_when_the_nights_page_does(client, session, 
     assert opened == expected[slug]
 
 
+def picture_address(client, path: str) -> str:
+    """The address a page gives a chat app for its picture (``og:image``)."""
+    page = client.get(path).get_data(as_text=True)
+    found = re.search(r'<meta property="og:image" content="([^"]*)"', page)
+    assert found, f"{path} names no picture"
+    return found.group(1).replace("&amp;", "&")
+
+
 def test_tonights_page_only_names_a_picture_that_exists(client, session):
     make_mosque(session, night=3)
-    page = client.get("/m/test-masjid/tonight").get_data(as_text=True)
-    assert 'content="http://localhost/og/test-masjid/3.png"' in page
+    address = picture_address(client, "/m/test-masjid/tonight")
+    assert address.startswith("http://localhost/og/test-masjid/3.png?v=")
+    assert client.get(address.removeprefix("http://localhost")).status_code == 200
     assert client.get("/og/test-masjid/3.png").status_code == 200
     # Before the first night the page names no picture at all.
     make_mosque(session, "not-started", night=-4)
     assert "/og/not-started/" not in client.get("/m/not-started/tonight").get_data(as_text=True)
+
+
+def test_the_pictures_address_carries_the_pictures_own_tag(client, session):
+    """A chat app keeps a link's picture by its address: the mark in it is the picture's ETag."""
+    make_mosque(session, night=3)
+    for number, name in ((2, "Second surah"), (3, "Third surah")):  # stand-in names
+        session.add(Chapter(number=number, name_arabic="", name_simple=name, verses_count=7))
+    session.commit()
+    for path in ("/m/test-masjid/tonight", "/m/test-masjid/night/3", "/m/test-masjid/night/2"):
+        address = picture_address(client, path)
+        number = "2" if path.endswith("/2") else "3"
+        start, mark = address.split("?v=")
+        assert start == f"http://localhost/og/test-masjid/{number}.png"
+        assert re.fullmatch(r"[0-9a-f]{24}", mark)
+        served = client.get(address.removeprefix("http://localhost"))
+        assert served.status_code == 200 and served.mimetype == "image/png"
+        assert served.headers["ETag"] == f'"{mark}"'
+    # English and Urdu pages name one and the same picture.
+    assert picture_address(client, "/m/test-masjid/tonight?lang=ur") == picture_address(
+        client, "/m/test-masjid/tonight?lang=en"
+    )
+    # Opening the page again changes nothing: the address is new only when the picture is.
+    assert picture_address(client, "/m/test-masjid/tonight") == picture_address(client, "/m/test-masjid/tonight")
+
+
+def test_the_pictures_address_changes_when_the_picture_does(client, session, monkeypatch):
+    make_mosque(session, night=3)
+    seen = [picture_address(client, "/m/test-masjid/tonight")]
+
+    # The lead moves where tonight starts and ends.
+    sign_in(client, "test-masjid")
+    saved = post(client, "/m/test-masjid/edit",
+                 {"form": "range", "action": "save", "from_surah": "3", "from_ayah": "10",
+                  "end_surah": "3", "end_ayah": "120"})
+    assert saved.status_code == 303
+    seen.append(picture_address(client, "/m/test-masjid/tonight"))
+    # The surahs' names are stored, so the picture gains a line.
+    session.add(Chapter(number=3, name_arabic="", name_simple="Third surah", verses_count=200))
+    session.commit()
+    seen.append(picture_address(client, "/m/test-masjid/tonight"))
+    # The mosque's name changes.
+    session.scalars(select(Mosque)).one().name = "Renamed Masjid"
+    session.commit()
+    seen.append(picture_address(client, "/m/test-masjid/tonight"))
+    # The drawing itself changes.
+    monkeypatch.setattr(og, "VERSION", og.VERSION + "-next")
+    seen.append(picture_address(client, "/m/test-masjid/tonight"))
+
+    assert len(set(seen)) == len(seen) == 5
+    for address in seen:
+        assert address.startswith("http://localhost/og/test-masjid/3.png?v=")
+    # Each time the mark is the tag of the picture as it now stands.
+    now = client.get("/og/test-masjid/3.png")
+    assert seen[-1].endswith("?v=" + now.headers["ETag"].strip('"'))
+    # A night that did not change keeps its address through all of it.
+    assert picture_address(client, "/m/test-masjid/night/2").endswith(
+        "?v=" + client.get("/og/test-masjid/2.png").headers["ETag"].strip('"')
+    )
+
+
+def test_the_picture_is_the_one_that_stands_now_whatever_mark_asks_for_it(client, session):
+    """An old address (a chat app's, from before a change) still answers, with today's picture."""
+    make_mosque(session, night=3)
+    plain = client.get("/og/test-masjid/3.png")
+    for mark in ("?v=000000000000000000000000", "?v=", "?v=3-2.253-3.92", "?other=1"):
+        marked = client.get("/og/test-masjid/3.png" + mark)
+        assert marked.status_code == 200 and marked.data == plain.data
+        assert marked.headers["ETag"] == plain.headers["ETag"]
+    # A night that is not open has no picture under any mark.
+    assert client.get("/og/test-masjid/4.png?v=" + plain.headers["ETag"].strip('"')).status_code == 404
+
+
+def test_raising_the_drawings_version_replaces_a_kept_picture(client, session, monkeypatch):
+    """``og.VERSION`` is raised when the drawing changes: no copy made before may pass as current."""
+    make_mosque(session, night=3)
+    drawn = []
+    real = og.draw_image
+    monkeypatch.setattr(og, "draw_image", lambda *a: drawn.append(a) or real(*a))
+    first = client.get("/og/test-masjid/3.png")
+    kept = client.get("/og/test-masjid/3.png", headers={"If-None-Match": first.headers["ETag"]})
+    assert kept.status_code == 304 and len(drawn) == 1
+
+    monkeypatch.setattr(og, "VERSION", og.VERSION + "-next")
+    # A browser that asks "has it changed?" with the old tag is sent the picture again...
+    asked = client.get("/og/test-masjid/3.png", headers={"If-None-Match": first.headers["ETag"]})
+    assert asked.status_code == 200 and asked.data
+    assert asked.headers["ETag"] != first.headers["ETag"]
+    # ...and the server's own kept copy was not handed out: it drew a new one.
+    assert len(drawn) == 2
+    night = Night(3, "2:253", "3:92", "preset")
+    assert og.picture_tag("Test Masjid", night) == asked.headers["ETag"].strip('"')
+    monkeypatch.undo()
+    assert og.picture_tag("Test Masjid", night) == first.headers["ETag"].strip('"')
+
+
+def test_the_home_pages_picture_is_marked_with_the_kept_files_own_tag(client, tmp_path, monkeypatch):
+    def home_picture() -> str:
+        return picture_address(client, "/")
+
+    address = home_picture()
+    start, mark = address.split("?v=")
+    assert start == "http://localhost/static/img/home-preview.png"
+    assert mark == og.home_image_tag() and re.fullmatch(r"[0-9a-f]{12}", mark)
+    assert client.get(address.removeprefix("http://localhost")).mimetype == "image/png"
+    assert home_picture() == address  # the same file, the same address
+
+    # Another file (a picture drawn again) gives another address; no file, no mark.
+    other = tmp_path / "home.png"
+    other.write_bytes(b"not the kept picture")
+    monkeypatch.setattr(og, "home_image_path", lambda: other)
+    assert og.home_image_tag() != mark
+    assert home_picture() == f"{start}?v={og.home_image_tag()}"
+    other.write_bytes(b"drawn once more, a little longer")
+    assert home_picture() == f"{start}?v={og.home_image_tag()}" != address
+    monkeypatch.setattr(og, "home_image_path", lambda: tmp_path / "missing.png")
+    assert og.home_image_tag() == "" and home_picture() == start
 
 
 def test_the_image_is_kept_and_a_browser_can_ask_if_it_changed(client, session, monkeypatch):
