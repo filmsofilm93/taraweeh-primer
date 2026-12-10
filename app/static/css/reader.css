@@ -616,6 +616,9 @@ html[lang="ur"] .button--gold { font-weight: 700; }
 html[lang="ur"] .row-link a, html[lang="ur"] .links a, html[lang="ur"] .nights-label { font-weight: 400; line-height: 2; }
 html[lang="ur"] .notes summary, html[lang="ur"] .ai-how { font-weight: 400; }
 html[lang="ur"] .ai-label a { line-height: 2; }
+/* Short lines that sometimes run to two: an author with a long title, a long citation. */
+html[lang="ur"] .lead-in, html[lang="ur"] .citation, html[lang="ur"] .trust,
+html[lang="ur"] .nights-range, html[lang="ur"] .share-link-label { line-height: 2; }
 html[lang="ur"] .word-sound, html[lang="ur"] .caution { font-style: normal; }
 
 /* Latin and Arabic inside an Urdu page keep their own faces and rhythm. */

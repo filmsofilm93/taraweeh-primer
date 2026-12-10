@@ -141,6 +141,7 @@ html[lang="ur"] .prep-theme__title, html[lang="ur"] .prep-verse__ref { font-weig
 html[lang="ur"] .prep-theme__n { font-family: var(--font-heading); }
 html[lang="ur"] .prep-text { line-height: 2.3; }
 html[lang="ur"] .prep-notes, html[lang="ur"] .prep-cite { line-height: 2.1; }
+html[lang="ur"] .prep-source { line-height: 1.9; }
 html[lang="ur"] .prep-ruling { font-style: normal; }
 html[lang="ur"] .prep-button { font-weight: 400; line-height: 1.9; padding-top: 2px; padding-bottom: 8px; }
 html[lang="ur"] .prep-quran { font-family: var(--font-quran); line-height: var(--line-quran); }
@@ -209,6 +210,7 @@ html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu);
   html[lang="ur"] .prep-text { line-height: 2.1; }
   html[lang="ur"] .prep-label { font-size: 9pt; }
   html[lang="ur"] .prep-notes, html[lang="ur"] .prep-cite, html[lang="ur"] .prep-foot, html[lang="ur"] .prep-ai { line-height: 2; }
+  html[lang="ur"] .prep-source { line-height: 1.8; }
   html[lang="ur"] .prep-quran { line-height: 1.85; }
   html[lang="ur"] .prep-arabic { line-height: 1.75; }
 }
