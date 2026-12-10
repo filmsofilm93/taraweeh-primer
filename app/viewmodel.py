@@ -26,12 +26,17 @@ Rules from the build brief that live here:
   ``translate="no"`` like every other piece of Quran text.
 - The large-print sheet is one sheet, two sides at most. ``plan_print``
   estimates its length and says what to leave out when a night is too long.
+- The in-depth summary and the quiz are optional parts of a primer. Each is
+  shown whole or not at all: a part that is not exactly the agreed shape is
+  left out. A quiz question is asked only when the verses behind its answer
+  can be shown with the named translation, copied from the stored text.
 
 There is no request handling in this module.
 """
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 import unicodedata
@@ -66,6 +71,9 @@ MAX_THEME_QUOTES = 2  # "up to two quotes" under each theme
 NEIGHBOURS_SHOWN = 2  # passages each side in "Read on in Arabic"...
 NEIGHBOURS_MAX = 5  # ...and how far the "more" button goes
 JUZ_COUNT = QUARTER_COUNT // QUARTERS_PER_JUZ
+QUIZ_OPTIONS = 3  # "exactly three, all different"
+QUIZ_MAX_VERSES = 3  # an answer's verse, "or a run of at most three verses"
+READING_WORDS_A_MINUTE = 200
 
 
 # -- The shapes a template receives ------------------------------------------
@@ -257,6 +265,55 @@ class WordView:
 
 
 @dataclass(frozen=True)
+class DetailSection:
+    """One part of the in-depth summary: a heading, the verses it covers, its paragraphs."""
+
+    number: int
+    heading: str
+    start: VerseRef
+    end: VerseRef
+    paragraphs: tuple[str, ...]
+    #: The night's listen-for verses that fall inside this part. The app has no
+    #: page for an arbitrary verse, so these are the verses a reader can open.
+    verses: tuple[VerseView, ...] = ()
+
+
+@dataclass(frozen=True)
+class DetailView:
+    """The in-depth summary: parts in recitation order that cover the night's range exactly."""
+
+    sections: tuple[DetailSection, ...]
+    minutes: int  # how long it takes to read, from its length
+
+
+@dataclass(frozen=True)
+class QuizQuestion:
+    """One question with its three options and the verses whose translation shows the answer."""
+
+    id: str  # the primer's id for the question
+    number: int  # as shown, from 1
+    question: str
+    options: tuple[str, ...]  # exactly three, in the stored order
+    answer: int  # which option is right, from 1
+    explain: str
+    start: VerseRef
+    end: VerseRef
+    verses: tuple[VerseView, ...]  # one to three, each with its Arabic and the named translation
+
+    @property
+    def answer_text(self) -> str:
+        return self.options[self.answer - 1]
+
+
+@dataclass(frozen=True)
+class QuizView:
+    questions: tuple[QuizQuestion, ...]
+    #: Names this set of questions (the same in English and Urdu), so a page can
+    #: remember, for the tab's session only, how far the reader had got.
+    key: str
+
+
+@dataclass(frozen=True)
 class MosqueView:
     slug: str
     name: str
@@ -297,6 +354,8 @@ class NightView:
     duas: DuasView | None = None
     new_surahs: tuple[SurahView, ...] = ()
     word: WordView | None = None
+    detail: DetailView | None = None  # the in-depth summary, when the primer has one
+    quiz: QuizView | None = None  # the self-test, when the primer has one
     next_range: RangeView | None = None
     next_label: str = ""  # the closing line with tomorrow's range
     quotes: tuple[QuoteView, ...] = ()  # every quote shown, for the Arabic sheets
@@ -309,6 +368,7 @@ class NightView:
     #: (``HIDE_EDITION_MARKS``): the pages then say so.
     hides_edition_marks: bool = False
     ai_label: str = ""
+    quiz_ai_label: str = ""  # the quiz's own AI line
     reciter_name: str = ""
     cards: tuple[str, ...] = ()
 
@@ -1030,6 +1090,112 @@ def _shows_dots(mosque: Mosque) -> bool:
     return mosque.preset == "juz"
 
 
+# -- The in-depth summary and the quiz ------------------------------------------
+#
+# Two optional parts of a primer (round four). Both are written by the model
+# from the named translation and checked by the pipeline before they are
+# stored. A page still trusts nothing: each part is read here against the
+# night's own range, and a part that is not exactly the agreed shape is left
+# out whole. Half an in-depth summary would read as the whole night, and a
+# question with a missing option or a wrong answer number would mislead.
+
+
+def _detail_shape(raw, meta: QuranMeta, night: Night) -> list[dict] | None:
+    """The in-depth summary's sections as stored, or None unless every one is sound.
+
+    Sound means: each section has a heading, at least one paragraph of text
+    and two real verse keys, and together the sections cover the night's
+    range exactly, in recitation order (the first starts on the night's first
+    verse, each next one on the verse after the one before, the last ends on
+    the night's last verse).
+    """
+    sections = _record(raw).get("sections")
+    if not isinstance(sections, list) or not sections:
+        return None
+    shaped: list[dict] = []
+    expected: str | None = meta.normalize(night.from_key)
+    for item in sections:
+        if not isinstance(item, dict):
+            return None
+        heading = _text(item.get("heading"))
+        paragraphs = item.get("paragraphs")
+        start, end = item.get("from_key"), item.get("to_key")
+        if not heading or not isinstance(paragraphs, list) or not paragraphs:
+            return None
+        if any(not isinstance(p, str) or not p.strip() for p in paragraphs):
+            return None
+        if not isinstance(start, str) or not isinstance(end, str) or not meta.is_valid(start):
+            return None
+        if expected is None or meta.normalize(start) != expected:
+            return None  # a gap, an overlap, or out of order
+        if not meta.in_range(end, start, night.to_key):
+            return None
+        shaped.append(
+            {
+                "heading": heading,
+                "from_key": meta.normalize(start),
+                "to_key": meta.normalize(end),
+                "paragraphs": tuple(p.strip() for p in paragraphs),
+            }
+        )
+        expected = meta.next_key(end)
+    if shaped[-1]["to_key"] != meta.normalize(night.to_key):
+        return None  # the night's last verses are not covered
+    return shaped
+
+
+def _quiz_shape(raw, meta: QuranMeta, night: Night) -> list[dict] | None:
+    """The quiz's questions as stored, or None unless every one is sound.
+
+    Sound means: a question, exactly three options that all differ, an answer
+    number from 1 to 3, one sentence of explanation, and a verse or a run of
+    at most three verses inside the night's range.
+    """
+    if not isinstance(raw, list) or not raw:
+        return None
+    shaped: list[dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            return None
+        question, explain = _text(item.get("question")), _text(item.get("explain"))
+        options, answer = item.get("options"), item.get("answer")
+        start, end = item.get("from_key"), item.get("to_key")
+        if not question or not explain:
+            return None
+        if not isinstance(options, list) or len(options) != QUIZ_OPTIONS:
+            return None
+        if any(not isinstance(o, str) or not o.strip() for o in options):
+            return None
+        texts = tuple(o.strip() for o in options)
+        if len({o.casefold() for o in texts}) != QUIZ_OPTIONS:
+            return None
+        if isinstance(answer, bool) or not isinstance(answer, int) or not 1 <= answer <= QUIZ_OPTIONS:
+            return None
+        if not isinstance(start, str) or not isinstance(end, str):
+            return None
+        if not meta.in_range(start, night.from_key, night.to_key) or not meta.in_range(end, start, night.to_key):
+            return None
+        if meta.count(start, end) > QUIZ_MAX_VERSES:
+            return None
+        shaped.append(
+            {
+                "id": _text(item.get("id")),
+                "question": question,
+                "options": texts,
+                "answer": answer,
+                "explain": explain,
+                "keys": meta.keys(start, end),
+            }
+        )
+    return shaped
+
+
+def _quiz_key(questions: list[QuizQuestion]) -> str:
+    """A short name for this set of questions: the same for the English and the Urdu primer."""
+    spelled = "|".join(f"{q.id}/{q.start.key}/{q.end.key}/{q.answer}" for q in questions)
+    return hashlib.sha1(spelled.encode("utf-8")).hexdigest()[:12]
+
+
 # -- The night -----------------------------------------------------------------
 
 
@@ -1071,6 +1237,8 @@ def build_night(
     view.reciter_name = sources.reciter.name
     label_key = "reader_ai_label" if language == SOURCE_LANGUAGE else "reader_ai_label_translated"
     view.ai_label = t(language, label_key, translation=view.ai_source_name)
+    quiz_key = "reader_quiz_ai" if language == SOURCE_LANGUAGE else "reader_quiz_ai_translated"
+    view.quiz_ai_label = t(language, quiz_key, translation=view.ai_source_name)
 
     if night_number is None:
         if schedule.state == schedule_rules.BEFORE:
@@ -1183,8 +1351,13 @@ def _fill_from_primer(
     dua_keys = list(dict.fromkeys(dua_keys))  # keep order, drop repeats
     listed_duas = dua_keys if max_duas is None else dua_keys[: max(max_duas, 0)]
 
+    detail_shape = _detail_shape(content.get("detail"), meta, night)
+    quiz_shape = _quiz_shape(content.get("quiz"), meta, night)
+
     verse_keys = {x.get("verse_key") for x in listen_raw} | set(listed_duas)
     verse_keys.add(word_raw.get("verse_key"))
+    for question in quiz_shape or ():
+        verse_keys.update(question["keys"])
     passage_ids = {lesson_raw.get("passage_id"), word_raw.get("passage_id")}
     passage_ids |= {x.get("passage_id") for x in occasions_raw}
     for theme in themes_raw:
@@ -1254,6 +1427,42 @@ def _fill_from_primer(
 
     # Word of the night.
     view.word = builder.word(word_raw) if word_raw else None
+
+    # The in-depth summary: every section, or none of it.
+    if detail_shape:
+        sections = []
+        for number, item in enumerate(detail_shape, start=1):
+            start, end = builder.ref(item["from_key"]), builder.ref(item["to_key"])
+            inside = tuple(v for v in view.listen_for if meta.in_range(v.ref.key, start.key, end.key))
+            sections.append(DetailSection(number, item["heading"], start, end, item["paragraphs"], inside))
+        words = sum(len(text.split()) for s in sections for text in (s.heading, *s.paragraphs))
+        minutes = max(1, int(words / READING_WORDS_A_MINUTE + 0.5))
+        view.detail = DetailView(tuple(sections), minutes)
+
+    # The quiz. A question is asked only when every verse behind its answer can
+    # be shown with the named translation: that text is what the reader checks
+    # the answer against.
+    if quiz_shape:
+        questions: list[QuizQuestion] = []
+        for item in quiz_shape:
+            verses = [builder.verse(key) for key in item["keys"]]
+            if any(v is None or v.translation is None for v in verses):
+                continue
+            questions.append(
+                QuizQuestion(
+                    id=item["id"],
+                    number=len(questions) + 1,
+                    question=item["question"],
+                    options=item["options"],
+                    answer=item["answer"],
+                    explain=item["explain"],
+                    start=verses[0].ref,
+                    end=verses[-1].ref,
+                    verses=tuple(verses),
+                )
+            )
+        if questions:
+            view.quiz = QuizView(tuple(questions), _quiz_key(questions))
 
     view.quotes = tuple(builder.shown_quotes)
     view.has_audio = any(v.audio_url for v in view.listen_for) or any(
@@ -1528,6 +1737,7 @@ def night_date(mosque: Mosque, number: int) -> date | None:
 __all__ = [
     "BEFORE",
     "COMPLETE",
+    "DetailView",
     "FAILED",
     "PAST",
     "PREPARING",
@@ -1536,6 +1746,7 @@ __all__ = [
     "NightView",
     "NightsView",
     "PrintPlan",
+    "QuizView",
     "QuoteView",
     "VerseView",
     "build_night",

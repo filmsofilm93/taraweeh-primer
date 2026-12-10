@@ -1045,3 +1045,235 @@ def test_a_night_without_a_lesson_or_footnotes_has_nothing_to_leave_out(session)
     plan = viewmodel.plan_print(_night_one_view(session, content, language="ur"))
     assert (plan.show_notes, plan.show_lesson, plan.show_gists) == (True, True, True)
 
+
+
+# -- the in-depth summary --------------------------------------------------------------
+
+
+def _with(session, *, detail=None, quiz=None, language="en"):
+    """Night 1 seeded, with one English (or Urdu) primer carrying the given parts."""
+    h.seed_night_one(session, languages=())
+    content = h.full_content(language)
+    if detail is not None:
+        content["detail"] = detail
+    if quiz is not None:
+        content["quiz"] = quiz
+    h.add_primer(session, content, language=language)
+
+
+def test_a_primer_without_the_two_new_parts_has_neither(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+
+    view = night_one(session, mosque)
+
+    assert view.detail is None and view.quiz is None
+    assert view.cards == ("cover", "summary", "themes", "listen", "lesson", "share")
+
+
+def test_the_in_depth_summary_comes_in_parts_with_their_spans_and_paragraphs(session):
+    mosque = h.make_mosque(session)
+    _with(session, detail=h.detail_content())
+
+    detail = night_one(session, mosque).detail
+
+    assert [s.number for s in detail.sections] == [1, 2, 3]
+    assert [s.heading for s in detail.sections] == [f"[en detail heading {n}]" for n in (1, 2, 3)]
+    assert [(s.start.key, s.end.key) for s in detail.sections] == list(h.DETAIL_SPANS)
+    assert detail.sections[0].start.label == "Al-Fatihah 1:1"  # surah names where the app has them
+    assert detail.sections[1].paragraphs == ("[en detail 2 paragraph one]", "[en detail 2 paragraph two]")
+    assert detail.minutes == 1
+    # The night's listen-for verses sit under the part that covers them.
+    assert [[v.ref.key for v in s.verses] for s in detail.sections] == [["1:5"], ["2:2", "2:21"], []]
+    assert detail.sections[0].verses[0].arabic and detail.sections[0].verses[0].translation is not None
+
+
+def test_the_reading_time_follows_the_length(session):
+    mosque = h.make_mosque(session)
+    detail = h.detail_content()
+    for section in detail["sections"]:
+        section["paragraphs"] = [" ".join(["[word]"] * 100), " ".join(["[word]"] * 100)]
+    _with(session, detail=detail)
+
+    assert night_one(session, mosque).detail.minutes == 3  # about 600 words at 200 a minute
+
+
+def _broken_detail(change) -> dict:
+    detail = h.detail_content()
+    change(detail)
+    return detail
+
+
+@pytest.mark.parametrize(
+    "detail",
+    [
+        "not a part",
+        {},
+        {"sections": []},
+        {"sections": "none"},
+        _broken_detail(lambda d: d["sections"].append("not a section")),
+        _broken_detail(lambda d: d["sections"][1].update(heading="  ")),
+        _broken_detail(lambda d: d["sections"][1].pop("heading")),
+        _broken_detail(lambda d: d["sections"][1].update(paragraphs=[])),
+        _broken_detail(lambda d: d["sections"][1].update(paragraphs="one string")),
+        _broken_detail(lambda d: d["sections"][1].update(paragraphs=["[fine]", 7])),
+        _broken_detail(lambda d: d["sections"][1].update(paragraphs=["[fine]", " "])),
+        _broken_detail(lambda d: d["sections"][1].update(to_key="2:999")),
+        _broken_detail(lambda d: d["sections"][1].update(from_key=None)),
+        _broken_detail(lambda d: d["sections"][0].update(from_key="1:2")),  # the first verse is not covered
+        _broken_detail(lambda d: d["sections"][2].update(to_key="2:140")),  # the last verse is not covered
+        _broken_detail(lambda d: d["sections"][2].update(to_key="2:142")),  # past the night's end
+        _broken_detail(lambda d: d["sections"][1].update(from_key="2:2")),  # a gap
+        _broken_detail(lambda d: d["sections"][1].update(from_key="1:7")),  # an overlap
+        _broken_detail(lambda d: d["sections"][1].update(to_key="1:7")),  # ends before it starts
+        _broken_detail(lambda d: d["sections"].reverse()),  # out of recitation order
+        _broken_detail(lambda d: d["sections"].pop(1)),  # a part missing from the middle
+    ],
+)
+def test_a_malformed_in_depth_summary_is_dropped_whole(session, detail):
+    mosque = h.make_mosque(session)
+    _with(session, detail=detail, quiz=h.quiz_content())
+
+    view = night_one(session, mosque)
+
+    assert view.detail is None  # never half of it
+    # Nothing else is lost with it.
+    assert view.state == viewmodel.TONIGHT and len(view.summary) == 2
+    assert view.quiz is not None and len(view.quiz.questions) == 3
+
+
+def test_one_part_may_cover_the_whole_night_and_a_part_may_be_one_verse(session):
+    mosque = h.make_mosque(session)
+    _with(session, detail=h.detail_content(spans=(("1:1", "1:1"), ("1:2", "2:141"))))
+
+    detail = night_one(session, mosque).detail
+
+    assert [(s.start.key, s.end.key) for s in detail.sections] == [("1:1", "1:1"), ("1:2", "2:141")]
+
+
+# -- the quiz ------------------------------------------------------------------------------
+
+
+def test_the_quiz_carries_each_question_with_its_options_answer_and_verses(session):
+    mosque = h.make_mosque(session)
+    _with(session, quiz=h.quiz_content())
+
+    quiz = night_one(session, mosque).quiz
+
+    assert [q.number for q in quiz.questions] == [1, 2, 3]
+    first, second, third = quiz.questions
+    assert first.question == "[en question 1]" and first.explain == "[en explanation 1]"
+    assert first.options == ("[en option 1a]", "[en option 1b]", "[en option 1c]")  # the stored order
+    assert (first.answer, second.answer, third.answer) == (2, 3, 1)
+    assert first.answer_text == "[en option 1b]" and third.answer_text == "[en option 3a]"
+    assert first.id == "quiz-1-5-00000001"
+    # The verse, or the run of verses, behind each answer: the stored text and the named translation.
+    assert [[v.ref.key for v in q.verses] for q in quiz.questions] == [["1:5"], ["2:2"], ["2:127", "2:128"]]
+    assert (third.start.key, third.end.key) == ("2:127", "2:128")
+    verse = first.verses[0]
+    assert verse.arabic == "[w1-1:5] [w2-1:5] [w3-1:5]"
+    assert verse.translation.name == "Saheeh International"
+    assert verse.translation.footnotes == ("translator's note on 1:5",)
+    assert re.fullmatch(r"[0-9a-f]{12}", quiz.key)
+
+
+def _broken_quiz(change) -> list:
+    quiz = h.quiz_content()
+    change(quiz)
+    return quiz
+
+
+@pytest.mark.parametrize(
+    "quiz",
+    [
+        "not a quiz",
+        {},
+        [],
+        _broken_quiz(lambda q: q.append("not a question")),
+        _broken_quiz(lambda q: q[1].update(question="")),
+        _broken_quiz(lambda q: q[1].pop("explain")),
+        _broken_quiz(lambda q: q[1].update(options=["[a]", "[b]"])),
+        _broken_quiz(lambda q: q[1].update(options=["[a]", "[b]", "[c]", "[d]"])),
+        _broken_quiz(lambda q: q[1].update(options=["[a]", "[b]", "[a] "])),  # two the same
+        _broken_quiz(lambda q: q[1].update(options=["[a]", "[b]", ""])),
+        _broken_quiz(lambda q: q[1].update(options=["[a]", "[b]", 3])),
+        _broken_quiz(lambda q: q[1].update(options="[a] [b] [c]")),
+        _broken_quiz(lambda q: q[1].update(answer=0)),
+        _broken_quiz(lambda q: q[1].update(answer=4)),
+        _broken_quiz(lambda q: q[1].update(answer="2")),
+        _broken_quiz(lambda q: q[1].update(answer=True)),
+        _broken_quiz(lambda q: q[1].update(answer=None)),
+        _broken_quiz(lambda q: q[1].update(from_key="2:999", to_key="2:999")),
+        _broken_quiz(lambda q: q[1].update(from_key="2:142", to_key="2:142")),  # outside the night
+        _broken_quiz(lambda q: q[1].update(from_key="2:3", to_key="2:2")),  # ends before it starts
+        _broken_quiz(lambda q: q[1].update(from_key="2:2", to_key="2:5")),  # a run of four verses
+        _broken_quiz(lambda q: q[1].pop("to_key")),
+    ],
+)
+def test_a_malformed_quiz_is_dropped_whole(session, quiz):
+    mosque = h.make_mosque(session)
+    _with(session, detail=h.detail_content(), quiz=quiz)
+
+    view = night_one(session, mosque)
+
+    assert view.quiz is None  # never a question with a missing option or a wrong answer number
+    assert view.state == viewmodel.TONIGHT and view.detail is not None
+
+
+def test_a_question_whose_verse_cannot_be_shown_is_left_out(session):
+    mosque = h.make_mosque(session)
+    # 2:30 is not stored at all; 2:40 is stored without a translation; 1:6 to 2:1 runs through unstored verses.
+    h.add_verses(session, ["2:40"])
+    runs = (("1:5", "1:5"), ("2:30", "2:30"), ("2:40", "2:40"), ("1:6", "2:1"), ("2:127", "2:128"))
+    _with(session, quiz=h.quiz_content(runs=runs))
+
+    quiz = night_one(session, mosque).quiz
+
+    assert [q.question for q in quiz.questions] == ["[en question 1]", "[en question 5]"]
+    assert [q.number for q in quiz.questions] == [1, 2]  # counted as shown
+
+
+def test_a_quiz_with_no_question_left_is_not_shown(session):
+    mosque = h.make_mosque(session)
+    _with(session, quiz=h.quiz_content(runs=(("2:30", "2:30"), ("2:31", "2:33"))))
+
+    assert night_one(session, mosque).quiz is None
+
+
+def test_the_two_parts_in_urdu_keep_the_same_keys_and_answers(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, extras=True)
+
+    english = night_one(session, mosque, "en")
+    urdu = night_one(session, mosque, "ur")
+
+    assert urdu.detail.sections[0].heading == "[ur detail heading 1]"
+    assert urdu.detail.sections[0].start.surah_name_lang == "ar"  # the Arabic name on an Urdu page
+    assert [(s.start.key, s.end.key) for s in urdu.detail.sections] == list(h.DETAIL_SPANS)
+    assert urdu.quiz.questions[0].question == "[ur question 1]"
+    assert urdu.quiz.questions[0].verses[0].translation.name == "Bayan-ul-Quran"
+    assert urdu.quiz.questions[0].verses[0].translation.language == "ur"
+    assert [q.answer for q in urdu.quiz.questions] == [q.answer for q in english.quiz.questions]
+    # One name for the set in both languages, so the tab can remember it across a change of language.
+    assert urdu.quiz.key == english.quiz.key
+
+
+def test_the_quiz_has_its_own_ai_line_in_each_language(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, extras=True)
+
+    assert night_one(session, mosque).quiz_ai_label == (
+        "Questions written by AI from the Saheeh International translation, checked by code"
+    )
+    urdu = night_one(session, mosque, "ur").quiz_ai_label
+    assert "Saheeh International" in urdu and "اردو" in urdu  # written in English, then translated
+
+
+def test_a_past_night_carries_both_parts_too(session):
+    mosque = h.make_mosque(session, fixed_night=2)
+    h.seed_night_one(session, extras=True)
+
+    view = build_night(session, mosque, h.make_schedule(mosque, tonight=2), 1, "en")
+
+    assert view.state == viewmodel.PAST and not view.is_tonight
+    assert len(view.detail.sections) == 3 and len(view.quiz.questions) == 3

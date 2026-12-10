@@ -259,6 +259,50 @@ def full_content(language: str = "en", passage_id: str = PLACEHOLDER_PASSAGE) ->
     }
 
 
+#: The in-depth summary's parts for night 1: together they cover 1:1 to 2:141 exactly.
+DETAIL_SPANS = (("1:1", "1:7"), ("2:1", "2:74"), ("2:75", "2:141"))
+#: The quiz's verses for night 1: one verse, one verse, a run of two. ``seed_night_one`` stores them all.
+QUIZ_RUNS = (("1:5", "1:5"), ("2:2", "2:2"), ("2:127", "2:128"))
+
+
+def detail_content(language: str = "en", spans=DETAIL_SPANS) -> dict:
+    """An in-depth summary in the agreed shape; every string is a placeholder."""
+    tag = f"[{language}"
+    return {
+        "sections": [
+            {
+                "from_key": from_key,
+                "to_key": to_key,
+                "heading": f"{tag} detail heading {number}]",
+                "paragraphs": [f"{tag} detail {number} paragraph one]", f"{tag} detail {number} paragraph two]"],
+            }
+            for number, (from_key, to_key) in enumerate(spans, start=1)
+        ]
+    }
+
+
+def quiz_content(language: str = "en", runs=QUIZ_RUNS) -> list[dict]:
+    """A quiz in the agreed shape; every string is a placeholder. The right option rotates: 2, 3, 1."""
+    tag = f"[{language}"
+    return [
+        {
+            "id": f"quiz-{from_key.replace(':', '-')}-{number:08x}",
+            "question": f"{tag} question {number}]",
+            "options": [f"{tag} option {number}a]", f"{tag} option {number}b]", f"{tag} option {number}c]"],
+            "answer": (number % 3) + 1,
+            "from_key": from_key,
+            "to_key": to_key,
+            "explain": f"{tag} explanation {number}]",
+        }
+        for number, (from_key, to_key) in enumerate(runs, start=1)
+    ]
+
+
+def with_extras(content: dict, language: str = "en") -> dict:
+    """The same primer with an in-depth summary and a quiz."""
+    return {**content, "detail": detail_content(language), "quiz": quiz_content(language)}
+
+
 def add_primer(
     session,
     content: dict | None,
@@ -287,15 +331,19 @@ def add_primer(
     return primer
 
 
-def seed_night_one(session, languages=("en", "ur")) -> None:
-    """Everything night 1 needs: verses, translations, surahs, a passage, ready primers."""
+def seed_night_one(session, languages=("en", "ur"), *, extras: bool = False) -> None:
+    """Everything night 1 needs: verses, translations, surahs, a passage, ready primers.
+
+    ``extras`` adds the in-depth summary and the quiz to each primer.
+    """
     keys = sorted({*LISTEN_KEYS, "1:6", "2:127", "2:128"})
     add_verses(session, keys)
     add_translations(session, keys)
     add_chapters(session)
     add_passage(session)
     for language in languages:
-        add_primer(session, full_content(language), language=language)
+        content = full_content(language)
+        add_primer(session, with_extras(content, language) if extras else content, language=language)
 
 
 # -- stand-ins for other slices ------------------------------------------------
