@@ -11,7 +11,13 @@ can run side by side without building the same primer twice. A primer left
 ``generating`` by a process that died goes back to ``queued`` after a while.
 
 Caps (build brief): 3 runs per mosque per day, 40 across the app per day,
-and everything stops at 2,000 Qaf searches in a week.
+and everything that needs a search stops at 2,000 Qaf searches in a week.
+
+An idle worker is cheap on purpose. The production database is billed by
+compute time and goes to sleep after five minutes with no query, so a look
+at an empty queue is one read and no write, and the worker then sleeps for
+a long time (``WORKER_QUIET_SECONDS``). A save in this process wakes it at
+once.
 """
 
 from __future__ import annotations
@@ -21,8 +27,9 @@ import json
 import logging
 import threading
 from datetime import datetime, timedelta, timezone
+from typing import NamedTuple
 
-from sqlalchemy import func, select, update
+from sqlalchemy import and_, case, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -49,8 +56,16 @@ CAP_WINDOW = timedelta(hours=24)
 #: A primer still ``generating`` this long after its last sign of life was
 #: left behind by a process that died; it goes back in the queue.
 STALE_AFTER = timedelta(minutes=30)
-#: How long the worker sleeps when the queue is empty.
-WORKER_IDLE_SECONDS = 5.0
+#: How long the worker sleeps while something is unfinished that it cannot
+#: take yet: a translation waiting for its English primer, or a primer another
+#: process is making (which may have to be released as stale).
+WORKER_IDLE_SECONDS = 60.0
+#: How long it sleeps when nothing at all is queued or being made. Any query
+#: wakes a sleeping production database for five more minutes, so this is
+#: long. A save in this process wakes the worker at once (``_wake``); the
+#: wait only bounds how long a primer queued by ANOTHER process, whose own
+#: worker did not take it, can sit before this one looks.
+WORKER_QUIET_SECONDS = 3600.0
 
 #: EventLog scope of runs made by scripts/generate.py. They are recorded but
 #: do not count against the app's daily cap, which guards live generation.
@@ -303,6 +318,33 @@ def _safe_error(exc: BaseException) -> str:
 safe_error = _safe_error
 
 
+class QueueState(NamedTuple):
+    """What one read of the queue found."""
+
+    queued: int
+    generating: int
+    stale: int  # of those generating: left behind by a process that died
+
+
+def queue_state(now: datetime | None = None) -> QueueState:
+    """How many primers wait, are being made, and were left behind. One read, no write."""
+    cutoff = (now or _now()) - STALE_AFTER
+
+    def count(condition):
+        return func.coalesce(func.sum(case((condition, 1), else_=0)), 0)
+
+    generating = Primer.status == Primer.GENERATING
+    with db.session_scope() as session:
+        row = session.execute(
+            select(
+                count(Primer.status == Primer.QUEUED),
+                count(generating),
+                count(and_(generating, Primer.updated_at < cutoff)),
+            ).where(Primer.status.in_((Primer.QUEUED, Primer.GENERATING)))
+        ).one()
+    return QueueState(*(int(value) for value in row))
+
+
 def release_stale(now: datetime | None = None) -> int:
     """Put primers left ``generating`` by a dead process back in the queue."""
     cutoff = (now or _now()) - STALE_AFTER
@@ -326,14 +368,38 @@ def _set_status(primer_id: int, status: str, error: str | None = None) -> bool:
         return result.rowcount == 1
 
 
-def _fail_queue(error: str) -> None:
-    """Fail everything still waiting (the weekly Qaf stop), so pages stop saying "preparing"."""
+def _fail_queue(error: str) -> int:
+    """Fail what is waiting for a search (the weekly Qaf stop), so pages stop saying "preparing".
+
+    An English primer is made from searches, so every queued one fails. A
+    translation needs none: one whose English primer is ready stays queued
+    and the worker carries on with it. So does one whose English primer
+    another process is making right now, which that process will settle.
+    Returns how many primers were failed.
+    """
+    failed = 0
     with db.session_scope() as session:
-        session.execute(
-            update(Primer)
+        rows = session.execute(
+            select(Primer.id, Primer.from_key, Primer.to_key, Primer.language)
             .where(Primer.status == Primer.QUEUED)
-            .values(status=Primer.FAILED, error=error, updated_at=_now())
-        )
+        ).all()
+        for row in rows:
+            if row.language != versions.SOURCE_LANGUAGE:
+                try:
+                    english = find_current(
+                        session, row.from_key, row.to_key, versions.SOURCE_LANGUAGE
+                    )
+                except ValueError:
+                    english = None
+                if english is not None and english.status in (Primer.READY, Primer.GENERATING):
+                    continue
+            result = session.execute(
+                update(Primer)
+                .where(Primer.id == row.id, Primer.status == Primer.QUEUED)
+                .values(status=Primer.FAILED, error=error, updated_at=_now())
+            )
+            failed += int(result.rowcount or 0)
+    return failed
 
 
 def _claim_next() -> tuple[int, str, str, str] | None:
@@ -382,8 +448,8 @@ def _claim_next() -> tuple[int, str, str, str] | None:
     return None
 
 
-def _run_job(primer_id: int, from_key: str, to_key: str, language: str) -> bool:
-    """Build one claimed primer. Returns False when all generation must stop."""
+def _run_job(primer_id: int, from_key: str, to_key: str, language: str) -> None:
+    """Build one claimed primer and move it to ready or failed. Never raises."""
 
     def heartbeat(stage: str) -> None:
         with db.session_scope() as session:
@@ -399,33 +465,47 @@ def _run_job(primer_id: int, from_key: str, to_key: str, language: str) -> bool:
             build_language(
                 session, from_key, to_key, language, qaf=qaf, llm=llm, progress=heartbeat
             )
-        return True
     except QafBudgetReached:
-        log.warning("the weekly Qaf stop was reached: generation stops")
+        log.warning("the weekly Qaf stop was reached: primers that need a search stop")
         _set_status(primer_id, Primer.FAILED, "qaf_week")
         _fail_queue("qaf_week")
-        return False
     except PipelineError as exc:
         log.warning("primer %s-%s %s failed: %s", from_key, to_key, language, exc)
         _set_status(primer_id, Primer.FAILED, _safe_error(exc))
     except Exception as exc:  # noqa: BLE001 - the worker must outlive any one primer
         log.exception("primer %s-%s %s failed", from_key, to_key, language)
         _set_status(primer_id, Primer.FAILED, _safe_error(exc))
-    return True
 
 
-def run_pending(max_jobs: int | None = None) -> int:
-    """Generate queued primers now, in this thread. Returns how many ran."""
-    release_stale()
+def run_pass(max_jobs: int | None = None) -> tuple[int, bool]:
+    """One look at the queue: ``(how many primers ran, whether anything is unfinished)``.
+
+    The look is one read. Nothing is written unless a primer has to be
+    released as stale or there is something queued to take. "Unfinished"
+    means a primer is still queued or being made somewhere, so the queue is
+    worth another look soon.
+
+    After the weekly Qaf stop the pass carries on: what needed a search has
+    been failed, and the translations left in the queue need none.
+    """
+    state = queue_state()
+    if state.stale:
+        release_stale()
+    if not (state.queued or state.stale):
+        return 0, state.generating > 0
     ran = 0
     while max_jobs is None or ran < max_jobs:
         job = _claim_next()
         if job is None:
             break
         ran += 1
-        if not _run_job(*job):
-            break
-    return ran
+        _run_job(*job)
+    return ran, True
+
+
+def run_pending(max_jobs: int | None = None) -> int:
+    """Generate queued primers now, in this thread. Returns how many ran."""
+    return run_pass(max_jobs)[0]
 
 
 # --------------------------------------------------------------------------
@@ -440,12 +520,13 @@ _stop = threading.Event()
 def _work() -> None:
     while not _stop.is_set():
         try:
-            ran = run_pending(max_jobs=1)
+            ran, unfinished = run_pass(max_jobs=1)
         except Exception:  # noqa: BLE001 - keep the thread alive (the database may be away)
             log.exception("the generation worker hit an error")
-            ran = 0
+            ran, unfinished = 0, True
         if not ran:
-            _wake.wait(WORKER_IDLE_SECONDS)
+            # Nothing could be taken. A save in this process ends the wait at once.
+            _wake.wait(WORKER_IDLE_SECONDS if unfinished else WORKER_QUIET_SECONDS)
             _wake.clear()
 
 

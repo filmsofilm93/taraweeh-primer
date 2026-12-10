@@ -284,18 +284,178 @@ def test_the_weekly_qaf_stop_fails_everything_waiting(session, no_outside_calls)
     assert generation.find_primer(session, "2:6", "2:7", "en").error == "qaf_week"
 
 
+def test_the_weekly_qaf_stop_leaves_a_translation_whose_english_primer_is_ready(session, no_outside_calls):
+    seed_verses(session)
+    seed_verses(session, "2:6", "2:8")
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert generation.run_pending(max_jobs=1) == 1
+    assert statuses(session) == {"1:1-2:5|en": "ready", "1:1-2:5|ur": "queued"}
+
+    # From here every search is refused: the week's allowance is used up.
+    stopped = FakeQaf(error=QafBudgetReached("2,000 searches this week"))
+    outline = good_outline()
+    for theme, key in zip(outline["themes"], ["2:6", "2:7", "2:8"]):
+        theme["from_key"] = theme["to_key"] = key
+    for item, key in zip(outline["listen_for"], ["2:6", "2:7"]):
+        item["verse_key"] = key
+    no_outside_calls.update(qaf=stopped, llm=FakeLLM(outline=[outline]))
+    generation.enqueue_range(session, "2:6", "2:8")
+    # The new English primer goes first and hits the stop; the waiting translation is still made.
+    assert generation.run_pending() == 2
+    assert statuses(session) == {
+        "1:1-2:5|en": "ready", "1:1-2:5|ur": "ready", "2:6-2:8|en": "failed", "2:6-2:8|ur": "failed",
+    }
+    assert generation.find_primer(session, "2:6", "2:8", "en").error == "qaf_week"
+    assert generation.find_primer(session, "2:6", "2:8", "ur").error == "qaf_week"
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "ur").error is None
+    # Every search of this part of the test was refused, so the translation used none.
+    assert stopped.searches and len(stopped.searches) == 1
+    assert generation.run_pass() == (0, False)
+
+
+def _queued(session, from_key: str, english: str | None) -> None:
+    """A queued Urdu primer of a one-verse range, with its English primer in the given status."""
+    for language, status in (("en", english), ("ur", Primer.QUEUED)):
+        if status is not None:
+            session.add(Primer(
+                primer_key=current_primer_key(from_key, from_key, language), from_key=from_key,
+                to_key=from_key, language=language, translation_id=1, status=status,
+            ))
+    session.commit()
+
+
+def test_the_weekly_qaf_stop_fails_only_what_needs_a_search(session):
+    _queued(session, "2:1", Primer.READY)
+    _queued(session, "2:2", Primer.GENERATING)  # another process is making it, and will settle it
+    _queued(session, "2:3", Primer.QUEUED)
+    _queued(session, "2:4", Primer.FAILED)
+    _queued(session, "2:5", None)
+    assert generation._fail_queue("qaf_week") == 4
+    assert statuses(session) == {
+        "2:1-2:1|en": "ready", "2:1-2:1|ur": "queued",
+        "2:2-2:2|en": "generating", "2:2-2:2|ur": "queued",
+        "2:3-2:3|en": "failed", "2:3-2:3|ur": "failed",
+        "2:4-2:4|en": "failed", "2:4-2:4|ur": "failed",
+        "2:5-2:5|ur": "failed",
+    }
+    assert generation.find_primer(session, "2:3", "2:3", "ur").error == "qaf_week"
+
+
 def test_a_primer_left_generating_by_a_dead_process_is_released(session):
     seed_verses(session)
     generation.enqueue_range(session, FROM_KEY, TO_KEY)
     generation._claim_next()
     assert generation.release_stale() == 0  # still fresh
+    assert generation.queue_state() == (1, 1, 0)  # one queued, one being made, none left behind
     long_ago = datetime.now(timezone.utc) - generation.STALE_AFTER - timedelta(minutes=1)
     session.execute(update(Primer).where(Primer.language == "en").values(updated_at=long_ago))
     session.commit()
+    assert generation.queue_state() == (1, 1, 1)
     assert generation.release_stale() == 1
     assert statuses(session)["1:1-2:5|en"] == "queued"
     assert generation.run_pending() == 2  # run_pending releases stale jobs by itself too
     assert set(statuses(session).values()) == {"ready"}
+
+
+def test_one_pass_releases_a_stale_job_and_builds_it(session):
+    seed_verses(session)
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    generation._claim_next()
+    long_ago = datetime.now(timezone.utc) - generation.STALE_AFTER - timedelta(minutes=1)
+    session.execute(update(Primer).where(Primer.language == "en").values(updated_at=long_ago))
+    session.commit()
+    assert generation.run_pass(max_jobs=1) == (1, True)
+    assert statuses(session) == {"1:1-2:5|en": "ready", "1:1-2:5|ur": "queued"}
+
+
+# -- an idle worker costs the database almost nothing -------------------------
+
+
+def _statements(run):
+    """What a call returns, and every SQL statement it sent to the database."""
+    from sqlalchemy import event
+
+    sent: list[str] = []
+
+    def record(conn, cursor, statement, parameters, context, executemany):
+        sent.append(statement.strip().upper())
+
+    engine = db.get_engine()
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        result = run()
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    return result, sent
+
+
+def test_a_look_at_an_idle_queue_is_one_read_and_no_write(session):
+    result, sent = _statements(lambda: generation.run_pass(max_jobs=1))
+    assert result == (0, False)
+    assert len(sent) == 1 and sent[0].startswith("SELECT")
+
+    # Finished primers, ready or failed, change nothing.
+    _row(session)
+    _row(session, "ur", status=Primer.FAILED)
+    result, sent = _statements(lambda: generation.run_pass(max_jobs=1))
+    assert result == (0, False)
+    assert len(sent) == 1 and sent[0].startswith("SELECT")
+
+
+def test_work_another_process_is_doing_costs_reads_only(session):
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    generation._claim_next()  # as another process would: English is being made, Urdu waits for it
+    result, sent = _statements(lambda: generation.run_pass(max_jobs=1))
+    assert result == (0, True)  # unfinished: worth another look soon
+    assert sent and all(statement.startswith("SELECT") for statement in sent)
+
+    session.execute(update(Primer).where(Primer.language == "ur").values(status=Primer.FAILED))
+    session.commit()
+    result, sent = _statements(lambda: generation.run_pass(max_jobs=1))
+    assert result == (0, True)  # the English primer may yet have to be released as stale
+    assert len(sent) == 1 and sent[0].startswith("SELECT")
+
+
+def test_the_worker_waits_a_minute_for_unfinished_work_and_much_longer_for_none(monkeypatch):
+    looks = iter([(0, True), (1, True), (0, False), RuntimeError("the database is away")])
+    waits: list[float] = []
+
+    def run_pass(max_jobs=None):
+        look = next(looks)
+        if isinstance(look, Exception):
+            raise look
+        return look
+
+    class Wake:
+        def wait(self, seconds):
+            waits.append(seconds)
+            if len(waits) == 3:
+                generation._stop.set()
+
+        def clear(self):
+            pass
+
+    monkeypatch.setattr(generation, "run_pass", run_pass)
+    monkeypatch.setattr(generation, "_wake", Wake())
+    generation._stop.clear()
+    try:
+        generation._work()
+    finally:
+        generation._stop.clear()
+    # No wait after a primer was built; a short one while something is unfinished
+    # or the database could not be read; a long one when there is nothing at all.
+    assert waits == [
+        generation.WORKER_IDLE_SECONDS, generation.WORKER_QUIET_SECONDS, generation.WORKER_IDLE_SECONDS,
+    ]
+    # The database sleeps after five minutes without a query: the long wait must let it.
+    assert generation.WORKER_IDLE_SECONDS >= 60 and generation.WORKER_QUIET_SECONDS >= 6 * 300
+
+
+def test_a_save_wakes_the_worker_at_once(session):
+    generation._wake.clear()
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert generation._wake.is_set()
+    generation._wake.clear()
 
 
 def test_an_error_line_never_carries_a_secret(monkeypatch):
@@ -312,7 +472,7 @@ def test_an_error_line_never_carries_a_secret(monkeypatch):
 
 def test_the_worker_starts_once_per_process(monkeypatch):
     calls = []
-    monkeypatch.setattr(generation, "run_pending", lambda max_jobs=None: calls.append(1) or 0)
+    monkeypatch.setattr(generation, "run_pass", lambda max_jobs=None: calls.append(1) or (0, True))
     monkeypatch.setattr(generation, "WORKER_IDLE_SECONDS", 0.01)
     try:
         generation.start_worker(None)
