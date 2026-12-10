@@ -24,14 +24,16 @@
   {% for part in view.detail.sections %}
   <div class="detail-part">
     {#- The count is part of the heading, so a screen reader says it with the heading. -#}
-    <h3 class="detail-heading"><span class="detail-count">{{ t(lang, 'reader_detail_part', n=loop.index, total=loop.length) }}</span> <span class="detail-heading-text">{{ part.heading }}</span></h3>
+    <h3 class="detail-heading" id="detail-part-{{ loop.index }}"><span class="detail-count">{{ t(lang, 'reader_detail_part', n=loop.index, total=loop.length) }}</span> <span class="detail-heading-text">{{ part.heading }}</span></h3>
     <p class="detail-span">{% if part.start.key == part.end.key %}{{ ref(part.start) }}{% else %}{{ span(part.start, part.end, lang) }}{% endif %}</p>
     <div class="prose detail-prose">
       {% for paragraph in part.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
     </div>
     {% if part.verses %}
     <details class="detail-verses">
-      <summary><span>{{ t(lang, 'reader_detail_listen_one') if part.verses|length == 1 else t(lang, 'reader_detail_listen_many', n=part.verses|length) }}</span>{{ icon('down') }}</summary>
+      {#- Every part's fold-out carries the same words, so each is described by its own
+          part's heading: a screen reader's list of controls can tell them apart. -#}
+      <summary aria-describedby="detail-part-{{ loop.index }}"><span>{{ t(lang, 'reader_detail_listen_one') if part.verses|length == 1 else t(lang, 'reader_detail_listen_many', n=part.verses|length) }}</span>{{ icon('down') }}</summary>
       <div class="detail-verses-body">
         {% for verse in part.verses %}
         <article class="listen listen--dua">

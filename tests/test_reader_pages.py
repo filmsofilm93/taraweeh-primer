@@ -1276,7 +1276,7 @@ def test_the_in_depth_summary_sheet_has_its_range_ai_label_and_every_part(client
     for number in (1, 2, 3):
         assert f"[{language} detail heading {number}]" in sheet
         assert f"[{language} detail {number} paragraph one]" in sheet and f"[{language} detail {number} paragraph two]" in sheet
-    assert sheet.count('<h3 class="detail-heading">') == 3
+    assert sheet.count('<h3 class="detail-heading" id="detail-part-') == 3
     # Each part's span is built by code from its two keys, in order.
     keys = re.findall(r'<bdi class="ref-key">([\d:]+)</bdi>', sheet.split('class="detail-part"', 1)[1])
     spans = [key for key in keys if key not in ("1:5", "2:2", "2:21")]
@@ -1508,8 +1508,24 @@ def test_each_part_of_the_in_depth_summary_says_which_it_is(client, session, lan
     for number in (1, 2, 3):
         count = t(language, "reader_detail_part", n=number, total=3)
         # Inside the heading, so it is read with it.
-        assert f'<h3 class="detail-heading"><span class="detail-count">{count}</span>' in sheet
+        assert f'<h3 class="detail-heading" id="detail-part-{number}"><span class="detail-count">{count}</span>' in sheet
     assert t(language, "reader_detail_part", n=4, total=3) not in sheet
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_each_fold_out_of_verses_is_described_by_its_own_parts_heading(client, session, language):
+    # Every part's fold-out carries the same words; a screen reader's list of
+    # controls tells them apart by the heading each one points at.
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-detail")
+    described = re.findall(r'<summary aria-describedby="(detail-part-\d+)">', sheet)
+    assert described and len(described) == len(set(described)) == sheet.count('<details class="detail-verses">')
+    for target in described:
+        assert sheet.count(f'id="{target}"') == 1
+        # The fold-out sits in the part whose heading it names.
+        part = sheet.split(f'id="{target}"', 1)[1].split('<div class="detail-part">', 1)[0]
+        assert f'aria-describedby="{target}"' in part
 
 
 @pytest.mark.parametrize("language", ["en", "ur"])
