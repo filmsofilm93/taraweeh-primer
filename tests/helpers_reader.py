@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 
 from app import approvals, generation, quotes, versions
@@ -319,3 +320,158 @@ def use_simple_find(monkeypatch) -> None:
 def approve(monkeypatch, *quote_ids: str) -> None:
     """Pretend these quote ids are in data/approved.txt."""
     monkeypatch.setattr(approvals, "approved_ids", lambda: frozenset(quote_ids))
+
+
+# -- accessibility checks that need no browser ------------------------------------
+
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+_HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
+
+
+class _Accessibility(HTMLParser):
+    """Reads a page once and keeps what the checks in ``a11y_problems`` need."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack: list[dict] = []  # open elements: tag, attrs, the text inside so far
+        self.root: dict = {}
+        self.headings: list[tuple[int, str]] = []
+        self.controls: list[dict] = []
+        self.pictures: list[tuple[str, dict, bool]] = []  # tag, attrs, hidden from assistive technology
+        self.ids: list[str] = []
+        self.points_to: list[tuple[str, str]] = []  # (attribute, id it names)
+        self.labelled: set[str] = set()  # ids a <label for> names
+        self.tabindex: list[str] = []
+        self.languages: list[tuple[str, dict]] = []
+
+    def _hidden(self) -> bool:
+        return any(el["attrs"].get("aria-hidden") == "true" for el in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "html":
+            self.root = attrs
+        if attrs.get("id"):
+            self.ids.append(attrs["id"])
+        for name in ("aria-labelledby", "aria-describedby"):
+            for target in (attrs.get(name) or "").split():
+                self.points_to.append((name, target))
+        if tag == "label" and attrs.get("for"):
+            self.points_to.append(("for", attrs["for"]))
+            self.labelled.add(attrs["for"])
+        if "tabindex" in attrs:
+            self.tabindex.append(attrs["tabindex"] or "")
+        if "lang" in attrs and tag != "html":
+            self.languages.append((tag, attrs))
+        hidden = self._hidden() or attrs.get("aria-hidden") == "true"
+        if tag in ("img", "svg"):
+            self.pictures.append((tag, attrs, hidden))
+        if tag == "img" and attrs.get("alt"):  # an image's alt text names the link or button around it
+            for el in self.stack:
+                el["text"] += attrs["alt"]
+        in_label = any(el["tag"] == "label" for el in self.stack)
+        el = {"tag": tag, "attrs": attrs, "text": "", "hidden": hidden, "in_label": in_label}
+        if tag == "input" and attrs.get("type") != "hidden":
+            self.controls.append(el)
+        if tag not in _VOID:
+            self.stack.append(el)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in _VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i]["tag"] == tag:
+                for el in self.stack[i:]:
+                    self._closed(el)
+                del self.stack[i:]
+                break
+
+    def _closed(self, el: dict) -> None:
+        tag, attrs = el["tag"], el["attrs"]
+        if tag in _HEADINGS and not el["hidden"]:
+            self.headings.append((int(tag[1]), " ".join(el["text"].split())))
+        if tag in ("button", "select", "textarea", "summary") or (tag == "a" and "href" in attrs):
+            self.controls.append(el)
+
+    def handle_data(self, data):
+        for el in self.stack:
+            if el["tag"] not in ("script", "style"):
+                el["text"] += data
+
+
+def a11y_problems(html: str) -> list[str]:
+    """Everything wrong with a page that can be told without a browser (an empty list when all is well).
+
+    One h1 and no skipped heading level; ``lang`` and ``dir`` on the page and on
+    every part in another language; a name on every link, button and field; a
+    name or ``aria-hidden`` on every picture; no positive ``tabindex``; no id
+    used twice, and none pointed to that is not there.
+    """
+    page = _Accessibility()
+    page.feed(html)
+    problems: list[str] = []
+
+    lang, direction = page.root.get("lang"), page.root.get("dir")
+    if lang not in ("en", "ur"):
+        problems.append(f"html lang is {lang!r}")
+    if direction != ("rtl" if lang == "ur" else "ltr"):
+        problems.append(f"html dir is {direction!r} on a page in {lang!r}")
+    for tag, attrs in page.languages:
+        if attrs.get("lang") != lang and attrs.get("dir") not in ("ltr", "rtl"):
+            problems.append(f"<{tag} lang={attrs.get('lang')!r}> has no dir")
+        if attrs.get("lang") in ("ar", "ur") and attrs.get("dir") == "ltr":
+            problems.append(f"<{tag} lang={attrs.get('lang')!r}> is set left to right")
+        if attrs.get("lang") == "ar" and attrs.get("translate") != "no":
+            problems.append(f"<{tag} lang='ar'> lacks translate=\"no\"")
+
+    levels = [level for level, _ in page.headings]
+    if levels.count(1) != 1:
+        problems.append(f"{levels.count(1)} h1 headings")
+    if levels and levels[0] != 1:
+        problems.append(f"the first heading is an h{levels[0]}")
+    for (before, _), (after, text) in zip(page.headings, page.headings[1:]):
+        if after > before + 1:
+            problems.append(f"h{after} {text!r} follows an h{before}")
+    for level, text in page.headings:
+        if not text:
+            problems.append(f"an empty h{level}")
+
+    for el in page.controls:
+        tag, attrs = el["tag"], el["attrs"]
+        if el["hidden"]:
+            problems.append(f"<{tag}> is a control inside aria-hidden")
+        name = (attrs.get("aria-label") or "").strip() or " ".join(el["text"].split())
+        if tag == "input":
+            name = name or attrs.get("aria-labelledby") or attrs.get("title") or ""
+            if attrs.get("type") in ("submit", "button"):
+                name = name or attrs.get("value") or ""
+            if not name and (el["in_label"] or attrs.get("id") in page.labelled):
+                name = "labelled"
+        if tag in ("select", "textarea") and (el["in_label"] or attrs.get("id") in page.labelled):
+            name = "labelled"
+        if not name:
+            problems.append(f"<{tag} class={attrs.get('class')!r}> has no accessible name")
+
+    for tag, attrs, hidden in page.pictures:
+        if hidden:
+            continue
+        if tag == "img" and "alt" not in attrs:
+            problems.append("<img> without alt")
+        if tag == "svg" and not (attrs.get("role") == "img" and (attrs.get("aria-label") or "").strip()):
+            problems.append(f"<svg class={attrs.get('class')!r}> has neither a name nor aria-hidden")
+
+    for value in page.tabindex:
+        if value.strip().lstrip("-").isdigit() and int(value) > 0:
+            problems.append(f"positive tabindex {value}")
+    seen: set[str] = set()
+    for element_id in page.ids:
+        if element_id in seen:
+            problems.append(f"id {element_id!r} is used twice")
+        seen.add(element_id)
+    for attribute, target in page.points_to:
+        if target not in seen:
+            problems.append(f"{attribute} names {target!r}, which is not on the page")
+    return problems

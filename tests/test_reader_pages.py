@@ -1086,3 +1086,112 @@ def test_an_arabic_sign_inside_english_text_is_drawn_by_a_shipped_face():
     stack = re.search(r"--font-text:\s*([^;]+);", tokens).group(1)
     names = [name.strip().strip("'\"") for name in stack.split(",")]
     assert names[:2] == ["Instrument Sans", "Amiri"]
+
+
+# -- accessibility that needs no browser ---------------------------------------------
+
+
+def test_the_checker_itself_catches_what_it_is_for():
+    bad = (
+        '<html lang="ur" dir="ltr"><body><h1>one</h1><h1>two</h1><h3>skipped</h3>'
+        '<button></button><a href="/x"><svg></svg></a><img src="x.png"><p lang="ar">x</p>'
+        '<a href="/y" tabindex="2">y</a><i id="twice"></i><i id="twice"></i>'
+        '<section aria-labelledby="nowhere"></section></body></html>'
+    )
+    found = " | ".join(h.a11y_problems(bad))
+    for expected in (
+        "html dir is 'ltr'", "2 h1 headings", "h3 'skipped' follows an h1", "<button class=None> has no accessible name",
+        "<a class=None> has no accessible name", "<svg class=None> has neither a name nor aria-hidden", "<img> without alt",
+        "<p lang='ar'> has no dir", "lacks translate", "positive tabindex 2", "id 'twice' is used twice",
+        "aria-labelledby names 'nowhere'",
+    ):
+        assert expected in found, expected
+    good = (
+        '<html lang="en" dir="ltr"><body><h1>one</h1><h2>two</h2><button aria-label="Close"><svg aria-hidden="true"></svg></button>'
+        '<a href="/x">x</a><p lang="ar" dir="rtl" translate="no">x</p></body></html>'
+    )
+    assert h.a11y_problems(good) == []
+
+
+def _states(session) -> None:
+    """Mosques in every state a reader can meet, beside the ready night of ``test``."""
+    h.make_mosque(session, fixed_night=2)  # night 1 past and ready, night 2 tonight
+    h.seed_night_one(session)
+    for language in ("en", "ur"):
+        h.add_primer(session, h.full_content(language), language=language, span=("2:142", "2:252"))
+    h.make_mosque(session, "queued", fixed_night=3)
+    h.make_mosque(session, "failed", fixed_night=4)
+    h.make_mosque(session, "none", fixed_night=5)
+    h.make_mosque(session, "english-only", fixed_night=6)
+    spans = {m.slug: tonight_of(m)[1] for m in session.query(Mosque).all() if m.slug != "test"}
+    for language in ("en", "ur"):
+        h.add_primer(session, None, language=language, span=spans["queued"], status=Primer.QUEUED)
+        h.add_primer(session, None, language=language, span=spans["failed"], status=Primer.FAILED)
+    h.add_primer(session, {"summary": "[en summary only]"}, span=spans["english-only"])
+    ordinary_mosque(session, "before", days_ago=-5)
+    ordinary_mosque(session, "done", days_ago=45)
+
+
+READER_PAGES = [
+    "/m/test/tonight", "/m/test/night/1", "/m/test/nights", "/m/test/tonight/print",
+    "/m/queued/tonight", "/m/failed/tonight", "/m/none/tonight", "/m/english-only/tonight",
+    "/m/english-only/tonight/print", "/m/none/tonight/print", "/m/before/tonight", "/m/before/nights",
+    "/m/done/tonight", "/m/done/nights", "/m/done/tonight/print", "/m/done/night/3",
+    "/m/nobody/tonight", "/m/test/night/99", "/m/test/night/20", "/no-such-page",
+]
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+@pytest.mark.parametrize("path", READER_PAGES)
+def test_every_reader_page_passes_the_checks_that_need_no_browser(client, session, monkeypatch, path, language):
+    _states(session)
+    for slug in ("test", "queued"):
+        session.query(Mosque).filter_by(slug=slug).one().show_occasions = True
+    session.commit()
+    h.approve(monkeypatch, "occasion-1", "word-1")  # the parts hidden today are checked too
+    response = client.get(f"{path}?lang={language}")
+    assert response.status_code in (200, 404)
+    html = response.get_data(as_text=True)
+    assert f'<html lang="{language}"' in html
+    assert h.a11y_problems(html) == []
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_sheet_is_a_named_section_with_a_named_close_button(client, session, language):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    sheets = re.findall(r'<section class="sheet[^"]*" id="([^"]+)" aria-labelledby="([^"]+)" tabindex="-1">', text)
+    assert len(sheets) >= 6
+    for sheet_id, title_id in sheets:
+        assert title_id == f"{sheet_id}-title" and f'<h2 class="sheet-title" id="{title_id}">' in text
+    close = t(language, "reader_close")
+    assert text.count(f'data-sheet-close aria-label="{close}"') == len(sheets)
+    # Every link that opens a sheet names a sheet that is on the page.
+    for target in set(re.findall(r'href="#(sheet-[a-z0-9-]+)"', text)):
+        assert f'id="{target}"' in text
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_skip_link_sits_inside_the_page_frame_and_leads_to_the_cards(client, session, language):
+    """Inside the frame it goes quiet with the rest of the page while a sheet is open."""
+    _states(session)
+    for path in ("/m/test/tonight", "/m/test/nights", "/m/queued/tonight"):
+        _, text = get(client, f"{path}?lang={language}")
+        frame = text.split('<div class="app" id="app">')[1]
+        first_link = re.search(r"<a\b[^>]*>", frame).group(0)
+        assert 'class="skip"' in first_link and 'href="#cards"' in first_link
+        assert 'id="cards"' in frame and t(language, "reader_skip") in frame
+
+
+def test_play_buttons_and_the_text_size_button_say_what_they_do(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    for language in ("en", "ur"):
+        _, text = get(client, f"/m/test/tonight?lang={language}")
+        plays = re.findall(r'<a class="play"[^>]*aria-label="([^"]+)"', text)
+        assert len(plays) >= 3 and all("2:" in label or "1:" in label for label in plays)
+        assert len(set(plays)) == len(set(re.findall(r'<a class="play" href="([^"]+)"', text)))  # one name per verse
+        size = re.search(r'<button type="button" class="tool tool--size"[^>]*>', text).group(0)
+        assert f'aria-label="{t(language, "reader_text_size")}"' in size
+        assert "{step}" in re.search(r'data-label="([^"]+)"', size).group(1)

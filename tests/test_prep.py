@@ -480,3 +480,26 @@ def test_a_citation_on_the_sheet_marks_arabic_names_and_copies_the_same_line(cli
             assert plain.startswith("[كتاب] — [مؤلف]، ")
         else:
             assert cite == plain and plain.startswith("[Book] — [Author], ")
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_sheet_passes_the_checks_that_need_no_browser(client, session, language):
+    lead(client, session)
+    response = client.get(f"{PREP}?lang={language}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert f'<html lang="{language}"' in html
+    assert h.a11y_problems(html) == []
+
+
+def test_the_sheets_empty_states_pass_them_too(client, session):
+    make_mosque(session, SLUG, night=1)
+    make_mosque(session, "soon", night=-5)
+    make_mosque(session, "done", night=40)
+    h.add_chapters(session)
+    for slug in (SLUG, "soon", "done"):
+        assert sign_in(client, slug).status_code == 303
+        for language in ("en", "ur"):
+            html = client.get(f"/m/{slug}/prep?lang={language}").get_data(as_text=True)
+            assert 'class="prep-empty"' in html
+            assert h.a11y_problems(html) == []
