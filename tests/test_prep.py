@@ -258,6 +258,21 @@ def test_the_word_and_the_occasion_reports_are_left_off_the_sheet(client, sessio
     assert "[en translation of quote word-1]" in cards
 
 
+def test_the_in_depth_summary_and_the_quiz_are_left_off_the_sheet(client, session):
+    """They are the reader's; the sheet stays what the brief names (round four changed nothing here)."""
+    mosque = make_mosque(session, SLUG, night=1)
+    h.seed_night_one(session, extras=True)
+    assert sign_in(client, SLUG).status_code == 303
+    response, text = page(client)
+    assert response.status_code == 200
+    for absent in ("detail heading", "question 1]", "option 1a]", "sheet-quiz", "sheet-detail", "extras.css", "quiz.js"):
+        assert absent not in text
+    # The reader's page for the same night does carry them.
+    _, cards = page(client, f"/m/{SLUG}/tonight")
+    assert "[en detail heading 1]" in cards and "[en question 1]" in cards
+    assert mosque.slug == SLUG
+
+
 def test_model_written_text_is_shown_as_text_never_as_markup(client, session):
     mosque = make_mosque(session, SLUG, night=1)
     h.seed_night_one(session, languages=())

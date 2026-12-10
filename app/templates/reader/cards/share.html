@@ -30,6 +30,20 @@
       <p class="share-status" role="status" aria-live="polite" data-share-status></p>
     </div>
 
+    {#- The quiz, on a night that has one: a quiet row under the Share button, which
+        stays the card's main action. It opens the quiz in a sheet. -#}
+    {% if view.quiz %}
+    {% set count = view.quiz.questions|length %}
+    {% set key = 'reader_quiz_invite_' ~ ('one' if count == 1 else 'many') ~ ('_past' if past else '') %}
+    <p class="row-link quiz-invite">
+      <a href="#sheet-quiz" data-sheet>
+        <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.4v.1" stroke-width="2"/></svg>
+        <span><span class="quiz-invite-title">{{ t(lang, 'reader_quiz_invite') }}</span> <span class="quiz-invite-count">{{ t(lang, key, n=count) }}</span></span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    {% endif %}
+
     {% if view.word %}
     {% set word = view.word %}
     <section class="word" aria-labelledby="word-title">

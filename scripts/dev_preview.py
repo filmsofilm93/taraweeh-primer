@@ -2,6 +2,7 @@
 
     .venv/bin/python scripts/dev_preview.py            # build /tmp/r-primer.db
     .venv/bin/python scripts/dev_preview.py --serve    # build it, then serve on port 5002
+    .venv/bin/python scripts/dev_preview.py --serve --port 5022 --database /tmp/mine.db
 
 For layout work only. It never touches the real database, starts no
 generation and calls no outside service.
@@ -20,11 +21,17 @@ What goes in, and where it comes from:
   keys, sentence numbers and structure are real, but the keys were picked to
   exercise the layout: they say nothing about which verses are du'as, what a
   passage is about, or what a word means. Nothing here is content.
+- The in-depth summary and the quiz are placeholders too: bracketed headings,
+  questions, options and explanations. The verse shown under a quiz answer is
+  the stored verse; the "right" option is right only in the sense that the
+  placeholder says so.
 
 Mosques it makes (open /m/<slug>/tonight):
 
     preview   night 1, one of every feature, English and Urdu; night 2 in English only
-    late      night 23 (an odd night in the last ten), a thin primer, 22 past nights
+              (night 2 has no in-depth summary and no quiz: nothing should show for them)
+    late      night 23 (an odd night in the last ten), a thin primer with an in-depth
+              summary and a quiz over surahs that have no stored names, 22 past nights
     plan27    night 10 of "finish on the 27th": a part-filled ring segment
     soon      taraweeh has not started yet
     done      the khatm is complete
@@ -59,6 +66,15 @@ EN_FILLER = (
 UR_FILLER = (
     "یہ جگہ دار متن ہے جو خلاصے کی جگہ رکھا گیا ہے تاکہ صفحے کی ترتیب اصل لمبائی پر دیکھی جا سکے۔ "
     "اس کا تلاوت کے مضمون سے کوئی تعلق نہیں۔"
+)
+EN_DETAIL_FILLER = (
+    "This is placeholder text standing in for one paragraph of the longer summary the model writes, "
+    "so the sheet can be judged at a realistic length. It says nothing about the passage itself, "
+    "and it is repeated in every part."
+)
+UR_DETAIL_FILLER = (
+    "یہ جگہ دار متن ہے جو تفصیلی خلاصے کے ایک پیراگراف کی جگہ رکھا گیا ہے تاکہ صفحہ اصل لمبائی پر دیکھا جا سکے۔ "
+    "اس کا تلاوت کے مضمون سے کوئی تعلق نہیں، اور یہ ہر حصے میں دہرایا گیا ہے۔"
 )
 
 
@@ -274,8 +290,73 @@ def full_content(language: str, passage_id: str, span: tuple[str, str]) -> dict:
             **_quote("preview-word", passage_id, [1], language),
         },
         "occasions": [{"verse_key": "2:2", **_quote("preview-occasion", passage_id, [3, 4], language)}],
+        # The parts follow the four themes' spans; the questions sit on one verse, two and three.
+        "detail": detail_part(language, [("1:1", "1:7"), ("2:1", "2:39"), ("2:40", "2:103"), ("2:104", span[1])]),
+        "quiz": quiz_part(language, [("1:5", "1:5"), ("2:2", "2:3"), ("2:30", "2:30"), ("2:127", "2:129")]),
         "report": {},
     }
+
+
+def detail_part(language: str, spans: list[tuple[str, str]]) -> dict:
+    """A placeholder in-depth summary: one part for each span, two or three paragraphs each.
+
+    The spans must cover the night's range exactly and in order, as the
+    contract asks; the text is filler and says nothing about the verses.
+    """
+    en = language == "en"
+    filler = EN_DETAIL_FILLER if en else UR_DETAIL_FILLER
+    sections = []
+    for number, (from_key, to_key) in enumerate(spans, start=1):
+        count = 3 if number % 2 else 2
+        sections.append(
+            {
+                "from_key": from_key,
+                "to_key": to_key,
+                "heading": f"[Part {number} heading placeholder]" if en else f"[حصہ {number} کا عنوان]",
+                "paragraphs": [
+                    (f"[in-depth summary placeholder, part {number}, paragraph {i}] " if en
+                     else f"[تفصیلی خلاصے کی جگہ، حصہ {number}، پیراگراف {i}] ") + filler
+                    for i in range(1, count + 1)
+                ],
+            }
+        )
+    return {"sections": sections}
+
+
+def quiz_part(language: str, runs: list[tuple[str, str]]) -> list[dict]:
+    """A placeholder quiz: one question for each verse or short run of verses.
+
+    Questions, options and explanations are bracketed placeholders. The ids
+    have the shape the pipeline builds; the answer positions simply rotate.
+    """
+    en = language == "en"
+    quiz = []
+    for number, (from_key, to_key) in enumerate(runs, start=1):
+        surah, ayah = from_key.split(":")
+        about = from_key if from_key == to_key else f"{from_key} - {to_key}"
+        options = (
+            ["[option one, placeholder]", "[option two, a longer placeholder that runs on to a second line]", "[option three]"]
+            if en
+            else ["[پہلا جواب، جگہ دار]", "[دوسرا جواب، کچھ لمبا جگہ دار متن جو دوسری سطر تک جاتا ہے]", "[تیسرا جواب]"]
+        )
+        quiz.append(
+            {
+                "id": f"quiz-{surah}-{ayah}-{number:08x}",
+                "question": (
+                    f"[question {number} about verse {about}, a placeholder of about this length?]" if en
+                    else f"[آیت {about} کے بارے میں سوال {number}، تقریباً اتنی لمبائی کی جگہ؟]"
+                ),
+                "options": options,
+                "answer": (number % 3) + 1,
+                "from_key": from_key,
+                "to_key": to_key,
+                "explain": (
+                    f"[one-sentence explanation placeholder for question {number}.]" if en
+                    else f"[سوال {number} کی ایک جملے کی وضاحت کی جگہ۔]"
+                ),
+            }
+        )
+    return quiz
 
 
 def thin_content(span: tuple[str, str], listen: list[str], language: str = "en") -> dict:
@@ -382,7 +463,12 @@ def build() -> None:
         add_mosque(session, "late", "Late Nights Masjid", fixed_night=23)
         late = span(juz, 23)
         for language in ("en", "ur"):
-            add_primer(session, late, language, thin_content(late, ["36:58", "37:100", "38:35"], language))
+            content = thin_content(late, ["36:58", "37:100", "38:35"], language)
+            content["detail"] = detail_part(
+                language, [(late[0], "36:58"), ("36:59", "37:100"), ("37:101", late[1])]
+            )
+            content["quiz"] = quiz_part(language, [("36:58", "36:58"), ("37:100", "37:101"), ("38:35", "38:35")])
+            add_primer(session, late, language, content)
 
         # plan27: night 10 of "finish on the 27th".
         add_mosque(session, "plan27", "Twenty-Seventh Masjid", preset="finish27", fixed_night=10)
@@ -406,17 +492,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--serve", action="store_true", help=f"serve the pages on port {PORT}")
     parser.add_argument("--keep", action="store_true", help="serve the database as it is, without rebuilding")
+    parser.add_argument("--port", type=int, default=PORT, help=f"the port to serve on (default {PORT})")
+    parser.add_argument("--database", default=DATABASE, help=f"the SQLite file to build (default {DATABASE})")
     args = parser.parse_args()
+    database, port = args.database, args.port
 
-    os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE}"
+    os.environ["DATABASE_URL"] = f"sqlite:///{database}"
     if not args.keep:  # start from nothing, before the app opens the file
         for suffix in ("", "-journal", "-wal", "-shm"):
-            Path(DATABASE + suffix).unlink(missing_ok=True)
+            Path(database + suffix).unlink(missing_ok=True)
     from app import approvals, create_app
 
     app = create_app(
         {
-            "DATABASE_URL": f"sqlite:///{DATABASE}",
+            "DATABASE_URL": f"sqlite:///{database}",
             "LOAD_QURAN": False,
             "LOAD_SEEDS": False,
             "START_WORKER": False,
@@ -424,13 +513,13 @@ def main() -> None:
     )
     if not args.keep:
         build()
-        print(f"Built {DATABASE}")
+        print(f"Built {database}")
     if args.serve:
         # The preview's own approvals; data/approved.txt is left alone.
         approvals.approved_ids = lambda: PREVIEW_APPROVED
         app.jinja_env.auto_reload = True  # template edits show without a restart
-        print(f"Open http://localhost:{PORT}/m/preview/tonight")
-        app.run(host="127.0.0.1", port=PORT, debug=False, use_reloader=False)
+        print(f"Open http://localhost:{port}/m/preview/tonight")
+        app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)
 
 
 if __name__ == "__main__":

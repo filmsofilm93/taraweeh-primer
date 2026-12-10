@@ -1,0 +1,46 @@
+{#- The in-depth summary: a sheet opened from the Summary card, on a night whose
+    primer has one. Each part has its heading, the verses it covers (worked out
+    by code from the part's two verse keys) and its paragraphs.
+
+    It is written by AI from the named translation, like the short summary, so it
+    carries the same AI label, and it sits at the top: a reader should know that
+    before a three-minute read, not after.
+
+    The app has no page for an arbitrary verse and this is not a Quran reader.
+    What a reader can open from a part is the night's own listen-for verses that
+    fall inside it, on the same paper panel as everywhere else. -#}
+{% from "reader/_macros.html" import icon, ref, span, verse_paper, sheet %}
+{% from "reader/cards/_nav.html" import ai_label %}
+{% if view.detail %}
+{% call sheet('sheet-detail', t(lang, 'reader_detail_title' if view.is_tonight else 'reader_detail_title_past'), lang, kind='detail') %}
+  <p class="card-range detail-range">{{ span(view.range.start, view.range.end, lang) }}</p>
+  {{ ai_label(view, lang) }}
+  {% for part in view.detail.sections %}
+  <div class="detail-part">
+    <h3 class="detail-heading">{{ part.heading }}</h3>
+    <p class="detail-span">{% if part.start.key == part.end.key %}{{ ref(part.start) }}{% else %}{{ span(part.start, part.end, lang) }}{% endif %}</p>
+    <div class="prose detail-prose">
+      {% for paragraph in part.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+    {% if part.verses %}
+    <details class="detail-verses">
+      <summary><span>{{ t(lang, 'reader_detail_listen_one') if part.verses|length == 1 else t(lang, 'reader_detail_listen_many', n=part.verses|length) }}</span>{{ icon('down') }}</summary>
+      <div class="detail-verses-body">
+        {% for verse in part.verses %}
+        <article class="listen listen--dua">
+          <header class="listen-head">
+            <div class="listen-what">
+              <p class="listen-ref">{{ ref(verse.ref) }}</p>
+              {% if verse.why %}<p class="listen-why">{{ verse.why }}</p>{% endif %}
+            </div>
+          </header>
+          {{ verse_paper(verse, lang, dir) }}
+        </article>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% endcall %}
+{% endif %}

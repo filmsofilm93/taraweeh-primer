@@ -4,6 +4,15 @@
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import tools %}
 {% block page_class %}reader--night{% endblock %}
+{#- The in-depth summary and the quiz bring their own stylesheet and script. -#}
+{% block page_head %}
+  {{ super() }}
+  {% if view.detail or view.quiz %}<link rel="stylesheet" href="{{ url_for('static', filename='css/extras.css') }}">{% endif %}
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  {% if view.quiz %}<script src="{{ url_for('static', filename='js/quiz.js') }}" defer></script>{% endif %}
+{% endblock %}
 {% block page %}
 <div class="app" id="app">
   {#- Inside the frame, so it goes quiet with everything else while a sheet is open. -#}

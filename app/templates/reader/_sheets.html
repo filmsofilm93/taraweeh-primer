@@ -1,7 +1,8 @@
-{#- The sheets a night's cards open: how this was made, the surahs that begin,
-    the du'as, the scholars' quotes under each theme, and "Read on in Arabic"
-    for every quote. Everything here was stored when the primer was generated:
-    opening a sheet makes no call to any outside service. -#}
+{#- The sheets a night's cards open: how this was made, the in-depth summary,
+    the quiz, the surahs that begin, the du'as, the scholars' quotes under each
+    theme, and "Read on in Arabic" for every quote. Everything here was stored
+    when the primer was generated: opening a sheet makes no call to any outside
+    service. -#}
 {% from "reader/_macros.html" import icon, ref, span, key_span, play, verse_paper, quote_block, book_text, cite_line, sheet %}
 {% set past = not view.is_tonight %}
 <div class="sheets" id="sheets">
@@ -30,12 +31,29 @@
         <h3>{{ t(lang, 'reader_how_4_title') }}</h3>
         <p>{{ t(lang, 'reader_how_4_body' if lang == 'en' else 'reader_how_4_body_translated', translation=view.ai_source_name) }}</p>
       </li>
+      {#- The two optional parts, each listed only on a night that has it. -#}
+      {% if view.detail %}
+      <li>
+        <h3>{{ t(lang, 'reader_how_5_title') }}</h3>
+        <p>{{ t(lang, 'reader_how_5_body' if lang == 'en' else 'reader_how_5_body_translated', translation=view.ai_source_name) }}</p>
+      </li>
+      {% endif %}
+      {% if view.quiz %}
+      <li>
+        <h3>{{ t(lang, 'reader_how_6_title') }}</h3>
+        <p>{{ t(lang, 'reader_how_6_body' if lang == 'en' else 'reader_how_6_body_translated', translation=view.ai_source_name) }}</p>
+      </li>
+      {% endif %}
     </ol>
     <p class="trust trust--sheet">{{ icon('shield') }}<span>{{ view.trust_line }}</span></p>
     {% if report_link %}
     <p class="report"><a class="quiet-button" href="{{ report_link }}">{{ t(lang, 'reader_report') }}</a></p>
     {% endif %}
   {% endcall %}
+
+  {#- The in-depth summary and the quiz, on a night whose primer has them. -#}
+  {% include "reader/_detail.html" %}
+  {% include "reader/_quiz.html" %}
 
   {#- Surahs that begin on this night: chapter data only, nothing written by the model. -#}
   {% if view.new_surahs %}

@@ -1116,7 +1116,7 @@ def test_the_checker_itself_catches_what_it_is_for():
 def _states(session) -> None:
     """Mosques in every state a reader can meet, beside the ready night of ``test``."""
     h.make_mosque(session, fixed_night=2)  # night 1 past and ready, night 2 tonight
-    h.seed_night_one(session)
+    h.seed_night_one(session, extras=True)  # night 1 with its in-depth summary and its quiz
     for language in ("en", "ur"):
         h.add_primer(session, h.full_content(language), language=language, span=("2:142", "2:252"))
     h.make_mosque(session, "queued", fixed_night=3)
@@ -1195,3 +1195,272 @@ def test_play_buttons_and_the_text_size_button_say_what_they_do(client, session)
         size = re.search(r'<button type="button" class="tool tool--size"[^>]*>', text).group(0)
         assert f'aria-label="{t(language, "reader_text_size")}"' in size
         assert "{step}" in re.search(r'data-label="([^"]+)"', size).group(1)
+
+
+# -- the in-depth summary and the quiz ----------------------------------------------
+#
+# Two optional parts of a primer. The pages show a way in only when the part is
+# there, and what arrives without scripts must already be useful: the summary
+# is a plain section, and the quiz lists every question with its answer, its
+# explanation and the cited verse inside a fold-out.
+
+STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
+
+
+def sheet_of(text: str, sheet_id: str) -> str:
+    """One sheet's markup (the two new sheets hold no section inside them)."""
+    return text.split(f'id="{sheet_id}"')[1].split("</section>")[0]
+
+
+def card_of(text: str, name: str) -> str:
+    return text.split(f'<section class="card card--{name}"')[1].split('<nav class="card-nav"')[0]
+
+
+def extras_night(session, **mosque_fields) -> None:
+    h.make_mosque(session, **mosque_fields)
+    h.seed_night_one(session, extras=True)
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_summary_card_opens_the_in_depth_summary_only_when_there_is_one(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    card = card_of(text, "summary")
+    assert 'href="#sheet-detail" data-sheet' in card and t(language, "reader_detail_open") in card
+    assert t(language, "reader_detail_minutes_one") in card
+    # Under the two paragraphs, above the AI label.
+    assert card.index("summary paragraph two]") < card.index("#sheet-detail") < card.index('class="ai-label"')
+    assert 'id="sheet-detail"' in text and "css/extras.css" in text
+
+
+def test_a_primer_without_the_two_parts_shows_no_button_no_panel_and_no_sheet(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    for absent in ("sheet-detail", "sheet-quiz", "detail-open", "quiz-invite", "extras.css", "quiz.js"):
+        assert absent not in text
+    assert t("en", "reader_detail_open") not in text and t("en", "reader_quiz_invite") not in text
+    assert sheet_of(text, "sheet-how").count("<li") == 4
+
+
+@pytest.mark.parametrize("part", ["detail", "quiz"])
+def test_each_part_shows_alone_when_the_other_is_missing_or_malformed(client, session, part):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.with_extras(h.full_content())
+    other = "quiz" if part == "detail" else "detail"
+    content[other] = {"sections": [{"heading": "[half a part]"}]} if other == "detail" else [{"question": "[half]"}]
+    h.add_primer(session, content)
+    _, text = get(client, "/m/test/tonight")
+    assert f'id="sheet-{part}"' in text and f'href="#sheet-{part}"' in text
+    assert f"sheet-{other}" not in text and "[half" not in text
+    assert ("quiz.js" in text) == (part == "quiz") and "extras.css" in text
+    # "How this was made" speaks of the part that is there, and only of it.
+    how = sheet_of(text, "sheet-how")
+    assert how.count("<li") == 5
+    assert (t("en", "reader_how_5_title") in how) == (part == "detail")
+    assert (t("en", "reader_how_6_title") in how) == (part == "quiz")
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_in_depth_summary_sheet_has_its_range_ai_label_and_every_part(client, session, language):
+    extras_night(session)
+    response, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-detail")
+    assert t(language, "reader_detail_title") in sheet
+    # The night's range, then the AI label with its link to "How this was made", then the parts.
+    assert sheet.index('class="card-range detail-range"') < sheet.index('class="ai-label"') < sheet.index("detail heading 1]")
+    label = "reader_ai_label" if language == "en" else "reader_ai_label_translated"
+    assert t(language, label, translation="Saheeh International") in sheet
+    assert 'href="#sheet-how" data-sheet' in sheet
+    for number in (1, 2, 3):
+        assert f"[{language} detail heading {number}]" in sheet
+        assert f"[{language} detail {number} paragraph one]" in sheet and f"[{language} detail {number} paragraph two]" in sheet
+    assert sheet.count('<h3 class="detail-heading">') == 3
+    # Each part's span is built by code from its two keys, in order.
+    keys = re.findall(r'<bdi class="ref-key">([\d:]+)</bdi>', sheet.split('class="detail-part"', 1)[1])
+    spans = [key for key in keys if key not in ("1:5", "2:2", "2:21")]
+    assert spans == ["1:1", "1:7", "2:1", "2:74", "2:75", "2:141"]
+    # The verses a reader can open from a part are the night's own listen-for verses, on paper, marked as Arabic.
+    page = outline(response)
+    inside = [(data, stack) for data, stack in page.texts
+              if any(attrs.get("id") == "sheet-detail" for _, attrs in stack) and re.search(r"\[w\d-\d+:\d+\]", data)]
+    assert len(inside) == 3
+    assert all(quran_marked(stack) and on_paper(stack) for _, stack in inside)
+    assert all(any(tag == "details" for tag, _ in stack) for _, stack in inside)
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_share_card_invites_to_the_quiz_and_share_stays_the_main_action(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    card = card_of(text, "share")
+    assert 'href="#sheet-quiz" data-sheet' in card
+    assert t(language, "reader_quiz_invite") in card and t(language, "reader_quiz_invite_many", n=3) in card
+    # The gold Share button first, then the invitation, then the word of the night and the links.
+    order = [card.index(mark) for mark in ("data-share", "quiz-invite", 'class="word"', 'class="links"')]
+    assert order == sorted(order)
+    assert card.count("button--gold") == 1
+    assert 'id="sheet-quiz"' in text and "js/quiz.js" in text
+
+
+def test_one_question_is_counted_as_one(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content()
+    content["quiz"] = h.quiz_content(runs=(("1:5", "1:5"),))
+    h.add_primer(session, content)
+    _, text = get(client, "/m/test/tonight")
+    assert t("en", "reader_quiz_invite_one") in card_of(text, "share")
+    assert t("en", "reader_quiz_count", n=1, total=1) in sheet_of(text, "sheet-quiz")
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_without_scripts_the_quiz_lists_each_question_with_its_answer_explanation_and_verse(client, session, language):
+    extras_night(session)
+    response, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-quiz")
+    assert t(language, "reader_quiz_title") in sheet
+    items = sheet.split('data-quiz-item')[1:]
+    assert len(items) == 3
+    right = {1: "b", 2: "c", 3: "a"}
+    for number, item in enumerate(items, start=1):
+        assert t(language, "reader_quiz_count", n=number, total=3) in item
+        assert f"[{language} question {number}]" in item
+        # Three options, as a plain list in the stored order: no button that would do nothing without scripts.
+        options = re.findall(r'<li class="quiz-choice" data-quiz-option="(\d)"><span class="quiz-option-text">([^<]+)</span></li>', item)
+        assert options == [(str(i), f"[{language} option {number}{letter}]") for i, letter in enumerate("abc", start=1)]
+        question, fold = item.split("<details", 1)
+        assert "<button" not in question
+        # The answer, the explanation and the verse wait inside the fold-out.
+        assert f"explanation {number}]" not in question and "quiz-right" not in question
+        assert f'<summary><span>{t(language, "reader_quiz_show_answer")}</span>' in fold
+        assert t(language, "reader_quiz_answer") in fold
+        assert f'<strong class="quiz-right-text">[{language} option {number}{right[number]}]</strong>' in fold
+        assert f"[{language} explanation {number}]" in fold
+        assert t(language, "reader_quiz_verse_many" if number == 3 else "reader_quiz_verse_one") in fold
+        assert 'class="quiz-step" hidden' in fold  # "Next question" is the script's
+    assert 'data-quiz-result hidden' in sheet
+    # The cited verses: the stored Arabic, marked and on paper, and the named translation as stored, with its name.
+    page = outline(response)
+    in_quiz = [(data, stack) for data, stack in page.texts if any(attrs.get("id") == "sheet-quiz" for _, attrs in stack)]
+    verses = [(data, stack) for data, stack in in_quiz if re.search(r"\[w\d-\d+:\d+\]", data)]
+    assert [data.strip() for data, _ in verses] == [f"[w1-{k}] [w2-{k}] [w3-{k}]" for k in ("1:5", "2:2", "2:127", "2:128")]
+    assert all(quran_marked(stack) and on_paper(stack) for _, stack in verses)
+    assert all(any(tag == "details" for tag, _ in stack) for _, stack in verses)
+    for key in ("1:5", "2:2", "2:127", "2:128"):
+        assert f"[{language} translation of {key}]" in sheet
+    name = get_sources().translations[language].name
+    assert sheet.count(t(language, "reader_translation_by", name=name)) == 4
+    assert re.findall(r'<bdi class="ref-key">([\d:]+)</bdi>', sheet) == ["1:5", "2:2", "2:127", "2:128"]
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_quiz_carries_its_own_ai_line_linking_to_how_this_was_made(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    sheet = sheet_of(text, "sheet-quiz")
+    key = "reader_quiz_ai" if language == "en" else "reader_quiz_ai_translated"
+    line = t(language, key, translation="Saheeh International")
+    assert line in sheet
+    label = sheet.split('class="ai-label"')[1]
+    assert 'href="#sheet-how" data-sheet' in label and line in label and t(language, "reader_how_made") in label
+    assert t(language, "reader_quiz_private") in sheet
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_how_this_was_made_says_what_is_true_of_the_two_parts(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    how = sheet_of(text, "sheet-how")
+    assert how.count("<li") == 6
+    suffix = "" if language == "en" else "_translated"
+    for step in ("5", "6"):
+        assert t(language, f"reader_how_{step}_title") in how
+        assert t(language, f"reader_how_{step}_body{suffix}", translation="Saheeh International") in how
+    # It still ends with the trust line.
+    assert how.index(t(language, "reader_how_6_title")) < how.index('class="trust trust--sheet"')
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_a_past_night_shows_both_parts_the_same_way(client, session, language):
+    extras_night(session, fixed_night=2)
+    _, text = get(client, f"/m/test/night/1?lang={language}")
+    assert t(language, "reader_detail_title_past") in sheet_of(text, "sheet-detail")
+    assert t(language, "reader_detail_title") not in sheet_of(text, "sheet-detail")
+    assert t(language, "reader_quiz_invite_many_past", n=3) in card_of(text, "share")
+    assert len(sheet_of(text, "sheet-quiz").split("data-quiz-item")) == 4
+
+
+def test_the_new_parts_are_shown_as_text_never_as_markup(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.with_extras(h.full_content())
+    content["detail"]["sections"][0]["heading"] = "<script>alert(1)</script>[heading]"
+    content["detail"]["sections"][0]["paragraphs"] = ["<b>[paragraph]</b>"]
+    content["quiz"][0]["question"] = "<img src=x onerror=alert(1)>[question]"
+    content["quiz"][0]["options"] = ["<i>[a]</i>", "[b]", "[c]"]
+    content["quiz"][0]["explain"] = "<u>[explain]</u>"
+    h.add_primer(session, content)
+    raw = client.get("/m/test/tonight").get_data(as_text=True)
+    for planted in ("<script>alert(1)", "<b>[paragraph]", "<img src=x", "<i>[a]", "<u>[explain]"):
+        assert planted not in raw and html_lib.escape(planted) in raw
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_two_new_sheets_are_named_sections_that_close_like_the_others(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight?lang={language}")
+    for sheet_id, kind in (("sheet-detail", "detail"), ("sheet-quiz", "quiz")):
+        assert f'<section class="sheet sheet--{kind}" id="{sheet_id}" aria-labelledby="{sheet_id}-title" tabindex="-1">' in text
+        sheet = sheet_of(text, sheet_id)
+        assert f'<h2 class="sheet-title" id="{sheet_id}-title">' in sheet
+        assert f'data-sheet-close aria-label="{t(language, "reader_close")}"' in sheet
+        assert t(language, "reader_back_to_cards") in sheet  # the way back without scripts
+    # Inside the app's frame nothing new: both sheets sit with the other sheets, outside it.
+    assert text.index('id="sheets"') < text.index('id="sheet-detail"') < text.index('id="sheet-quiz"')
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/night/1"])
+def test_the_new_markup_passes_the_checks_that_need_no_browser(client, session, monkeypatch, path, language):
+    extras_night(session, fixed_night=2 if path.endswith("/1") else 1, show_occasions=True)
+    h.approve(monkeypatch, "occasion-1", "word-1")
+    html = client.get(f"{path}?lang={language}").get_data(as_text=True)
+    assert 'id="sheet-detail"' in html and 'id="sheet-quiz"' in html
+    assert h.a11y_problems(html) == []
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_print_sheet_does_not_change(client, session, language):
+    extras_night(session)
+    _, text = get(client, f"/m/test/tonight/print?lang={language}")
+    for absent in ("detail heading", "question 1]", "option 1a]", "sheet-quiz", "sheet-detail", "extras.css", "quiz.js"):
+        assert absent not in text
+
+
+def test_the_quiz_script_sends_nothing_and_keeps_its_place_only_for_the_tab():
+    script = (STATIC / "js" / "quiz.js").read_text(encoding="utf-8")
+    code = re.sub(r"/\*.*?\*/", "", script, flags=re.DOTALL)
+    code = "\n".join(line.split("//")[0] for line in code.splitlines())
+    for sender in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "localStorage", "document.cookie", "<form", ".submit("):
+        assert sender not in code, sender
+    assert "sessionStorage" in code
+    # It never opens or closes a sheet itself, and animates nothing.
+    for other in ("pushState", "history.", "animate(", "requestAnimationFrame", "setInterval", "scrollIntoView", "behavior"):
+        assert other not in code, other
+
+
+def test_the_new_styles_move_only_for_readers_who_have_not_asked_for_less():
+    css = (STATIC / "css" / "extras.css").read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    assert "@keyframes" not in css and "animation" not in css
+    calm, moving = css.split("@media (prefers-reduced-motion: no-preference)")
+    assert "transition" not in calm
+    block = moving[: moving.index("@media")]
+    assert block.count("transition") == 2
+    # Built on the design tokens: no colour of its own beyond the palette's translucent surface and gold.
+    assert set(re.findall(r"#[0-9A-Fa-f]{3,8}\b", css)) == set()
+    assert set(re.findall(r"rgba\([^)]*\)", css)) <= {
+        "rgba(22, 29, 63, 0.6)", "rgba(22, 29, 63, 0.86)", "rgba(230, 190, 122, 0.1)",
+    }

@@ -1,0 +1,94 @@
+{#- The quiz: a sheet opened from the last card, on a night whose primer has one.
+
+    What is on this page as it arrives is the version that needs no script: every
+    question listed, each with its answer, its one-sentence explanation and the
+    cited verse inside a fold-out. ``quiz.js`` turns that into one question at a
+    time: the options become buttons, and the answer, the explanation and the
+    verse are taken out of the page until the reader has chosen.
+
+    Rules kept here:
+    - The questions, options and explanations are the primer's own strings
+      (written by AI from the named translation, checked by code) and are shown
+      as text. Options stay in the stored order.
+    - The verse behind an answer is never the model's: it is the stored Arabic
+      and the named translation, drawn by the same ``verse_paper`` macro as
+      every other verse (paper panel, lang="ar" dir="rtl" translate="no").
+    - Nothing is sent to the server and no score is kept by it.
+    - After a choice the chosen option and the right one are marked with an icon
+      and words (the three ``template`` elements below), never by colour alone. -#}
+{% from "reader/_macros.html" import icon, ref, verse_paper, sheet %}
+{% from "reader/cards/_nav.html" import ai_label %}
+
+{% macro glyph(name) -%}
+<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'check' %}<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>
+{%- elif name == 'cross' %}<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% if view.quiz %}
+{% set quiz = view.quiz %}
+{% set count = quiz.questions|length %}
+{% call sheet('sheet-quiz', t(lang, 'reader_quiz_title'), lang, kind='quiz') %}
+  <div class="quiz" data-quiz data-quiz-key="{{ quiz.key }}"
+       data-right="{{ t(lang, 'reader_quiz_right') }}"
+       data-wrong="{{ t(lang, 'reader_quiz_wrong') }}"
+       data-score="{{ t(lang, 'reader_quiz_score', n='{n}', total='{total}') }}">
+    {% for q in quiz.questions %}
+    <div class="quiz-item" id="quiz-q{{ q.number }}" data-quiz-item data-answer="{{ q.answer }}">
+      {#- The count is part of the heading, so a screen reader says it when the question takes the focus. -#}
+      <h3 class="quiz-question" id="quiz-q{{ q.number }}-text" tabindex="-1">
+        <span class="quiz-count">{{ t(lang, 'reader_quiz_count', n=q.number, total=count) }}</span>
+        <span class="quiz-question-text">{{ q.question }}</span>
+      </h3>
+      <ol class="quiz-options" aria-labelledby="quiz-q{{ q.number }}-text">
+        {% for option in q.options %}
+        <li class="quiz-choice" data-quiz-option="{{ loop.index }}"><span class="quiz-option-text">{{ option }}</span></li>
+        {% endfor %}
+      </ol>
+      <details class="quiz-answer">
+        <summary><span>{{ t(lang, 'reader_quiz_show_answer') }}</span>{{ icon('down') }}</summary>
+        <div class="quiz-answer-body">
+          <p class="quiz-right" data-quiz-right><span class="quiz-right-label">{{ t(lang, 'reader_quiz_answer') }}</span> <strong class="quiz-right-text">{{ q.answer_text }}</strong></p>
+          <p class="quiz-explain" data-quiz-explain>{{ q.explain }}</p>
+          <div class="quiz-after" data-quiz-after>
+            <p class="quiz-verse-label">{{ t(lang, 'reader_quiz_verse_one' if q.verses|length == 1 else 'reader_quiz_verse_many') }}</p>
+            {% for verse in q.verses %}
+            <article class="listen listen--dua quiz-verse">
+              <header class="listen-head"><div class="listen-what"><p class="listen-ref">{{ ref(verse.ref) }}</p></div></header>
+              {{ verse_paper(verse, lang, dir) }}
+            </article>
+            {% endfor %}
+            <p class="quiz-step" hidden>
+              <button type="button" class="button button--gold button--wide" data-quiz-next><span>{{ t(lang, 'reader_quiz_finish' if loop.last else 'reader_quiz_next') }}</span>{{ icon('forward', flip=true) }}</button>
+            </p>
+          </div>
+        </div>
+      </details>
+    </div>
+    {% endfor %}
+
+    {#- After the last question. Shown by the script only; the same kind line whatever the number. -#}
+    <div class="quiz-result" data-quiz-result hidden>
+      <h3 class="quiz-score" tabindex="-1" data-quiz-score>
+        <span class="quiz-score-count" data-quiz-score-count></span>
+        <span class="quiz-score-words">{{ t(lang, 'reader_quiz_score_words') }}</span>
+      </h3>
+      <p class="quiz-kind">{{ t(lang, 'reader_quiz_kind') }}</p>
+      <p class="quiz-result-actions">
+        <button type="button" class="button button--ghost" data-quiz-again>{{ icon('again') }}<span>{{ t(lang, 'reader_quiz_again') }}</span></button>
+        <button type="button" class="button button--gold" data-sheet-close><span>{{ t(lang, 'reader_close') }}</span></button>
+      </p>
+    </div>
+
+    <template data-quiz-mark="chosen-right"><span class="quiz-mark quiz-mark--right">{{ glyph('check') }}<span>{{ t(lang, 'reader_quiz_mark_chosen_right') }}</span></span></template>
+    <template data-quiz-mark="right"><span class="quiz-mark quiz-mark--right">{{ glyph('check') }}<span>{{ t(lang, 'reader_quiz_mark_right') }}</span></span></template>
+    <template data-quiz-mark="chosen"><span class="quiz-mark quiz-mark--chosen">{{ glyph('cross') }}<span>{{ t(lang, 'reader_quiz_mark_chosen') }}</span></span></template>
+  </div>
+
+  <p class="quiz-private">{{ t(lang, 'reader_quiz_private') }}</p>
+  {#- The quiz's own AI line, drawn by the same macro as the Summary card's label. -#}
+  {{ ai_label({'ai_label': view.quiz_ai_label}, lang) }}
+{% endcall %}
+{% endif %}
