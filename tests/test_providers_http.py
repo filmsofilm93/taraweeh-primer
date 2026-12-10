@@ -1,0 +1,135 @@
+"""The shared HTTP helper: retries, Retry-After, and the disk cache."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+import requests
+
+from app.providers.http import DiskCache, HttpClient, HttpError
+from helpers_providers import FakeResponse, FakeSession, Sleeps
+
+URL = "https://example.test/v1/thing"
+
+
+def make(tmp_path, answers, **kwargs):
+    sleeps = Sleeps()
+    session = FakeSession(answers)
+    cache = kwargs.pop("cache", None) or DiskCache(tmp_path / "cache")
+    client = HttpClient(namespace="t", cache=cache, session=session, sleep=sleeps, **kwargs)
+    return client, session, sleeps
+
+
+def test_a_good_answer_is_returned_and_cached(tmp_path):
+    client, session, _ = make(tmp_path, [{"n": 1}])
+    first = client.request("GET", URL, params={"a": 1})
+    second = client.request("GET", URL, params={"a": 1})
+    assert first.data == {"n": 1} and not first.from_cache
+    assert second.data == {"n": 1} and second.from_cache
+    assert len(session.calls) == 1
+
+
+def test_cache_key_covers_query_and_body_but_not_headers(tmp_path):
+    client, session, _ = make(tmp_path, [{"n": 1}, {"n": 2}, {"n": 3}])
+    client.request("POST", URL, json_body={"q": "one"}, headers={"Authorization": "Bearer first"})
+    again = client.request("POST", URL, json_body={"q": "one"}, headers={"Authorization": "Bearer other"})
+    other_body = client.request("POST", URL, json_body={"q": "two"})
+    other_query = client.request("POST", URL, json_body={"q": "one"}, params={"page": 2})
+    assert again.from_cache
+    assert other_body.data == {"n": 2} and other_query.data == {"n": 3}
+
+
+def test_cache_files_never_hold_headers_or_auth(tmp_path):
+    client, _, _ = make(tmp_path, [{"n": 1}], secrets=("s3cret-value",))
+    client.request(
+        "GET", URL, headers={"Authorization": "Bearer s3cret-value"}, auth=("id", "s3cret-value")
+    )
+    files = list((tmp_path / "cache").rglob("*.json"))
+    assert len(files) == 1
+    assert "s3cret-value" not in files[0].read_text(encoding="utf-8")
+    assert json.loads(files[0].read_text(encoding="utf-8"))["data"] == {"n": 1}
+
+
+def test_cache_can_be_turned_off(tmp_path):
+    client, session, _ = make(tmp_path, [{"n": 1}, {"n": 2}], cache=DiskCache(tmp_path / "c", enabled=False))
+    assert client.request("GET", URL).data == {"n": 1}
+    assert client.request("GET", URL).data == {"n": 2}
+    assert not (tmp_path / "c").exists()
+
+    client, session, _ = make(tmp_path, [{"n": 1}, {"n": 2}])
+    client.request("GET", URL, use_cache=False)
+    assert client.request("GET", URL, use_cache=False).data == {"n": 2}
+
+
+def test_an_unwritable_cache_folder_just_does_not_cache(tmp_path):
+    blocker = tmp_path / "a-file"
+    blocker.write_text("not a folder")
+    cache = DiskCache(blocker / "cache")  # cannot be created: its parent is a file
+    client, session, _ = make(tmp_path, [{"n": 1}, {"n": 2}], cache=cache)
+    assert client.request("GET", URL).data == {"n": 1}
+    assert client.request("GET", URL).data == {"n": 2}  # sent again, no crash
+    assert cache.enabled is False
+
+
+def test_server_errors_are_retried_with_growing_waits(tmp_path):
+    client, session, sleeps = make(
+        tmp_path, [FakeResponse(503, {"message": "busy"}), FakeResponse(500), {"ok": True}]
+    )
+    assert client.request("GET", URL).data == {"ok": True}
+    assert len(session.calls) == 3
+    assert len(sleeps.waits) == 2 and sleeps.waits[1] > sleeps.waits[0] >= 1.0
+
+
+def test_network_errors_are_retried_then_reported(tmp_path):
+    client, session, sleeps = make(tmp_path, [requests.ConnectionError("down"), {"ok": True}])
+    assert client.request("GET", URL).data == {"ok": True}
+
+    client, session, sleeps = make(tmp_path, [requests.Timeout("slow")] * 4, retries=3)
+    with pytest.raises(HttpError) as caught:
+        client.request("GET", URL, params={"x": 1})
+    assert caught.value.status is None
+    assert len(session.calls) == 4
+
+
+def test_retry_after_is_honoured(tmp_path):
+    client, session, sleeps = make(
+        tmp_path, [FakeResponse(429, {"message": "slow down"}, {"Retry-After": "7"}), {"ok": True}]
+    )
+    assert client.request("GET", URL).data == {"ok": True}
+    assert sleeps.waits == [7.0]
+
+
+def test_a_very_long_retry_after_is_handed_back_not_slept(tmp_path):
+    client, session, sleeps = make(
+        tmp_path, [FakeResponse(429, {"message": "come back next week"}, {"Retry-After": "250000"})]
+    )
+    with pytest.raises(HttpError) as caught:
+        client.request("GET", URL)
+    assert caught.value.status == 429 and caught.value.retry_after == 250000
+    assert sleeps.waits == []
+
+
+def test_client_errors_are_not_retried_and_errors_are_not_cached(tmp_path):
+    client, session, sleeps = make(tmp_path, [FakeResponse(404, {"message": "no such thing"}), {"ok": True}])
+    with pytest.raises(HttpError) as caught:
+        client.request("GET", URL)
+    assert caught.value.status == 404 and "no such thing" in str(caught.value)
+    assert sleeps.waits == []
+    assert client.request("GET", URL).data == {"ok": True}  # the 404 was not cached
+
+
+def test_a_retry_decider_can_refuse_a_retry(tmp_path):
+    client, session, sleeps = make(tmp_path, [FakeResponse(429, {"data": {"reason": "week"}}), {"ok": True}])
+    with pytest.raises(HttpError):
+        client.request("GET", URL, retry_decider=lambda status, body, attempt: False)
+    assert len(session.calls) == 1
+
+
+def test_error_messages_never_show_a_secret(tmp_path):
+    client, _, _ = make(
+        tmp_path, [FakeResponse(401, {"message": "bad key s3cret-value given"})], secrets=("s3cret-value",)
+    )
+    with pytest.raises(HttpError) as caught:
+        client.request("GET", URL, headers={"Authorization": "Bearer s3cret-value"})
+    assert "s3cret-value" not in str(caught.value)
