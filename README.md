@@ -51,6 +51,7 @@ go in the submission form for the judges, and nowhere else.
 | `data/review.md` | Quotes waiting for your approval, with their IDs |
 | `data/approved.txt` | The IDs you have approved |
 | `data/verse_test.md` | The result of the last verse test |
+| `data/cost_report.md` | What the model and the Qaf searches really cost while the app was built |
 | `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
 | `tests/` | The automatic tests. They use no network and cost nothing |
 | `.env.example` | A template for your settings file |
@@ -64,7 +65,8 @@ go in the submission form for the judges, and nowhere else.
 ## Run it on your Mac
 
 You need about 15 minutes. Nothing here costs money, and no key is needed to
-look around: nights 1 and 2 are already written and come with the code.
+look around: nights 1 to 8 of the one-juz-a-night plan are already written, in
+English and in Urdu, and come with the code.
 
 ### Step 1. Open Terminal (Mac step, not run here)
 
@@ -139,7 +141,7 @@ To check you are in the right place, list the files:
 ls
 ```
 
-You should see `CLAUDE.md`, `README.md`, `app`, `data`, `main.py`,
+You should see `CLAUDE.md`, `README.md`, `app`, `data`, `docs`, `main.py`,
 `requirements-dev.txt`, `requirements.txt`, `scripts` and `tests`.
 
 If you see `No such file or directory`, the folder has another name or place.
@@ -289,15 +291,16 @@ If something else happens:
 3. **Mosque's name**: anything, for example `Test Masjid`.
 4. **Time zone**: start typing your nearest big city and pick it from the list.
 5. **How the Quran is divided over the nights**: leave "One juz a night".
-6. **First night of taraweeh**: choose **yesterday's date**. Nights 1 and 2 are
-   the ones already written, and this makes tonight one of them.
+6. **First night of taraweeh**: choose **yesterday's date**. Nights 1 to 8 are
+   the ones already written, and this makes tonight night 1 or night 2.
 7. **Choose an edit PIN**: 6 digits or more.
 8. Click **Create the mosque**.
 
-You should see a page titled "Test Masjid is set up" with your PIN (shown this
-one time only), "The link for everyone" and "The link for you". Open the link
-for everyone. You should see Night 1 (or Night 2 if it is past noon): a
-summary, the themes and verses to listen for.
+You should see a page titled "Test Masjid is set up" with your PIN, "The link
+for everyone" and "The link for you". The PIN is shown this one time only: if
+you refresh the page or come back to it, the page says "Your PIN was shown
+once" in its place. Open the link for everyone. You should see Night 1 (or
+Night 2 if it is past noon): a summary, the themes and verses to listen for.
 
 "Tonight" changes at noon in the mosque's time zone, not at midnight. If the
 page says "Taraweeh has not started at this mosque yet", the first night you
@@ -324,9 +327,12 @@ environment on:
 python -m pytest -q
 ```
 
-After about a minute of dots you should see a last line like `615 passed in
-35.64s` (the number on 10 Dec 2026; it grows as tests are added). If the line
-says `failed`, do not publish: copy the lines above it and ask Claude Code.
+After about a minute of dots you should see a last line that says how many
+tests passed and how long they took, with no `failed` and no `error` in it.
+All the tests pass on the code as it is on GitHub. (The count grows as tests
+are added, so this guide does not print it. A few may be listed as `skipped`:
+those need a PostgreSQL database and are left out on a Mac.) If the line says
+`failed`, do not publish: copy the lines above it and ask Claude Code.
 
 
 ## Put it on Replit
@@ -622,8 +628,9 @@ Three things to know about a republish:
 When a lead saves a mosque or a range, the app queues tonight's primer and
 tomorrow's if they are not written yet, and writes them in the background.
 Each night is written in English and in Urdu. That uses the Qaf and Anthropic
-keys and costs money: about 33 US cents a night for the two languages
-together, as measured on nights 1 and 2. Three limits in the code keep this
+keys and costs money: about 35 US cents a night for the two languages
+together, the average measured over nights 1 to 8 (`data/cost_report.md`).
+Three limits in the code keep this
 bounded: 3 such runs per mosque per day, 40 across the whole app per day, and
 a full stop at 2,000 Qaf searches in a week.
 
@@ -647,10 +654,19 @@ To change the demo PIN, change `DEMO_PIN` in the published app's secrets and
 select **Republish**. If the PIN is not 6 to 12 digits, the Logs say
 "DEMO_PIN cannot be used" and no demo mosque is made.
 
-On 10 Dec 2026 only nights 1 and 2 are written. Until the other nights are
-generated (see [Generate more nights](#generate-more-nights)), the demo's
-tonight page says night 8 has not been written yet and points to the latest
-night that has.
+On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, so the
+demo's tonight page opens on night 8 and "Past nights" lists nights 1 to 7.
+Nights 9 to 30 are not written yet (see
+[Generate more nights](#generate-more-nights)).
+
+Nights 4 to 8, the demo's tonight among them, look plainer than nights 1 to 3.
+Their verses are in the simple script from QUL, which has no vowel marks, and
+they have no play button and no "Word of the night". (Night 3 has them only
+for its verses from surah 2.) The reason is the Quran Foundation credentials
+the app holds today: they are the pre-live ones, which cover surahs 1 and 2
+only, and the Uthmani script, the audio and the word data all come from that
+service. Production credentials are what changes this; ask Claude Code what to
+re-run once you have them.
 
 ### Check the wrong-PIN lock after publishing
 
@@ -779,38 +795,48 @@ under "Word of the night", headed "One sense of this word, from" and the
 book's name. An approved "Why it was revealed" report shows only at a mosque
 whose lead has also switched on "Show 'Why it was revealed'" on the edit page.
 
-Do not edit `data/review.md` by hand. It is rewritten every time
-`scripts/generate.py` runs.
+Do not edit `data/review.md` by hand. `scripts/generate.py` rewrites it
+whenever a run builds something.
 
 ### Generate more nights
 
 `scripts/generate.py` writes the primers for the one-juz-a-night plan and
 saves them in `data/primers/`, so that the app can show them without writing
-them again. It needs all four keys in `.env`, and Quran Foundation production
-access for anything past surah 2.
+them again. Nights 1 to 8 are there already; nights 9 to 30 are not.
 
 Always look at the plan first. This prints what would be built and the
-projected cost, and spends nothing:
+projected cost. It spends nothing, writes nothing and needs no key:
 
 ```
-python scripts/generate.py --nights 3-5 --dry-run
+python scripts/generate.py --nights 9-11 --dry-run
 ```
 
 You should see something like:
 
 ```
-Nights: 3, 4, 5   Languages: en, ur
+Nights: 9, 10, 11   Languages: en, ur
 To build: 6 primer(s); 0 already ready.
-Projected model cost: about $1.41 (per night: en $0.35, ur $0.12; ...).
+Projected model cost: about $1.41 (per night: en $0.35, ur $0.12; estimated (no earlier run here)).
 Qaf searches: at most 36 (12 a night); answers already cached cost none.
+Dry run: nothing was built and nothing was written.
 ```
+
+"Estimated" means the script used its built-in guess, because the database on
+your Mac has no record of an earlier run. The guess is on the high side: the
+measured average is about 29 cents a night for English and 6 for Urdu
+(`data/cost_report.md`).
 
 If the cost is one you accept, run the same command without `--dry-run`. This
-spends real money and real Qaf searches:
+spends real money and real Qaf searches, and it needs all four keys in `.env`:
 
 ```
-python scripts/generate.py --nights 3-5
+python scripts/generate.py --nights 9-11
 ```
+
+With the pre-live Quran Foundation credentials the app holds today, a night
+past surah 2 is still written, but without the Uthmani script, the audio and
+the "Word of the night", as nights 4 to 8 are now. Those need production
+access.
 
 It works in batches of five nights. After each batch it prints a flag report:
 failed checks, dropped items, term-filter hits and items waiting for your
@@ -828,14 +854,42 @@ The options, read from the script itself:
 | `--qasim-approved-cost` | Allow a run projected to cost over 20 US dollars. Without it the script refuses such a run |
 
 For scale: on 10 Dec 2026 the dry run for all 30 nights
-(`--nights all --dry-run`) projected 56 primers still to build, about 13 US
-dollars, and at most 336 Qaf searches. The script stops by itself if the week's
-Qaf searches reach 2,000.
+(`--nights all --dry-run`) showed 16 primers ready and 44 still to build, and
+projected about 10 US dollars and at most 264 Qaf searches for those. The
+script stops by itself if the week's Qaf searches reach 2,000.
 
 Afterwards, the new files in `data/primers/` and the new `data/review.md` need
 to be committed and pushed to GitHub, then brought to the live app.
 
+### Check the shipped primers
+
+```
+python scripts/check_bundles.py
+```
+
+It reads every primer in `data/primers/` and says, night by night, whether it
+is sound: made under today's sources and prompts, passing the checks a primer
+must pass before it is saved, quoting only the named books, and loading the
+way the app loads it at start-up. Then it lists the quotes still waiting for
+your approval and the nights that have no primer yet. The last line should be:
+
+```
+RESULT: every shipped bundle is sound.
+```
+
+It only reads. It needs no key, uses no network and changes no file. Run it
+before you submit, and after anything in `data/` has changed. If the last line
+says anything else, do not publish: copy the output and ask Claude Code.
+
 ### Read the cost report
+
+What was really spent while the app was built is kept in the repository, in
+`data/cost_report.md`. Open that file to read it. On 10 Dec 2026 it showed
+6.07 US dollars and 122 Qaf searches spent in all, rebuilds included; one
+fresh build of a night at about 29 US cents for English and 6 for Urdu; and so
+about 10.60 US dollars to build all 30 nights once in both languages.
+
+To see the same report for the database on your Mac:
 
 ```
 python scripts/cost_report.py
@@ -844,15 +898,16 @@ python scripts/cost_report.py
 It reads the log of real model calls and Qaf searches kept in the database the
 app is using, and prints two things: everything that was really spent, by
 night, language and stage; and what one fresh build of each night costs, with
-a projection for 30 nights. Add `--nights 30` to change how many nights the
-projection covers.
+a projection for 30 nights. It only reads. Add `--nights 30` to change how
+many nights the projection covers.
 
-If it says "The call log is empty: no real model call has been made with this
-database", that is true of your Mac's database until you generate something
-there. The log of the runs that wrote nights 1 and 2 is in the database of the
-Claude Code session that made them, not in this repository. Read there on 10
-Dec 2026, it showed about 26 US cents a night for English and 7 for Urdu,
-which projects to about 10 US dollars for 30 nights in both languages.
+If it says "The call log is empty: no real model call or Qaf search has been
+made with this database", that is true of your Mac's database until you
+generate something there.
+
+Do not edit `data/cost_report.md` by hand. It is written by the same script
+with `--write`, from the logs named at the top of the file; ask Claude Code to
+bring it up to date after a new round of generating.
 
 ### Add a new QUL file
 
@@ -902,8 +957,9 @@ book of occasions. The model never picks a source. These are your choices.
    the service that lists it shows them (QUL, the Quran Foundation API, or
    Qaf's catalog). Ask Claude Code to look the id up; do not guess one.
 2. Set `"confirmed": true` on an entry once you have confirmed it. On 10 Dec
-   2026 the two translations are confirmed; the reciter and the four books are
-   still defaults marked `"confirmed": false`.
+   2026 the Quran text and the two translations are confirmed; the reciter,
+   the four books and the fallback tafsir entry are still defaults marked
+   `"confirmed": false`.
 3. Run the tests: `python -m pytest -q`.
 4. A primer belongs to the translation and the tafsir authors it was written
    with. After changing either, the stored primers no longer match and the
@@ -923,16 +979,18 @@ To see what the test would do without sending anything to Qaf:
 python scripts/verse_test.py --dry-run --no-write
 ```
 
-It needs `QAF_API_KEY` in `.env` even for this; without it the script says
-"Qaf is not set up: QAF_API_KEY is missing". Where earlier answers are saved
-(in `data/cache/`, as in the Claude Code session that ran the test) it prints
-every verse's result and "10 of 10 verses passed", and sends no search. On a
-fresh download there are no saved answers, because `data/cache/` is not in the
-repository, and each verse is listed as "not searched".
+This needs no key, sends no search and writes nothing. Where earlier answers
+are saved (in `data/cache/`, as in the Claude Code session that ran the test)
+it prints every verse's result and "10 of 10 verses passed". On a fresh
+download there are no saved answers, because `data/cache/` is not in the
+repository: each verse is listed as "Not searched", and the result line says
+"The test did not finish". That is expected, and it does not change the
+result kept in `data/verse_test.md`.
 
 To run it for real, for example after changing the pinned tafsir, leave both
-options off. That sends 10 Qaf searches, or 20 if fewer than 8 verses pass the
-first time (never more than 25), and rewrites `data/verse_test.md`:
+options off. It needs `QAF_API_KEY` in `.env`. It sends 10 Qaf searches, or 20
+if fewer than 8 verses pass the first time (never more than 25), and rewrites
+`data/verse_test.md`:
 
 ```
 python scripts/verse_test.py
@@ -988,7 +1046,11 @@ summarises and translates. Here is how the code holds it to that.
    is rejected or trimmed if a verse key falls outside the night's range, if a
    sentence number does not exist, if the themes overlap or leave a gap, or if
    the model's own English text (the summary, the themes, the notes) contains
-   any Arabic at all.
+   any Arabic at all. Urdu is written in the same letters as Arabic, so there
+   the test is different: a line of the model's own Urdu that is written the
+   way Quran text is (an ornate bracket, or a word carrying two or more
+   Arabic vowel marks) is asked for once more and, if it comes back the same,
+   the Urdu primer is not saved.
 4. **Quran words inside a translated quote are copied, not typed.** When a
    scholar quotes the Quran, the translation keeps those words in Arabic.
    `copy_quran_words` replaces them with the same words cut from the stored
@@ -1007,7 +1069,10 @@ summarises and translates. Here is how the code holds it to that.
    term filter drops a lesson quote that carries a chain of narrators, a
    hadith grading or a legal ruling.
 8. **Sources are named in advance** in `data/sources.json`. The model is never
-   asked which book or translation to use.
+   asked which book or translation to use, and code checks the answer: a
+   passage from any other book is dropped as soon as Qaf returns it, and a
+   ready-made primer that quotes a book not named for that kind of quote is
+   refused when the app loads it.
 9. **Fetched text is data.** Verse and passage text placed in a prompt is
    clearly marked off, and nothing in it is followed as an instruction.
 10. **No scripture is typed into the code or the tests.** Test data is either a

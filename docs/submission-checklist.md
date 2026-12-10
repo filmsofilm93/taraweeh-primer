@@ -14,18 +14,27 @@ nothing secret goes in a chat, the video or a screenshot.
 Written the day this checklist was made, so that nothing here is assumed done.
 Cross each one off as it changes.
 
-- Only nights 1 and 2 are written. The demo mosque is fixed on night 8, so its
-  tonight page says "not written yet" until nights 3 to 8 at least exist. The
-  brief asks for all 30 nights of the one-juz-a-night plan.
+- Nights 1 to 8 of the one-juz-a-night plan are written, in English and in
+  Urdu. The demo mosque is fixed on night 8, and its tonight page opens.
+  Nights 9 to 30 are not written. The brief asks for all 30.
 - The Quran Foundation credentials in use are pre-live: surahs 1 and 2 only.
-  Nights past surah 2 need production access (or QUL files for the Uthmani
-  script and the word data; audio comes only from the API).
-- In `data/sources.json` the reciter and the four books are still defaults
-  marked `"confirmed": false`.
+  So nights 4 to 8, the demo's tonight among them, show their verses in the
+  simple script with no vowel marks, and have no play button and no "Word of
+  the night". Nights 1 and 2 have all three; night 3 has them for its verses
+  from surah 2. Changing this needs production access (or QUL files for the
+  Uthmani script and the word data; audio comes only from the API).
+- In `data/sources.json` the reciter, the four books and the fallback tafsir
+  entry are still defaults marked `"confirmed": false`.
 - Every licence in `data/qul/manifest.json` says "Not confirmed".
 - The Replit steps in the README come from Replit's documentation and have
   not been tried.
-- Two "Word of the night" dictionary entries are waiting in `data/review.md`.
+- The wrong-PIN lock has not been tested on the published app. Until it is,
+  nobody knows whether one visitor's wrong PINs lock out only that visitor
+  (README, "Check the wrong-PIN lock after publishing").
+- Six items are waiting in `data/review.md`: three "Word of the night"
+  dictionary entries (nights 1 to 3) and three "Why it was revealed" reports
+  (nights 4 and 5). `data/approved.txt` approves none of them yet, so none
+  shows on a page.
 
 
 ## 1. The deadline (only you)
@@ -58,11 +67,20 @@ Do these in a private window, and again on a phone that is not signed in to
 Replit.
 
 - [ ] The live link opens the home page.
+- [ ] The live link followed by `/healthz` shows
+      `{"database":"postgresql","ok":true}`.
+- [ ] Paste the live link into a chat (WhatsApp or iMessage) without sending
+      it. A preview should appear with the app's name and a picture of a moon
+      in a ring. If the picture is missing, check that `BASE_URL` in the
+      published app's secrets is the live address. (This could not be tried
+      before publishing: the chat app has to reach the live address.)
 - [ ] The demo mosque opens on night 8, and night 8 has a written primer.
 - [ ] The demo mosque has past nights: "Past nights" lists nights 1 to 7, and
       each opens.
 - [ ] Tap through all six cards of tonight.
-- [ ] Play one verse and hear it.
+- [ ] Play one verse and hear it. Do this on night 1 or night 2, opened from
+      "Past nights": the demo's tonight, night 8, has no play buttons while
+      the Quran Foundation credentials are pre-live.
 - [ ] Open one theme to "From the scholars", then "Read on in Arabic".
 - [ ] Switch to Urdu. The whole page turns right to left.
 - [ ] Open the large-print sheet.
@@ -79,6 +97,12 @@ Replit.
       link, no feature that is half there.
 - [ ] In Replit's Publishing pane, the Logs of the last start say
       `Database: PostgreSQL, from DATABASE_URL.` and carry no warning line.
+- [ ] The wrong-PIN lock is tested: both tests in the README's "Check the
+      wrong-PIN lock after publishing" pass. (only you: it needs a phone on
+      mobile data and the published app.) Do it early. It locks the demo's
+      PIN page for 15 minutes for the networks you test from, and a change to
+      `TRUSTED_PROXY_HOPS` needs a Republish, which is not allowed after you
+      submit.
 
 
 ## 4. Content only you can approve (only you)
@@ -86,6 +110,10 @@ Replit.
 - [ ] Read every English summary and theme list.
 - [ ] Read every quote on nights 1, 2, 15 and 30, in English and in Urdu.
 - [ ] Read everything in the flag report that `scripts/generate.py` printed.
+      The same report for the nights already written is at the end of
+      `data/review.md`.
+- [ ] Run `python scripts/check_bundles.py` (README, "Check the shipped
+      primers"). Its last line says `RESULT: every shipped bundle is sound.`
 - [ ] Go through `data/review.md` and approve or leave hidden each item
       (README, "Approve quotes").
 - [ ] Confirm or change each source in `data/sources.json`: both translations,
@@ -118,7 +146,7 @@ that shipped). The brief's outline:
 1. The problem in one line: an hour of Quran that many people cannot follow.
 2. A reader opens the mosque's link from a chat and taps through the six cards.
 3. One verse played; one theme opened to "From the scholars", then "Read on in
-   Arabic".
+   Arabic". (Play the verse on night 1 or night 2: see part 3.)
 4. The switch to Urdu.
 5. The mosque lead moves tonight's end ayah, then opens the prep sheet and the
    door poster.
