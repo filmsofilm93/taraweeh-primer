@@ -30,6 +30,8 @@ Mosques it makes (open /m/<slug>/tonight):
 
     preview   night 1, one of every feature, English and Urdu; night 2 in English only
               (night 2 has no in-depth summary and no quiz: nothing should show for them)
+    second    night 2 (the thin English primer); its night 1 is a past night that shows
+              the same full primer as "preview", in-depth summary and quiz included
     late      night 23 (an odd night in the last ten), a thin primer with an in-depth
               summary and a quiz over surahs that have no stored names, 22 past nights
     plan27    night 10 of "finish on the 27th": a part-filled ring segment
@@ -458,6 +460,9 @@ def build() -> None:
         night2 = thin_content(span(juz, 2), ["2:153", "2:186"])
         night2["lesson"] = {"verse_key": "2:153", **_quote("preview-lesson-2", placeholder_passage, [3], "en")}
         add_primer(session, span(juz, 2), "en", night2)
+
+        # second: the same two primers seen one night later, so night 1 is a past night.
+        add_mosque(session, "second", "Second Night Masjid", fixed_night=2, show_occasions=True)
 
         # late: night 23, a thin primer (five cards), surahs without details.
         add_mosque(session, "late", "Late Nights Masjid", fixed_night=23)
