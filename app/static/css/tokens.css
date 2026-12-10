@@ -1,0 +1,38 @@
+/* Design tokens: the night-sky palette and the type faces from the build brief.
+   Every other stylesheet builds on these variables. */
+
+:root {
+  /* Colours */
+  --ground: #0B1026;        /* the page */
+  --surface: #161D3F;       /* raised surface */
+  --hairline: #2A3157;
+  --text: #F2ECDD;
+  --text-2: #C9CEE3;        /* secondary text */
+  --text-muted: #AAB1CF;
+  --gold: #E6BE7A;
+  --on-gold: #1A1407;       /* text on gold */
+  --paper: #F1E6CF;         /* panels that hold Quran or book text */
+  --ink: #2B2317;           /* ink on paper */
+  --ink-muted: #6A5A42;
+  --paper-rule: #C9B588;
+
+  /* Type */
+  --font-heading: 'Marcellus', Georgia, 'Times New Roman', serif;
+  --font-text: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;      /* book quotes */
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+
+  /* Sizes. --scale is changed by the text-size button (three steps). */
+  --scale: 1;
+  --size-text: calc(16.5px * var(--scale));
+  --size-small: calc(14px * var(--scale));
+  --size-quran: calc(23px * var(--scale));   /* never under 21px */
+  --size-arabic: calc(20px * var(--scale));
+  --line-quran: 1.9;
+  --line-urdu: 2.1;
+
+  --radius: 14px;
+  --tap: 44px;              /* smallest touch target */
+  --focus: 0 0 0 3px rgba(230, 190, 122, 0.65);
+}
