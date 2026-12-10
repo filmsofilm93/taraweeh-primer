@@ -3,12 +3,16 @@
 - Passage text comes from the saved Qaf response in tests/fixtures/qaf/.
 - Verse text, translations and everything "model-written" are obvious
   placeholders such as ``[verse 2:2]`` and ``[summary placeholder]``.
+- The two verses the tests listen for carry a plain everyday Arabic sentence
+  instead (``NEUTRAL_VERSES``), because an occasion of revelation is found
+  by comparing a verse's letters with a passage. No Quran text is typed here.
 """
 
 from __future__ import annotations
 
 import copy
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import jsonschema
@@ -62,16 +66,57 @@ def chain_passage() -> QafPassage:
 
 def other_author(passage: QafPassage, author_id: int = 128, suffix: str = "-b") -> QafPassage:
     """The same text filed under a second author, so "top passage per author" has two."""
-    from dataclasses import replace
-
     return replace(passage, id=passage.id[: -len(suffix)] + suffix, author_id=author_id)
 
 
-class FakeQaf:
-    """Stands in for the Qaf client. Records every search and fetch."""
+#: Stand-in text for the two verses the tests listen for. They are everyday
+#: sentences, not Quran text: "this is a new book on the table in the big
+#: house" and "the pen is beside the book in the big house".
+NEUTRAL_VERSES = {
+    "1:5": "هذا كتاب جديد على الطاولة في البيت الكبير",
+    "2:2": "القلم بجانب الكتاب في البيت الكبير",
+}
 
-    def __init__(self, passages: list[QafPassage] | None = None, error: Exception | None = None):
+
+def verse_text(key: str) -> str:
+    """What the seeded verse holds as its text: a stand-in sentence or ``[verse <key>]``."""
+    return NEUTRAL_VERSES.get(key, f"[verse {key}]")
+
+
+def entry_on(key: str, passage: QafPassage | None = None, words: int = 4) -> QafPassage:
+    """A saved passage made to read like a book of occasions' entry on a stand-in verse.
+
+    Such a book heads an entry with the first words of its verse and the
+    verse's number. The heading here is cut from the stand-in sentence; the
+    rest is the saved passage, unchanged.
+    """
+    passage = passage or main_passage()
+    chapter, number = key.split(":")
+    opening = " ".join(NEUTRAL_VERSES[key].split()[:words])
+    tag = f"o{chapter}{number}"
+    return replace(
+        passage, id=passage.id[: -len(tag)] + tag, text=f"{opening} [{number}] {passage.text}"
+    )
+
+
+class FakeQaf:
+    """Stands in for the Qaf client. Records every search and fetch.
+
+    A search of the occasions book returns ``entries``: by default the first
+    passage dressed as an entry on each stand-in verse (``entry_on``). Every
+    other search returns ``passages``.
+    """
+
+    def __init__(
+        self,
+        passages: list[QafPassage] | None = None,
+        error: Exception | None = None,
+        entries: list[QafPassage] | None = None,
+    ):
         self.passages = passages if passages is not None else [main_passage()]
+        if entries is None:
+            entries = [entry_on(key, self.passages[0]) for key in NEUTRAL_VERSES] if self.passages else []
+        self.entries = entries
         self.error = error
         self.searches: list[dict] = []
         self.fetches: list[tuple[str, int]] = []
@@ -83,11 +128,13 @@ class FakeQaf:
         )
         if self.error is not None:
             raise self.error
+        if book_ids == [get_sources().occasions_author.book_id]:
+            return list(self.entries[:limit])
         return list(self.passages[:limit])
 
     def get_passage(self, passage_id, radius=0):
         self.fetches.append((passage_id, radius))
-        for passage in self.passages:
+        for passage in [*self.passages, *self.entries]:
             if passage.id == passage_id:
                 return passage
         raise KeyError(passage_id)
@@ -150,7 +197,7 @@ def quote_reply(prompt: str, sentences: list[int] | None = None, **changes) -> d
     if "Purpose: occasion of revelation" in prompt:
         reply = {"topic": "occasion", "quote_sentences": [1, 2]}
     elif "Purpose: dictionary entry for a word" in prompt:
-        reply = {"topic": "definition", "quote_sentences": [1]}
+        reply = {"topic": "definition", "quote_sentences": [2]}  # a short line, as an entry is
     else:
         reply = {"topic": "meaning", "quote_sentences": [2, 3]}
     reply.update(on_subject=True, quote_translation="[quote translation placeholder]")
@@ -166,12 +213,22 @@ def items_in(prompt: str) -> list[dict]:
     return json.JSONDecoder().raw_decode(prompt[start:])[0]
 
 
+#: The fake Urdu summary: two bracketed placeholders ("Urdu summary 1", "Urdu summary 2").
+URDU_SUMMARY = "[اردو خلاصہ 1]\n\n[اردو خلاصہ 2]"
+
+
+def urdu_text(position: int) -> str:
+    """The fake Urdu for the string at this place in the request, from 1 ("Urdu text 3").
+
+    Urdu strings may hold no Latin letters, so the placeholder is in Urdu script.
+    """
+    return f"[اردو متن {position}]"
+
+
 def strings_reply(prompt: str) -> list[dict]:
     reply = []
-    for item in items_in(prompt):
-        text = f"[urdu placeholder for {item['id']}]"
-        if item["id"] == "summary":
-            text = "[urdu summary one]\n\n[urdu summary two]"
+    for position, item in enumerate(items_in(prompt), start=1):
+        text = URDU_SUMMARY if item["id"] == "summary" else urdu_text(position)
         reply.append({"id": item["id"], "text": text})
     return reply
 
@@ -267,7 +324,7 @@ def seed_verses(session, from_key: str = FROM_KEY, to_key: str = TO_KEY, words: 
                 number=number,
                 idx=meta.index(key),
                 text_uthmani="",
-                text_simple=f"[verse {key}]",
+                text_simple=verse_text(key),
                 words=placeholder_words() if words else None,
                 audio_url=None,
                 quarter=meta.quarter_of(key),

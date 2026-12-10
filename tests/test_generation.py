@@ -18,6 +18,7 @@ from tests.helpers_pipeline import (
     TO_KEY,
     FakeLLM,
     FakeQaf,
+    entry_on,
     good_outline,
     main_passage,
     seed_verses,
@@ -406,8 +407,10 @@ def test_bundles_are_named_by_range_and_language(seed_files):
     bundle = json.loads(paths[0].read_text(encoding="utf-8"))
     assert set(bundle) == {"format", "primer", "passages", "verses", "chapters"}
     assert bundle["primer"]["primer_key"] == current_primer_key(FROM_KEY, TO_KEY, "en")
-    assert [p["passage_id"] for p in bundle["passages"]] == [main_passage().id]
-    assert bundle["passages"][0]["neighbours"]["before"] and bundle["passages"][0]["sentences"]
+    # Every quoted passage travels with the primer: the tafsir passage and the two occasion entries.
+    carried = {p["passage_id"]: p for p in bundle["passages"]}
+    assert set(carried) == {main_passage().id, entry_on("1:5").id, entry_on("2:2").id}
+    assert carried[main_passage().id]["neighbours"]["before"] and carried[main_passage().id]["sentences"]
     # Only the verses the pages show are carried: listen-for verses, du'as, the word's verse.
     assert [v["verse_key"] for v in bundle["verses"]] == ["1:5", "2:2", "2:5"]
     assert bundle["verses"][0]["text_uthmani"] == "[uthmani 1:5]" and bundle["verses"][0]["words"]
@@ -438,7 +441,7 @@ def test_load_seeds_twice_changes_nothing(session, seed_files):
     session.commit()
     assert _counts(session) == before
     assert session.get(Meta, generation.SEEDS_META_KEY).value == record
-    assert len(before["primers"]) == 2 and len(before["passages"]) == 1
+    assert len(before["primers"]) == 2 and len(before["passages"]) == 3
 
 
 def test_load_seeds_never_replaces_what_a_verse_already_has(session, seed_files):
@@ -535,7 +538,7 @@ def test_the_review_list_holds_each_hidden_quote_with_its_arabic_and_translation
 
         # The Arabic is the stored passage's own sentences, and both translations are there.
         occasion = english["occasions"][0]
-        passage = main_passage()
+        passage = entry_on(occasion["verse_key"])
         sliced = quotes.slice_quote(quotes.split_sentences(passage.text), occasion["sentences"])
         assert "\n".join(f"> {line}" for line in sliced.display.splitlines()) in text
         assert occasion["quote_translation"] in text

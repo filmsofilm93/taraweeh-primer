@@ -278,10 +278,11 @@ def test_arabic_in_the_apps_translation_is_copied_from_the_quote_by_code():
     assert problems and "do not stand in the chosen sentences" in problems[0]
     assert unchanged == f"[translation] {elsewhere}"
 
-    problems, _, _ = checks.quote_problems(_reply([4], f"[translation] {shuffled}"), sentences, checks.LESSON)
+    # (Sentence 4 is one quoted verse, which a lesson may not be; an occasion report may.)
+    problems, _, _ = checks.quote_problems(_reply([4], f"[translation] {shuffled}"), sentences, checks.OCCASION)
     assert problems and "do not stand in the chosen sentences" in problems[0]
     typed = " ".join(arabic.letters(w) for w in words[2:5])
-    assert checks.quote_problems(_reply([4], f"[translation] {typed}"), sentences, checks.LESSON) == (
+    assert checks.quote_problems(_reply([4], f"[translation] {typed}"), sentences, checks.OCCASION) == (
         [], [], f"[translation] {cut}",
     )
 
@@ -458,9 +459,9 @@ def test_fetched_text_sits_inside_delimiters_and_is_marked_as_data():
     outline = prompts.outline_prompt("1:1", "2:5", "[translation name]", "1:1|[text]")
     assert "<verses>\n1:1|[text]\n</verses>" in outline and "[translation name]" in outline
     quotation = prompts.quotation_prompt(
-        "lesson on a verse", "[subject]", "[book]", "[author]", [{"vol": "2", "page": 429}], "1. [s]"
+        "lesson on a verse", "[subject]", "[book]", "[author]", [{"vol": "2", "page": 429}], ["[s]"]
     )
-    assert "<passage>\n1. [s]\n</passage>" in quotation
+    assert "<passage>\n1. (3 characters) [s]\n</passage>" in quotation
     assert "from [book] by [author], vol. 2, p. 429" in quotation
     assert "{" not in quotation.replace('{"', "").split("Return JSON")[0]  # every slot was filled
 
@@ -474,3 +475,182 @@ def test_volume_and_page_wording():
 def test_a_retry_note_lists_the_reasons():
     note = prompts.with_retry_note("[prompt]", ["first reason", "second reason"])
     assert note.startswith("[prompt]\n\n") and "- first reason\n- second reason" in note
+
+
+# -- lengths, said exactly ---------------------------------------------------
+
+
+def test_a_length_problem_says_exactly_how_far_over_it_is():
+    assert checks.over_by(33, 30) == "33 characters, 3 over the limit of 30"
+    outline = good_outline()
+    outline["summary"] = " ".join(["word"] * 160).replace(" ", "\n\n", 1)
+    outline["listen_for"][1]["why"] = "w" * 34
+    problems = checks.outline_problems(outline, FROM, TO)
+    assert "the summary is 160 words, 10 over the limit of 150; it must be 120 to 150" in problems.length
+    assert "listen_for item 2's why is 34 characters, 4 over the limit of 30" in problems.length
+    outline["summary"] = "[too short]\n\n[summary]"
+    assert any(
+        "the summary is 3 words, 117 under the least of 120" in p
+        for p in checks.outline_problems(outline, FROM, TO).length
+    )
+
+
+def test_the_reply_nearer_its_limits_has_the_smaller_excess():
+    assert checks.outline_problems(good_outline(), FROM, TO).excess == 0
+    near, far = good_outline(), good_outline()
+    near["listen_for"][0]["why"] = "w" * 31
+    far["listen_for"][0]["why"] = "w" * 40
+    far["themes"][0]["title"] = "t" * 40
+    near_excess = checks.outline_problems(near, FROM, TO).excess
+    assert 0 < near_excess < checks.outline_problems(far, FROM, TO).excess
+    # A reason over its limit is a length problem, never a reason to call the verse unusable.
+    assert checks.listen_item_problem({"verse_key": "1:5", "why": "w" * 200}, FROM, TO) is None
+
+
+def test_a_quote_is_measured_in_characters_of_its_arabic():
+    sentences = quotes.split_sentences(main_passage().text)
+    one = len(quotes.slice_quote(sentences, [1]).text)
+    assert checks.quote_chars(sentences, [1]) == one > checks.LESSON.max_chars
+    assert checks.too_long(sentences, [1], checks.LESSON) == (
+        f"the chosen sentences are {one} characters, {one - 450} over the limit of 450 for a lesson"
+    )
+    assert checks.too_long(sentences, [2, 3], checks.LESSON) is None
+    assert checks.too_long(sentences, [1], checks.THEME) is None  # a theme may run to 900
+    assert checks.too_long(sentences, [1], checks.DICTIONARY) is not None
+    # Only a theme's quote is dropped for length; an occasion is never asked to be short.
+    assert checks.THEME.hard_limit and not checks.LESSON.hard_limit and not checks.DICTIONARY.hard_limit
+    assert checks.OCCASION.aim_chars is None and not checks.OCCASION.hard_limit
+
+
+def test_prompt_2_states_the_length_to_stay_within():
+    def prompt(purpose):
+        return prompts.quotation_prompt(purpose.text, "[subject]", "[book]", "[author]", [], ["[s]"],
+                                        purpose.aim_chars)
+
+    assert "should total at most 450 characters" in prompt(checks.LESSON)
+    assert "should total at most 600 characters" in prompt(checks.THEME)
+    assert "should total at most 300 characters" in prompt(checks.DICTIONARY)
+    occasion = prompt(checks.OCCASION)
+    assert "choose one: the shortest that is\n  whole" in occasion and "should total at most" not in occasion
+    assert prompts.numbered_with_lengths(["[one]", " [two!] "]) == "1. (5 characters) [one]\n2. (6 characters) [two!]"
+
+
+def test_a_quote_that_is_mostly_quran_text_is_refused_where_it_must_explain():
+    sentences = quotes.split_sentences(main_passage().text)
+    # Sentence 4 of the saved passage is one quoted verse inside ornate brackets.
+    assert arabic.bracketed_share(quotes.slice_quote(sentences, [4]).text) > 0.9
+    for purpose in (checks.LESSON, checks.THEME):
+        problems, _, _ = checks.quote_problems(_reply([4]), sentences, purpose)
+        assert len(problems) == 1 and "is quoted Quran text" in problems[0]
+        assert checks.quote_problems(_reply([2, 3]), sentences, purpose)[0] == []
+    for purpose in (checks.DICTIONARY, checks.OCCASION):
+        assert checks.quote_problems(_reply([4]), sentences, purpose)[0] == []
+
+
+# -- Urdu: vowel marks and ornate brackets mark Quran text --------------------
+
+
+def _commentary_word() -> str:
+    """A word of the saved passage's commentary that is not in its fourth sentence, in plain letters."""
+    sentences = quotes.split_sentences(main_passage().text)
+    quoted = {arabic.keyboard_plain(t.text) for t in arabic.tokens(sentences[3])}
+    return next(
+        arabic.letters(t.text) for t in arabic.tokens(sentences[4])
+        if len(arabic.letters(t.text)) >= 4 and arabic.keyboard_plain(t.text) not in quoted
+    )
+
+
+def test_in_urdu_a_word_with_vowel_marks_is_the_quotes_own_or_is_not_kept():
+    sentences = quotes.split_sentences(main_passage().text)
+    quote = quotes.slice_quote(sentences, [4]).text
+    own = next(t.text for t in arabic.tokens(quote) if arabic.is_vocalised(t.text))
+    typed = _marked_differently(own)  # the quote's word, as a model might type it
+    assert typed != own and arabic.is_vocalised(typed)
+
+    # A word of the quotation typed outside the brackets is replaced by the passage's own.
+    assert checks.copy_quran_words(f"[اردو] {typed} [اردو]", quote, "ur") == (f"[اردو] {own} [اردو]", [])
+    assert checks.arabic_not_copied(f"[اردو] {own} [اردو]", quote, "ur") == []
+    assert checks.arabic_not_copied(f"[اردو] {typed} [اردو]", quote, "ur")
+
+    # One vocalised word that is not the quotation's: an Urdu word written with marks.
+    plain = _commentary_word()
+    marked = _marked_differently(plain)
+    text = f"[اردو] {marked} [اردو]"
+    assert checks.copy_quran_words(text, quote, "ur") == (text, [])
+    repaired, count = checks.vocalised_urdu_words(text, quote)
+    assert count == 1 and repaired == f"[اردو] {plain} [اردو]"
+    assert checks.arabic_not_copied(text, quote, "ur") and checks.arabic_not_copied(repaired, quote, "ur") == []
+    assert checks.vocalised_urdu_words(f"[اردو] {own}", quote) == (f"[اردو] {own}", 0)
+
+    # Two side by side that are not the quotation's: Arabic the model supplied.
+    unchanged, problems = checks.copy_quran_words(f"[اردو] {marked} {marked} [اردو]", quote, "ur")
+    assert unchanged == f"[اردو] {marked} {marked} [اردو]"
+    assert len(problems) == 1 and "do not stand in the Arabic quotation" in problems[0]
+
+    # A bracket without its partner would leave the words after it unchecked.
+    _, problems = checks.copy_quran_words(f"[اردو] ﴿{own} [اردو]", quote, "ur")
+    assert any("opened and not closed" in p for p in problems)
+    assert checks.arabic_not_copied(f"[اردو] ﴿{own} [اردو]", quote, "ur")
+
+
+def test_urdu_strings_may_not_be_written_the_way_quran_text_is():
+    plain = _commentary_word()
+    marked = _marked_differently(plain)
+    assert not checks.written_like_quran_text(f"[اردو] {plain} [اردو]")
+    assert checks.written_like_quran_text(f"[اردو] {marked}")
+    assert checks.written_like_quran_text(f"[اردو] ﴿{plain}﴾")
+
+    content, sentences = _content()
+    content["summary"] = f"[اردو] {plain}\n\n[اردو]"
+    assert checks.content_problems(content, sentences, language="ur") == []
+    assert any("contains Arabic" in p for p in checks.content_problems(content, sentences))  # not English
+    content["themes"][0]["gist"] = f"[اردو] {marked}"
+    assert any(
+        "written the way Quran text is" in p
+        for p in checks.content_problems(content, sentences, language="ur")
+    )
+
+
+def test_urdu_keyboard_letters_match_the_arabic_ones():
+    # Urdu keyboards type their own ya, kaf and ha; the same word must still be found.
+    word = arabic.letters(arabic.arabic_words(main_passage().text)[0])
+    urdu_typed = word.translate(str.maketrans({"ي": "ی", "ك": "ک", "ه": "ہ"}))
+    assert arabic.keyboard_plain(urdu_typed) == arabic.keyboard_plain(word)
+
+
+# -- does a passage quote a verse? --------------------------------------------
+
+
+def test_a_passage_quotes_a_verse_when_a_long_stretch_of_it_stands_there():
+    sentences = quotes.split_sentences(main_passage().text)
+    # The verse the saved passage quotes in its fourth sentence, in plain letters,
+    # stands in for the stored simple text of a verse.
+    inside = quotes.slice_quote(sentences, [4]).text
+    verse = arabic.letters(inside[inside.index("﴿") + 1 : inside.index("﴾")])
+    assert arabic.quotes_verse(verse, main_passage().text)
+    assert not arabic.quotes_verse(verse, chain_passage().text)
+    assert not arabic.quotes_verse(verse, "[no Arabic at all]") and not arabic.quotes_verse("", inside)
+
+    (place,) = arabic.opening_matches(verse, main_passage().text)
+    assert place.consonants >= arabic.FULL_STRETCH
+    assert main_passage().text[place.start : place.end] in inside  # the place is the quoted verse
+    assert arabic.opening_matches(verse, chain_passage().text) == []
+
+
+def test_a_verse_number_is_found_in_any_digits_but_only_as_a_whole_number():
+    assert arabic.has_number("[٥]", 5) and arabic.has_number("(۵)", 5) and arabic.has_number("[5]", 5)
+    assert not arabic.has_number("[١٥]", 5) and not arabic.has_number("[52]", 5)
+    assert arabic.has_number("[البقرة: ١٧٧]", 177) and not arabic.has_number("[١٧٧]", 17)
+    assert not arabic.has_number("", 5)
+
+
+def test_prompt_7_carries_the_urdu_rules_only_for_urdu():
+    def prompt(language):
+        return prompts.quote_translation_prompt(language, "[book]", "[author]", "[quote]", "[english]")
+
+    urdu = prompt("ur")
+    assert "vowel marks on Urdu words" in urdu and "Write an honorific out in words" in urdu
+    assert "{" not in urdu.split("<quote>")[0]  # every slot was filled
+    english = prompt("en")
+    assert "vowel marks" not in english and "honorific" not in english
+    assert "{" not in english.split("<quote>")[0]

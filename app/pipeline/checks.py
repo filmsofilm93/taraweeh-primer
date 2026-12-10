@@ -35,16 +35,29 @@ GIST_CHARS = 60
 LISTEN_WHY_CHARS = 30
 WORD_WHY_CHARS = 60
 
-#: A model counts words and characters loosely. After its one retry, text
-#: that is still over a limit but within this factor is kept and listed in
-#: the flag report for Qasim, because a theme or a summary cannot be dropped
-#: without breaking the primer. Anything further out fails the item.
+#: A model counts words and characters loosely. The outline is asked for
+#: twice at most, and the reply nearer its limits is used. A summary, a title
+#: or a gist cannot be dropped without breaking the primer, so one that is
+#: still over its limit is kept and listed in the flag report with the exact
+#: figure. Only a reply further out than this factor is no outline at all.
 TOLERANCE = 1.5
 SUMMARY_WORDS_TOLERATED = (90, 190)
+
+#: A listen-for reason is one short line. The brief says an item that fails
+#: is dropped, but a night needs its listen-for verses (the lesson, the play
+#: buttons and "why it was revealed" hang on them). So: a reason up to this
+#: many characters over the limit is kept and reported; a longer one is
+#: dropped while two verses remain, and kept and reported when they would not.
+LISTEN_WHY_GRACE = 6
 
 
 def within_tolerance(length: int, limit: int) -> bool:
     return length <= int(limit * TOLERANCE)
+
+
+def over_by(length: int, limit: int, unit: str = "characters") -> str:
+    """ "33 characters, 3 over the limit of 30": the exact figure, for the model and the report."""
+    return f"{length} {unit}, {length - limit} over the limit of {limit}"
 
 
 # --------------------------------------------------------------------------
@@ -125,6 +138,9 @@ class OutlineProblems:
     structure: tuple[str, ...] = ()
     length: tuple[str, ...] = ()
     listen_for: tuple[tuple[int, str], ...] = ()
+    #: How far outside its limits the reply is, as one number (0 when inside
+    #: them all), so the nearer of two replies can be told.
+    excess: float = 0.0
 
     @property
     def all(self) -> list[str]:
@@ -144,6 +160,7 @@ def outline_problems(
     structure: list[str] = []
     length: list[str] = []
     listen: list[tuple[int, str]] = []
+    excess = 0.0
 
     summary = outline.get("summary")
     if not isinstance(summary, str) or not summary.strip():
@@ -151,10 +168,18 @@ def outline_problems(
     else:
         words = word_count(summary)
         low, high = SUMMARY_WORDS
-        if not low <= words <= high:
-            length.append(f"the summary is {words} words; it must be {low} to {high}")
+        if words > high:
+            length.append(f"the summary is {over_by(words, high, 'words')}; it must be {low} to {high}")
+            excess += (words - high) / high
+        elif words < low:
+            length.append(
+                f"the summary is {words} words, {low - words} under the least of {low}; "
+                f"it must be {low} to {high}"
+            )
+            excess += (low - words) / low
         if len(paragraphs(summary)) != 2:
             length.append("the summary must be two short paragraphs, with one blank line between them")
+            excess += 1
         if arabic.has_arabic(summary):
             structure.append("the summary contains Arabic text; refer to verses by key only")
 
@@ -166,16 +191,14 @@ def outline_problems(
         title, gist = theme.get("title"), theme.get("gist")
         if not isinstance(title, str) or not title.strip():
             structure.append(f"theme {number} has no title")
-        elif len(title) > TITLE_CHARS:
-            length.append(
-                f"theme {number}'s title is {len(title)} characters; the limit is {TITLE_CHARS}"
-            )
+        elif len(title.strip()) > TITLE_CHARS:
+            length.append(f"theme {number}'s title is {over_by(len(title.strip()), TITLE_CHARS)}")
+            excess += (len(title.strip()) - TITLE_CHARS) / TITLE_CHARS
         if not isinstance(gist, str) or not gist.strip():
             structure.append(f"theme {number} has no gist")
-        elif len(gist) > GIST_CHARS:
-            length.append(
-                f"theme {number}'s gist is {len(gist)} characters; the limit is {GIST_CHARS}"
-            )
+        elif len(gist.strip()) > GIST_CHARS:
+            length.append(f"theme {number}'s gist is {over_by(len(gist.strip()), GIST_CHARS)}")
+            excess += (len(gist.strip()) - GIST_CHARS) / GIST_CHARS
         if arabic.has_arabic(f"{title} {gist}"):
             structure.append(f"theme {number} contains Arabic text; refer to verses by key only")
 
@@ -186,6 +209,7 @@ def outline_problems(
     low, high = LISTEN_FOR_COUNT
     if not low <= len(items) <= high:
         length.append(f"listen_for has {len(items)} verses; it must have {low} or {high}")
+        excess += 1
     seen: set[str] = set()
     for number, item in enumerate(items, start=1):
         problem = listen_item_problem(item, from_key, to_key, meta)
@@ -193,14 +217,14 @@ def outline_problems(
             problem = f"{item['verse_key']} is listed twice"
         if problem:
             listen.append((number, f"listen_for item {number}: {problem}"))
+            excess += 1
             continue
         seen.add(meta.normalize(item["verse_key"]))
-        if len(item["why"]) > LISTEN_WHY_CHARS:
-            length.append(
-                f"listen_for item {number}'s why is {len(item['why'])} characters; "
-                f"the limit is {LISTEN_WHY_CHARS}"
-            )
-    return OutlineProblems(tuple(structure), tuple(length), tuple(listen))
+        why = len(item["why"].strip())
+        if why > LISTEN_WHY_CHARS:
+            length.append(f"listen_for item {number}'s why is {over_by(why, LISTEN_WHY_CHARS)}")
+            excess += (why - LISTEN_WHY_CHARS) / LISTEN_WHY_CHARS
+    return OutlineProblems(tuple(structure), tuple(length), tuple(listen), excess)
 
 
 def listen_item_problem(
@@ -217,8 +241,6 @@ def listen_item_problem(
         return "it has no why"
     if arabic.has_arabic(why):
         return "its why contains Arabic text"
-    if not within_tolerance(len(why), LISTEN_WHY_CHARS):
-        return f"its why is {len(why)} characters; the limit is {LISTEN_WHY_CHARS}"
     return None
 
 
@@ -269,7 +291,17 @@ def term_for_code(code: str) -> str:
 
 @dataclass(frozen=True)
 class Purpose:
-    """One use of Prompt 2: its wording, which topics fit, and its limits."""
+    """One use of Prompt 2: its wording, which topics fit, and its limits.
+
+    Lengths are counted in characters of the quoted Arabic. A classical
+    "sentence" can run to a page, so three sentences are no promise of a
+    short quote, and the primer is a 2-minute read:
+
+    - ``aim_chars`` is what Prompt 2 is told to stay within.
+    - ``max_chars`` is the longest quote code accepts without comment.
+    - ``hard_limit``: a longer quote is dropped (True), or kept only when
+      nothing shorter was usable, with a line in the report (False).
+    """
 
     name: str  # "lesson", "theme", "dictionary", "occasion"
     text: str  # the Purpose line of Prompt 2
@@ -277,16 +309,37 @@ class Purpose:
     topics: tuple[str, ...]  # the topics that fit this purpose
     max_sentences: int = 3
     term_filter: bool = True  # occasion reports are narrations by nature: exempt
+    aim_chars: int | None = None
+    max_chars: int | None = None
+    hard_limit: bool = False
+    #: The largest share of a quote that may be words of the Quran. The app's
+    #: translation leaves those in Arabic, so a quote made mostly of them
+    #: gives a reader who knows no Arabic almost nothing.
+    max_quran_share: float | None = None
 
 
-LESSON = Purpose("lesson", "lesson on a verse", "lesson", ("meaning",))
-THEME = Purpose("theme", "explanation of a theme", "deeper", ("meaning",))
-DICTIONARY = Purpose(
-    "dictionary", "dictionary entry for a word", "word", ("definition", "meaning")
+#: The lesson sits on a phone card: about 450 characters of Arabic, some 70
+#: words. A longer one is used only when no shorter one could be found.
+LESSON = Purpose(
+    "lesson", "lesson on a verse", "lesson", ("meaning",),
+    aim_chars=450, max_chars=450, max_quran_share=0.5,
 )
+#: "From the scholars" opens on request, so it may run longer; past 900 it
+#: is no longer a quotation to read on a phone, and the theme goes without.
+THEME = Purpose(
+    "theme", "explanation of a theme", "deeper", ("meaning",),
+    aim_chars=600, max_chars=900, hard_limit=True, max_quran_share=0.5,
+)
+#: The dictionary entry is "a quoted line" in a panel on the Share card.
+DICTIONARY = Purpose(
+    "dictionary", "dictionary entry for a word", "word", ("definition", "meaning"),
+    aim_chars=300, max_chars=450,
+)
+#: An occasion must hold the whole report with its attribution, so it is
+#: never refused for length; a long one is noted for Qasim, who approves each.
 OCCASION = Purpose(
     "occasion", "occasion of revelation", "occasions", ("occasion",), max_sentences=5,
-    term_filter=False,
+    term_filter=False, max_chars=900,
 )
 
 
@@ -321,19 +374,37 @@ def copy_quran_words(translation: str, quote_text: str, language: str = "en") ->
     cut afresh from the quote, and a problem when some Arabic is not in the
     quoted sentences at all (the model supplied it; the reply is refused).
 
-    In English every stretch of Arabic is treated this way. In Urdu only
-    what stands inside ornate brackets is required to be in the quote, and
-    longer stretches elsewhere are copied when they match.
+    In English every stretch of Arabic is treated this way. Urdu is written
+    in the same script, so there code goes by two signs of Arabic left in
+    place: the ornate brackets, and vowel marks. What stands inside the
+    brackets must be in the quote. Outside them, a word written with its
+    vowel marks is copied from the quote when it stands there; two or more
+    such words side by side that do not stand there are Arabic the model
+    supplied, and the reply is refused. (A single one is nearly always an
+    Urdu word written with its marks: see ``vocalised_urdu_words``.)
     """
     if language in ARABIC_SCRIPT_LANGUAGES:
         fixed, missing = arabic.copy_into_arabic_script(translation, quote_text)
+        problems = []
+        if arabic.unpaired_brackets(translation):
+            problems.append(
+                "an ornate bracket in quote_translation is opened and not closed, or closed "
+                "and not opened; put one before and one after each piece of Quran text"
+            )
         if missing:
-            return translation, [
+            problems.append(
                 f"{missing} piece(s) of text inside ornate brackets in quote_translation are not "
                 "words of the Arabic quotation; put inside the brackets only words of the Quran "
                 "that stand in the quotation, as it writes them"
-            ]
-        return fixed, []
+            )
+        stretches, _ = arabic.unverified_vocalised(fixed, quote_text)
+        if stretches:
+            problems.append(
+                f"{stretches} stretch(es) of Arabic written with vowel marks in quote_translation "
+                "do not stand in the Arabic quotation; keep in Arabic only words that are in the "
+                "quotation, exactly as it writes them, and write everything else in plain Urdu"
+            )
+        return (translation, problems) if problems else (fixed, [])
     fixed, missing = arabic.copy_from_source(translation, quote_text)
     if missing:
         return translation, [
@@ -344,6 +415,21 @@ def copy_quran_words(translation: str, quote_text: str, language: str = "en") ->
     return fixed, []
 
 
+def vocalised_urdu_words(translation: str, quote_text: str) -> tuple[str, int]:
+    """Single words in an Urdu translation that carry vowel marks and are not the quote's.
+
+    Returns ``(repaired, count)``. Such a word is the translation's own,
+    written the way Arabic is written. It is asked about once; if it is
+    still there, ``repaired`` is the translation with the marks taken off
+    those words, so that every vocalised word in a saved translation is
+    the stored passage's own text.
+    """
+    _, singles = arabic.unverified_vocalised(translation, quote_text)
+    if not singles:
+        return translation, 0
+    return arabic.strip_unverified_marks(translation, quote_text), singles
+
+
 def arabic_not_copied(translation: str, quote_text: str, language: str = "en") -> list[str]:
     """The strict check on a translation about to be saved or loaded.
 
@@ -351,6 +437,9 @@ def arabic_not_copied(translation: str, quote_text: str, language: str = "en") -
     the quote's own text, mark for mark. This says so again from scratch, so
     a primer edited by hand or a changed seed file cannot carry Arabic that
     is not in its stored passage. An empty list is a pass.
+
+    In Urdu "Arabic" means what stands inside ornate brackets and every word
+    written with its vowel marks.
     """
     bad = arabic.not_copied(
         translation, quote_text, only_bracketed=language in ARABIC_SCRIPT_LANGUAGES
@@ -388,6 +477,13 @@ def quote_problems(
             "legal-ruling term; choose other sentences from the passage that do not, "
             'or answer "on_subject": false if there are none'
         )
+    share = arabic.bracketed_share(quote.text)
+    if purpose.max_quran_share is not None and share > purpose.max_quran_share:
+        problems.append(
+            f"{round(share * 100)}% of the chosen sentences is quoted Quran text, which the "
+            "translation must leave in Arabic; choose sentences that explain in the author's "
+            'own words, or answer "on_subject": false if there are none'
+        )
     translation = reply.get("quote_translation")
     if not isinstance(translation, str) or not translation.strip():
         problems.append("quote_translation is empty")
@@ -395,6 +491,23 @@ def quote_problems(
     translation, uncopied = copy_quran_words(translation.strip(), quote.text)
     problems.extend(uncopied)
     return problems, codes, translation
+
+
+def quote_chars(sentences: list[str], numbers: list[int]) -> int:
+    """How long a quote is: the characters of Arabic a page would show."""
+    return len(quotes.slice_quote(sentences, numbers).text)
+
+
+def too_long(sentences: list[str], numbers: list[int], purpose: Purpose) -> str | None:
+    """Why a quote is over its purpose's length, with the exact figures, or None when it fits."""
+    if purpose.max_chars is None:
+        return None
+    chars = quote_chars(sentences, numbers)
+    if chars <= purpose.max_chars:
+        return None
+    return (
+        f"the chosen sentences are {over_by(chars, purpose.max_chars)} for a {purpose.name}"
+    )
 
 
 # --------------------------------------------------------------------------
@@ -557,6 +670,9 @@ def content_problems(
     quote's sentence numbers must exist in its stored passage and be
     consecutive. English content must hold no Arabic outside the app's
     translations of quotes, where any Arabic must be copied from the quote.
+    Urdu is written in the same script, so there the model's own strings
+    must not carry the signs of Quran text (see ``written_like_quran_text``)
+    and a quote's translation is held to ``arabic_not_copied``'s Urdu rule.
     """
     import jsonschema
 
@@ -606,14 +722,26 @@ def content_problems(
         for problem in arabic_not_copied(quote["quote_translation"], text, language):
             problems.append(f"{kind} {quote['id']}: {problem}")
 
-    if language == "en":
-        strings = [("summary", content["summary"])]
-        for number, theme in enumerate(content["themes"], start=1):
-            strings.append((f"theme {number}", f"{theme['title']} {theme['gist']}"))
-        strings += [("listen_for", item["why"]) for item in content["listen_for"]]
-        if content.get("word"):
-            strings.append(("word", content["word"]["why"]))
-        for where, text in strings:
-            if arabic.has_arabic(text):
-                problems.append(f"{where}: model-written text contains Arabic")
+    strings = [("summary", content["summary"])]
+    for number, theme in enumerate(content["themes"], start=1):
+        strings.append((f"theme {number}", f"{theme['title']} {theme['gist']}"))
+    strings += [("listen_for", item["why"]) for item in content["listen_for"]]
+    if content.get("word"):
+        strings.append(("word", content["word"]["why"]))
+    for where, text in strings:
+        if language in ARABIC_SCRIPT_LANGUAGES:
+            # Urdu shares the script, so the signs of Quran text are looked for instead.
+            if written_like_quran_text(text):
+                problems.append(f"{where}: model-written text is written the way Quran text is")
+        elif arabic.has_arabic(text):
+            problems.append(f"{where}: model-written text contains Arabic")
     return problems
+
+
+def written_like_quran_text(text: str) -> bool:
+    """True when Urdu prose holds ornate brackets or a word with its vowel marks.
+
+    The summary, the themes and each "why" are the model's own words. In
+    Urdu they may not carry what marks Quran text on a page.
+    """
+    return arabic.has_ornate_bracket(text) or arabic.vocalised_words(text) > 0

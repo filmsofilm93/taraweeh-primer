@@ -16,6 +16,7 @@ import hashlib
 import inspect
 import re
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
@@ -286,6 +287,20 @@ def quote_id(kind: str, subject: str, passage_id: str, sentences: list[int]) -> 
     return f"{kind}-{slug}-{digest}"
 
 
+@dataclass(frozen=True)
+class Choice:
+    """A quotation Prompt 2 chose and code checked."""
+
+    quote: dict  # {"passage_id", "sentences", "quote_translation"}
+    chars: int  # characters of Arabic a page will show
+    over: bool  # longer than its purpose's limit: to be used only if nothing shorter serves
+    topic: str = ""  # what the model said the passage mainly does ("meaning", "definition", ...)
+
+    @property
+    def passage_id(self) -> str:
+        return self.quote["passage_id"]
+
+
 def choose_quote(
     llm: LLM,
     purpose: checks.Purpose,
@@ -295,15 +310,22 @@ def choose_quote(
     label: str,
     report: Report,
     item: str,
-) -> dict | None:
-    """Ask Prompt 2 about one passage. Returns the quote's fields, or None.
+) -> Choice | None:
+    """Ask Prompt 2 about one passage. Returns the checked choice, or None.
 
-    The result is ``{"passage_id", "sentences", "quote_translation"}``. It is
+    The quote is ``{"passage_id", "sentences", "quote_translation"}``. It is
     kept only when the model marks the passage as on the subject with a
     topic that fits the purpose. A reply with a mechanical fault (sentence
     numbers that do not exist or are not consecutive, too many sentences, a
-    term-filter hit, Arabic that does not stand in the chosen sentences) is
-    asked for once more with the reasons, then dropped.
+    term-filter hit, mostly quoted verses, Arabic that does not stand in
+    the chosen sentences) is asked for once more with the reasons, then
+    dropped.
+
+    Length: a choice of several sentences that runs over the purpose's
+    limit is asked for once more, with the exact figures, because it can be
+    cut down to fewer sentences. What is still over the limit is dropped
+    where the limit is hard (a theme's quote), and otherwise comes back
+    marked ``over`` for the caller to use only if nothing shorter serves.
 
     Any Arabic the model leaves inside its translation (words of the Quran)
     is replaced by the same words cut from the stored passage.
@@ -318,9 +340,11 @@ def choose_quote(
         passage.book_title,
         passage.author_name,
         passage.pages,
-        quotes.numbered(sentences),
+        sentences,
+        purpose.aim_chars,
     )
     problems: list[str] = []
+    long_choice: Choice | None = None  # a sound first answer that was only too long
     for attempt in (1, 2):
         prompt = base if attempt == 1 else prompts.with_retry_note(base, problems)
         try:
@@ -333,6 +357,8 @@ def choose_quote(
                 label=label,
             )
         except LLMError as exc:
+            if long_choice is not None:
+                break
             report.drop(
                 purpose.stage, item, f"the model's reply could not be used ({exc})",
                 passage_id=passage.passage_id,
@@ -341,6 +367,8 @@ def choose_quote(
 
         verdict = checks.choice_unusable(reply, purpose)
         if verdict:
+            if long_choice is not None:
+                break
             report.drop(purpose.stage, item, verdict, passage_id=passage.passage_id)
             return None
 
@@ -349,21 +377,62 @@ def choose_quote(
             report.term_hit(
                 purpose.stage, item, passage.passage_id, reply.get("quote_sentences") or [], codes
             )
-        if not problems:
-            # ``translation`` is the model's, with any Arabic in it copied by code
-            # from the stored passage: the model's own typing of it is not kept.
-            return {
-                "passage_id": passage.passage_id,
-                "sentences": list(reply["quote_sentences"]),
-                "quote_translation": translation,
-            }
-        report.failed(purpose.stage, item, problems, attempt)
+        if problems:
+            report.failed(purpose.stage, item, problems, attempt)
+            continue
 
-    report.drop(
-        purpose.stage, item, "failed its checks twice: " + "; ".join(problems),
-        passage_id=passage.passage_id,
+        numbers = list(reply["quote_sentences"])
+        # ``translation`` is the model's, with any Arabic in it copied by code
+        # from the stored passage: the model's own typing of it is not kept.
+        choice = Choice(
+            {"passage_id": passage.passage_id, "sentences": numbers, "quote_translation": translation},
+            chars=checks.quote_chars(sentences, numbers),
+            over=checks.too_long(sentences, numbers, purpose) is not None,
+            topic=str(reply.get("topic") or ""),
+        )
+        if not choice.over:
+            return choice
+        if long_choice is None or choice.chars < long_choice.chars:
+            long_choice = choice
+        if attempt == 1 and len(numbers) > 1:
+            problems = [
+                f"{checks.too_long(sentences, numbers, purpose)}; choose fewer of them, or "
+                "shorter ones that serve the purpose as well"
+            ]
+            report.failed(purpose.stage, item, problems, attempt)
+            continue
+        break
+
+    if long_choice is None:
+        report.drop(
+            purpose.stage, item, "failed its checks twice: " + "; ".join(problems),
+            passage_id=passage.passage_id,
+        )
+        return None
+    if purpose.hard_limit:
+        report.drop(
+            purpose.stage, item,
+            f"its shortest usable quotation is {long_choice.chars} characters of Arabic; "
+            f"the limit for a {purpose.name} is {purpose.max_chars}",
+            passage_id=passage.passage_id,
+        )
+        return None
+    return long_choice
+
+
+def note_long_quote(
+    report: Report,
+    purpose: checks.Purpose,
+    item: str,
+    choice: Choice,
+    because: str = "no shorter usable one was found",
+) -> None:
+    """Say in the report that a quote over its limit was kept, and why."""
+    report.note(
+        purpose.stage,
+        f"{item}: the {purpose.name} quotation is "
+        f"{checks.over_by(choice.chars, purpose.max_chars or 0)}, kept because {because}",
     )
-    return None
 
 
 def quote_arabic(passage: Passage, sentences: list[int]) -> str:

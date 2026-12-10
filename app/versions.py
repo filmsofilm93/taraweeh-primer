@@ -10,13 +10,14 @@ from __future__ import annotations
 import hashlib
 
 STAGE_VERSIONS: dict[str, int] = {
-    "outline": 1,  # Prompt 1
-    "lesson": 3,  # Prompt 2, lesson on a verse
-    "deeper": 3,  # Prompts 4 and 2, go deeper
-    "word": 4,  # Prompts 6 and 2, word of the night
-    "occasions": 3,  # Prompt 2, why it was revealed
+    "outline": 2,  # Prompt 1
+    "lesson": 4,  # Prompt 2, lesson on a verse
+    "phrases": 1,  # Prompt 4, the search phrase for each theme
+    "deeper": 4,  # Prompt 2, go deeper
+    "word": 5,  # Prompts 6 and 2, word of the night
+    "occasions": 4,  # Prompt 2, why it was revealed
     "duas": 1,  # Prompt 5
-    "translate": 3,  # Prompts 3 and 7
+    "translate": 4,  # Prompts 3 and 7
 }
 
 LANGUAGES = ("en", "ur")

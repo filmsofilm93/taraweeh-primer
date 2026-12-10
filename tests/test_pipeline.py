@@ -17,16 +17,21 @@ from app.providers.types import LLMError, QafBudgetReached
 from app.sources import get_sources
 from tests.helpers_pipeline import (
     FROM_KEY,
+    NEUTRAL_VERSES,
     TO_KEY,
+    URDU_SUMMARY,
     FakeLLM,
     FakeQaf,
     chain_passage,
+    entry_on,
     good_outline,
     main_passage,
     other_author,
     quote_reply,
     seed_verses,
     strings_reply,
+    urdu_text,
+    verse_text,
 )
 
 ARABIC = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
@@ -91,8 +96,11 @@ def test_a_full_run_gives_content_in_the_contract_shape(seeded):
 
 def test_stored_primers_hold_no_arabic(seeded):
     primers, _, _ = build(seeded)
-    for primer in primers.values():
-        assert not ARABIC.search(json.dumps(primer.content, ensure_ascii=False))
+    assert not ARABIC.search(json.dumps(primers["en"].content, ensure_ascii=False))
+    # Urdu is written in the same script, so there it is the signs of Quran
+    # text that must be absent: ornate brackets and words with vowel marks.
+    urdu = json.dumps(primers["ur"].content, ensure_ascii=False)
+    assert ARABIC.search(urdu) and not checks.written_like_quran_text(urdu)
 
 
 def test_the_urdu_primer_keeps_the_same_keys_ids_and_sentence_numbers(seeded):
@@ -110,10 +118,11 @@ def test_the_urdu_primer_keeps_the_same_keys_ids_and_sentence_numbers(seeded):
         )
 
     assert skeleton(english) == skeleton(urdu)
-    assert urdu["summary"] == "[urdu summary one]\n\n[urdu summary two]"
-    assert urdu["themes"][0]["title"] == "[urdu placeholder for theme.1.title]"
-    assert urdu["listen_for"][1]["why"] == "[urdu placeholder for listen.2.why]"
-    assert urdu["word"]["why"] == "[urdu placeholder for word.why]"
+    # The strings go out in a fixed order: the summary, 3 titles and gists, 2 whys, the word's why.
+    assert urdu["summary"] == URDU_SUMMARY
+    assert urdu["themes"][0]["title"] == urdu_text(2)
+    assert urdu["listen_for"][1]["why"] == urdu_text(9)
+    assert urdu["word"]["why"] == urdu_text(10)
     assert all(
         q["quote_translation"] == "[urdu quote translation placeholder]"
         for _, q, _ in checks.iter_quotes(urdu)
@@ -151,7 +160,8 @@ def test_quoted_passages_are_stored_with_sentences_citation_and_neighbours(seede
     assert [n["id"] for n in row.neighbours["before"]] == [n.id for n in source.before]
     assert [n["text"] for n in row.neighbours["after"]] == [n.text for n in source.after]
     # Neighbours are fetched once, with the widest radius, so no live call is needed later.
-    assert qaf.fetches == [(source.id, 5)]
+    assert qaf.fetches[0] == (source.id, 5) and all(radius == 5 for _, radius in qaf.fetches)
+    assert len(set(qaf.fetches)) == len(qaf.fetches)  # no passage is fetched twice
     # The Arabic a page will show is exactly the stored sentences.
     lesson = primers["en"].content["lesson"]
     shown = quotes.slice_quote(row.sentences, lesson["sentences"]).text
@@ -183,7 +193,10 @@ def test_every_call_is_labelled_and_fetched_text_is_delimited(seeded):
         assert search["book_ids"] in (tafsir, [sources.dictionary_author.book_id],
                                       [sources.occasions_author.book_id])
         assert (search["genres"] == [sources.tafsir_genre]) == (search["book_ids"] == tafsir)
-    assert qaf.searches[0]["query"] == "[verse 1:5]"
+    assert qaf.searches[0]["query"] == verse_text("1:5")
+    # The lesson asks for the whole verse; an occasion for its first six words, and all 20 results.
+    occasion = qaf.searches_for(sources.occasions_author.book_id)[0]
+    assert occasion["query"] == " ".join(verse_text("1:5").split()[:6]) and occasion["limit"] == 20
 
 
 # -- failures -----------------------------------------------------------------
@@ -236,14 +249,14 @@ def test_quran_words_in_a_translation_are_saved_as_the_passage_writes_them(seede
     from app.pipeline import arabic
 
     sentences = quotes.split_sentences(main_passage().text)
-    quote = quotes.slice_quote(sentences, [4]).text
+    quote = quotes.slice_quote(sentences, [2]).text
     found = arabic.tokens(quote)
-    cut = quote[found[2].start : found[4].end]
-    typed = " ".join(arabic.letters(t.text) for t in found[2:5])  # the same words, marks dropped
+    cut = quote[found[1].start : found[3].end]  # three words the passage quotes from a verse
+    typed = " ".join(arabic.letters(t.text) for t in found[1:4])  # the same words, marks dropped
     assert typed != cut
 
     def english(prompt):
-        return quote_reply(prompt, sentences=[4], quote_translation=f"[it says] {typed} [and more]")
+        return quote_reply(prompt, sentences=[2], quote_translation=f"[it says] {typed} [and more]")
 
     llm = FakeLLM(
         quote=english,
@@ -411,7 +424,8 @@ def test_search_counts_never_exceed_the_nights_budget(seeded):
     primers, qaf, _ = build(seeded, llm=llm, languages=("en",))
     sources = get_sources()
     tafsir = [a.book_id for a in sources.tafsir_authors]
-    lesson = [s for s in qaf.searches if s["book_ids"] == tafsir and s["query"].startswith("[verse")]
+    verse_texts = {verse_text(key) for key in ("1:5", "2:2", "2:5")}
+    lesson = [s for s in qaf.searches if s["book_ids"] == tafsir and s["query"] in verse_texts]
     deeper = [s for s in qaf.searches if s["book_ids"] == tafsir and "search phrase" in s["query"]]
     assert len(lesson) == 3 and len(deeper) == 5
     assert len(qaf.searches_for(sources.dictionary_author.book_id)) == 1
@@ -468,7 +482,7 @@ def test_the_lesson_query_style_can_add_the_surah_name_and_verse_number(seeded):
                        meanings={}, revelation_place="", verses_count=7))
     seeded.commit()
     _, qaf, _ = build(seeded, languages=("en",), query_style=STYLE_VERSE_AND_SURAH)
-    assert qaf.searches[0]["query"] == "[verse 1:5] [surah 1 name] 5"
+    assert qaf.searches[0]["query"] == f"{verse_text('1:5')} [surah 1 name] 5"
 
     class V:
         text_simple, number = "[verse]", 3
@@ -535,7 +549,7 @@ def test_a_quote_whose_translation_fails_is_dropped_from_that_language_only(seed
     assert english["lesson"] and english["occasions"]
     assert urdu["lesson"] is None and urdu["occasions"] == []
     assert all(t["deeper"] == [] for t in urdu["themes"])
-    assert urdu["word"] == {"verse_key": "2:2", "position": 2, "why": "[urdu placeholder for word.why]"}
+    assert urdu["word"] == {"verse_key": "2:2", "position": 2, "why": urdu_text(10)}
     assert primers["ur"].status == Primer.READY
     assert len(urdu["report"]["dropped"]) == len(list(checks.iter_quotes(english)))
 
@@ -575,3 +589,346 @@ def test_forcing_a_rebuild_makes_the_translation_again(seeded):
     primers, qaf, llm = build(seeded, force=True)
     assert llm.count("outline") == 1 and llm.count("strings") == 1
     assert len(seeded.scalars(select(Primer)).all()) == 2
+
+
+# -- the better of two outlines -------------------------------------------------
+
+
+def _outline_notes(content) -> list[str]:
+    return [n["note"] for n in content["report"]["notes"] if n["stage"] == "outline"]
+
+
+def test_the_outline_nearer_its_limits_is_the_one_used(seeded):
+    first, second = good_outline(), good_outline()
+    first["listen_for"][0]["why"] = "w" * 31  # one character over
+    second["listen_for"][0]["why"] = "w" * 36  # the second try came back worse
+    second["themes"][0]["title"] = "[the second reply]"
+    primers, _, llm = build(seeded, llm=FakeLLM(outline=[first, second]), languages=("en",))
+    content = primers["en"].content
+
+    assert llm.count("outline") == 2
+    # The second request says exactly how far over the first reply was.
+    assert "listen_for item 1's why is 31 characters, 1 over the limit of 30" in llm.prompts("outline")[1]
+    assert content["themes"][0]["title"] == "[theme 1 title]"
+    assert content["listen_for"][0] == {"verse_key": "1:5", "why": "w" * 31}
+    notes = _outline_notes(content)
+    assert any("the first reply was nearer its limits" in note for note in notes)
+    assert any(
+        "kept outside a limit: listen_for item 1's why is 31 characters, 1 over the limit of 30" in note
+        for note in notes
+    )
+
+
+def test_a_shorter_reason_from_the_other_reply_is_used(seeded):
+    first, second = good_outline(), good_outline()
+    first["listen_for"][1]["why"] = "w" * 45
+    second["listen_for"][0]["why"] = "v" * 45  # as far out as the first: the later reply is used
+    primers, _, _ = build(seeded, llm=FakeLLM(outline=[first, second]), languages=("en",))
+    content = primers["en"].content
+    assert content["listen_for"] == [
+        {"verse_key": "1:5", "why": "[why 1]"}, {"verse_key": "2:2", "why": "[why 2]"},
+    ]
+    assert _outline_notes(content) == [] and content["report"]["dropped"] == []
+
+
+def test_a_reason_far_over_its_limit_is_dropped_only_while_two_verses_remain(seeded):
+    three = good_outline(listen_for=3)
+    three["listen_for"][1]["why"] = "w" * 37
+    primers, _, _ = build(seeded, llm=FakeLLM(outline=[three]), languages=("en",))
+    content = primers["en"].content
+    assert [item["verse_key"] for item in content["listen_for"]] == ["1:5", "2:5"]
+    assert any(
+        d["item"] == "listen_for 2:2" and "37 characters, 7 over the limit of 30" in d["reason"]
+        for d in content["report"]["dropped"]
+    )
+
+    # With two verses the long reason stays, because a night needs its listen-for verses.
+    two = good_outline()
+    two["listen_for"][1]["why"] = "w" * 37
+    primers, _, _ = build(seeded, llm=FakeLLM(outline=[two]), languages=("en",), force=True)
+    content = primers["en"].content
+    assert [len(item["why"]) for item in content["listen_for"]] == [7, 37]
+    assert any("listen_for item 2's why is 37 characters, 7 over" in note for note in _outline_notes(content))
+    assert not any(d["stage"] == "outline" for d in content["report"]["dropped"])
+
+
+def test_a_second_outline_request_that_fails_falls_back_to_the_first_reply(seeded):
+    first = good_outline()
+    first["listen_for"][0]["why"] = "w" * 33
+    primers, _, _ = build(seeded, llm=FakeLLM(outline=[first, LLMError("no reply")]), languages=("en",))
+    content = primers["en"].content
+    assert primers["en"].status == Primer.READY and content["listen_for"][0]["why"] == "w" * 33
+    assert any("the second request failed" in note for note in _outline_notes(content))
+
+
+# -- how long a quote may be ----------------------------------------------------
+
+
+def _shows(prompt: str, passage) -> bool:
+    """True when a Prompt 2 request shows this passage."""
+    return quotes.split_sentences(passage.text)[0].strip()[:60] in prompt
+
+
+def _length(passage, numbers) -> int:
+    return checks.quote_chars(quotes.split_sentences(passage.text), numbers)
+
+
+def _lesson_notes(content) -> list[str]:
+    return [n["note"] for n in content["report"]["notes"] if n["stage"] == "lesson"]
+
+
+def test_a_long_lesson_is_passed_over_for_a_short_one_in_the_next_passage(seeded):
+    long_one, short_one = main_passage(), chain_passage()
+    assert _length(long_one, [1]) > checks.LESSON.max_chars > _length(short_one, [2, 3])
+
+    def quote(prompt):
+        if "Purpose: lesson on a verse" in prompt:
+            return quote_reply(prompt, sentences=[1] if _shows(prompt, long_one) else [2, 3])
+        return quote_reply(prompt)
+
+    qaf = FakeQaf([long_one, short_one])
+    primers, qaf, llm = build(seeded, qaf=qaf, llm=FakeLLM(quote=quote), languages=("en",))
+    content = primers["en"].content
+    assert content["lesson"]["passage_id"] == short_one.id and content["lesson"]["verse_key"] == "1:5"
+    assert _lesson_notes(content) == [] and content["report"]["searches"]["lesson"] == 1
+    # One sentence cannot be cut down, so the long answer was not asked for again.
+    lesson_prompts = [p for p in llm.prompts("quote") if "Purpose: lesson on a verse" in p]
+    assert len(lesson_prompts) == 2 and not any("Your previous answer" in p for p in lesson_prompts)
+    # The passage that was read and not used is not stored.
+    assert seeded.get(Passage, long_one.id) is None or any(
+        q["passage_id"] == long_one.id for _, q, _ in checks.iter_quotes(content)
+    )
+
+
+def test_a_long_lesson_is_kept_when_nothing_shorter_is_usable(seeded):
+    passage = main_passage()
+    chars = _length(passage, [1])
+
+    def quote(prompt):
+        if "Purpose: lesson on a verse" in prompt:
+            return quote_reply(prompt, sentences=[1])
+        return quote_reply(prompt)
+
+    primers, _, _ = build(seeded, llm=FakeLLM(quote=quote), languages=("en",))
+    content = primers["en"].content
+    # Both listen-for verses were tried before the long one was settled for.
+    assert content["report"]["searches"]["lesson"] == 2
+    assert content["lesson"]["sentences"] == [1] and content["lesson"]["verse_key"] == "1:5"
+    assert _lesson_notes(content) == [
+        f"1:5: the lesson quotation is {chars} characters, {chars - 450} over the limit of 450, "
+        "kept because no shorter usable one was found"
+    ]
+
+
+def test_several_sentences_over_the_limit_are_asked_for_again_with_the_figures(seeded):
+    passage = main_passage()
+    chars = _length(passage, [1, 2])
+    answers = iter([[1, 2], [2, 3]])
+
+    def quote(prompt):
+        if "Purpose: lesson on a verse" in prompt:
+            return quote_reply(prompt, sentences=next(answers))
+        return quote_reply(prompt)
+
+    primers, _, llm = build(seeded, llm=FakeLLM(quote=quote), languages=("en",))
+    content = primers["en"].content
+    assert content["lesson"]["sentences"] == [2, 3] and _lesson_notes(content) == []
+    retry = [p for p in llm.prompts("quote") if "Purpose: lesson on a verse" in p][1]
+    assert f"{chars} characters, {chars - 450} over the limit of 450 for a lesson" in retry
+    assert "choose fewer of them" in retry
+    # Prompt 2 shows each sentence's length and says what to stay within.
+    assert f"1. ({_length(passage, [1])} characters) " in retry
+    assert "at most 450 characters" in retry
+
+
+def test_a_theme_quote_over_its_limit_is_dropped(seeded, monkeypatch):
+    from dataclasses import replace
+
+    chars = _length(main_passage(), [2, 3])
+    monkeypatch.setattr(checks, "THEME", replace(checks.THEME, aim_chars=200, max_chars=200))
+    primers, _, llm = build(seeded, languages=("en",))
+    content = primers["en"].content
+    assert all(theme["deeper"] == [] for theme in content["themes"])
+    assert content["lesson"]  # the lesson's own limit is untouched
+    reasons = [d["reason"] for d in content["report"]["dropped"] if d["stage"] == "deeper"]
+    assert reasons and all(
+        reason == f"its shortest usable quotation is {chars} characters of Arabic; the limit for a theme is 200"
+        for reason in reasons
+    )
+
+
+def test_a_dictionary_passage_that_defines_the_word_is_preferred(seeded):
+    first, second = main_passage(), chain_passage()
+
+    def quote(prompt):
+        if "Purpose: dictionary entry for a word" in prompt:
+            topic = "definition" if _shows(prompt, second) else "meaning"
+            return quote_reply(prompt, sentences=[2], topic=topic)
+        return quote_reply(prompt)
+
+    qaf = FakeQaf([first, second])
+    primers, _, llm = build(seeded, qaf=qaf, llm=FakeLLM(quote=quote), languages=("en",))
+    assert primers["en"].content["word"]["passage_id"] == second.id
+    assert len([p for p in llm.prompts("quote") if "Purpose: dictionary entry" in p]) == 2
+
+    # A defining passage found first ends the looking.
+    primers, _, llm = build(seeded, qaf=FakeQaf([second, first]), llm=FakeLLM(quote=quote),
+                            languages=("en",), force=True)
+    assert primers["en"].content["word"]["passage_id"] == second.id
+    assert len([p for p in llm.prompts("quote") if "Purpose: dictionary entry" in p]) == 1
+
+
+# -- why it was revealed --------------------------------------------------------
+
+
+def _occasion_prompts(llm) -> list[str]:
+    return [p for p in llm.prompts("quote") if "Purpose: occasion of revelation" in p]
+
+
+def test_no_model_call_is_spent_on_passages_that_do_not_quote_the_verse(seeded):
+    # The occasions search returns a passage, but it is not an entry on either verse.
+    qaf = FakeQaf(entries=[main_passage()])
+    primers, qaf, llm = build(seeded, qaf=qaf, languages=("en",))
+    content = primers["en"].content
+    sources = get_sources()
+    assert content["occasions"] == [] and _occasion_prompts(llm) == []
+    assert len(qaf.searches_for(sources.occasions_author.book_id)) == 2
+    notes = [n["note"] for n in content["report"]["notes"] if n["stage"] == "occasions"]
+    assert len(notes) == 2 and all("none of the 1 passages" in note for note in notes)
+    assert not any(d["stage"] == "occasions" for d in content["report"]["dropped"])
+
+
+def test_the_entry_on_the_verse_is_picked_whatever_its_place_in_the_results(seeded):
+    entries = [main_passage(), entry_on("2:2"), chain_passage(), entry_on("1:5")]
+    primers, _, llm = build(seeded, qaf=FakeQaf(entries=entries), languages=("en",))
+    occasions = primers["en"].content["occasions"]
+    assert [(o["verse_key"], o["passage_id"]) for o in occasions] == [
+        ("1:5", entry_on("1:5").id), ("2:2", entry_on("2:2").id),
+    ]
+    assert len(_occasion_prompts(llm)) == 2  # one passage read for each verse, not four
+
+
+def test_the_opening_words_without_the_verse_number_are_not_an_entry(seeded):
+    from dataclasses import replace
+
+    from app.pipeline import occasions
+
+    class Verse15:
+        text_simple, number = NEUTRAL_VERSES["1:5"], 5
+
+    entry = entry_on("1:5")
+    assert occasions.quoted_at(Verse15, entry.text) is not None
+    # The same words with another verse's number beside them: an entry on some other verse.
+    other = replace(entry, text=entry.text.replace("[5]", "[99]", 1))
+    assert occasions.quoted_at(Verse15, other.text) is None
+    # The whole verse recited inside a passage counts without its number.
+    recited = replace(entry, text=f"{main_passage().text} {NEUTRAL_VERSES['1:5']}")
+    assert occasions.quoted_at(Verse15, recited.text) is not None
+    assert occasions.report_passages([other, main_passage(), recited, entry], Verse15) == [entry, recited]
+    assert occasions.opening_query(Verse15) == " ".join(NEUTRAL_VERSES["1:5"].split()[:6])
+
+
+# -- Urdu: what may look like Quran text ----------------------------------------
+
+
+def _urdu_word_with_marks() -> tuple[str, str]:
+    """A word of the saved passage's own commentary, plain and with a mark on every letter.
+
+    It stands in for an Urdu word the model chose to write with vowel marks.
+    It is taken from a sentence no test quotes, so it is in no quotation.
+    """
+    from app.pipeline import arabic
+
+    sentences = quotes.split_sentences(main_passage().text)
+    quoted = {arabic.keyboard_plain(t.text) for s in sentences[:3] for t in arabic.tokens(s)}
+    plain = next(
+        arabic.letters(t.text) for t in arabic.tokens(sentences[4])
+        if len(arabic.letters(t.text)) >= 4 and arabic.keyboard_plain(t.text) not in quoted
+    )
+    return plain, "".join(letter + "ْ" for letter in plain)
+
+
+def test_latin_letters_in_urdu_strings_are_asked_about_once(seeded):
+    calls = {"n": 0}
+
+    def strings(prompt):
+        calls["n"] += 1
+        reply = strings_reply(prompt)
+        if calls["n"] == 1:
+            reply[-1]["text"] += " (sabr)"
+        return reply
+
+    primers, _, llm = build(seeded, llm=FakeLLM(strings=strings))
+    assert llm.count("strings") == 2 and "leave none in Latin letters" in llm.prompts("strings")[1]
+    assert primers["ur"].content["word"]["why"] == urdu_text(10)
+    assert "In Urdu, write every word in Urdu script" in llm.prompts("strings")[0]
+
+
+def test_vowel_marks_on_an_urdu_word_are_taken_off_the_saved_strings(seeded):
+    from app.pipeline import arabic
+
+    plain, marked = _urdu_word_with_marks()
+    assert arabic.is_vocalised(marked) and not arabic.is_vocalised(plain)
+
+    def strings(prompt):
+        reply = strings_reply(prompt)
+        reply[1]["text"] = f"[اردو] {marked}"
+        return reply
+
+    primers, _, llm = build(seeded, llm=FakeLLM(strings=strings))
+    urdu = primers["ur"].content
+    assert llm.count("strings") == 2 and "without Arabic vowel marks" in llm.prompts("strings")[1]
+    assert urdu["themes"][0]["title"] == f"[اردو] {plain}"
+    assert any("which code took off" in n["note"] for n in urdu["report"]["notes"])
+    assert primers["ur"].status == Primer.READY
+
+
+def test_arabic_written_out_as_quran_text_in_urdu_strings_fails_the_translation(seeded):
+    plain, marked = _urdu_word_with_marks()
+    for written in (f"﴿{plain}﴾", f"{marked} {marked}"):
+        def strings(prompt, written=written):
+            reply = strings_reply(prompt)
+            reply[2]["text"] = f"[اردو] {written}"
+            return reply
+
+        llm = FakeLLM(strings=strings)
+        with pytest.raises(PipelineError, match="vowel marks or inside ornate brackets"):
+            build(seeded, llm=llm, force=True)
+        assert llm.count("strings") == 2
+    # The English primer is saved; no Urdu one is.
+    assert [p.language for p in seeded.scalars(select(Primer))] == ["en"]
+
+
+def test_a_vocalised_urdu_word_in_a_quote_translation_is_saved_without_its_marks(seeded):
+    plain, marked = _urdu_word_with_marks()
+    llm = FakeLLM(quote_translation=[{"quote_translation": f"[اردو] {marked} [اردو]"}])
+    primers, _, llm = build(seeded, llm=llm)
+    urdu = primers["ur"].content
+    assert all(q["quote_translation"] == f"[اردو] {plain} [اردو]" for _, q, _ in checks.iter_quotes(urdu))
+    assert any("carry Arabic vowel marks" in p for p in llm.prompts("quote_translation"))
+    assert any("kept with this fault for review" in n["note"] for n in urdu["report"]["notes"])
+    stored = {p.passage_id: list(p.sentences) for p in seeded.scalars(select(Passage))}
+    assert checks.content_problems(urdu, stored, language="ur") == []
+
+
+def test_two_vocalised_words_the_quote_does_not_hold_are_refused_in_urdu(seeded):
+    _, marked = _urdu_word_with_marks()
+    llm = FakeLLM(quote_translation=[{"quote_translation": f"[اردو] {marked} {marked} [اردو]"}])
+    primers, _, llm = build(seeded, llm=llm)
+    urdu = primers["ur"].content
+    assert urdu["lesson"] is None and urdu["occasions"] == []
+    assert any("do not stand in the Arabic quotation" in p for p in llm.prompts("quote_translation"))
+    assert primers["en"].content["lesson"] and primers["ur"].status == Primer.READY
+
+
+def test_a_small_honorific_sign_in_an_urdu_quote_is_asked_about_even_when_the_arabic_has_it(seeded):
+    sign = "ؐ"
+    llm = FakeLLM(quote_translation=[{"quote_translation": f"[اردو]{sign}"}])
+    primers, _, llm = build(seeded, llm=llm)
+    urdu = primers["ur"].content
+    retries = [p for p in llm.prompts("quote_translation") if "Your previous answer" in p]
+    assert retries and all("even where the Arabic uses the sign" in p for p in retries)
+    assert urdu["lesson"]["quote_translation"] == f"[اردو]{sign}"  # kept, and flagged for review
+    assert any("kept with this fault for review" in n["note"] for n in urdu["report"]["notes"])
+    # The Urdu request carries the Urdu rules; they are no part of an English one.
+    assert "Write an honorific out in words" in llm.prompts("quote_translation")[0]

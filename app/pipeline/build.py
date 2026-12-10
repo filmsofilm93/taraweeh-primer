@@ -203,7 +203,7 @@ def build_english(
         the_occasions = occasions.find_occasions(
             budget, llm, listen_for=listen_for, verses=verses, translations=data.translations,
             translation_name=data.translation_name, occasions_book_id=occasions_book,
-            surah_names=surah_names, **common,
+            **common,
         )
 
     content = {

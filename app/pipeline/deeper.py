@@ -3,10 +3,16 @@
 Prompt 4 turns each theme into one Arabic search phrase. Qaf is searched
 once per theme (at most 5 a night), filtered to the pinned tafsir books and
 the tafsir genre. Prompt 2 is run on the top passage from each pinned
-author, and the usable quotes are kept, at most two a theme.
+author, and the usable quotes are kept, at most two a theme. A quote longer
+than checks.THEME allows is dropped, and the theme may go without.
 
 The search phrase is the one piece of Arabic the model writes. It is sent to
 Qaf as a query and goes nowhere else: it is never stored and never shown.
+
+Prompt 4 has a stage of its own ("phrases"), apart from Prompt 2's
+("deeper"). A model reply is cached on its stage's version, so a change to
+Prompt 2 leaves the search phrases as they were, and with them the Qaf
+searches already paid for.
 """
 
 from __future__ import annotations
@@ -16,6 +22,7 @@ from . import checks, prompts
 from .quoting import PassageStore, Report, SearchBudget, choose_quote, quietly, quote_id, theme_subject
 
 FEATURE = "deeper"
+PHRASES_STAGE = "phrases"
 MAX_QUOTES_PER_THEME = 2
 PHRASE_WORDS = (4, 10)
 #: Enough results for each pinned author to appear at least once.
@@ -65,7 +72,7 @@ def search_phrases(llm: LLM, themes: list[dict], *, label: str, report: Report) 
         prompt = base if attempt == 1 else prompts.with_retry_note(base, problems)
         try:
             reply = llm.call_json(
-                stage=FEATURE, prompt=prompt, schema=prompts.PHRASES_SCHEMA,
+                stage=PHRASES_STAGE, prompt=prompt, schema=prompts.PHRASES_SCHEMA,
                 system=prompts.SYSTEM, max_tokens=4096, label=label,
             )
         except LLMError as exc:
@@ -125,11 +132,12 @@ def go_deeper(
                 report.drop(FEATURE, item, "the search found no passage")
             for hit in top_per_author(found):
                 passage = passages.get(hit.id)
-                quote = choose_quote(
+                choice = choose_quote(
                     llm, checks.THEME, subject=theme_subject(theme), passage=passage,
                     label=label, report=report, item=item,
                 )
-                if quote:
+                if choice:
+                    quote = choice.quote
                     passages.keep(passage.passage_id)
                     subject = f"{theme['from_key']}-{theme['to_key']}"
                     kept.append(

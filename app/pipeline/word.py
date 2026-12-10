@@ -8,6 +8,14 @@ must not be in data/word_blocklist.txt. Then one Qaf search for the word,
 filtered to the dictionary book, and Prompt 2 with the purpose "dictionary
 entry". With no usable passage the word is kept without a quote. When the
 candidate verses have no word data, the feature is skipped quietly.
+
+The one search returns several passages of the dictionary, and the top one
+is often the middle of a long entry: examples of the word in use, not what
+it means. So the first few are read, and the one that defines the word is
+preferred to one that only explains a use of it; between two of a kind, the
+one inside the length limit, then the shorter. The entry is "a quoted line"
+in a panel, so a long one is kept only when nothing better was found, and
+the report says so.
 """
 
 from __future__ import annotations
@@ -15,7 +23,17 @@ from __future__ import annotations
 from ..providers.types import LLM, LLMError
 from ..translations import plain_text
 from . import arabic, checks, prompts
-from .quoting import PassageStore, Report, SearchBudget, choose_quote, quietly, quote_id, word_subject
+from .quoting import (
+    Choice,
+    PassageStore,
+    Report,
+    SearchBudget,
+    choose_quote,
+    note_long_quote,
+    quietly,
+    quote_id,
+    word_subject,
+)
 
 FEATURE = "word"
 #: Results of the one dictionary search that Prompt 2 may look at, best first.
@@ -165,18 +183,46 @@ def find_word(
             verse.display_text,
             plain_text(translations.get(word["verse_key"], "")),
         )
+        best: Choice | None = None
         for hit in found[:PASSAGES_TO_TRY]:
             passage = passages.get(hit.id)
-            quote = choose_quote(
+            choice = choose_quote(
                 llm, checks.DICTIONARY, subject=subject, passage=passage,
                 label=label, report=report, item=item,
             )
-            if quote:
-                passages.keep(passage.passage_id)
-                subject_id = f"{word['verse_key']}-{word['position']}"
-                return {
-                    "id": quote_id("word", subject_id, quote["passage_id"], quote["sentences"]),
-                    **word,
-                    **quote,
-                }
+            if choice is None:
+                continue
+            if best is None or entry_rank(choice) < entry_rank(best):
+                best = choice
+            if entry_rank(best)[:2] == (False, False):
+                break  # a definition inside the limit: nothing better to look for
+        if best is not None:
+            if best.over:
+                because = (
+                    "it is the passage that defines the word"
+                    if best.topic == "definition"
+                    else "no shorter usable one was found"
+                )
+                note_long_quote(report, checks.DICTIONARY, item, best, because=because)
+            return _with_quote(word, best, passages)
     return word
+
+
+def entry_rank(choice: Choice) -> tuple[bool, bool, int]:
+    """How good a dictionary quote is; the smallest is the best.
+
+    A passage that defines the word comes before one that explains a use of
+    it; then one inside the length limit; then the shorter.
+    """
+    return (choice.topic != "definition", choice.over, choice.chars)
+
+
+def _with_quote(word: dict, choice: Choice, passages: PassageStore) -> dict:
+    passages.keep(choice.passage_id)
+    quote = choice.quote
+    subject_id = f"{word['verse_key']}-{word['position']}"
+    return {
+        "id": quote_id("word", subject_id, quote["passage_id"], quote["sentences"]),
+        **word,
+        **quote,
+    }

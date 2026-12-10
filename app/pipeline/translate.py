@@ -9,6 +9,15 @@ language's own named translation.
 
 The translated primer keeps the English one's structure, verse keys, quote
 ids and sentence numbers exactly.
+
+Urdu is written in Arabic script, so code cannot tell an Urdu word from an
+Arabic one by its letters. It goes by the two signs that mark Quran text on
+a page: the ornate brackets, and vowel marks on a word. Inside a quote's
+translation those may only be the stored passage's own words, copied by
+code. In the model's own strings they may not appear at all. An Urdu word
+the model chose to write with vowel marks is asked about once, and then
+its marks are taken off, so that a saved Urdu primer holds no vocalised
+word that code has not checked against its source.
 """
 
 from __future__ import annotations
@@ -25,6 +34,12 @@ from .quoting import Report, quote_arabic
 STAGE = "translate"
 
 _VERSE_KEY = re.compile(r"\b\d{1,3}:\d{1,3}\b")
+#: Latin letters, plain or with the marks transliteration uses.
+_LATIN = re.compile(r"[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]")
+
+#: A fault in the Urdu strings that cannot be kept for review: it would put
+#: text written as Quran text, by the model, into a stored primer.
+_QURAN_SIGNS = "must not hold Arabic written with vowel marks or inside ornate brackets"
 
 
 def collect_strings(content: dict) -> list[dict]:
@@ -78,7 +93,7 @@ def ids_problem(items: list[dict], reply) -> str | None:
 
 
 def wording_problems(items: list[dict], texts: dict[str, str], language: str) -> list[str]:
-    """Smaller faults in a translation: changed verse keys, lost paragraphs, honorific signs."""
+    """Smaller faults in a translation: changed verse keys, lost paragraphs, and Urdu's own rules."""
     problems: list[str] = []
     for item in items:
         source, target = item["text"], texts[item["id"]]
@@ -86,12 +101,39 @@ def wording_problems(items: list[dict], texts: dict[str, str], language: str) ->
             problems.append(f'"{item["id"]}": verse keys and numbers must stay unchanged')
         if len(checks.paragraphs(source)) != len(checks.paragraphs(target)):
             problems.append(f'"{item["id"]}": keep the same paragraphs, with a blank line between them')
-        if language == "ur" and arabic.has_honorific_sign(target):
+        if language != "ur":
+            continue
+        if arabic.has_honorific_sign(target):
             problems.append(
                 f'"{item["id"]}": write the honorific after a prophet\'s name out in words, '
                 "not as a small sign"
             )
+        if _LATIN.search(target):
+            problems.append(
+                f'"{item["id"]}": write every word in Urdu script; leave none in Latin letters'
+            )
+        if quran_signs(target):
+            problems.append(f'"{item["id"]}": {_QURAN_SIGNS}; write plain Urdu')
+        elif arabic.vocalised_words(target):
+            problems.append(
+                f'"{item["id"]}": write Urdu words without Arabic vowel marks '
+                f"({arabic.vocalised_words(target)} word(s) carry them)"
+            )
     return problems
+
+
+def quran_signs(text: str) -> bool:
+    """True when a model-written Urdu string holds what only Quran text may look like.
+
+    An ornate bracket, or two or more words side by side written with their
+    vowel marks: that is Arabic the model wrote out, not an Urdu word.
+    """
+    return arabic.has_ornate_bracket(text) or arabic.unverified_vocalised(text, "")[0] > 0
+
+
+def plain_urdu(texts: dict[str, str]) -> dict[str, str]:
+    """The strings with the vowel marks taken off any single Urdu word that carries them."""
+    return {key: arabic.strip_all_vowel_marks(text) for key, text in texts.items()}
 
 
 def translate_strings(
@@ -102,10 +144,13 @@ def translate_strings(
     A reply whose ids differ is rejected and asked for once more; a second
     mismatch fails the translation. Smaller faults are asked about once and
     then kept and listed in the report, because a summary cannot be dropped.
+    Two things are never kept in Urdu: Arabic written out as Quran text is
+    (the translation fails), and vowel marks on single Urdu words (code
+    takes them off).
     """
     base = prompts.strings_prompt(language, items)
     problems: list[str] = []
-    kept: dict[str, str] | None = None
+    answers: list[tuple[dict[str, str], list[str]]] = []  # each usable reply with its faults
     for attempt in (1, 2):
         prompt = base if attempt == 1 else prompts.with_retry_note(base, problems)
         try:
@@ -114,7 +159,7 @@ def translate_strings(
                 system=prompts.SYSTEM, max_tokens=12000, label=label,
             )
         except LLMError as exc:
-            if kept is not None:
+            if answers:
                 break
             raise PipelineError(f"the primer could not be translated: {exc}") from exc
         rejected = ids_problem(items, reply)
@@ -129,9 +174,21 @@ def translate_strings(
         if not faults:
             return texts
         report.failed(STAGE, "strings", faults, attempt)
-        kept, kept_faults, problems = texts, faults, faults
-    if kept is None:
+        answers.append((texts, faults))
+        problems = faults
+    if not answers:
         raise PipelineError("the translation was rejected twice: " + "; ".join(problems))
+    if language == "ur":
+        answers = [(texts, faults) for texts, faults in answers if not any(map(quran_signs, texts.values()))]
+        if not answers:
+            raise PipelineError(f"the Urdu strings {_QURAN_SIGNS}, after a second try")
+    # The reply with fewer faults is kept; the later one when they are level.
+    kept, kept_faults = min(reversed(answers), key=lambda answer: len(answer[1]))
+    if language == "ur" and any(arabic.vocalised_words(text) for text in kept.values()):
+        kept = plain_urdu(kept)
+        kept_faults = wording_problems(items, kept, language) + [
+            "vowel marks on Urdu words, which code took off"
+        ]
     report.note(STAGE, "kept with these faults for review: " + "; ".join(kept_faults))
     return kept
 
@@ -148,9 +205,35 @@ def quote_translation_problems(text, quote_text: str, language: str) -> tuple[li
         return ["quote_translation is empty"], [], ""
     fixed, must = checks.copy_quran_words(text.strip(), quote_text, language)
     may: list[str] = []
-    if language == "ur" and arabic.has_honorific_sign(text) and not arabic.has_honorific_sign(quote_text):
-        may.append("write the honorific after a prophet's name out in words, not as a small sign")
+    if language == "ur":
+        # Asked for even where the Arabic itself prints the small sign: the
+        # brief wants the honorific written out in Urdu.
+        if arabic.has_honorific_sign(text):
+            may.append(
+                "write the honorific after a prophet's name out in words, not as a small sign, "
+                "even where the Arabic uses the sign"
+            )
+        if not must:
+            _, marked = checks.vocalised_urdu_words(fixed, quote_text)
+            if marked:
+                may.append(
+                    f"{marked} Urdu word(s) in quote_translation carry Arabic vowel marks; write "
+                    "Urdu words without them, and keep the marks only on the Quran words copied "
+                    "from the quotation"
+                )
     return must, may, fixed
+
+
+def settled_quote_translation(fixed: str, quote_text: str, language: str) -> str:
+    """A translation kept with a smaller fault, made safe to save.
+
+    In Urdu the vowel marks come off any single word that is not the
+    quotation's own, so the strict check before saving finds every
+    vocalised word in the stored passage.
+    """
+    if language != "ur":
+        return fixed
+    return checks.vocalised_urdu_words(fixed, quote_text)[0]
 
 
 def translate_quote(
@@ -188,7 +271,7 @@ def translate_quote(
         report.failed(STAGE, item, problems, attempt)
         if attempt == 2 and not must:
             report.note(STAGE, f"{item}: kept with this fault for review: " + "; ".join(may))
-            return fixed
+            return settled_quote_translation(fixed, quote_text, language)
     report.drop(STAGE, item, "failed its checks twice: " + "; ".join(problems))
     return None
 
