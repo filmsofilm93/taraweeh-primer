@@ -208,7 +208,9 @@ def create_app(config: dict | None = None) -> Flask:
 
     @app.get("/healthz")
     def healthz():
-        return {"ok": True}
+        """Says the app is up and which kind of database it is using, and nothing else about it."""
+        kind = db.get_engine().dialect.name
+        return {"ok": True, "database": kind if kind in ("sqlite", "postgresql") else "other"}
 
     @app.teardown_appcontext
     def _close_session(exc):

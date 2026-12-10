@@ -103,7 +103,7 @@ def test_a_first_start_loads_the_quran_the_primers_and_the_demo(settings_env, da
     assert DEMO_PIN not in caplog.text
 
     client = app.test_client()
-    assert client.get("/healthz").get_json() == {"ok": True}
+    assert client.get("/healthz").get_json() == {"ok": True, "database": "sqlite"}
     assert 'href="/m/demo/tonight"' in client.get("/").get_data(as_text=True)
     assert client.get("/m/demo/tonight").status_code == 200
     assert client.get("/m/demo/prep").status_code == 303  # behind the PIN
@@ -223,6 +223,24 @@ def test_under_testing_no_step_runs_and_no_worker_starts(settings_env, steps):
 def test_each_step_can_be_switched_off(settings_env, database, steps):
     create_app({"DATABASE_URL": database, "LOAD_QURAN": False, "LOAD_DEMO": False})
     assert steps == ["seeds"]
+
+
+# -- /healthz ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "dialect, shown", [("sqlite", "sqlite"), ("postgresql", "postgresql"), ("mysql", "other")]
+)
+def test_healthz_names_the_kind_of_database_and_nothing_else(client, monkeypatch, dialect, shown):
+    class Engine:
+        url = "postgresql+psycopg://someone:a-password@db.example.org:5432/primer"
+
+    Engine.dialect = type("Dialect", (), {"name": dialect})()
+    monkeypatch.setattr(db, "get_engine", lambda: Engine)
+    answer = client.get("/healthz")
+    assert answer.get_json() == {"ok": True, "database": shown}
+    for piece in ("someone", "a-password", "example.org", "5432", "psycopg"):
+        assert piece not in answer.get_data(as_text=True)
 
 
 # -- every setting is written down ------------------------------------------------------

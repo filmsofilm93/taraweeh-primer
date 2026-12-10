@@ -560,7 +560,10 @@ Replit step 6 is not Public.
 
 Then check four more things:
 
-1. Add `/healthz` to the end of the address. You should see `{"ok":true}`.
+1. Add `/healthz` to the end of the address. You should see
+   `{"database":"postgresql","ok":true}`. If it says `"sqlite"` instead, the
+   live app is not using Replit's database: go to
+   [Replit step 5](#replit-step-5-check-the-database).
 2. In the **Publishing** pane, open the **Logs** and find these lines from the
    app's last start:
    - `Database: PostgreSQL, from DATABASE_URL.` If you see a warning about "no
