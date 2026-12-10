@@ -802,7 +802,8 @@ On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, so the
 demo's tonight page opens on night 8 and "Past nights" lists nights 1 to 7.
 
 The two newer parts were written for all eight nights and then read, one by
-one, beside the translation. What that reading would not show is listed in
+one, beside the translation, by the AI agent that built them. You have not
+read them yet. What that reading would not show is listed in
 `data/hidden.txt`, each line with its reason, for you to decide. As that file
 stands on 10 Dec 2026:
 
@@ -817,6 +818,7 @@ So on the demo's tonight page a judge finds the quiz, and finds the longer
 summary by opening "Past nights" and choosing night 1, 2, 3, 5 or 7.
 `python scripts/check_bundles.py` prints the same picture, night by night,
 and is the one to trust if this table and it ever differ.
+
 Nights 9 to 30 are not written yet (see
 [Generate more nights](#generate-more-nights)).
 
