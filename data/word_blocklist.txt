@@ -1,0 +1,2 @@
+# Arabic words never used as "word of the night", one per line. Qasim keeps this list.
+# Write a word with or without its vowel marks; lines starting with "#" are ignored.

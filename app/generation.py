@@ -4,18 +4,60 @@ Readers never start a generation. The only triggers are a lead saving a
 mosque or a range (tonight's primer and tomorrow's are queued) and the
 pre-generation script. The unique primer key stops duplicate runs.
 
+The queue is the ``primer`` table itself: a row is ``queued``, then
+``generating``, then ``ready`` or ``failed``. One background thread per
+process takes a job by an atomic status update, so several app processes
+can run side by side without building the same primer twice. A primer left
+``generating`` by a process that died goes back to ``queued`` after a while.
+
 Caps (build brief): 3 runs per mosque per day, 40 across the app per day,
 and everything stops at 2,000 Qaf searches in a week.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
+import threading
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .models import Mosque, Primer
+from . import db, versions
+from .config import get_settings
+from .models import EventLog, Meta, Mosque, Primer
+from .pipeline import bundles
+from .pipeline.build import build_language, find_current
+from .pipeline.errors import PipelineError
+from .pipeline.keys import current_primer_key, normal_range, pinned_author_set
+from .providers.types import QafBudgetReached
+from .sources import get_sources
+
+log = logging.getLogger(__name__)
 
 MAX_RUNS_PER_MOSQUE_PER_DAY = 3
 MAX_RUNS_PER_DAY = 40
+#: The local stop: Qaf allows 2,500 searches a week, the app stops at 2,000.
+QAF_WEEKLY_STOP = 2000
+
+#: "Per day" is counted over the last 24 hours, so a cap cannot be doubled
+#: by saving just before and just after midnight.
+CAP_WINDOW = timedelta(hours=24)
+#: A primer still ``generating`` this long after its last sign of life was
+#: left behind by a process that died; it goes back in the queue.
+STALE_AFTER = timedelta(minutes=30)
+#: How long the worker sleeps when the queue is empty.
+WORKER_IDLE_SECONDS = 5.0
+
+#: EventLog scope of runs made by scripts/generate.py. They are recorded but
+#: do not count against the app's daily cap, which guards live generation.
+SCRIPT_SCOPE = "script"
+APP_SCOPE = "app"  # a live run with no mosque named
+
+SEEDS_META_KEY = "seeds_loaded"
 
 
 class CapReached(RuntimeError):
@@ -29,14 +71,139 @@ class CapReached(RuntimeError):
         self.reason = reason
 
 
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+# --------------------------------------------------------------------------
+# Finding a primer
+
+
 def find_primer(session: Session, from_key: str, to_key: str, language: str) -> Primer | None:
     """The primer to show for a range and language, in any status, or None.
 
     Prefers the primer whose key matches the current translation, authors and
     stage versions. If there is none, returns the newest READY primer for the
     same range and language (an older night keeps the primer it was read with).
+
+    One refinement: while the current-key primer is still queued, generating
+    or failed, a ready older primer of the same range and language is
+    returned instead, so readers keep a primer during a regeneration.
     """
-    raise NotImplementedError
+    try:
+        start, end = normal_range(from_key, to_key)
+    except ValueError:
+        return None
+    current = None
+    try:
+        current = find_current(session, start, end, language)
+    except ValueError:  # no translation named for this language
+        pass
+    if current is not None and current.status == Primer.READY:
+        return current
+    older = session.scalar(
+        select(Primer)
+        .where(
+            Primer.from_key == start,
+            Primer.to_key == end,
+            Primer.language == language,
+            Primer.status == Primer.READY,
+        )
+        .order_by(Primer.created_at.desc(), Primer.id.desc())
+        .limit(1)
+    )
+    return older or current
+
+
+# --------------------------------------------------------------------------
+# Caps
+
+
+def _qaf_searches_this_week() -> int:
+    """Real Qaf searches counted this week, or 0 when Qaf is not set up."""
+    try:
+        from .providers import get_qaf
+
+        return int(get_qaf().searches_this_week())
+    except Exception:  # noqa: BLE001 - an unset or unreachable Qaf must not block a save
+        return 0
+
+
+def qaf_budget_reached() -> bool:
+    return _qaf_searches_this_week() >= QAF_WEEKLY_STOP
+
+
+def runs_today(session: Session, scope: str | None = None) -> int:
+    """Live generation runs in the last 24 hours: one mosque's, or the whole app's."""
+    query = (
+        select(func.count())
+        .select_from(EventLog)
+        .where(EventLog.kind == EventLog.GENERATION, EventLog.created_at >= _now() - CAP_WINDOW)
+    )
+    if scope is None:
+        query = query.where(EventLog.scope != SCRIPT_SCOPE)
+    else:
+        query = query.where(EventLog.scope == scope)
+    return int(session.scalar(query) or 0)
+
+
+def check_caps(session: Session, mosque: Mosque | None = None) -> None:
+    """Raise CapReached when one more live run is not allowed right now."""
+    if qaf_budget_reached():
+        raise CapReached("qaf_week")
+    if mosque is not None and runs_today(session, mosque.slug) >= MAX_RUNS_PER_MOSQUE_PER_DAY:
+        raise CapReached("mosque_day")
+    if runs_today(session) >= MAX_RUNS_PER_DAY:
+        raise CapReached("app_day")
+
+
+def _count_run(session: Session, mosque: Mosque | None, trigger: str, ranges) -> None:
+    session.add(
+        EventLog(
+            kind=EventLog.GENERATION,
+            scope=mosque.slug if mosque is not None else APP_SCOPE,
+            data={"trigger": trigger, "ranges": [f"{a}-{b}" for a, b in ranges]},
+        )
+    )
+
+
+# --------------------------------------------------------------------------
+# Queueing
+
+
+def _new_row(from_key: str, to_key: str, language: str) -> Primer:
+    sources = get_sources()
+    return Primer(
+        primer_key=current_primer_key(from_key, to_key, language, sources),
+        from_key=from_key,
+        to_key=to_key,
+        language=language,
+        translation_id=sources.translation_id(language),
+        author_set=pinned_author_set(sources),
+        stage_versions=versions.stage_versions_string(),
+        status=Primer.QUEUED,
+    )
+
+
+def _enqueue(
+    session: Session, ranges: list[tuple[str, str]], mosque: Mosque | None, trigger: str
+) -> list[Primer]:
+    """Queue the missing primers of some ranges as ONE run against the caps, and commit."""
+    ranges = [normal_range(a, b) for a, b in ranges]
+    wanted = [(a, b, lang) for a, b in ranges for lang in versions.LANGUAGES]
+    missing = [w for w in wanted if find_current(session, *w) is None]
+    if missing:
+        check_caps(session, mosque)
+        try:
+            with session.begin_nested():
+                session.add_all(_new_row(*w) for w in missing)
+                _count_run(session, mosque, trigger, ranges)
+        except IntegrityError:
+            # Another process queued the same primer at the same moment: use its rows.
+            log.info("primers of %s were queued by another process", ranges)
+        session.commit()
+        _wake.set()
+    return [row for row in (find_current(session, *w) for w in wanted) if row is not None]
 
 
 def enqueue_range(
@@ -46,28 +213,262 @@ def enqueue_range(
 
     Counts one run against the caps when anything new is queued; raises
     CapReached when a cap stops it. Returns the primers, new or existing.
+    Commits the session when it queues something, so the worker sees the rows.
     """
-    raise NotImplementedError
+    return _enqueue(session, [(from_key, to_key)], mosque, "range")
 
 
 def enqueue_for_mosque(session: Session, mosque: Mosque) -> list[Primer]:
-    """Queue tonight's primer and tomorrow's for a mosque. Does nothing for the demo."""
-    raise NotImplementedError
+    """Queue tonight's primer and tomorrow's for a mosque. Does nothing for the demo.
+
+    One save is one run against the caps, however many of the two ranges are
+    new. Before the first night, when there is no "tonight" or "tomorrow"
+    yet, night 1 is queued so the first evening has its primer.
+    """
+    if mosque.is_demo:
+        return []
+    from . import schedule
+
+    plan = schedule.get_schedule(session, mosque)
+    nights = [n for n in (plan.tonight_night, plan.tomorrow_night) if n is not None]
+    if not nights and plan.state == schedule.BEFORE and plan.night(1) is not None:
+        nights = [plan.night(1)]
+    if not nights:
+        return []
+    return _enqueue(session, [(n.from_key, n.to_key) for n in nights], mosque, "save")
 
 
 def retry_failed(session: Session, primer: Primer, *, mosque: Mosque | None = None) -> Primer:
-    """Put a failed primer back in the queue (the lead's retry button)."""
-    raise NotImplementedError
+    """Put a failed primer back in the queue (the lead's retry button).
+
+    The failed primers of the same range in the other languages go back with
+    it, as one run against the caps, because a translation needs its English
+    primer. Raises CapReached when a cap stops it. A primer that is not
+    failed is returned untouched. Commits the session.
+    """
+    if primer.status != Primer.FAILED:
+        return primer
+    current_key = current_primer_key(primer.from_key, primer.to_key, primer.language)
+    if primer.primer_key != current_key:
+        # Made under older sources or prompts: queue today's primers of the range instead.
+        rows = _enqueue(session, [(primer.from_key, primer.to_key)], mosque, "retry")
+        return next((r for r in rows if r.language == primer.language), primer)
+
+    check_caps(session, mosque)
+    siblings = session.scalars(
+        select(Primer).where(
+            Primer.from_key == primer.from_key,
+            Primer.to_key == primer.to_key,
+            Primer.stage_versions == primer.stage_versions,
+            Primer.author_set == primer.author_set,
+            Primer.status == Primer.FAILED,
+        )
+    ).all()
+    for row in {primer, *siblings}:
+        row.status = Primer.QUEUED
+        row.error = None
+    _count_run(session, mosque, "retry", [(primer.from_key, primer.to_key)])
+    session.commit()
+    _wake.set()
+    return primer
+
+
+# --------------------------------------------------------------------------
+# Running the queue
+
+
+def _providers():
+    """The real Qaf client and model. Tests replace this function."""
+    from .providers import get_llm, get_qaf
+
+    return get_qaf(), get_llm()
+
+
+def _safe_error(exc: BaseException) -> str:
+    """A short error line for the primer row, with any configured secret cut out."""
+    text = f"{type(exc).__name__}: {exc}"
+    settings = get_settings()
+    for secret in (
+        settings.qaf_api_key,
+        settings.anthropic_api_key,
+        settings.qf_client_secret,
+        settings.qf_client_id,
+    ):
+        if secret:
+            text = text.replace(secret, "[hidden]")
+    return text[:500]
+
+
+def release_stale(now: datetime | None = None) -> int:
+    """Put primers left ``generating`` by a dead process back in the queue."""
+    cutoff = (now or _now()) - STALE_AFTER
+    with db.session_scope() as session:
+        result = session.execute(
+            update(Primer)
+            .where(Primer.status == Primer.GENERATING, Primer.updated_at < cutoff)
+            .values(status=Primer.QUEUED, updated_at=_now())
+        )
+        return int(result.rowcount or 0)
+
+
+def _set_status(primer_id: int, status: str, error: str | None = None) -> bool:
+    """Move a primer this process is generating to its end state."""
+    with db.session_scope() as session:
+        result = session.execute(
+            update(Primer)
+            .where(Primer.id == primer_id, Primer.status == Primer.GENERATING)
+            .values(status=status, error=error, updated_at=_now())
+        )
+        return result.rowcount == 1
+
+
+def _fail_queue(error: str) -> None:
+    """Fail everything still waiting (the weekly Qaf stop), so pages stop saying "preparing"."""
+    with db.session_scope() as session:
+        session.execute(
+            update(Primer)
+            .where(Primer.status == Primer.QUEUED)
+            .values(status=Primer.FAILED, error=error, updated_at=_now())
+        )
+
+
+def _claim_next() -> tuple[int, str, str, str] | None:
+    """Take one job: ``(id, from_key, to_key, language)``, or None when nothing can run.
+
+    English primers go first, oldest first. A translation waits until its
+    English primer is ready, and fails with it. The claim itself is one
+    UPDATE that only succeeds while the row is still queued, so two
+    processes can never take the same job.
+    """
+    with db.session_scope() as session:
+        rows = session.execute(
+            select(Primer.id, Primer.primer_key, Primer.from_key, Primer.to_key, Primer.language)
+            .where(Primer.status == Primer.QUEUED)
+            .order_by(Primer.created_at, Primer.id)
+        ).all()
+        rows.sort(key=lambda row: row.language != versions.SOURCE_LANGUAGE)
+        for row in rows:
+            verdict = None
+            try:
+                outdated = row.primer_key != current_primer_key(
+                    row.from_key, row.to_key, row.language
+                )
+            except ValueError:
+                outdated = True
+            if outdated:
+                verdict = "queued under older sources or prompts; save the range again"
+            elif row.language != versions.SOURCE_LANGUAGE:
+                english = find_current(session, row.from_key, row.to_key, versions.SOURCE_LANGUAGE)
+                if english is None or english.status == Primer.FAILED:
+                    verdict = "the English primer of this range failed"
+                elif english.status != Primer.READY:
+                    continue  # its English primer is still being made
+            claimed = session.execute(
+                update(Primer)
+                .where(Primer.id == row.id, Primer.status == Primer.QUEUED)
+                .values(
+                    status=Primer.FAILED if verdict else Primer.GENERATING,
+                    error=verdict,
+                    updated_at=_now(),
+                )
+            )
+            session.commit()
+            if claimed.rowcount == 1 and not verdict:
+                return row.id, row.from_key, row.to_key, row.language
+    return None
+
+
+def _run_job(primer_id: int, from_key: str, to_key: str, language: str) -> bool:
+    """Build one claimed primer. Returns False when all generation must stop."""
+
+    def heartbeat(stage: str) -> None:
+        with db.session_scope() as session:
+            session.execute(
+                update(Primer)
+                .where(Primer.id == primer_id, Primer.status == Primer.GENERATING)
+                .values(updated_at=_now())
+            )
+
+    try:
+        qaf, llm = _providers()
+        with db.session_scope() as session:
+            build_language(
+                session, from_key, to_key, language, qaf=qaf, llm=llm, progress=heartbeat
+            )
+        return True
+    except QafBudgetReached:
+        log.warning("the weekly Qaf stop was reached: generation stops")
+        _set_status(primer_id, Primer.FAILED, "qaf_week")
+        _fail_queue("qaf_week")
+        return False
+    except PipelineError as exc:
+        log.warning("primer %s-%s %s failed: %s", from_key, to_key, language, exc)
+        _set_status(primer_id, Primer.FAILED, _safe_error(exc))
+    except Exception as exc:  # noqa: BLE001 - the worker must outlive any one primer
+        log.exception("primer %s-%s %s failed", from_key, to_key, language)
+        _set_status(primer_id, Primer.FAILED, _safe_error(exc))
+    return True
 
 
 def run_pending(max_jobs: int | None = None) -> int:
     """Generate queued primers now, in this thread. Returns how many ran."""
-    raise NotImplementedError
+    release_stale()
+    ran = 0
+    while max_jobs is None or ran < max_jobs:
+        job = _claim_next()
+        if job is None:
+            break
+        ran += 1
+        if not _run_job(*job):
+            break
+    return ran
+
+
+# --------------------------------------------------------------------------
+# The worker
+
+_worker: threading.Thread | None = None
+_worker_lock = threading.Lock()
+_wake = threading.Event()
+_stop = threading.Event()
+
+
+def _work() -> None:
+    while not _stop.is_set():
+        try:
+            ran = run_pending(max_jobs=1)
+        except Exception:  # noqa: BLE001 - keep the thread alive (the database may be away)
+            log.exception("the generation worker hit an error")
+            ran = 0
+        if not ran:
+            _wake.wait(WORKER_IDLE_SECONDS)
+            _wake.clear()
 
 
 def start_worker(app) -> None:
     """Start the background worker thread once per process (no-op if running)."""
-    raise NotImplementedError
+    global _worker
+    with _worker_lock:
+        if _worker is not None and _worker.is_alive():
+            return
+        _stop.clear()
+        _worker = threading.Thread(target=_work, name="primer-worker", daemon=True)
+        _worker.start()
+
+
+def stop_worker(timeout: float = 5.0) -> None:
+    """Ask the worker thread to finish (tests, and a clean shutdown)."""
+    global _worker
+    with _worker_lock:
+        worker, _worker = _worker, None
+    if worker is not None:
+        _stop.set()
+        _wake.set()
+        worker.join(timeout)
+
+
+# --------------------------------------------------------------------------
+# Seeds
 
 
 def load_seeds(session: Session) -> int:
@@ -75,5 +476,48 @@ def load_seeds(session: Session) -> int:
 
     Runs at startup. Keyed by primer key, so a restart or a second instance
     changes nothing. Returns how many primers were added or updated.
+
+    Each file's hash is remembered in ``meta``, so a restart with nothing
+    new costs two small queries. A file that cannot be used is skipped with
+    a warning and never stops the app from starting.
     """
-    raise NotImplementedError
+    files = sorted(bundles.PRIMERS_DIR.glob("*.json"))
+    if not files:
+        return 0
+    record = session.get(Meta, SEEDS_META_KEY)
+    loaded: dict = dict(record.value) if record is not None and isinstance(record.value, dict) else {}
+    ready = set(session.scalars(select(Primer.primer_key).where(Primer.status == Primer.READY)))
+
+    changed = 0
+    seen = dict(loaded)
+    for path in files:
+        try:
+            raw = path.read_bytes()
+        except OSError as exc:
+            log.warning("seed %s could not be read: %s", path.name, exc)
+            continue
+        digest = hashlib.sha256(raw).hexdigest()
+        known = loaded.get(path.name) or {}
+        if known.get("sha") == digest and known.get("key") in ready:
+            continue
+        try:
+            bundle = json.loads(raw.decode("utf-8"))
+            with session.begin_nested():
+                if bundles.import_bundle(session, bundle):
+                    changed += 1
+            seen[path.name] = {"sha": digest, "key": bundle["primer"]["primer_key"]}
+        except IntegrityError:
+            log.info("seed %s is being loaded by another instance", path.name)
+        except (ValueError, KeyError, TypeError) as exc:
+            log.warning("seed %s was skipped: %s", path.name, exc)
+
+    if seen != loaded:
+        try:
+            with session.begin_nested():
+                if record is None:
+                    session.add(Meta(key=SEEDS_META_KEY, value=seen))
+                else:
+                    record.value = seen
+        except IntegrityError:
+            log.info("the seed record was written by another instance")
+    return changed

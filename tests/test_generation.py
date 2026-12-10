@@ -1,0 +1,491 @@
+"""The generation queue, its caps, the worker and the seed bundles. No network."""
+
+from __future__ import annotations
+
+import json
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+from sqlalchemy import select, update
+
+from app import db, generation, nights, schedule, versions
+from app.generation import CapReached
+from app.models import Chapter, EventLog, Meta, Mosque, Passage, Primer, Verse
+from app.pipeline import build_range, bundles, current_primer_key
+from app.providers.types import QafBudgetReached
+from tests.helpers_pipeline import (
+    FROM_KEY,
+    TO_KEY,
+    FakeLLM,
+    FakeQaf,
+    good_outline,
+    main_passage,
+    seed_verses,
+)
+
+
+@pytest.fixture(autouse=True)
+def no_outside_calls(monkeypatch):
+    """Generation tests never reach Qaf, the model or the Quran API."""
+    monkeypatch.setattr(generation, "_qaf_searches_this_week", lambda: 0)
+    monkeypatch.setattr("app.quran_store.ensure_range", lambda session, a, b: [])
+    fakes = {"qaf": FakeQaf(), "llm": FakeLLM()}
+    monkeypatch.setattr(generation, "_providers", lambda: (fakes["qaf"], fakes["llm"]))
+    return fakes
+
+
+def make_mosque(session, slug="test-masjid", **fields) -> Mosque:
+    mosque = Mosque(
+        slug=slug, name="[mosque name]", timezone="America/Edmonton", pin_hash="[hash]",
+        preset="juz", first_night=date(2026, 12, 1), **fields,
+    )
+    session.add(mosque)
+    session.commit()
+    return mosque
+
+
+def statuses(session) -> dict[str, str]:
+    session.expire_all()
+    return {f"{p.from_key}-{p.to_key}|{p.language}": p.status for p in session.scalars(select(Primer))}
+
+
+def runs(session) -> list[EventLog]:
+    return list(session.scalars(select(EventLog).where(EventLog.kind == EventLog.GENERATION)))
+
+
+# -- queueing -----------------------------------------------------------------
+
+
+def test_enqueue_range_queues_every_language_once(session):
+    primers = generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert [(p.language, p.status) for p in primers] == [("en", "queued"), ("ur", "queued")]
+    assert primers[0].primer_key == current_primer_key(FROM_KEY, TO_KEY, "en")
+    assert primers[0].stage_versions == versions.stage_versions_string()
+    assert len(runs(session)) == 1
+
+    again = generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert [p.id for p in again] == [p.id for p in primers]
+    assert len(runs(session)) == 1  # nothing new, so no run is counted
+    assert len(session.scalars(select(Primer)).all()) == 2
+
+
+def test_enqueue_range_refuses_a_range_that_is_not_real(session):
+    with pytest.raises(ValueError):
+        generation.enqueue_range(session, "2:5", "1:1")
+    with pytest.raises(ValueError):
+        generation.enqueue_range(session, "1:1", "1:99")
+
+
+def _schedule(mosque, tonight: int, state: str = schedule.ACTIVE) -> schedule.Schedule:
+    return schedule.Schedule(
+        mosque_id=mosque.id, tonight=tonight, state=state,
+        nights=tuple(nights.compute_nights("juz", {}, {})),
+    )
+
+
+def test_enqueue_for_mosque_queues_tonight_and_tomorrow_as_one_run(session, monkeypatch):
+    mosque = make_mosque(session)
+    monkeypatch.setattr(schedule, "get_schedule", lambda s, m, now_utc=None: _schedule(m, 3))
+    primers = generation.enqueue_for_mosque(session, mosque)
+    all_nights = nights.compute_nights("juz", {}, {})
+    wanted = {(n.from_key, n.to_key) for n in all_nights[2:4]}
+    assert {(p.from_key, p.to_key) for p in primers} == wanted
+    assert sorted(p.language for p in primers) == ["en", "en", "ur", "ur"]
+    events = runs(session)
+    assert len(events) == 1 and events[0].scope == "test-masjid"
+
+
+def test_enqueue_for_mosque_does_nothing_for_the_demo(session, monkeypatch):
+    demo = make_mosque(session, slug="demo", fixed_night=8)
+    monkeypatch.setattr(schedule, "get_schedule", lambda *a, **k: pytest.fail("not needed"))
+    assert generation.enqueue_for_mosque(session, demo) == []
+    assert session.scalars(select(Primer)).all() == [] and runs(session) == []
+
+
+def test_before_the_first_night_night_one_is_queued(session, monkeypatch):
+    mosque = make_mosque(session)
+    monkeypatch.setattr(
+        schedule, "get_schedule", lambda s, m, now_utc=None: _schedule(m, -5, schedule.BEFORE)
+    )
+    primers = generation.enqueue_for_mosque(session, mosque)
+    assert {(p.from_key, p.to_key) for p in primers} == {("1:1", "2:141")}
+
+
+def test_after_the_khatm_nothing_is_queued(session, monkeypatch):
+    mosque = make_mosque(session)
+    monkeypatch.setattr(
+        schedule, "get_schedule", lambda s, m, now_utc=None: _schedule(m, 31, schedule.COMPLETE)
+    )
+    assert generation.enqueue_for_mosque(session, mosque) == []
+
+
+def test_enqueue_for_mosque_with_the_real_schedule(session):
+    mosque = make_mosque(session)
+    try:
+        mosque.first_night = schedule.taraweeh_date(mosque)
+        session.commit()
+        primers = generation.enqueue_for_mosque(session, mosque)
+    except NotImplementedError:
+        pytest.skip("the schedule module is not built yet")
+    assert {(p.from_key, p.to_key) for p in primers} == {("1:1", "2:141"), ("2:142", "2:252")}
+
+
+# -- caps ---------------------------------------------------------------------
+
+
+def _ranges(count: int) -> list[tuple[str, str]]:
+    return [(f"2:{n}", f"2:{n}") for n in range(1, count + 1)]
+
+
+def test_a_mosque_gets_three_runs_a_day(session):
+    mosque = make_mosque(session)
+    other = make_mosque(session, slug="other-masjid")
+    for a, b in _ranges(3):
+        generation.enqueue_range(session, a, b, mosque=mosque)
+    with pytest.raises(CapReached) as stopped:
+        generation.enqueue_range(session, "2:10", "2:10", mosque=mosque)
+    assert stopped.value.reason == "mosque_day"
+    assert session.scalar(select(Primer).where(Primer.from_key == "2:10")) is None
+    # A range that already exists costs nothing, and another mosque is not affected.
+    assert len(generation.enqueue_range(session, "2:1", "2:1", mosque=mosque)) == 2
+    assert len(generation.enqueue_range(session, "2:10", "2:10", mosque=other)) == 2
+
+
+def test_runs_older_than_a_day_do_not_count(session):
+    mosque = make_mosque(session)
+    for a, b in _ranges(3):
+        generation.enqueue_range(session, a, b, mosque=mosque)
+    session.execute(
+        update(EventLog).values(created_at=datetime.now(timezone.utc) - timedelta(hours=25))
+    )
+    session.commit()
+    assert len(generation.enqueue_range(session, "2:10", "2:10", mosque=mosque)) == 2
+
+
+def test_the_app_gets_forty_runs_a_day(session):
+    for n in range(generation.MAX_RUNS_PER_DAY):
+        session.add(EventLog(kind=EventLog.GENERATION, scope=f"masjid-{n}", data={}))
+    # Runs by the pre-generation script are recorded but never count against the cap.
+    for _ in range(5):
+        session.add(EventLog(kind=EventLog.GENERATION, scope=generation.SCRIPT_SCOPE, data={}))
+    session.commit()
+    assert generation.runs_today(session) == 40
+    with pytest.raises(CapReached) as stopped:
+        generation.enqueue_range(session, FROM_KEY, TO_KEY, mosque=make_mosque(session))
+    assert stopped.value.reason == "app_day"
+
+
+def test_the_weekly_qaf_stop_blocks_new_runs(session, monkeypatch):
+    monkeypatch.setattr(generation, "_qaf_searches_this_week", lambda: 2000)
+    with pytest.raises(CapReached) as stopped:
+        generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert stopped.value.reason == "qaf_week"
+    monkeypatch.setattr(generation, "_qaf_searches_this_week", lambda: 1999)
+    assert len(generation.enqueue_range(session, FROM_KEY, TO_KEY)) == 2
+
+
+# -- running the queue --------------------------------------------------------
+
+
+def test_run_pending_builds_english_then_its_translation(session, no_outside_calls):
+    seed_verses(session)
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert generation.run_pending() == 2
+    assert statuses(session) == {"1:1-2:5|en": "ready", "1:1-2:5|ur": "ready"}
+    kinds = [c["kind"] for c in no_outside_calls["llm"].calls]
+    assert kinds[0] == "outline" and kinds.index("strings") > kinds.index("outline")
+    assert generation.run_pending() == 0
+    english = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    assert english.content["lesson"]["passage_id"] == main_passage().id
+
+
+def test_max_jobs_limits_one_pass(session):
+    seed_verses(session)
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert generation.run_pending(max_jobs=1) == 1
+    assert statuses(session) == {"1:1-2:5|en": "ready", "1:1-2:5|ur": "queued"}
+
+
+def test_a_job_is_claimed_once(session):
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    first = generation._claim_next()
+    assert first[1:] == (FROM_KEY, TO_KEY, "en")
+    # The English primer is being made, so its translation waits; nothing else can be taken.
+    assert generation._claim_next() is None
+    assert statuses(session) == {"1:1-2:5|en": "generating", "1:1-2:5|ur": "queued"}
+
+
+def test_a_failed_outline_fails_the_primer_and_its_translation(session, no_outside_calls):
+    seed_verses(session)
+    bad = good_outline()
+    bad["themes"][1]["from_key"] = "1:7"
+    no_outside_calls["llm"] = FakeLLM(outline=[bad])
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    assert generation.run_pending() == 1
+    assert statuses(session) == {"1:1-2:5|en": "failed", "1:1-2:5|ur": "failed"}
+    english = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    assert "overlaps" in english.error and english.content is None
+
+
+def test_a_primer_with_no_stored_verses_fails_cleanly(session):
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    generation.run_pending()
+    english = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    assert english.status == "failed" and "0 of the 12 verses" in english.error
+
+
+def test_retry_puts_failed_primers_back_as_one_run(session, no_outside_calls):
+    seed_verses(session)
+    mosque = make_mosque(session)
+    bad = good_outline()
+    bad["themes"][1]["from_key"] = "1:7"
+    no_outside_calls["llm"] = FakeLLM(outline=[bad])
+    generation.enqueue_range(session, FROM_KEY, TO_KEY, mosque=mosque)
+    generation.run_pending()
+    assert set(statuses(session).values()) == {"failed"}
+
+    urdu = generation.find_primer(session, FROM_KEY, TO_KEY, "ur")
+    assert generation.retry_failed(session, urdu, mosque=mosque).status == "queued"
+    assert set(statuses(session).values()) == {"queued"}  # its English primer went back too
+    assert len(runs(session)) == 2
+    english = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    generation.retry_failed(session, english, mosque=mosque)  # already queued: nothing to do
+    assert len(runs(session)) == 2
+
+    no_outside_calls["llm"] = FakeLLM()
+    assert generation.run_pending() == 2
+    assert set(statuses(session).values()) == {"ready"}
+
+
+def test_retry_respects_the_caps(session, monkeypatch):
+    mosque = make_mosque(session)
+    generation.enqueue_range(session, FROM_KEY, TO_KEY, mosque=mosque)
+    generation.run_pending()  # fails: no verses stored
+    for _ in range(2):
+        session.add(EventLog(kind=EventLog.GENERATION, scope=mosque.slug, data={}))
+    session.commit()
+    english = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    with pytest.raises(CapReached) as stopped:
+        generation.retry_failed(session, english, mosque=mosque)
+    assert stopped.value.reason == "mosque_day"
+    assert english.status == "failed"
+
+
+def test_the_weekly_qaf_stop_fails_everything_waiting(session, no_outside_calls):
+    seed_verses(session)
+    seed_verses(session, "2:6", "2:7")
+    no_outside_calls["qaf"] = FakeQaf(error=QafBudgetReached("2,000 searches this week"))
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    generation.enqueue_range(session, "2:6", "2:7")
+    assert generation.run_pending() == 1  # the first job hits the stop; the rest never run
+    assert set(statuses(session).values()) == {"failed"}
+    assert generation.find_primer(session, "2:6", "2:7", "en").error == "qaf_week"
+
+
+def test_a_primer_left_generating_by_a_dead_process_is_released(session):
+    seed_verses(session)
+    generation.enqueue_range(session, FROM_KEY, TO_KEY)
+    generation._claim_next()
+    assert generation.release_stale() == 0  # still fresh
+    long_ago = datetime.now(timezone.utc) - generation.STALE_AFTER - timedelta(minutes=1)
+    session.execute(update(Primer).where(Primer.language == "en").values(updated_at=long_ago))
+    session.commit()
+    assert generation.release_stale() == 1
+    assert statuses(session)["1:1-2:5|en"] == "queued"
+    assert generation.run_pending() == 2  # run_pending releases stale jobs by itself too
+    assert set(statuses(session).values()) == {"ready"}
+
+
+def test_an_error_line_never_carries_a_secret(monkeypatch):
+    class Settings:
+        qaf_api_key = "qaf-secret-value"
+        anthropic_api_key = "model-secret-value"
+        qf_client_secret = ""
+        qf_client_id = "client-id-value"
+
+    monkeypatch.setattr(generation, "get_settings", lambda: Settings)
+    line = generation._safe_error(RuntimeError("401 for key qaf-secret-value / model-secret-value"))
+    assert "secret" not in line and line.count("[hidden]") == 2
+
+
+def test_the_worker_starts_once_per_process(monkeypatch):
+    calls = []
+    monkeypatch.setattr(generation, "run_pending", lambda max_jobs=None: calls.append(1) or 0)
+    monkeypatch.setattr(generation, "WORKER_IDLE_SECONDS", 0.01)
+    try:
+        generation.start_worker(None)
+        first = generation._worker
+        generation.start_worker(None)
+        assert generation._worker is first and first.is_alive() and first.daemon
+    finally:
+        generation.stop_worker()
+    assert not first.is_alive() and calls
+
+
+# -- finding a primer ---------------------------------------------------------
+
+
+def _row(session, language="en", status=Primer.READY, key=None, days_old=0, content=None) -> Primer:
+    row = Primer(
+        primer_key=key or current_primer_key(FROM_KEY, TO_KEY, language),
+        from_key=FROM_KEY, to_key=TO_KEY, language=language, translation_id=1,
+        status=status, content=content or {"summary": key or "current"},
+        created_at=datetime.now(timezone.utc) - timedelta(days=days_old),
+    )
+    session.add(row)
+    session.commit()
+    return row
+
+
+def test_find_primer_prefers_the_current_key(session):
+    _row(session, key="older-key", days_old=2)
+    current = _row(session)
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "en").id == current.id
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "ur") is None
+    assert generation.find_primer(session, "1:1", "1:7", "en") is None
+    assert generation.find_primer(session, "not", "a range", "en") is None
+
+
+def test_find_primer_falls_back_to_the_newest_ready_one(session):
+    _row(session, key="oldest-key", days_old=5)
+    newer = _row(session, key="newer-key", days_old=1)
+    _row(session, key="failed-key", status=Primer.FAILED)
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "en").id == newer.id
+
+
+def test_find_primer_keeps_an_older_ready_primer_while_the_new_one_is_made(session):
+    older = _row(session, key="older-key", days_old=1)
+    queued = _row(session, status=Primer.QUEUED)
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "en").id == older.id
+    session.delete(older)
+    session.commit()
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "en").id == queued.id  # any status
+
+
+# -- seed bundles -------------------------------------------------------------
+
+
+@pytest.fixture()
+def seed_files(session, tmp_path, monkeypatch):
+    """Build one range with the fakes, write its bundles, then empty the tables again."""
+    seed_verses(session)
+    verse = session.get(Verse, "1:5")
+    verse.text_uthmani, verse.audio_url = "[uthmani 1:5]", "https://audio.example/1-5.mp3"
+    session.add(Chapter(number=1, name_arabic="[name 1]", name_simple="[surah 1]",
+                        meanings={"en": "[meaning]"}, revelation_place="makkah", verses_count=7))
+    session.commit()
+    primers = build_range(session, FROM_KEY, TO_KEY, qaf=FakeQaf(), llm=FakeLLM(), fetch=False)
+    monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path)
+    paths = [bundles.write_bundle(session, primers[lang]) for lang in ("en", "ur")]
+    contents = {lang: primers[lang].content for lang in ("en", "ur")}
+
+    for model in (Primer, Passage, Chapter):
+        for row in session.scalars(select(model)):
+            session.delete(row)
+    verse.text_uthmani, verse.audio_url = "", None
+    for row in session.scalars(select(Verse)):
+        row.words = None
+    session.commit()
+    return paths, contents
+
+
+def _counts(session) -> dict:
+    session.expire_all()
+    return {
+        "primers": [(p.primer_key, p.status, json.dumps(p.content, sort_keys=True))
+                    for p in session.scalars(select(Primer).order_by(Primer.id))],
+        "passages": [(p.passage_id, p.text) for p in session.scalars(select(Passage))],
+        "chapters": [c.number for c in session.scalars(select(Chapter))],
+        "words": sum(1 for v in session.scalars(select(Verse)) if v.words),
+    }
+
+
+def test_bundles_are_named_by_range_and_language(seed_files):
+    paths, _ = seed_files
+    assert [p.name for p in paths] == ["1-1_2-5.en.json", "1-1_2-5.ur.json"]
+    bundle = json.loads(paths[0].read_text(encoding="utf-8"))
+    assert set(bundle) == {"format", "primer", "passages", "verses", "chapters"}
+    assert bundle["primer"]["primer_key"] == current_primer_key(FROM_KEY, TO_KEY, "en")
+    assert [p["passage_id"] for p in bundle["passages"]] == [main_passage().id]
+    assert bundle["passages"][0]["neighbours"]["before"] and bundle["passages"][0]["sentences"]
+    # Only the verses the pages show are carried: listen-for verses, du'as, the word's verse.
+    assert [v["verse_key"] for v in bundle["verses"]] == ["1:5", "2:2", "2:5"]
+    assert bundle["verses"][0]["text_uthmani"] == "[uthmani 1:5]" and bundle["verses"][0]["words"]
+    assert [c["number"] for c in bundle["chapters"]] == [1]
+
+
+def test_load_seeds_fills_a_fresh_database(session, seed_files):
+    _, contents = seed_files
+    assert generation.load_seeds(session) == 2
+    session.commit()
+    for language in ("en", "ur"):
+        primer = generation.find_primer(session, FROM_KEY, TO_KEY, language)
+        assert primer.status == Primer.READY and primer.content == contents[language]
+    passage = session.get(Passage, main_passage().id)
+    assert passage.text == main_passage().text and len(passage.neighbours["after"]) == 2
+    verse = session.get(Verse, "1:5")
+    assert verse.text_uthmani == "[uthmani 1:5]" and verse.audio_url.endswith("1-5.mp3") and verse.words
+    assert session.get(Verse, "1:1").words is None  # not shown by this primer, so not carried
+    assert session.get(Chapter, 1).name_simple == "[surah 1]"
+
+
+def test_load_seeds_twice_changes_nothing(session, seed_files):
+    assert generation.load_seeds(session) == 2
+    session.commit()
+    before = _counts(session)
+    record = session.get(Meta, generation.SEEDS_META_KEY).value
+    assert generation.load_seeds(session) == 0
+    session.commit()
+    assert _counts(session) == before
+    assert session.get(Meta, generation.SEEDS_META_KEY).value == record
+    assert len(before["primers"]) == 2 and len(before["passages"]) == 1
+
+
+def test_load_seeds_never_replaces_what_a_verse_already_has(session, seed_files):
+    verse = session.get(Verse, "1:5")
+    verse.text_uthmani, verse.audio_url = "[already stored]", "https://audio.example/kept.mp3"
+    session.commit()
+    generation.load_seeds(session)
+    session.commit()
+    session.expire_all()
+    verse = session.get(Verse, "1:5")
+    assert verse.text_uthmani == "[already stored]" and verse.audio_url.endswith("kept.mp3")
+    assert verse.words  # what was missing is still filled
+
+
+def test_load_seeds_replaces_a_failed_primer_and_reloads_a_changed_file(session, seed_files):
+    paths, contents = seed_files
+    key = current_primer_key(FROM_KEY, TO_KEY, "en")
+    session.add(Primer(primer_key=key, from_key=FROM_KEY, to_key=TO_KEY, language="en",
+                       translation_id=1, status=Primer.FAILED, error="[an earlier failure]"))
+    session.commit()
+    assert generation.load_seeds(session) == 2
+    session.commit()
+    primer = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    assert primer.status == Primer.READY and primer.error is None
+
+    bundle = json.loads(paths[0].read_text(encoding="utf-8"))
+    bundle["primer"]["content"]["themes"][0]["title"] = "[a corrected title]"
+    paths[0].write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    assert generation.load_seeds(session) == 1
+    session.commit()
+    session.expire_all()
+    primer = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    assert primer.content["themes"][0]["title"] == "[a corrected title]"
+
+
+def test_a_broken_seed_file_is_skipped_and_the_rest_load(session, seed_files, tmp_path):
+    paths, _ = seed_files
+    (tmp_path / "0-broken.en.json").write_text("{not json", encoding="utf-8")
+    bundle = json.loads(paths[1].read_text(encoding="utf-8"))
+    bundle["primer"]["content"]["lesson"]["sentences"] = [98, 99]  # no such sentences
+    paths[1].write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    assert generation.load_seeds(session) == 1
+    session.commit()
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "en").status == Primer.READY
+    assert generation.find_primer(session, FROM_KEY, TO_KEY, "ur") is None
+
+
+def test_load_seeds_with_no_files_does_nothing(session, tmp_path, monkeypatch):
+    monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path / "none")
+    assert generation.load_seeds(session) == 0
