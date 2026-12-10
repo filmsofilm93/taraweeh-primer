@@ -36,8 +36,9 @@ _SETTINGS = (
     ("QF_CLIENT_SECRET", "qf_client_secret", "the Quran Foundation API (audio, Uthmani script, word data)"),
     ("QAF_API_KEY", "qaf_api_key", "making new primers (book quotes come from Qaf)"),
     ("ANTHROPIC_API_KEY", "anthropic_api_key", "making new primers (the model writes the summaries)"),
-    ("SECRET_KEY", "secret_key", "keeping a mosque lead signed in when the app restarts"),
+    ("SECRET_KEY", "secret_key", "signing the lead's session (until then a random secret kept in the database is used)"),
     ("SETUP_CODE", "setup_code", "creating a mosque (the /new page stays closed without it)"),
+    ("DEMO_PIN", "demo_pin", "the demo mosque at /m/demo/tonight (there is none without it)"),
     ("REPORT_EMAIL", "report_email", 'the "Report a problem" and lost-PIN address'),
 )
 
@@ -54,7 +55,7 @@ def start_notes() -> list[tuple[int, str]]:
         notes.append((logging.INFO, "Database: PostgreSQL, from DATABASE_URL."))
 
     for name, field, used_for in _SETTINGS:
-        if not getattr(settings, field):
+        if not getattr(settings, field, ""):
             notes.append((logging.INFO, f"{name} is not set. It is needed for {used_for}."))
 
     # Replit sets REPLIT_DEPLOYMENT=1 in a published app (its Secrets documentation).
