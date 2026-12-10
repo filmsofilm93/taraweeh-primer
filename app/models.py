@@ -24,8 +24,12 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
+    inspect,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.schema import CreateColumn
 
 from .db import Base
 
@@ -64,7 +68,12 @@ class Mosque(Base):
 
 
 class Override(Base):
-    """A night whose end ayah the lead changed."""
+    """A night whose range the lead changed: its end ayah, and since 10 Dec 2026 its start too.
+
+    ``start_key`` is empty (NULL) when the night starts as planned, one ayah
+    after the night before. Every row written before the column existed is
+    like that.
+    """
 
     __tablename__ = "override"
     __table_args__ = (UniqueConstraint("mosque_id", "night", name="uq_override_mosque_night"),)
@@ -73,6 +82,7 @@ class Override(Base):
     mosque_id: Mapped[int] = mapped_column(ForeignKey("mosque.id", ondelete="CASCADE"), index=True)
     night: Mapped[int] = mapped_column(Integer)
     end_key: Mapped[str] = mapped_column(String(8))
+    start_key: Mapped[str | None] = mapped_column(String(8), nullable=True)
 
     mosque: Mapped[Mosque] = relationship(back_populates="overrides")
 
@@ -223,3 +233,33 @@ class EventLog(Base):
     scope: Mapped[str] = mapped_column(String(160), default="", index=True)
     data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+# -- columns added after the first databases were made ------------------------------
+#
+# ``create_all()`` makes a table that is missing but never alters one that
+# exists. A database made before a column was added (a developer's
+# ``instance/primer.db``, a host's database) would then fail on every page
+# that reads the table. So the few columns added since are put in here, each
+# time the tables are created, when they are missing. Only columns that may
+# be empty can be added this way.
+
+ADDED_COLUMNS: tuple[tuple[str, str], ...] = (("override", "start_key"),)
+
+
+@event.listens_for(Base.metadata, "after_create")
+def add_missing_columns(metadata, connection, **_) -> None:
+    """Add each column of ``ADDED_COLUMNS`` that an older database lacks. Changes nothing else."""
+    inspector = inspect(connection)
+    for table_name, column_name in ADDED_COLUMNS:
+        table = metadata.tables[table_name]
+        column = table.c[column_name]
+        if not column.nullable or not inspector.has_table(table_name):
+            continue
+        if column_name in {found["name"] for found in inspector.get_columns(table_name)}:
+            continue
+        preparer = connection.dialect.identifier_preparer
+        definition = CreateColumn(column).compile(dialect=connection.dialect)
+        connection.execute(
+            text(f"ALTER TABLE {preparer.format_table(table)} ADD COLUMN {definition}")
+        )

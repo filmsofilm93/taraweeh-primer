@@ -17,7 +17,15 @@ from sqlalchemy.exc import OperationalError
 from app import db
 from app import schedule as schedule_module
 from app.models import Mosque, NightSnapshot, Override
-from app.nights import DEFAULT_PRESET, PRESETS, Night, compute_nights, max_end, preset_end
+from app.nights import (
+    DEFAULT_PRESET,
+    PRESETS,
+    Night,
+    compute_nights,
+    default_end,
+    max_end,
+    preset_end,
+)
 from app.quran_meta import get_meta
 from app.schedule import (
     ACTIVE,
@@ -27,8 +35,10 @@ from app.schedule import (
     clear_tonight_override,
     get_schedule,
     local_now,
+    planned_tonight,
     preview_schedule,
     set_tonight_end,
+    set_tonight_range,
     taraweeh_date,
     tonight_number,
 )
@@ -120,6 +130,26 @@ def overrides(session, mosque) -> dict[int, str]:
         select(Override.night, Override.end_key).where(Override.mosque_id == mosque.id)
     )
     return dict(rows.all())
+
+
+def override_rows(session, mosque) -> dict[int, tuple[str | None, str]]:
+    """Each stored override as (start, end); the start is None when the night starts as planned."""
+    rows = session.execute(
+        select(Override.night, Override.start_key, Override.end_key).where(
+            Override.mosque_id == mosque.id
+        )
+    )
+    return {night: (start_key, end_key) for night, start_key, end_key in rows}
+
+
+def assert_follows_on(night_list, first: int) -> None:
+    """From night ``first`` on, each night starts one ayah after the night before, to the last verse."""
+    for earlier, later in zip(night_list[first - 1 :], night_list[first:]):
+        assert later.from_key == META.next_key(earlier.to_key), (earlier, later)
+    for night in night_list:
+        assert META.index(night.from_key) <= META.index(night.to_key), night
+    assert night_list[-1].to_key == META.last_key
+    assert all(n.to_key != META.last_key for n in night_list[:-1])
 
 
 def assert_tiles_the_quran(night_list) -> None:
@@ -1204,6 +1234,8 @@ def test_the_inserts_cope_with_a_row_that_is_already_there(name, dialect):
     assert "ON CONFLICT (mosque_id, night) DO NOTHING" in record
     override = str(schedule_module._override_insert(name, 1, 3, "3:50").compile(dialect=dialect))
     assert "ON CONFLICT (mosque_id, night) DO UPDATE SET end_key" in override
+    # A second save replaces the start as well as the end.
+    assert "start_key" in override.split("DO UPDATE SET", 1)[1]
 
 
 def test_a_second_save_of_the_same_override_wins_instead_of_failing(session):
@@ -1213,3 +1245,423 @@ def test_a_second_save_of_the_same_override_wins_instead_of_failing(session):
         session.execute(schedule_module._override_insert(dialect, mosque.id, 3, end))
     session.commit()
     assert overrides(session, mosque) == {3: "3:60"}
+    # The same with a start: the later save's start and end both win, as a pair.
+    for start, end in (("3:1", "3:70"), (None, "3:80"), ("2:255", "3:90")):
+        session.execute(schedule_module._override_insert(dialect, mosque.id, 3, end, start))
+        session.commit()
+        assert override_rows(session, mosque) == {3: (start, end)}
+
+
+# -- the lead sets where tonight starts as well (10 Dec 2026: masjids differ) -------------------
+#
+# Night 3 of one juz a night is 2:253 to 3:92 by the plan.
+
+
+def test_set_tonight_range_saves_a_start_and_an_end(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    before = get_schedule(session, mosque, now)
+    assert before.tonight_night == Night(3, "2:253", "3:92", "preset")
+
+    after = set_tonight_range(session, mosque, "3:10", "3:120", now)
+    assert after.tonight_night == Night(3, "3:10", "3:120", "override")
+    # Tomorrow starts one ayah after tonight's end and keeps its own 8 quarters.
+    assert after.tomorrow_night == Night(4, "3:121", default_end("juz", 4, "3:121"), "preset")
+    assert after.nights[:2] == before.nights[:2]
+    assert_follows_on(after.nights, 3)
+
+    assert override_rows(session, mosque) == {3: ("3:10", "3:120")}
+    assert snapshots(session, mosque)[3] == ("3:10", "3:120")
+    assert mosque.range_set_at == now
+    session.rollback()  # it was committed, so this changes nothing
+    assert get_schedule(session, mosque, now) == after
+
+
+def test_an_end_left_alone_is_the_presets_end_for_a_night_starting_there(session):
+    for preset in sorted(PRESETS):
+        mosque = make_mosque(session, slug=f"masjid-{preset}", preset=preset)
+        now = night_at(mosque, 4)
+        start = "5:20"
+        after = set_tonight_range(session, mosque, start, None, now)
+        end = default_end(preset, 4, start)
+        assert end == preset_end(start, PRESETS[preset]["counts"][3])
+        assert after.tonight_night == Night(4, start, end, "override")
+        assert override_rows(session, mosque) == {4: (start, end)}
+        assert preview_schedule(session, mosque, tonight_start=start, now_utc=now) == after
+
+
+@pytest.mark.parametrize("preset", sorted(PRESETS))
+@pytest.mark.parametrize("night", [2, 9, 21])
+@pytest.mark.parametrize("shift", [-700, -60, 60, 700])
+def test_a_start_moved_forward_or_back_shifts_the_nights_after_tonight(session, preset, night, shift):
+    mosque = make_mosque(session, preset=preset)
+    now = night_at(mosque, night)
+    before = get_schedule(session, mosque, now)
+    planned = before.tonight_night
+    start = META.key(max(1, META.index(planned.from_key) + shift))
+
+    after = set_tonight_range(session, mosque, start, None, now)
+    assert after.tonight_night == Night(night, start, default_end(preset, night, start), "override")
+    # Nights already recited are exactly as they were; everything after follows tonight.
+    assert after.nights[: night - 1] == before.nights[: night - 1]
+    assert all(n.source == "frozen" for n in after.nights[: night - 1])
+    assert_follows_on(after.nights, night)
+    for later in after.nights[night:]:
+        assert later.source == "preset"
+        assert later.to_key == default_end(preset, later.number, later.from_key)
+    # Back makes the month longer and forward makes it shorter (or leaves it, for a small move).
+    if shift < 0:
+        assert after.last_night >= before.last_night
+    else:
+        assert after.last_night <= before.last_night
+    if abs(shift) == 700:
+        assert after.last_night != before.last_night
+    assert snapshots(session, mosque)[night] == (start, after.tonight_night.to_key)
+    assert snapshots(session, mosque)[night - 1] == ranges(before.nights)[night - 2]
+
+
+def test_a_start_that_is_the_planned_one_is_stored_as_no_start(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    plain = get_schedule(session, mosque, now)
+
+    # The planned start with another end: an override of the end only, as it always was.
+    after = set_tonight_range(session, mosque, " 2:0253 ", "3:50", now)
+    assert after.tonight_night == Night(3, "2:253", "3:50", "override")
+    assert override_rows(session, mosque) == {3: (None, "3:50")}
+
+    # The plan's own range: nothing is left on record at all.
+    back = set_tonight_range(session, mosque, "2:253", "3:92", now)
+    assert back == plain
+    assert override_rows(session, mosque) == {}
+    assert set_tonight_range(session, mosque, "2:253", None, now) == plain
+    assert override_rows(session, mosque) == {}
+    assert mosque.range_set_at == now  # the lead did set it, so the time is stamped
+
+
+@pytest.mark.parametrize(
+    "start, end, reason",
+    [
+        ("3:201", "3:10", "invalid_start"),
+        ("115:1", None, "invalid_start"),
+        ("", "3:10", "invalid_start"),
+        ("tonight", None, "invalid_start"),
+        ("3:10", "3:9", "before_start"),
+        ("3:10", "1:1", "before_start"),
+        ("3:10", "3:201", "invalid"),
+        ("3:10", "114:7", "invalid"),
+        ("1:1", "3:92", "too_long"),
+        ("3:10", "114:6", "too_long"),
+    ],
+)
+def test_a_range_that_cannot_be_is_refused_and_nothing_is_written(
+    session, statements, start, end, reason
+):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    get_schedule(session, mosque, now)
+    statements.clear()
+
+    with pytest.raises(RangeError) as refused:
+        preview_schedule(session, mosque, tonight_start=start, tonight_end=end, now_utc=now)
+    assert refused.value.reason == reason
+    with pytest.raises(RangeError) as refused:
+        set_tonight_range(session, mosque, start, end, now)
+    assert refused.value.reason == reason
+    assert not {"INSERT", "UPDATE", "DELETE", "COMMIT"} & set(statements)
+
+    assert override_rows(session, mosque) == {}
+    assert mosque.range_set_at is None
+    assert snapshots(session, mosque)[3] == ("2:253", "3:92")
+
+
+def test_the_longest_and_shortest_range_from_a_start_of_the_leads(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    start = "4:1"
+    longest = max_end(start)
+    assert set_tonight_range(session, mosque, start, longest, now).tonight_night == Night(
+        3, start, longest, "override"
+    )
+    with pytest.raises(RangeError) as refused:
+        set_tonight_range(session, mosque, start, META.next_key(longest), now)
+    assert refused.value.reason == "too_long"
+    assert override_rows(session, mosque) == {3: (start, longest)}
+
+    one_verse = set_tonight_range(session, mosque, start, start, now)
+    assert one_verse.tonight_night == Night(3, start, start, "override")
+    assert one_verse.tomorrow_night.from_key == META.next_key(start)
+
+    # The two ends of the Quran.
+    first = set_tonight_range(session, mosque, "1:1", "1:1", now)
+    assert first.tonight_night == Night(3, "1:1", "1:1", "override")
+    assert first.tomorrow_night.from_key == "1:2"
+    last = set_tonight_range(session, mosque, META.last_key, None, now)
+    assert last.tonight_night == Night(3, META.last_key, META.last_key, "override")
+    assert last.tomorrow_night is None and last.last_night == 3
+
+
+def test_an_old_override_row_without_a_start_starts_as_planned(session):
+    """A row written before the start column existed holds an end only."""
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    session.execute(insert(Override), [{"mosque_id": mosque.id, "night": 3, "end_key": "3:50"}])
+    session.commit()
+    assert override_rows(session, mosque) == {3: (None, "3:50")}
+
+    schedule = get_schedule(session, mosque, now)
+    assert schedule.tonight_night == Night(3, "2:253", "3:50", "override")
+    assert_tiles_the_quran(schedule.nights)
+    assert planned_tonight(session, mosque, now) == Night(3, "2:253", "3:92", "preset")
+
+    # An unsaved mosque's own rows are read the same way.
+    loose = unsaved_mosque()
+    loose.overrides.append(Override(night=3, end_key="3:50"))
+    loose.overrides.append(Override(night=5, end_key="5:30", start_key="5:10"))
+    worked_out = get_schedule(session, loose, now)
+    assert worked_out.night(3) == Night(3, "2:253", "3:50", "override")
+    assert worked_out.night(5) == Night(5, "5:10", "5:30", "override")
+
+
+def test_moving_only_the_end_keeps_a_start_the_lead_set(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    set_tonight_range(session, mosque, "3:10", "3:120", now)
+
+    after = set_tonight_end(session, mosque, "3:60", now)
+    assert after.tonight_night == Night(3, "3:10", "3:60", "override")
+    assert override_rows(session, mosque) == {3: ("3:10", "3:60")}
+    assert preview_schedule(session, mosque, tonight_end="3:70", now_utc=now).tonight_night == Night(
+        3, "3:10", "3:70", "override"
+    )
+    # The end is checked against the start tonight really has.
+    for end, reason in (("3:9", "before_start"), ("2:253", "before_start")):
+        with pytest.raises(RangeError) as refused:
+            set_tonight_end(session, mosque, end, now)
+        assert refused.value.reason == reason
+    assert override_rows(session, mosque) == {3: ("3:10", "3:60")}
+
+
+def test_reset_puts_the_start_and_the_end_back_on_the_plan(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    plain = get_schedule(session, mosque, now)
+    set_tonight_range(session, mosque, "6:1", "6:90", now)
+    assert planned_tonight(session, mosque, now) == plain.tonight_night
+    assert preview_schedule(session, mosque, tonight_as_planned=True, now_utc=now) == plain
+    assert override_rows(session, mosque) == {3: ("6:1", "6:90")}  # looking changed nothing
+
+    later = now + timedelta(minutes=5)
+    cleared = clear_tonight_override(session, mosque, later)
+    assert cleared == plain
+    assert override_rows(session, mosque) == {}
+    assert snapshots(session, mosque)[3] == ("2:253", "3:92")
+    assert mosque.range_set_at == later
+
+
+def test_planned_tonight_is_the_plan_whatever_the_lead_set(session, statements):
+    mosque = make_mosque(session)
+    assert planned_tonight(session, mosque, night_at(mosque, 1, 11, 59)) is None  # before night 1
+    assert planned_tonight(session, mosque, night_at(mosque, 31, 12, 1)) is None  # after the khatm
+
+    set_tonight_range(session, mosque, "3:1", "3:50", night_at(mosque, 2))
+    now = night_at(mosque, 3)
+    get_schedule(session, mosque, now)
+    statements.clear()
+    # Night 2 was recited from 3:1 to 3:50, so the plan for night 3 follows that.
+    assert planned_tonight(session, mosque, now) == Night(3, "3:51", default_end("juz", 3, "3:51"), "preset")
+    set_tonight_range(session, mosque, "2:142", None, now)
+    assert planned_tonight(session, mosque, now) == Night(3, "3:51", default_end("juz", 3, "3:51"), "preset")
+    statements.clear()
+    planned_tonight(session, mosque, now)
+    assert not {"INSERT", "UPDATE", "DELETE", "COMMIT"} & set(statements)
+
+
+def test_a_night_keeps_the_range_it_was_shown_with_whatever_is_edited_later(session):
+    """Snapshots: a night recited from a start of its own never changes afterwards."""
+    mosque = make_mosque(session)
+    set_tonight_range(session, mosque, "3:10", "3:120", night_at(mosque, 3))
+    now = night_at(mosque, 4)
+    get_schedule(session, mosque, now)
+    kept = snapshot_rows(session, mosque)
+    assert kept[3][1:3] == ("3:10", "3:120")
+
+    def past_is_untouched(schedule) -> None:
+        assert ranges(schedule.nights[:3]) == [("1:1", "2:141"), ("2:142", "2:252"), ("3:10", "3:120")]
+        assert all(n.source == "frozen" for n in schedule.nights[:3])
+        rows = snapshot_rows(session, mosque)
+        assert {n: rows[n] for n in (1, 2, 3)} == {n: kept[n] for n in (1, 2, 3)}
+
+    # Tonight (night 4) follows night 3 as it was recited.
+    tonight = get_schedule(session, mosque, now)
+    assert tonight.tonight_night.from_key == "3:121"
+    past_is_untouched(tonight)
+
+    # A start for tonight that goes back over night 3, then forward past it, then reset.
+    for start, end in (("3:1", "3:30"), ("9:1", None), ("1:1", "1:7")):
+        changed = set_tonight_range(session, mosque, start, end, now)
+        assert changed.tonight_night.from_key == start
+        past_is_untouched(changed)
+    past_is_untouched(clear_tonight_override(session, mosque, now))
+
+    # A new preset and a new end for tonight.
+    mosque.preset = "finish27"
+    session.commit()
+    past_is_untouched(set_tonight_end(session, mosque, "3:150", now))
+
+    # The override for night 3 is still on record and no longer matters: the snapshot stands.
+    session.execute(update(Override).where(Override.night == 3).values(start_key="2:1", end_key="2:5"))
+    session.commit()
+    past_is_untouched(get_schedule(session, mosque, now))
+    past_is_untouched(get_schedule(session, mosque, night_at(mosque, 6)))
+
+
+def test_tonights_record_follows_a_changed_start_until_noon_then_freezes(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    get_schedule(session, mosque, now)
+    assert snapshots(session, mosque)[3] == ("2:253", "3:92")
+    set_tonight_range(session, mosque, "3:10", None, now)
+    assert snapshots(session, mosque)[3] == ("3:10", default_end("juz", 3, "3:10"))
+    set_tonight_range(session, mosque, "2:200", "2:286", night_at(mosque, 4, 11, 59))  # still night 3
+    assert snapshots(session, mosque)[3] == ("2:200", "2:286")
+
+    after_noon = set_tonight_range(session, mosque, "4:1", "4:50", night_at(mosque, 4, 12, 1))
+    assert after_noon.night(3) == Night(3, "2:200", "2:286", "frozen")
+    assert after_noon.tonight_night == Night(4, "4:1", "4:50", "override")
+    assert snapshots(session, mosque)[3] == ("2:200", "2:286")
+    assert override_rows(session, mosque) == {3: ("2:200", "2:286"), 4: ("4:1", "4:50")}
+
+
+def test_preview_of_a_range_saves_nothing_and_matches_what_saving_gives(session, statements):
+    mosque = make_mosque(session, preset="finish29")
+    now = night_at(mosque, 6)
+    current = get_schedule(session, mosque, now)
+    statements.clear()
+    preview = preview_schedule(
+        session, mosque, tonight_start="8:1", tonight_end="9:40", now_utc=now
+    )
+    assert not {"INSERT", "UPDATE", "DELETE", "COMMIT"} & set(statements)
+    assert preview.tonight_night == Night(6, "8:1", "9:40", "override")
+    assert preview.nights[:5] == current.nights[:5]
+    assert get_schedule(session, mosque, now) == current
+    assert override_rows(session, mosque) == {}
+
+    assert set_tonight_range(session, mosque, "8:1", "9:40", now) == preview
+    # The plan's own range previews as the plan, with no override shown.
+    plan = planned_tonight(session, mosque, now)
+    back = preview_schedule(
+        session, mosque, tonight_start=plan.from_key, tonight_end=plan.to_key, now_utc=now
+    )
+    assert back == current
+
+
+def test_the_demo_mosque_saves_no_start(session):
+    mosque = make_mosque(session, slug="demo", fixed_night=8)
+    plain = get_schedule(session, mosque)
+    assert mosque.is_demo and plain.tonight == 8
+
+    shown = set_tonight_range(session, mosque, "20:1", "20:135")
+    assert shown.tonight_night == Night(8, "20:1", "20:135", "override")
+    assert shown.nights[:7] == plain.nights[:7]
+    assert shown == preview_schedule(session, mosque, tonight_start="20:1", tonight_end="20:135")
+    with pytest.raises(RangeError):
+        set_tonight_range(session, mosque, "20:1", "1:1")
+
+    assert override_rows(session, mosque) == {}
+    assert mosque.range_set_at is None
+    assert get_schedule(session, mosque) == plain
+    assert snapshots(session, mosque)[8] == ranges(PLAIN["juz"])[7]
+
+
+def test_a_start_that_jumps_to_the_end_makes_tonight_the_last_night(session):
+    """The khatm is the night that ends on the last verse, whatever the nights before it covered."""
+    mosque = make_mosque(session)
+    now = night_at(mosque, 5)
+    start = META.quarter_start(237)
+    after = set_tonight_range(session, mosque, start, None, now)
+    assert after.tonight_night == Night(5, start, META.last_key, "override")
+    assert (after.state, after.last_night, after.tomorrow_night) == (ACTIVE, 5, None)
+
+    # The same night it can still be put back on the plan.
+    assert clear_tonight_override(session, mosque, now).last_night == 30
+    set_tonight_range(session, mosque, start, None, now)
+
+    done = get_schedule(session, mosque, night_at(mosque, 6))
+    assert (done.state, done.tonight, done.last_night) == (COMPLETE, 6, 5)
+    assert done.tonight_night is None and done.tomorrow_night is None
+    assert ranges(done.past_nights)[-1] == (start, META.last_key)
+    assert sorted(snapshots(session, mosque)) == [1, 2, 3, 4, 5]
+    # After the khatm there is no tonight, so there is no range to set or preview.
+    for change in (
+        lambda: set_tonight_range(session, mosque, "1:1", None, night_at(mosque, 6)),
+        lambda: preview_schedule(session, mosque, tonight_start="1:1", now_utc=night_at(mosque, 6)),
+        lambda: clear_tonight_override(session, mosque, night_at(mosque, 6)),
+    ):
+        with pytest.raises(RangeError) as refused:
+            change()
+        assert refused.value.reason == "not_active"
+    assert override_rows(session, mosque) == {5: (start, META.last_key)}
+
+
+def test_a_start_that_jumps_back_makes_the_month_longer_and_it_still_ends(session):
+    mosque = make_mosque(session, preset="finish27")
+    now = night_at(mosque, 27)
+    before = get_schedule(session, mosque, now)
+    assert before.last_night == 27 and before.tonight_night.to_key == META.last_key
+
+    after = set_tonight_range(session, mosque, "36:1", None, now)  # back to the middle of the Quran
+    assert after.tonight_night.from_key == "36:1"
+    assert after.last_night > 27
+    assert_follows_on(after.nights, 27)
+    # Nights past the preset's own list keep its last count (8 quarters), to the last verse.
+    for later in after.nights[27:]:
+        assert later.to_key == default_end("finish27", later.number, later.from_key)
+
+    # Every evening up to the new last night is a night of recitation, then the khatm.
+    last = after.last_night
+    for number in range(28, last + 1):
+        tonight = get_schedule(session, mosque, night_at(mosque, number))
+        assert (tonight.state, tonight.tonight) == (ACTIVE, number)
+        assert tonight.tonight_night == Night(number, *ranges(after.nights)[number - 1], "preset")
+    done = get_schedule(session, mosque, night_at(mosque, last + 1))
+    assert (done.state, done.last_night) == (COMPLETE, last)
+    assert done.nights[-1].to_key == META.last_key
+
+
+def test_a_start_stays_with_its_night_number_when_the_dates_shift(session):
+    """Like an end the lead set, a start belongs to its night number."""
+    mosque = make_mosque(session)
+    set_tonight_range(session, mosque, "7:1", "7:100", night_at(mosque, 5))
+    assert override_rows(session, mosque) == {5: ("7:1", "7:100")}
+
+    # The first night moves three days later: tonight is night 2 and night 5 is ahead again.
+    mosque.first_night = FIRST_NIGHT + timedelta(days=3)
+    session.commit()
+    now = night_at(mosque, 2)
+    shifted = get_schedule(session, mosque, now)
+    assert shifted.tonight == 2
+    assert shifted.night(5) == Night(5, "7:1", "7:100", "override")
+    assert shifted.night(6).from_key == "7:101"
+    assert sorted(snapshots(session, mosque)) == [1, 2]
+    # A start for a night the month no longer reaches is simply never used.
+    session.execute(insert(Override), [{"mosque_id": mosque.id, "night": 90, "end_key": "2:5", "start_key": "2:1"}])
+    session.commit()
+    assert get_schedule(session, mosque, now) == shifted
+
+
+def test_a_stored_start_that_is_not_a_verse_is_left_out(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    session.execute(
+        insert(Override),
+        [
+            {"mosque_id": mosque.id, "night": 3, "end_key": "3:50", "start_key": "3:999"},
+            {"mosque_id": mosque.id, "night": 4, "end_key": "nonsense", "start_key": ""},
+        ],
+    )
+    session.commit()
+    schedule = get_schedule(session, mosque, now)
+    assert schedule.tonight_night == Night(3, "2:253", "3:50", "override")
+    assert schedule.night(4) == Night(4, "3:51", default_end("juz", 4, "3:51"), "preset")
+    assert_tiles_the_quran(schedule.nights)

@@ -32,10 +32,28 @@ is in the future again after the dates shift, it still sets that night's end,
 unless it no longer fits (``compute_nights`` ignores one that ends before the
 night starts and cuts back one that runs too long).
 
+Since 10 Dec 2026 the lead can set where tonight starts as well as where it
+ends (``set_tonight_range``), because masjids differ. An override row then
+also holds a start; a row without one starts as planned. What the app says
+when a start jumps:
+
+- Tonight is exactly the range the lead saved. Every later night starts one
+  ayah after the night before and keeps its own quarter count, so a start
+  moved back makes the month longer and a start moved forward makes it
+  shorter. Past nights stay as they were shown.
+- The last night is always the night that ends on the last verse of the
+  Quran. From the evening after it the state is COMPLETE ("Khatm
+  complete"), whether or not the nights on record cover every verse: the
+  app records what the mosque said it recited, and does not judge it.
+- After the khatm there is no tonight, so there is no range to set.
+- Progress on a night's page is where that night's own range sits in the
+  Quran, not a count of nights, so it stays true after a jump either way.
+
 The functions that write (``get_schedule`` when the record changed,
-``set_tonight_end``, ``clear_tonight_override``) commit their own work, so a
-reader's page view keeps the record without the route having to commit.
-``preview_schedule`` never writes.
+``set_tonight_range``, ``set_tonight_end``, ``clear_tonight_override``)
+commit their own work, so a reader's page view keeps the record without the
+route having to commit. ``preview_schedule`` and ``planned_tonight`` never
+write.
 """
 
 from __future__ import annotations
@@ -64,7 +82,7 @@ ACTIVE = "active"  # tonight is a night of recitation
 COMPLETE = "complete"  # the khatm is done
 
 #: RangeError's reason when there is no tonight to change (before night 1 or
-#: after the khatm). The other reasons are nights.override_problem's.
+#: after the khatm). The other reasons are nights.range_problem's.
 NOT_ACTIVE = "not_active"
 
 UTC = timezone.utc
@@ -191,21 +209,50 @@ def _stored_preset(mosque: Mosque) -> str:
     return night_rules.DEFAULT_PRESET
 
 
-def _read(session: Session, mosque: Mosque) -> tuple[dict[int, str], dict[int, Range]]:
+@dataclass
+class _Changes:
+    """What the lead set, by night number: end ayahs, and starts where one was set."""
+
+    ends: dict[int, str]
+    starts: dict[int, str]
+
+    def without(self, night: int) -> "_Changes":
+        """The same with nothing set for one night."""
+        return _Changes(
+            {n: key for n, key in self.ends.items() if n != night},
+            {n: key for n, key in self.starts.items() if n != night},
+        )
+
+    def with_range(self, night: int, start_key: str | None, end_key: str) -> "_Changes":
+        """The same with one night set to this end, and to this start when one is given."""
+        changed = self.without(night)
+        changed.ends[night] = end_key
+        if start_key is not None:
+            changed.starts[night] = start_key
+        return changed
+
+
+def _read(session: Session, mosque: Mosque) -> tuple[_Changes, dict[int, Range]]:
     """The mosque's overrides and snapshots as the database has them now."""
     if mosque.id is None:  # not saved yet: only what hangs on the object itself
         return (
-            {o.night: o.end_key for o in mosque.overrides},
+            _Changes(
+                {o.night: o.end_key for o in mosque.overrides},
+                {o.night: o.start_key for o in mosque.overrides if o.start_key},
+            ),
             {s.night: (s.from_key, s.to_key) for s in mosque.snapshots},
         )
     # Plain columns, not the relationships: always fresh, whatever the session
     # loaded earlier.
-    overrides = {
-        night: end_key
-        for night, end_key in session.execute(
-            select(Override.night, Override.end_key).where(Override.mosque_id == mosque.id)
+    overrides = _Changes({}, {})
+    for night, end_key, start_key in session.execute(
+        select(Override.night, Override.end_key, Override.start_key).where(
+            Override.mosque_id == mosque.id
         )
-    }
+    ):
+        overrides.ends[night] = end_key
+        if start_key:  # a row from before the column existed starts as planned
+            overrides.starts[night] = start_key
     snapshots = {
         night: (from_key, to_key)
         for night, from_key, to_key in session.execute(
@@ -218,15 +265,17 @@ def _read(session: Session, mosque: Mosque) -> tuple[dict[int, str], dict[int, R
 
 
 def _plan(
-    mosque_id: int,
+    mosque_id: int | None,
     preset: str,
     tonight: int,
-    overrides: dict[int, str],
+    overrides: _Changes,
     snapshots: dict[int, Range],
 ) -> _Plan:
     """Work out the nights, the state and the changes the frozen record needs."""
     frozen = {number: kept for number, kept in snapshots.items() if number < tonight}
-    computed = night_rules.compute_nights(preset, overrides, frozen)
+    computed = night_rules.compute_nights(
+        preset, overrides.ends, frozen, starts=overrides.starts
+    )
     # Every night before tonight is a past night, recorded or about to be.
     nights = tuple(
         Night(n.number, n.from_key, n.to_key, "frozen") if n.number < tonight else n
@@ -381,14 +430,26 @@ def preview_schedule(
     *,
     preset: str | None = None,
     first_night: date | None = None,
+    tonight_start: str | None = None,
     tonight_end: str | None = None,
+    tonight_as_planned: bool = False,
     now_utc: datetime | None = None,
 ) -> Schedule:
     """What the nights would be after a change. Saves nothing (edit preview and demo).
 
-    Anything left as None stays as the mosque has it. ``tonight_end`` is
-    checked like ``set_tonight_end`` checks it and raises RangeError when it
-    cannot end tonight. An unknown ``preset`` raises ValueError.
+    Anything left as None stays as the mosque has it. An unknown ``preset``
+    raises ValueError.
+
+    - ``tonight_end`` alone moves tonight's end and keeps its start. It is
+      checked like ``set_tonight_end`` checks it.
+    - ``tonight_start`` sets where tonight starts, with ``tonight_end`` or,
+      without one, the preset's end for a night starting there. The pair is
+      checked like ``set_tonight_range`` checks it.
+    - ``tonight_as_planned`` shows tonight with nothing set by the lead, as
+      ``clear_tonight_override`` would leave it. Not to be combined with the
+      two above.
+
+    A start or end that cannot be raises RangeError.
     """
     now = _instant(now_utc)
     with session.no_autoflush:  # not even unsaved work in the session is sent
@@ -396,22 +457,43 @@ def preview_schedule(
     chosen_preset = _stored_preset(mosque) if preset is None else preset
     chosen_first = mosque.first_night if first_night is None else first_night
     tonight = _night_number(mosque, chosen_first, now)
-    plan = _plan(mosque.id, chosen_preset, tonight, overrides, snapshots)
-    if tonight_end is not None:
-        overrides[tonight] = _checked_end(plan.schedule, tonight_end)
-        plan = _plan(mosque.id, chosen_preset, tonight, overrides, snapshots)
-    return plan.schedule
+    if tonight_as_planned:
+        overrides = overrides.without(tonight)
+    elif tonight_start is not None:
+        overrides = _checked_range(
+            chosen_preset, tonight, overrides, snapshots, tonight_start, tonight_end
+        ).changes
+    elif tonight_end is not None:
+        current = _plan(mosque.id, chosen_preset, tonight, overrides, snapshots).schedule
+        overrides = overrides.with_range(
+            tonight, overrides.starts.get(tonight), _checked_end(current, tonight_end)
+        )
+    return _plan(mosque.id, chosen_preset, tonight, overrides, snapshots).schedule
+
+
+def planned_tonight(
+    session: Session, mosque: Mosque, now_utc: datetime | None = None
+) -> Night | None:
+    """Tonight as the plan has it, with nothing set by the lead. Saves nothing.
+
+    It starts one ayah after last night's end (night 1 at 1:1) and ends where
+    the preset ends a night starting there. None when there is no tonight.
+    """
+    return preview_schedule(
+        session, mosque, tonight_as_planned=True, now_utc=now_utc
+    ).tonight_night
 
 
 # -- the lead's changes ------------------------------------------------------
 
 
 class RangeError(ValueError):
-    """An end ayah that cannot end tonight.
+    """A start or an end ayah that tonight cannot have.
 
-    ``reason`` is one of nights.override_problem's ("invalid", "before_start",
-    "too_long"), or "not_active" when there is no tonight to change: before
-    night 1 and after the khatm.
+    ``reason`` is one of nights.range_problem's ("invalid_start" for a start
+    that is not a real verse; "invalid", "before_start" or "too_long" for the
+    end), or "not_active" when there is no tonight to change: before night 1
+    and after the khatm.
     """
 
     def __init__(self, reason: str):
@@ -435,9 +517,59 @@ def _checked_end(schedule: Schedule, end_key: str) -> str:
     return get_meta().normalize(end_key)
 
 
-def _override_insert(dialect: str, mosque_id: int, night: int, end_key: str):
-    """INSERT an override, or change its end if the night has one already."""
-    row = {"mosque_id": mosque_id, "night": night, "end_key": end_key}
+@dataclass(frozen=True)
+class _CheckedRange:
+    """A range tonight may have, and what saving it would leave on record."""
+
+    start_key: str | None  # the start to store: None when tonight starts as planned
+    end_key: str
+    as_planned: bool  # the range is the plan's own, so nothing needs storing
+    night: int
+    changes: _Changes  # the overrides as they would stand after the save
+
+
+def _checked_range(
+    preset: str,
+    tonight: int,
+    overrides: _Changes,
+    snapshots: dict[int, Range],
+    start_key: str,
+    end_key: str | None,
+) -> _CheckedRange:
+    """Check a start and an end for tonight, or raise RangeError.
+
+    ``end_key`` None means the preset's end for a night starting at
+    ``start_key``. A start equal to the planned one (one ayah after last
+    night's end) is stored as "no start", and a range equal to the plan's
+    needs no override at all.
+    """
+    planned = _tonight_or_refuse(
+        _plan(None, preset, tonight, overrides.without(tonight), snapshots).schedule
+    )
+    meta = get_meta()
+    if night_rules.start_problem(start_key, meta) is not None:
+        raise RangeError("invalid_start")
+    start = meta.normalize(start_key)
+    if end_key is None:
+        end = night_rules.default_end(preset, tonight, start, meta)
+    else:
+        problem = night_rules.override_problem(start, end_key, meta)
+        if problem is not None:
+            raise RangeError(problem)
+        end = meta.normalize(end_key)
+    stored_start = None if start == planned.from_key else start
+    as_planned = stored_start is None and end == planned.to_key
+    changes = (
+        overrides.without(tonight) if as_planned else overrides.with_range(tonight, stored_start, end)
+    )
+    return _CheckedRange(stored_start, end, as_planned, tonight, changes)
+
+
+def _override_insert(
+    dialect: str, mosque_id: int, night: int, end_key: str, start_key: str | None = None
+):
+    """INSERT an override, or change its end and start if the night has one already."""
+    row = {"mosque_id": mosque_id, "night": night, "end_key": end_key, "start_key": start_key}
     upsert = _UPSERTS.get(dialect)
     if upsert is None:
         return insert(Override).values(row)
@@ -446,17 +578,28 @@ def _override_insert(dialect: str, mosque_id: int, night: int, end_key: str):
         upsert(Override)
         .values(row)
         .on_conflict_do_update(
-            index_elements=[Override.mosque_id, Override.night], set_={"end_key": end_key}
+            index_elements=[Override.mosque_id, Override.night],
+            set_={"end_key": end_key, "start_key": start_key},
         )
     )
 
 
-def _save_override(session: Session, mosque_id: int, night: int, end_key: str) -> None:
+def _save_override(
+    session: Session, mosque_id: int, night: int, end_key: str, start_key: str | None = None
+) -> None:
+    """Store tonight's end, and its start (None: it starts as planned)."""
     mine = (Override.mosque_id == mosque_id, Override.night == night)
-    if session.execute(update(Override).where(*mine).values(end_key=end_key)).rowcount:
+    changed = update(Override).where(*mine).values(end_key=end_key, start_key=start_key)
+    if session.execute(changed).rowcount:
         return
     dialect = session.get_bind().dialect.name
-    session.execute(_override_insert(dialect, mosque_id, night, end_key))
+    session.execute(_override_insert(dialect, mosque_id, night, end_key, start_key))
+
+
+def _delete_override(session: Session, mosque_id: int, night: int) -> None:
+    session.execute(
+        delete(Override).where(Override.mosque_id == mosque_id, Override.night == night)
+    )
 
 
 def _saved_mosque_id(session: Session, mosque: Mosque) -> int:
@@ -479,17 +622,60 @@ def set_tonight_end(
 ) -> Schedule:
     """Set tonight's end ayah (an override), stamp ``range_set_at`` and return the new schedule.
 
+    Tonight's start stays where it is, whether planned or set by the lead.
     Raises RangeError when the ayah cannot end tonight, before anything is
     written. Never touches a past night. Commits. For the demo mosque nothing
     is saved: the result is what the nights would be.
     """
     now = _instant(now_utc)  # one reading of the clock for the whole change
     mosque_id = _saved_mosque_id(session, mosque)
-    current = _current_plan(session, mosque, now).schedule
+    overrides, snapshots = _read(session, mosque)
+    tonight = _night_number(mosque, mosque.first_night, now)
+    current = _plan(mosque_id, _stored_preset(mosque), tonight, overrides, snapshots).schedule
     end = _checked_end(current, end_key)
     if mosque.is_demo:
         return preview_schedule(session, mosque, tonight_end=end, now_utc=now)
-    _save_override(session, mosque_id, current.tonight, end)
+    _save_override(session, mosque_id, tonight, end, overrides.starts.get(tonight))
+    _stamp(session, mosque, now)
+    return _sync(session, mosque, now, saving=True)
+
+
+def set_tonight_range(
+    session: Session,
+    mosque: Mosque,
+    start_key: str,
+    end_key: str | None = None,
+    now_utc: datetime | None = None,
+) -> Schedule:
+    """Set where tonight starts and ends, stamp ``range_set_at`` and return the new schedule.
+
+    ``start_key`` may be any verse of the Quran. ``end_key`` may be any verse
+    from the start up to the end of the 12th quarter counted from it; None
+    means the preset's end for a night starting there. The nights after
+    tonight follow from its end, each with its own quarter count.
+
+    A range that is exactly the plan's (it starts one ayah after last night's
+    end and ends where the preset ends) is saved as no override at all, as
+    ``clear_tonight_override`` leaves it.
+
+    Raises RangeError before anything is written when the start is not a real
+    verse ("invalid_start"), the end cannot end a night starting there
+    ("invalid", "before_start", "too_long") or there is no tonight
+    ("not_active"). Never touches a past night. Commits. For the demo mosque
+    nothing is saved: the result is what the nights would be.
+    """
+    now = _instant(now_utc)  # one reading of the clock for the whole change
+    mosque_id = _saved_mosque_id(session, mosque)
+    overrides, snapshots = _read(session, mosque)
+    preset = _stored_preset(mosque)
+    tonight = _night_number(mosque, mosque.first_night, now)
+    checked = _checked_range(preset, tonight, overrides, snapshots, start_key, end_key)
+    if mosque.is_demo:
+        return _plan(mosque_id, preset, tonight, checked.changes, snapshots).schedule
+    if checked.as_planned:
+        _delete_override(session, mosque_id, tonight)
+    else:
+        _save_override(session, mosque_id, tonight, checked.end_key, checked.start_key)
     _stamp(session, mosque, now)
     return _sync(session, mosque, now, saving=True)
 
@@ -497,7 +683,7 @@ def set_tonight_end(
 def clear_tonight_override(
     session: Session, mosque: Mosque, now_utc: datetime | None = None
 ) -> Schedule:
-    """Go back to the preset's end for tonight.
+    """Put tonight back on the plan: the planned start and the preset's end.
 
     Stamps ``range_set_at`` and commits. Raises RangeError("not_active") when
     there is no tonight. Never touches a past night. For the demo mosque
@@ -508,8 +694,6 @@ def clear_tonight_override(
     tonight = _tonight_or_refuse(_current_plan(session, mosque, now).schedule)
     if mosque.is_demo:
         return preview_schedule(session, mosque, now_utc=now)
-    session.execute(
-        delete(Override).where(Override.mosque_id == mosque_id, Override.night == tonight.number)
-    )
+    _delete_override(session, mosque_id, tonight.number)
     _stamp(session, mosque, now)
     return _sync(session, mosque, now, saving=True)

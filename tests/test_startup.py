@@ -14,13 +14,13 @@ import re
 from pathlib import Path
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import event, func, inspect, select, text
 from sqlalchemy.exc import OperationalError
 
 import app as app_module
-from app import config, create_app, db, demo, generation, quran_store, security
+from app import config, create_app, db, demo, generation, models, quran_store, schedule, security
 from app.config import get_settings, reset_settings
-from app.models import Meta, Mosque, Primer, Verse, VerseTranslation
+from app.models import Meta, Mosque, Override, Primer, Verse, VerseTranslation
 from app.pipeline import bundles
 from app.quran_meta import get_meta
 
@@ -506,3 +506,72 @@ def test_the_tables_are_tried_again_when_the_database_is_not_answering_yet(monke
     with pytest.raises(OperationalError):
         app_module._create_tables()
     assert len(tries) == app_module._TABLE_TRIES
+
+
+# -- a database made before a column was added ---------------------------------------------
+#
+# ``create_all()`` makes missing tables and never alters one that exists. The
+# start column of ``override`` (10 Dec 2026) is therefore added by the app
+# itself when an older database lacks it.
+
+
+def _columns(table: str) -> list[str]:
+    return [column["name"] for column in inspect(db.get_engine()).get_columns(table)]
+
+
+def test_a_database_made_before_the_start_column_gains_it_at_the_next_start(
+    settings_env, database, steps
+):
+    from helpers_lead import make_mosque, sign_in
+
+    app = create_app({"DATABASE_URL": database})
+    with app.app_context():
+        mosque = make_mosque(db.session, "test-masjid", night=3)
+        schedule.set_tonight_end(db.session, mosque, "3:50")
+        db.session.remove()
+    # Put the table back the way an older database has it: no start at all.
+    with db.get_engine().begin() as connection:
+        connection.execute(text('ALTER TABLE "override" DROP COLUMN start_key'))
+    assert _columns("override") == ["id", "mosque_id", "night", "end_key"]
+
+    restarted = create_app({"DATABASE_URL": database})
+    assert _columns("override") == ["id", "mosque_id", "night", "end_key", "start_key"]
+    with restarted.app_context():
+        # The row saved before is still there and starts as planned.
+        row = db.session.scalars(select(Override)).one()
+        assert (row.night, row.end_key, row.start_key) == (3, "3:50", None)
+        mosque = db.session.scalars(select(Mosque)).one()
+        tonight = schedule.get_schedule(db.session, mosque).tonight_night
+        assert (tonight.from_key, tonight.to_key) == ("2:253", "3:50")
+        # And a start can be saved from now on.
+        schedule.set_tonight_range(db.session, mosque, "3:10", "3:60")
+        row = db.session.scalars(select(Override)).one()
+        assert (row.start_key, row.end_key) == ("3:10", "3:60")
+        db.session.remove()
+    client = restarted.test_client()
+    assert sign_in(client, "test-masjid").status_code == 303
+    assert client.get("/m/test-masjid/edit").status_code == 200
+    assert client.get("/m/test-masjid/tonight").status_code == 200
+
+
+def test_a_database_that_has_every_column_is_not_altered(settings_env, database, steps):
+    create_app({"DATABASE_URL": database})
+    seen: list[str] = []
+
+    def on_execute(conn, cursor, statement, parameters, context, executemany):
+        seen.append(statement)
+
+    engine = db.get_engine()
+    event.listen(engine, "before_cursor_execute", on_execute)
+    try:
+        db.create_all()  # what every later start does
+    finally:
+        event.remove(engine, "before_cursor_execute", on_execute)
+    assert seen and not [statement for statement in seen if "ALTER" in statement.upper()]
+
+
+def test_only_columns_that_may_be_empty_are_added_to_an_old_database():
+    """A column that must hold a value cannot be added to rows that already exist."""
+    assert models.ADDED_COLUMNS == (("override", "start_key"),)
+    for table, column in models.ADDED_COLUMNS:
+        assert models.Base.metadata.tables[table].c[column].nullable
