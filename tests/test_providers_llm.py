@@ -13,7 +13,7 @@ from sqlalchemy import select
 from app import db, versions
 from app.models import EventLog
 from app.providers.http import DiskCache
-from app.providers.llm import THINKING_ALLOWANCE, AnthropicLLM
+from app.providers.llm import STAGE_EFFORT, STAGE_THINKING_ALLOWANCE, THINKING_ALLOWANCE, AnthropicLLM
 from app.providers.types import LLM, LLMError
 from helpers_providers import FakeAnthropic, model_message
 
@@ -221,6 +221,34 @@ def test_a_reply_cut_off_at_max_tokens_gets_more_room(tmp_path):
     assert llm.call_json(stage="outline", prompt="[prompt]", schema=SCHEMA, max_tokens=500)["title"] == "[title]"
     assert fake.calls[0]["max_tokens"] == 500 + THINKING_ALLOWANCE
     assert fake.calls[1]["max_tokens"] == 1000 + THINKING_ALLOWANCE
+
+
+def test_the_quiz_writer_is_asked_with_its_own_effort_and_more_room_to_think(tmp_path):
+    assert STAGE_EFFORT == {"quiz": "low"} and STAGE_THINKING_ALLOWANCE == {"quiz": 10000}
+    llm, fake, _ = make(tmp_path, [GOOD, GOOD])
+    llm.call_json(stage="quiz", prompt="[prompt]", schema=SCHEMA, max_tokens=6000)
+    llm.call_json(stage="quiz_check", prompt="[prompt]", schema=SCHEMA, max_tokens=3000)
+    writer, reader = fake.calls
+    assert writer["output_config"]["effort"] == "low" and writer["max_tokens"] == 6000 + 10000
+    assert reader["output_config"]["effort"] == "medium" and reader["max_tokens"] == 3000 + THINKING_ALLOWANCE
+    # The effort a reply was written with is part of its name; the room to think is not.
+    assert llm.cache_key(stage="quiz", prompt="[prompt]", schema=SCHEMA, max_tokens=6000) == DiskCache.key(
+        "llm", "quiz", versions.STAGE_VERSIONS["quiz"], MODEL, "low", "", "[prompt]", SCHEMA, 6000
+    )
+    assert llm.effort_for("quiz") == "low" and llm.effort_for("outline") == "medium"
+
+
+def test_a_client_made_with_no_effort_sends_none_for_any_stage(tmp_path):
+    llm, fake, _ = make(tmp_path, [GOOD], effort=None)
+    llm.call_json(stage="quiz", prompt="[prompt]", schema=SCHEMA)
+    assert "effort" not in fake.calls[0]["output_config"] and llm.effort_for("quiz") is None
+
+
+def test_a_quiz_reply_cut_off_keeps_its_room_to_think_when_asked_again(tmp_path):
+    cut = model_message('{"title": "[ti', stop_reason="max_tokens")
+    llm, fake, _ = make(tmp_path, [cut, GOOD])
+    llm.call_json(stage="quiz", prompt="[prompt]", schema=SCHEMA, max_tokens=500)
+    assert [call["max_tokens"] for call in fake.calls] == [500 + 10000, 1000 + 10000]
 
 
 def test_a_declined_request_raises_llm_error_without_a_retry(tmp_path):

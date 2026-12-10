@@ -59,10 +59,26 @@ API_BASE_URL = "https://api.anthropic.com"
 #: measured yet (scripts/cost_report.py is how to check).
 DEFAULT_EFFORT = "medium"
 
+#: Stages that are asked with another effort than the client's own. The quiz's
+#: writer (Prompt 9) is asked with "low": on 10 Dec 2026, with its rules
+#: tightened, it thought for more than 10,000 tokens at "medium" and then for
+#: more than 16,000, was cut off both times and gave no quiz, for 31 cents.
+#: It proposes questions; the judging is done by code and by the second pass
+#: (Prompt 10), which stays at the client's effort. A stage that is not named
+#: here is asked, and cached, exactly as before.
+STAGE_EFFORT: dict[str, str] = {"quiz": "low"}
+
 #: The model's thinking is billed inside ``max_tokens``. A caller's
 #: ``max_tokens`` means "room for the reply", so this much is added for
 #: thinking. Only tokens actually used are billed.
 THINKING_ALLOWANCE = 4000
+
+#: Stages whose thinking needs more room than that. The quiz's writer weighs
+#: every question against a long list of rules: on 10 Dec 2026, at "low", it
+#: used between 7,500 and 10,000 output tokens for a reply of about 2,000,
+#: and one reply was cut off at the old limit and had to be paid for twice.
+#: The room is not part of a reply's cache key, and only tokens used are billed.
+STAGE_THINKING_ALLOWANCE: dict[str, int] = {"quiz": 10000}
 
 #: Anthropic's opt-in retry on a substitute model when a request is declined
 #: for policy reasons. "default" is safe on every model: where a model has no
@@ -179,7 +195,10 @@ class AnthropicLLM:
                     f"{prompt}\n\n(An earlier reply to this request was rejected: {problem} "
                     "Reply again with JSON that fixes this.)"
                 )
-            response = self._ask(ask, schema, system, room)
+            response = self._ask(
+                ask, schema, system, room, self.effort_for(stage),
+                STAGE_THINKING_ALLOWANCE.get(stage, THINKING_ALLOWANCE),
+            )
             usage = self._record(stage, label, response)
             reply, problem, cut_off = self._read(response, schema, validator)
             if not problem:
@@ -222,8 +241,17 @@ class AnthropicLLM:
         """
         stage_version = versions.STAGE_VERSIONS.get(stage, 0)
         return DiskCache.key(
-            "llm", stage, stage_version, self.model, self.effort, system or "", prompt, schema, max_tokens
+            "llm", stage, stage_version, self.model, self.effort_for(stage), system or "", prompt, schema,
+            max_tokens,
         )
+
+    def effort_for(self, stage: str) -> str | None:
+        """The effort a stage is asked with: its own (``STAGE_EFFORT``) or the client's.
+
+        A client made with no effort at all (``effort=None``) sends none for
+        any stage.
+        """
+        return STAGE_EFFORT.get(stage, self.effort) if self.effort else self.effort
 
     def forget(self, keys: Iterable[str]) -> int:
         """Delete cached replies by their ``cache_key``; the next such call asks the model again.
@@ -236,7 +264,15 @@ class AnthropicLLM:
 
     # -- one request ----------------------------------------------------------
 
-    def _ask(self, prompt: str, schema: dict, system: str | None, room: int) -> Any:
+    def _ask(
+        self,
+        prompt: str,
+        schema: dict,
+        system: str | None,
+        room: int,
+        effort: str | None = None,
+        thinking: int = THINKING_ALLOWANCE,
+    ) -> Any:
         schema_key = DiskCache.key(schema)
         structured = schema_key not in self._plain_schemas
         api_schema: dict | None = None
@@ -248,8 +284,8 @@ class AnthropicLLM:
                 self._plain_schemas.add(schema_key)
 
         output_config: dict[str, Any] = {}
-        if self.effort:
-            output_config["effort"] = self.effort
+        if effort:
+            output_config["effort"] = effort
         if structured:
             output_config["format"] = {"type": "json_schema", "schema": api_schema}
         else:
@@ -259,7 +295,7 @@ class AnthropicLLM:
 
         kwargs: dict[str, Any] = {
             "model": self.model,
-            "max_tokens": room + THINKING_ALLOWANCE,
+            "max_tokens": room + thinking,
             "messages": [{"role": "user", "content": prompt}],
         }
         if output_config:
@@ -274,7 +310,7 @@ class AnthropicLLM:
             if structured and re.search(r"schema|output_config|format|grammar", message, re.IGNORECASE):
                 log.warning("the API refused a schema; asking again without the grammar")
                 self._plain_schemas.add(schema_key)
-                return self._ask(prompt, schema, system, room)
+                return self._ask(prompt, schema, system, room, effort, thinking)
             raise LLMError(f"The model API refused the request: {message[:400]}") from None
         except anthropic.AuthenticationError:
             raise LLMError("Anthropic did not accept the API key. Check the ANTHROPIC_API_KEY setting.") from None

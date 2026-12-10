@@ -1,13 +1,82 @@
 # Things that must not be shown, one ID per line. Everything after a "#" is a note.
-# Today these are quiz questions. A question's ID is the same in English and Urdu,
-# so one line hides it in both. To see every question with its ID:
+# Two kinds of thing can be hidden, and an ID is the same in English and Urdu,
+# so one line hides it in both:
+#   a quiz question:              quiz-<surah>-<ayah>-<8 letters and digits>
+#   a night's in-depth summary:   detail-<first surah>-<ayah>-<last surah>-<ayah>
+# To see every question and every summary with its ID:
 #     python scripts/check_bundles.py --parts
 # A hidden question is left out of the quiz and of its count. If hiding leaves a
-# night with fewer than three questions, that night has no quiz (app/hidden.py).
-# The app reads this file when it starts.
+# night with fewer than three questions, that night has no quiz. A hidden summary
+# is not offered at all, and stays hidden if it is written again, until its line
+# is taken out (app/hidden.py). The app reads this file when it starts.
+# To show a thing again, take its line out.
+
+# ---- 10 Dec 2026, first list -------------------------------------------------
 
 # Night 6, on 5:75. Two of its three options say of the Messiah and his mother that
 # they were struck by a thunderbolt, or made to wander for years. A wrong answer
 # must never lay a harm on a revered person. Hidden on 10 Dec 2026, before any
-# reader saw it.
+# reader saw it. (When nights 1 to 8 were built again that day, this question was
+# not written again, so the line now matches nothing. It is kept for the record.)
 quiz-5-75-51d5a2ff
+
+# ---- 10 Dec 2026, after nights 1 to 8 were built again with the tighter rules --
+# Every question and every summary was read beside the stored translation. These
+# are the ones the reader (agent Q5) would still not show. None was edited: a
+# line here only hides. Qasim decides; nothing here is his approval or refusal.
+
+# Night 1, on 2:25. A wrong option ("a successive authority on earth") is
+# something the stored translation of 24:55 promises to the same people, those who
+# believe and do righteous deeds: a reader who knows the Quran could defend it.
+quiz-2-25-e3f11dbe
+
+# Night 3, on 3:46. The question says he was promised to speak "as a sign"; the
+# verse it cites does not say that. The second reader could not settle it in Urdu.
+quiz-3-46-1f816cfb
+
+# Night 4, on 3:103. A wrong option ("the Book and wisdom") can be defended as an
+# answer to what the believers are told to hold to.
+quiz-3-103-cfadc1d5
+
+# Night 4, on 3:117. The verse speaks of what one group spends; the question
+# leaves the group out and asks about "the spending of this worldly life", which
+# reads as all spending. It also turns on a parable of loss.
+quiz-3-117-7e16f378
+
+# Night 4, on 3:169. A wrong option gives those killed in the cause of Allah
+# "a small passing enjoyment", which the stored translation of 3:196-197, in the
+# same night's reading, says of the disbelievers.
+quiz-3-169-b87e541e
+
+# Night 4, on 3:190. A wrong option ("the standing place of Abraham") is named
+# among clear signs by 3:97, in the same night's reading.
+quiz-3-190-79dc6f1e
+# With these four hidden, night 4 keeps one question, so it has no quiz.
+
+# Night 5, on 4:100. Its wrong options put "wealth taken from others" and "reward
+# of this world alone" on one who emigrates for the cause of Allah.
+quiz-4-100-2500ac1a
+
+# Night 7, on 6:1. All three options name things the same night's verses say
+# Allah made or brings forth (5:97 for the first, 6:95 and 6:99 for the second);
+# only the words "as a reason for praising Him" tell them apart.
+quiz-6-1-a338e98f
+
+# Night 8, on 7:8. Its wrong options offer the faults of other groups (taking
+# devils as allies, sitting on every path) as the mark of the successful.
+quiz-7-8-ad07696c
+
+# Night 8, the in-depth summary of 6:111 to 7:87. Its last section says the people
+# of Lot were destroyed "except his wife". The stored translation of 7:83 says the
+# opposite: he and his family were saved, except his wife. The Urdu carries the
+# same mistake. One sentence is wrong; a summary can only be hidden whole.
+# Night 8 is the night the demo mosque shows.
+detail-6-111-7-87
+
+# Night 6, the in-depth summary of 4:148 to 5:81. It calls the washing in 5:6
+# "Wudu" (Urdu: the same word). The stored translation does not use that name, and
+# the summary is to call things only what the translation calls them. The name
+# check missed it because the word starts a sentence. Nothing in the sentence is
+# wrong in fact; this one is hidden for the rule, and is the first to look at if
+# Qasim wants a summary back.
+detail-4-148-5-81

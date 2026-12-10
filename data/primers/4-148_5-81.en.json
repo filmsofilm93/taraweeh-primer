@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "8bdc18830624e10faf16062fe8725757dafa79b388a232d35aff1c75d64cfefa",
+  "primer_key": "a464091c887e82f86d976ebf6606cdd9b7b18746daa0c31a018908717c789275",
   "from_key": "4:148",
   "to_key": "5:81",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T17:49:12",
+  "created_at": "2026-12-10T21:49:07",
   "content": {
    "range": {
     "from": "4:148",
@@ -138,126 +138,59 @@
      {
       "from_key": "4:148",
       "to_key": "4:162",
-      "heading": "Believing in all the messengers",
+      "heading": "Belief in all messengers",
       "paragraphs": [
-       "The passage opens by saying Allah does not like evil spoken in public, except by someone wronged, and that pardoning is better. It condemns those who accept some messengers and reject others, and promises reward to those who accept them all.",
-       "It then recounts how the People of the Scripture broke covenants, rejected signs, and slandered Mary. It states that Jesus was not killed; Allah raised him to Himself. Those firm in knowledge and faith are promised a great reward."
+       "The passage opens by saying Allah dislikes public mention of evil, except by one who was wronged, and that pardoning is better. Those who accept some messengers and reject others are called disbelievers, while those who accept all are promised rewards.",
+       "The People of the Scripture are then addressed. The passage recalls their demands of Moses, the calf, the covenant, and their saying false things about Mary and the Messiah. It states that Jesus was raised to Allah, and ends by promising reward to the firm in knowledge and the believers."
       ]
      },
      {
       "from_key": "4:163",
       "to_key": "4:176",
-      "heading": "Revelation, Jesus, and inheritance",
+      "heading": "Revelation, Jesus and inheritance",
       "paragraphs": [
-       "Allah says He revealed to Muhammad as He did to Noah and the prophets after him, and spoke directly to Moses. Messengers were sent so people would have no excuse. Those who disbelieve and turn others away are said to be far astray.",
-       "People of the Scripture are told not to go to excess about Jesus, who was a messenger of Allah, and that Allah is one God. The surah closes with a clear light for mankind and the rules for inheriting from a person without children or parents."
+       "Revelation to Muhammad is likened to that sent to Noah and the prophets after him, and many are named. Messengers were sent as bringers of good tidings and warners, so that people would have no argument against Allah. Those who disbelieve and turn others away are said to be far astray.",
+       "People of the Scripture are told not to go to excess, and Jesus is described as a messenger of Allah, not a son. Mankind is told a clear proof and light have come. The surah closes with a ruling on inheritance when a man leaves no child, giving shares to sisters and brothers."
       ]
      },
      {
       "from_key": "5:1",
       "to_key": "5:11",
-      "heading": "Covenants, lawful food, and justice",
+      "heading": "Contracts, lawful food and justice",
       "paragraphs": [
-       "The believers are told to fulfill their contracts. The surah lists which animals are lawful and which are forbidden, and gives rules for pilgrimage and hunting. It says to cooperate in goodness, not in sin, and announces that the religion is completed today.",
-       "Good foods and the food of the People of the Scripture are made lawful, along with marriage to their chaste women. The believers are taught how to wash for prayer, or use clean earth, and are told to be just even toward those they dislike."
+       "A new surah begins. Believers are told to fulfil contracts, and the passage sets out which animals are lawful and which are not, including dead animals, blood and swine. Rules are given for the sacred month, the sacrificial animals and those coming to the Sacred House, and for hunting during ihram.",
+       "Believers are told to cooperate in righteousness, not in sin. The passage declares the religion perfected and Islam approved. It permits good foods, the food of those given the Scripture, and marriage to their chaste women. Wudu is described, then justice even toward those one dislikes, and remembering Allah's favor."
       ]
      },
      {
       "from_key": "5:12",
-      "to_key": "5:34",
-      "heading": "Broken covenants and Adam's two sons",
+      "to_key": "5:43",
+      "heading": "Broken covenants and two sons of Adam",
       "paragraphs": [
-       "Allah took a covenant from the Children of Israel and promised forgiveness if they kept it. Because they broke it, their hearts hardened. Christians, too, forgot part of what they were reminded of. The Messenger is said to bring light and a clear Book.",
-       "Moses urged his people to enter the blessed land, but they refused and were made to wander forty years. Then comes the story of Adam's two sons, where one killed the other and regretted it. Killing one soul is likened to killing all mankind, and a penalty is set for spreading corruption."
+       "Allah took a covenant from the Children of Israel and appointed twelve leaders, promising forgiveness if they kept it. They broke it, and Christians too forgot part of what they were told. Moses urged his people to enter the blessed land, but they refused, and were kept out for forty years.",
+       "The story of Adam's two sons follows: one offering was accepted, the other killed his brother and then regretted it. Killing one soul is likened to killing all mankind. Penalties are set for those who wage war and for theft, with forgiveness for those who repent, and the Jews are shown seeking judgement while turning away."
       ]
      },
      {
-      "from_key": "5:35",
+      "from_key": "5:44",
       "to_key": "5:66",
       "heading": "Judging by what Allah revealed",
       "paragraphs": [
-       "Believers are told to fear Allah and strive. A penalty is set for theft, with forgiveness for those who repent. The Torah, with guidance and light, and the Gospel are described, and each people is told to judge by what Allah revealed.",
-       "Muhammad is told to judge by the Qur'an, confirming earlier scriptures, and to be just. Believers are warned against taking those who mock their faith as allies, and promised that Allah will bring a people who love Him. The People of the Scripture are told that belief would bring them blessings."
+       "The Torah is described as guidance and light, and the Gospel was given to Jesus likewise. Those who do not judge by what Allah revealed are called disbelievers, wrongdoers and defiantly disobedient. The passage sets out a life for a life. The Book sent to Muhammad confirms earlier Scripture and he is told to judge by it.",
+       "Believers are told not to take Jews and Christians as allies. Believers are told of those who will be brought in place of any who turn from the religion. Allah and His Messenger are their ally. Mocking the call to prayer is condemned, and the People of the Scripture are warned about their conduct."
       ]
      },
      {
       "from_key": "5:67",
       "to_key": "5:81",
-      "heading": "Convey the message; warnings",
+      "heading": "Convey the message and warnings",
       "paragraphs": [
-       "The Messenger is told to announce all that was revealed, and Allah will protect him from people. Jews, Christians, and others who believe in Allah and the Last Day and do good are promised they will have no fear.",
-       "The passage warns again against saying Allah is the Messiah or one of three, reminding that Jesus and his mother ate food and were not gods. It condemns those who did not forbid one another's wrongdoing, and urges them to repent."
+       "The Messenger is told to announce what was revealed, and Allah will protect him from the people. The People of the Scripture are told they stand on nothing until they uphold the Torah, the Gospel and what was revealed to Muhammad. Believers, Jews, Sabeans and Christians who believe in Allah and the Last Day and do righteousness have no fear.",
+       "The passage says the Children of Israel denied or killed messengers. Saying the Messiah is Allah, or one of three, is called disbelief, and it says Jesus was only a messenger who ate food. It ends by condemning those who did not forbid wrongdoing and who took disbelievers as allies."
       ]
      }
     ]
    },
-   "quiz": [
-    {
-     "id": "quiz-4-157-646e82a4",
-     "question": "What does the passage say Allah did with Jesus, after the claim that he had been killed?",
-     "options": [
-      "He sent him to the blessed land",
-      "He raised him up to Himself",
-      "He made him a leader of twelve"
-     ],
-     "answer": 2,
-     "from_key": "4:157",
-     "to_key": "4:158",
-     "explain": "The verses deny that Jesus was killed or crucified and say that Allah raised him to Himself."
-    },
-    {
-     "id": "quiz-4-171-5166b781",
-     "question": "How does the passage describe the Messiah, Jesus son of Mary, when it speaks to the People of the Scripture about their religion?",
-     "options": [
-      "A third of three gods",
-      "A messenger of Allah and His word to Mary",
-      "A beloved child of Allah"
-     ],
-     "answer": 2,
-     "from_key": "4:171",
-     "to_key": "4:171",
-     "explain": "The verse says Jesus was only a messenger of Allah and His word directed to Mary, and that Allah is one God."
-    },
-    {
-     "id": "quiz-5-6-bd6c1191",
-     "question": "When a believer rises for prayer and finds no water, what does the passage tell them to seek?",
-     "options": [
-      "Clean earth to wipe over faces and hands",
-      "A sacrificial animal for the Sacred House",
-      "A trained hunting animal"
-     ],
-     "answer": 1,
-     "from_key": "5:6",
-     "to_key": "5:6",
-     "explain": "The verse says that if water is not found, a person should seek clean earth and wipe their faces and hands with it."
-    },
-    {
-     "id": "quiz-5-54-b5cf8b53",
-     "question": "Whom does Allah say He will bring in place of those who turn back from their religion?",
-     "options": [
-      "A people of tyrannical strength",
-      "A people who take religion as amusement",
-      "A people He loves who love Him"
-     ],
-     "answer": 3,
-     "from_key": "5:54",
-     "to_key": "5:54",
-     "explain": "The verse says Allah will bring a people whom He loves and who love Him, humble to believers and strong against disbelievers."
-    },
-    {
-     "id": "quiz-5-75-51d5a2ff",
-     "question": "What does the passage point out to show that the Messiah and his mother were not divine?",
-     "options": [
-      "They both used to eat food",
-      "They were struck by a thunderbolt",
-      "They were made to wander for years"
-     ],
-     "answer": 1,
-     "from_key": "5:75",
-     "to_key": "5:75",
-     "explain": "The verse says the Messiah was only a messenger like those before him, and that he and his mother used to eat food."
-    }
-   ],
    "report": {
     "failed_checks": [
      {
@@ -278,19 +211,31 @@
       ]
      },
      {
-      "stage": "detail",
-      "item": "in-depth summary",
+      "stage": "quiz",
+      "item": "quiz",
       "attempt": 1,
       "problems": [
-       "the paragraphs come to 678 words, 28 over the limit of 650"
+       "question 1 (on 4:163): it rests on a word the translator added in brackets ('Psalms'); ask only about the verse's own words",
+       "question 2 (on 4:164): it rests on a word the translator added in brackets ('direct'); ask only about the verse's own words",
+       "question 4 (on 5:21): it uses a name that the translation of this range does not use (Mosque); call things what the translation calls them",
+       "only 0 question(s) passed every check; at least 3 are needed"
       ]
      },
      {
       "stage": "quiz",
       "item": "quiz",
-      "attempt": 1,
+      "attempt": 2,
       "problems": [
-       "the question on 5:27: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+       "question 6 (on 5:31): it rests on a word the translator added in brackets ('body'); ask only about the verse's own words",
+       "question 7 (on 5:35): it rests on a word the translator added in brackets ('nearness'); ask only about the verse's own words",
+       "the question on 5:27 repeats an answer of the one on 5:21; no answer may be used in two questions",
+       "the question on 5:46 repeats an answer of the one on 5:21; no answer may be used in two questions",
+       "the question on 4:149: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 5:8: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 5:20: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 5:21: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
+       "the question on 5:69: a wrong option could be defended as true by a reader who knows the Quran",
+       "only 0 question(s) passed every check; at least 3 are needed"
       ]
      }
     ],
@@ -327,8 +272,8 @@
      },
      {
       "stage": "quiz",
-      "item": "a question",
-      "reason": "the question on 5:27: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+      "item": "quiz",
+      "reason": "0 question(s) passed every check after a second try; at least 3 are needed"
      }
     ],
     "term_hits": [],
@@ -356,10 +301,6 @@
      {
       "stage": "occasions",
       "note": "5:32: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
-     },
-     {
-      "stage": "quiz",
-      "note": "no question falls in the middle third of the range"
      }
     ],
     "searches": {
@@ -367,7 +308,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T18:10:19+00:00",
+    "generated_at": "2026-12-10T21:49:07+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

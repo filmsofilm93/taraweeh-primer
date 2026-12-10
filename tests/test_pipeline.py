@@ -34,6 +34,7 @@ from tests.helpers_pipeline import (
     items_in,
     main_passage,
     other_author,
+    is_labelled_check,
     quiz_check_reply,
     quote_reply,
     seed_verses,
@@ -1342,7 +1343,7 @@ def test_both_new_parts_are_made_in_english_and_carried_into_urdu_by_code(seeded
     assert [llm.count(kind) for kind in ("detail", "quiz", "detail_strings", "quiz_strings")] == [1, 1, 1, 1]
     assert llm.count("quiz_check") == 3
     checked = llm.prompts("quiz_check")
-    assert '"asks"' in checked[0] and '"asks"' not in checked[1] and not _urdu_quiz(checked[1])
+    assert is_labelled_check(checked[0]) and not is_labelled_check(checked[1]) and not _urdu_quiz(checked[1])
     assert _urdu_quiz(checked[2])
     assert all("[explanation" not in prompt for prompt in checked)
     # The verses a question cites travel with the primer, so the page can show them.
@@ -1370,7 +1371,7 @@ def test_a_model_error_in_an_optional_part_never_fails_the_night(seeded):
 
 def test_a_question_the_second_pass_refuses_is_dropped_and_said_so(seeded):
     refuse = lambda prompt: quiz_check_reply(  # noqa: E731
-        prompt, {2: {"asks": "words"}} if '"asks"' in prompt else None
+        prompt, {2: {"kind": "words"}} if is_labelled_check(prompt) else None
     )
     primers, _, llm = build(seeded, llm=FakeLLM(quiz_check=refuse))
     english = primers["en"].content
@@ -1383,7 +1384,7 @@ def test_a_question_the_second_pass_refuses_is_dropped_and_said_so(seeded):
 
 def test_a_question_whose_answer_fails_beside_the_other_translation_is_dropped_everywhere(seeded):
     def reader(prompt):
-        second_reading = '"asks"' not in prompt and not _urdu_quiz(prompt)
+        second_reading = not is_labelled_check(prompt) and not _urdu_quiz(prompt)
         return quiz_check_reply(prompt, {3: {"answer": 0}} if second_reading else None)
 
     primers, _, _ = build(seeded, llm=FakeLLM(quiz_check=reader))
@@ -1396,7 +1397,7 @@ def test_a_question_whose_answer_fails_beside_the_other_translation_is_dropped_e
 
 def test_fewer_than_three_sound_questions_after_a_second_try_means_no_quiz(seeded):
     refuse = lambda prompt: quiz_check_reply(  # noqa: E731
-        prompt, {1: {"concern": "ruling"}, 4: {"options": ["none", "none", "none"]}}
+        prompt, {1: {"kind": "ruling"}, 4: {"labels": ["made_up", "made_up", "made_up"]}}
     )
     primers, _, llm = build(seeded, llm=FakeLLM(quiz_check=refuse))
     english = primers["en"].content

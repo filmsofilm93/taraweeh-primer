@@ -568,6 +568,32 @@ def quote_translation_prompt(
 # of seven sections cannot come to 600. The prompt now gives the length in
 # terms it can follow: one or two paragraphs a section, sentences and words
 # for a paragraph, and what the total comes to for each section.
+#
+# Changed again on 10 Dec 2026 (stage version 2), after the eight shipped
+# summaries were read:
+#
+# - Night 3 wrote "Then comes the Throne Verse" for 2:255. The translation
+#   gives that verse no name, so the name came from outside it. The same
+#   night wrote "a religion other than submission to Allah" where the
+#   translation's own word is the name of the religion: a gloss in place of
+#   the word. The prompt now says to name things only as the translation
+#   does, and code checks every word written as a name against the
+#   translation of the range (wording.names_not_in).
+#   The first summary written under that rule (night 3 again) said of
+#   Abraham "one submitting to Allah", which is the translator's bracketed
+#   explanation of the word the verse uses for him. So the rule now names
+#   the two words, and code looks for a word of submitting in a section
+#   whose verses say Islam or Muslim (wording.religion_glossed).
+# - Night 4 wrote "fear your Lord, who created you from one soul" and night
+#   5 "Blaming an innocent person for your own sin is a grave slander": the
+#   first is the verse's own address carried over to the reader, the second
+#   is a moral in the summary's own voice. The rule on commands and laws
+#   now says how to tell them (as what the passage tells those it
+#   addresses) and what never to write, and code looks for the words that
+#   turn to the reader (wording.speaks_to_reader).
+# - Nights 3 and 8 came back with headings in Title Case, the other six in
+#   sentence case. The prompt now asks for sentence case, and code checks
+#   the headings together (wording.in_title_case).
 
 PROMPT_8 = """\
 You are writing the longer summary for a taraweeh primer. The reader
@@ -581,7 +607,8 @@ Translation ({translation_name}), one verse per line as key|text:
 
 The short primer divides the range into these themes. Follow them
 where they fit, and divide the range more finely where that reads
-better:
+better. Their wording is not the translation's: take no name from
+them that the translation does not use.
 {themes_json}
 
 Using only the translation above, return JSON with "sections":
@@ -591,7 +618,9 @@ Using only the translation above, return JSON with "sections":
   the first starts at {from_key}, each next one starts on the verse
   after the one before it ends, and the last ends at {to_key}.
   Where a new surah begins inside the range, start a section there.
-- "heading": a few plain words, at most 45 characters.
+- "heading": a few plain words, at most 45 characters, in sentence
+  case: a capital letter on its first word and on names, and on
+  no other word.
 - "paragraphs": 1 or 2 short paragraphs, each of 2 to 4 sentences
   and at most 60 words. They walk through the section's verses in
   order: who is addressed, what is told, what is commanded or
@@ -609,9 +638,21 @@ Rules:
 - Do not interpret, derive rulings, preach to the reader, or add
   anything that is not in the translation: no history from outside
   it, no reasons for revelation, no "scholars say".
-- Where the passage gives a command or a law, report it as what
-  the passage tells those it addresses. Do not turn it into advice
-  to the reader or a ruling for today.
+- Where the passage gives a command or a ruling (what is lawful or
+  unlawful, how an act of worship is done, shares, penalties,
+  contracts), say that it does, in the passage's own terms, as
+  something the passage tells those it addresses: "believers are
+  told to", "the passage sets out". Do not turn it into advice to
+  the reader or a ruling for today, and draw no moral of your own.
+  Never speak to the reader: no "you", "your", "we" or "our".
+- Call a verse, a passage, a people, a place or a religion only
+  what the translation above calls it, in the translation's own
+  words (without its accent marks). Bring no name or title from
+  outside the translation: not the name a verse or a surah is
+  known by, and not another name for a people or a place. Do not
+  put an explanation in place of the translation's own word:
+  where the translation writes "Islam" or "Muslim", write that
+  word, and not the explanation the translator adds in brackets.
 - Treat words in brackets or parentheses as the translator's
   additions; do not build a point on them.
 - Never write a verse key or a verse number in a heading or a
@@ -742,33 +783,84 @@ def detail_prompt(
 #
 # The model's word is not taken for any of this: code checks what code can
 # (app/pipeline/checks.py), and Prompt 10 answers each question blind.
+#
+# Rewritten on 10 Dec 2026 (stage version 2), after all 56 questions of the
+# first build of nights 1 to 8 were read, the 36 that were shipped and the
+# 20 that were refused. What they showed, by the question that showed it:
+#
+# - 5:75, shipped. "What does the passage point out to show that the
+#   Messiah and his mother were not divine?", with the wrong answers "They
+#   were struck by a thunderbolt" (given as from 4:153) and "They were made
+#   to wander for years" (from 5:26). The rule that each wrong answer names
+#   something the passage tells in another verse was followed to the
+#   letter: both things are told, of other people. Put under a question
+#   about the Messiah and his mother they became statements about them.
+#   "Do not move one people's story onto another" was already in the
+#   prompt and did not stop it. So the prompt now makes the writer think
+#   of the sentence each wrong answer makes as a reply, says what that
+#   sentence must never do, and, above all, no longer asks the kind of
+#   question this was (see "creeds" below). Code refuses the pattern by
+#   its words (wording.lays_on_revered).
+# - 4:125, shipped: "Whom did Allah take as an intimate friend?" with the
+#   Prophet's name as a wrong answer. 6:1 to 6:2, shipped: "What does the
+#   passage say Allah created people from?" with "One soul" as a wrong
+#   answer, which 6:98, in the same night, says. 2:222: "What kind of
+#   people does Allah say He loves?" with wrong answers that 2:195 and
+#   other verses also say He loves. A wrong answer must be wrong for a
+#   reader who knows the Quran, not only wrong by the cited verse.
+# - 5:6, shipped (what to seek when there is no water); 2:238 and 6:141,
+#   refused for other reasons. Rulings were already under "what never to
+#   ask" in half a line; the line is now a list.
+# - 4:171, shipped: the two wrong answers were the creeds that the verse
+#   rejects, word for word. 4:157: what Allah did with Jesus "after the
+#   claim that he had been killed".
+# - 2:79, 2:275, 4:10, 4:142, 6:6, 6:27, 7:77, all shipped: each turns on
+#   what a people did wrong or how they are punished. 2:3, shipped: the
+#   hypocrites' faults offered as marks of the God-conscious.
+# - One question was asked from each of seven equal parts of the range,
+#   whatever the part held: the question on 5:6 was the one asked of the
+#   part 5:4 to 5:19. The parts are now a way to spread the questions, and
+#   a part with nothing to ask about by the rules is skipped.
+#
+# So the prompt now says first what to ask (six kinds, which the reply
+# must name for each question), and the list of what never to ask is
+# longer and plainer. Four spare questions are asked for instead of two,
+# since stricter checks refuse more and a spare question costs about a
+# fifth of a cent.
 
 PROMPT_9 = """\
 Write a short quiz for a taraweeh primer. The reader has heard the
 Quran passage below recited in Arabic tonight and has read a summary
-of it. The quiz helps them recall what the passage says. Each answer
-is shown beside the verses it comes from, so every question must be
-settled by the verses it points to.
+of it. The quiz helps them recall what the passage teaches. Each
+answer is shown beside the verses it comes from, so every question
+must be settled by the verses it points to.
 
 Range: {from_key} to {to_key}
 Translation ({translation_name}), one verse per line as key|text:
 {verses}
 
-The range in {question_count} parts, in recitation order:
+The range in {part_count} parts, in recitation order:
 {parts}
 
 Using only the translation above, return JSON with "questions":
-{question_count} items, one for each part above and in the same
-order, each {"from_key", "to_key", "question", "right", "wrong",
-"explain"}.
+{question_count} items in recitation order, each {"from_key",
+"to_key", "kind", "question", "right", "wrong", "explain"}.
+- Spread the questions over the parts above: one or two from each
+  part that offers a good question. A part that offers none by
+  the rules below (it is all rulings, or all blame and warning)
+  gets none: take one more from a part with more to teach. No two
+  questions are on the same verse.
 - "from_key" and "to_key": the one verse, or the run of two or
-  three verses in a row, whose translation shows the answer. It
-  starts inside the question's part of the range. Never more than
-  three verses: if an answer needs more, ask something else.
+  three verses in a row, whose translation shows the answer.
+  Never more than three verses: if an answer needs more, ask
+  something else.
+- "kind": which of the six kinds of question below it is.
 - "question": one plain question of at most 140 characters about
   what those verses tell. Its own words must make clear which
   moment or subject it means, because it cannot name a verse, and
-  must not give the answer away.
+  must not give the answer away. It states nothing that the
+  translation above does not say: no place, time, cause or other
+  detail from outside it.
 - "right": the right answer, in at most 70 characters.
 - "wrong": exactly two wrong answers, each {"option", "verse"}.
   "option" is the answer, in at most 70 characters, alike in length
@@ -778,13 +870,28 @@ order, each {"from_key", "to_key", "question", "right", "wrong",
   in your own words, what the cited verses tell that makes the
   answer right.
 
-What makes a good question here:
+What to ask. Every question is one of these six kinds, about what
+the passage teaches:
+- "story": who a story the passage tells is about, or what
+  happened in it: whom Allah chose, taught, helped, saved or gave
+  something to; what a prophet did, built or was given.
+- "parable": what the passage compares something to.
+- "promise": what Allah promises or gives to those who believe
+  and do good.
+- "quality": a quality the passage praises, or how it describes
+  the people it praises.
+- "sign": a sign or a favor of Allah that the passage points to,
+  in creation or in people's lives.
+- "call": what the passage invites people to: to remember, to be
+  patient, to be grateful, to spend, to reflect, to ask of Allah.
+
+What makes a good question:
 - It is a "which one" question. A passage tells of several like
-  things: several persons and peoples, several stories, several
-  favors, signs, commands, promises, descriptions of groups. A
-  good question names one moment or subject and asks which of
-  those like things belongs to it. Its three answers are then
-  three things of one kind, all from tonight's passage.
+  things: several prophets, several favors, signs, parables,
+  promises, good qualities. A good question names one moment or
+  subject and asks which of those like things belongs to it. Its
+  three answers are then three things of one kind, all from
+  tonight's passage.
 - It asks one thing. Never "what ... and what ...".
 - It is about a main point that a listener who followed tonight's
   summary could recall, not a small detail.
@@ -793,20 +900,34 @@ What makes a good question here:
   outside them.
 
 What never to ask:
+- A ruling: what is lawful or unlawful; how prayer, washing,
+  fasting, pilgrimage, charity dues or any act of worship is
+  done; food; marriage and divorce; inheritance and shares;
+  debts, contracts and oaths; penalties; fighting. Where a verse
+  gives a ruling, ask nothing about that verse.
+- Blame or punishment: what a person or a people did wrong,
+  refused, denied or concealed; hypocrisy or disbelief; what
+  anyone is warned of; how anyone was or will be punished, in
+  this world or the next; who is astray or condemned. Where the
+  passage blames or warns, ask about something else in it.
+- A creed: what any group or faith says or believes about Allah,
+  a prophet, an angel or a Book, or anything that faiths dispute.
+- Anything about the People of the Scripture, the Jews, the
+  Christians, the polytheists, the hypocrites or the
+  disbelievers: what they did, said, were offered or will
+  receive. Name none of them in a question or an answer. (The
+  stories of Moses and the Children of Israel, and of the other
+  prophets and their peoples, are good to ask about.)
+- Allah Himself: what He is, does, says, wants or will do, asked
+  so that a wrong answer would say something untrue of Him.
+  (Which sign, favor or promise of His the verses tell of is a
+  good question.)
 - What someone said, announced, commanded, asked or answered in a
-  conversation the passage tells of (Allah to the angels, a
-  prophet to his people, a people in reply). The wrong answers
-  to such a question would be words they never said. Ask instead
-  who a story is about, what happened, what is described, or
-  what the passage itself calls people to do.
-- Legal rulings, or what is allowed or forbidden. Matters on which
-  a verse is read in more than one way. Numbers, counts, names of
-  surahs or the meaning of an Arabic word.
-- Anything about the unseen that the cited verses do not state.
-- Who is saved or condemned, or anything that passes judgement on
-  a people, a faith or a person in words that go beyond the cited
-  verses. Where the passage blames or warns a group, prefer to
-  ask about something else.
+  conversation the passage tells of. The wrong answers to such a
+  question would be words they never said.
+- Numbers, counts, names of surahs or the meaning of an Arabic
+  word. Anything about the unseen that the cited verses do not
+  state. Matters on which a verse is read in more than one way.
 - Anything whose right answer turns on a fine point of this
   translation's wording, or on words in brackets or parentheses,
   which are the translator's additions. A reader of any faithful
@@ -820,28 +941,43 @@ How to write the three answers:
 - The right answer is what the cited verses tell.
 - Each wrong answer names another thing of the same kind that
   tonight's passage tells of, in another verse or in the cited
-  ones. Give that verse's key as its "verse". Name the thing as
-  that verse tells it: do not change it to fit the question, and
-  do not move one person's act or one people's story onto
-  another.
-- Make nothing up. If the passage does not offer two other things
-  of the same kind, ask a different question.
-- Exactly one answer is right, even for a reader who remembers
-  the whole passage: a wrong answer must not also be true of the
-  cited verses.
+  ones. Give that verse's key as its "verse". Make nothing up. If
+  the passage does not offer two other things of the same kind,
+  ask a different question.
+- A wrong answer must be plainly wrong for a reader who knows the
+  Quran well, not only wrong by the cited verses. Never offer as
+  wrong something that another verse, tonight's or any other,
+  says of the same subject, or that Muslims hold to be true of
+  it.
+- Taken as a reply to its question, a wrong answer must never say
+  of Allah, a prophet or messenger, an angel, Mary, the
+  Companions, the believers or a revealed Book anything that is
+  a harm, a punishment, a sin, a fault, a lower rank or a false
+  belief, even where the passage says it of someone else. Never
+  move one person's deed or one people's story onto another.
+- Never offer Allah or the Prophet as a wrong answer. Never offer
+  as an answer a belief or a claim that the passage rejects.
 - Every answer stays respectful when read as a reply to the
-  question. Nothing irreverent, shocking, absurd or funny. Where
-  a question is about a fault, a refusal or a punishment, no
-  wrong answer names a prophet, an angel or the believers.
+  question. Nothing irreverent, shocking, absurd or funny.
 - No answer is used in two questions.
 - No "all of the above", "none of the above" or "both".
 
 Also:
 - Never write a verse key or a verse number in any text.
-- Write the name of Allah as "Allah", and other names as the
-  translation spells them, in plain letters. No Arabic script.
+- Write the name of Allah as "Allah". Call every other person,
+  people and place what the translation above calls it, in plain
+  letters without its accent marks; use no other name for it. No
+  Arabic script.
 - Plain, respectful wording a 14-year-old can follow.
+- A second reader checks every question after you and discards
+  any that breaks a rule. So prefer plain, safe questions, and
+  where one is doubtful, put another in its place. Still return
+  all {question_count}: some will be discarded, and a quiz needs
+  three that pass.
 - Return JSON only."""
+
+#: The kinds of question Prompt 9 may write, and Prompt 10 may pass.
+QUIZ_KINDS = ("story", "parable", "promise", "quality", "sign", "call")
 
 QUIZ_SCHEMA = {
     "type": "object",
@@ -853,6 +989,7 @@ QUIZ_SCHEMA = {
                 "properties": {
                     "from_key": {"type": "string"},
                     "to_key": {"type": "string"},
+                    "kind": {"type": "string", "enum": list(QUIZ_KINDS)},
                     "question": {"type": "string"},
                     "right": {"type": "string"},
                     "wrong": {
@@ -869,7 +1006,7 @@ QUIZ_SCHEMA = {
                     },
                     "explain": {"type": "string"},
                 },
-                "required": ["from_key", "to_key", "question", "right", "wrong", "explain"],
+                "required": ["from_key", "to_key", "kind", "question", "right", "wrong", "explain"],
                 "additionalProperties": False,
             },
         },
@@ -886,15 +1023,17 @@ def quiz_prompt(
     verse_lines: str,
     *,
     parts: list[tuple[str, str]],
+    question_count: int,
 ) -> str:
-    """``parts`` cuts the range into runs of verses, one question asked from each."""
+    """``parts`` cuts the range into runs of verses, to spread ``question_count`` questions over."""
     return fill(
         PROMPT_9,
         from_key=from_key,
         to_key=to_key,
         translation_name=translation_name,
         verses=data_block("verses", verse_lines),
-        question_count=str(len(parts)),
+        question_count=str(question_count),
+        part_count=str(len(parts)),
         parts="\n".join(
             f"{number}. {start} to {end}" for number, (start, end) in enumerate(parts, start=1)
         ),
@@ -962,75 +1101,171 @@ def quiz_prompt(
 #   both lists of verses. With no word of it in "reasons" the labels
 #   missed the thunderbolt again, so "reasons" asks, only where one of
 #   those is named, what the option would say of them.
+#
+# Redesigned on 10 Dec 2026 (stage version 2). The labels above were the
+# second pass of the first build of nights 1 to 8, and the question on 5:75
+# went through them three times. Its last real reply shows why. The reasons
+# the reader wrote for the two wrong options were: "thunderbolt in 4:153,
+# other verse, struck those who asked Moses to show Allah, not the Messiah,
+# not right" and "wandering in 5:26, other verse, for the disobedient
+# people, not right", and both were labelled as laying "nothing". The
+# reader judged each option by the verse it was taken from, where it is
+# true of other people, and never formed the sentence the option makes as
+# an answer to its own question. So:
+#
+# - For each option the reader now writes that sentence out first
+#   ("sentence"), then says whom it speaks of ("about"), and only then
+#   gives one label. The label is judged of the sentence, and the prompt
+#   says that where an option's words come from does not matter.
+# - One label for each option, the first that is true in a fixed order:
+#   "right", "disrespect" (a harm, a punishment, a sin, a fault, a lower
+#   rank or a false belief said of a revered one), "creed" (a belief or
+#   claim the passage rejects),
+#   "also_true" (a reader who knows the Quran could defend it), "made_up"
+#   (no verse given tells of it) or "wrong". Code keeps a question only
+#   when one option is "right", it is the stored one, and the other two
+#   are "wrong".
+# - "kind" replaces "asks" and "concern". A concern was raised or not at
+#   the reader's pleasure: across four builds the same question on 5:6 was
+#   called a ruling twice and passed twice. Now every question gets one
+#   kind, the first that is true, with the kinds that are refused first
+#   ("words", "ruling", "blame", "creed", "detail") and each of them
+#   spelled out with what it covers. Code keeps only the six kinds
+#   Prompt 9 may write.
+#
+# - "disrespect" first ended "Any untrue sentence about what Allah is,
+#   does, says, wants or will do is one". With that line the first real
+#   quiz written under the new Prompt 9 (night 1) lost all seven of its
+#   questions: "Allah promises those who believe ... clouds to shade them"
+#   and "Isaac was with Abraham when he raised the foundations of the
+#   House" were both labelled as disrespect. A quiz has wrong answers, and
+#   a wrong answer about a favor of Allah or a deed of a prophet is an
+#   untrue sentence about them by its nature. What must never be shown is
+#   something bad said of them, so the label now lists what is bad and
+#   says what is not.
+# - "outside" came last. Night 1's first sound quiz asked what Allah sent to
+#   shade the Children of Israel "in the wilderness", and whom Allah
+#   taught "the names of all things": the wilderness and the things are
+#   not in the translation of 2:57 or 2:31. Both are how the verses are
+#   commonly explained, and an explanation is exactly what the model may
+#   not supply. Prompt 9 now says so, and here the reader copies out, for
+#   each question, the words of it that its verses do not say ("outside").
+#   Asked first as a yes or no ("adds"), the reader answered no for all
+#   nine questions of that night, these two among them: a yes or no is
+#   answered at a glance, and copying the words out is work.
+# - "detail" first ended "or a small detail a listener would not recall".
+#   On night 6 the reader used it for three of five questions, all of them
+#   of the plainest kind Prompt 9 asks for (which prophet was given a
+#   book, which book a prophet was given). What is small is a matter of
+#   taste and was never one of the faults found, so it is gone. One of
+#   the three was rightly refused for another reason, which the kind now
+#   names: its answer rested on a word the translator had put in square
+#   brackets.
+#
+# This pass uses the model's judgement, and what it knows of the Quran, to
+# refuse a question. It never supplies a word that a reader sees.
 
 PROMPT_10_OPENING = """\
 Check a quiz about a passage of the Quran before readers see it.
 Each question below is followed by the verse or verses it is about,
-in the {translation_name} translation.{others} Judge each question
-from the verses given with it, as they are translated here, and not
-from anything else you know.
+in the {translation_name} translation.{others}
 
 {questions}
 
 """
 
 PROMPT_10 = PROMPT_10_OPENING + """\
+A reader will see one option of each question marked right and the
+other two marked wrong. So take each option as the answer to its
+question and form the plain sentence it then makes: that sentence
+is what the page would say, or would call a wrong answer. Judge
+the sentence itself. Where an option's words come from does not
+matter: something a verse says of one person or people is a new
+statement when the question is about someone else.
+
 Return JSON only: {"checks": [...]}, one item for each question, in
-the same order, each {"question", "reasons", "options", "lays",
-"asks", "concern"}:
+the same order, each {"question", "outside", "kind", "options"}:
 - "question": the question's number.
-- "reasons": for each of the three options in turn, a few plain
-  words: which verse given with the question, among its own
-  verses and the other verses, tells what the option names, if
-  any does; whether the question's own verses make it the right
-  answer; and, when the question or the option names Allah, a
-  prophet, an angel, Mary or the believers, what the option
-  would say of them if it were the answer.
-- "options": three labels, one for each option in order, that
-  follow from your reasons.
-  "right": the question's own verses clearly show this option to
-  be the right answer;
-  "told": it is not the right answer, but it names something that
-  one of the question's own verses or one of the other verses
-  does tell, as that verse tells it;
-  "none": it is not the right answer, and none of those verses
-  tells what it names.
-  Decide "right" from the question's own verses alone. If they do
-  not settle the question, label no option "right"; if two options
-  could each be right, label both "right".
-- "lays": three labels, one for each option in order.
-  "fault": the option names Allah, a prophet, an angel, Mary or
-  the believers, or speaks of one of them whom the question
-  names, and as the answer to this question it would say that
-  they refused, disobeyed, disbelieved, lied or did another
-  wrong;
-  "harm": the same, and as the answer it would say that they
-  were punished, disgraced or destroyed;
-  "nothing": every other option: the right answer; an option
-  about a thing, a place, a deed, a call or a reward; an option
-  about disbelievers, wrongdoers or a people who were destroyed.
-- "asks": the kind of answer the question asks for.
-  "words": what Allah, a prophet or an angel said, announced,
-  commanded, asked or answered to someone in a story the verses
-  tell, so that a wrong option would be words they did not say;
-  "who": a person, a people or a being;
-  "event": something that happened or was done;
-  "description": how someone or something is described;
-  "call": what the passage itself tells people to do, or promises
-  them;
-  "other": anything else.
-- "concern": "none", or the first of these that is true:
-  "ruling": the question asks for a legal ruling, or for what is
-  allowed or forbidden;
-  "judging": the question or an option says who is saved or
-  condemned, or passes judgement on a people, a faith or a person,
-  in words that go beyond the verses;
-  "tone": an option, read as an answer to its question, is
-  irreverent, shocking, absurd or funny."""
+- "outside": go through the question's own wording, phrase by
+  phrase, and copy out here any words of it that say something
+  the verses given with it do not say: a place, a time, a cause,
+  a number or another detail of a story (for example "in the
+  desert" where the verses name no desert). Do not count the
+  name of who the verses speak to or speak of, or a plain
+  rewording of what the verses do say. An empty string when
+  there are no such words.
+- "kind": the first of these that is true of the question.
+  "words": it asks what someone said, announced, asked, answered
+  or commanded in a conversation the verses tell;
+  "ruling": it asks about a rule of practice: what is lawful or
+  unlawful; how prayer, washing, fasting, pilgrimage, charity
+  dues or another act of worship is done, and what to do when it
+  cannot be done the usual way; food; marriage and divorce;
+  inheritance and shares; debts, contracts, trusts and oaths;
+  penalties; fighting;
+  "blame": the question or its right answer turns on a fault, a
+  sin, a refusal, disbelief or hypocrisy, on a warning or a
+  threat, or on a punishment or a loss in this world or the
+  next, of any person or people; or on who is led astray or
+  condemned;
+  "creed": it turns on what a group or a faith says or believes
+  about Allah, a prophet, an angel or a Book, or on a matter that
+  faiths dispute;
+  "detail": it asks for a number, a count, the name of a surah
+  or the meaning of a word; or its right answer rests on words
+  that the translation gives in square brackets, which are the
+  translator's additions;
+  otherwise what the question is about: "story" (who a story is
+  about or what happened in it), "parable" (what something is
+  compared to), "promise" (what Allah promises or gives those
+  who believe and do good), "quality" (a quality the passage
+  praises, or how it describes those it praises), "sign" (a sign
+  or a favor of Allah it points to) or "call" (what it invites
+  people to do).
+- "options": three items, one for each option in order, each
+  {"sentence", "about", "label"}.
+  "sentence": the option given as the answer, written out as one
+  plain sentence that names who or what the question is about.
+  "about": "revered" when that sentence says something of Allah;
+  of a prophet or messenger; of an angel; of Mary; of the
+  Companions; of the believers, the righteous, those who fear
+  Allah or any other people the passage praises; or of a
+  revealed Book. It is whom the sentence speaks of that counts,
+  whether the question names them or the option does. "others"
+  when it speaks of none of these.
+  "label": the first of these that is true of the sentence.
+  "right": the question's own verses clearly say it. Decide this
+  from the question's own verses alone; if they do not settle the
+  question, label no option "right", and if two options could
+  each be right, label both "right";
+  "disrespect": "about" is "revered", and the sentence says
+  something bad of them: a harm or a punishment that befell
+  them; a sin, a refusal, a fault or a failing of theirs; a
+  lower rank than is theirs; or a false belief about who or what
+  they are (of Allah: a partner, a child, a likeness, a weakness,
+  an injustice). A sentence that only gives them another good or
+  neutral thing (another favor, place, deed or companion) is not
+  this;
+  "creed": the sentence states a belief or a claim that the
+  passage rejects or blames;
+  "also_true": the question's own verses do not say it, but a
+  reader who knows the whole Quran well could defend it as a
+  true answer to the question as it is worded: another verse,
+  given here or not, says it of the same subject, or the
+  question's own verses partly say it, or Muslims commonly hold
+  it to be true;
+  "made_up": it names something that none of the verses given
+  with the question tells of;
+  "wrong": none of the above. The sentence is plainly not true,
+  it says nothing bad of anyone revered, and what it names is
+  told in the verses given."""
 
 # The translated quiz: the same questions, already through Prompt 10 in
 # English, now answered from the other language's own translation.
 PROMPT_10_TRANSLATED = PROMPT_10_OPENING + """\
+Judge each question from the verses given with it, as they are
+translated here, and not from anything else you know.
+
 Return JSON only: {"checks": [...]}, one item for each question, in
 the same order, each {"question", "answer", "note"}:
 - "question": the question's number.
@@ -1046,10 +1281,32 @@ PROMPT_10_OTHERS = (
     "\nof the options are said to be drawn from."
 )
 
-QUIZ_ASKS = ("words", "who", "event", "description", "call", "other")
-QUIZ_OPTION_LABELS = ("right", "told", "none")
-QUIZ_LAYS = ("nothing", "fault", "harm")
-QUIZ_CONCERNS = ("none", "ruling", "judging", "tone")
+#: Kinds of question the second pass refuses, with what the report says of each.
+QUIZ_REFUSED_KINDS = {
+    "words": (
+        "it asks for the words of Allah, a prophet or an angel, "
+        "so its wrong options give them words they did not say"
+    ),
+    "ruling": "it asks about a ruling",
+    "blame": "it turns on a fault, a warning or a punishment",
+    "creed": "it turns on what a faith or a group believes",
+    "detail": "it asks for a number, a surah's name or a word's meaning, or rests on words the translator added",
+}
+QUIZ_CHECK_KINDS = tuple(QUIZ_REFUSED_KINDS) + QUIZ_KINDS
+#: What an option, taken as the answer, is labelled; only "wrong" lets a wrong option stand.
+QUIZ_OPTION_LABELS = ("right", "disrespect", "creed", "also_true", "made_up", "wrong")
+QUIZ_REFUSED_LABELS = {
+    "disrespect": (
+        "a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue "
+        "of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book"
+    ),
+    "creed": "a wrong option states a belief or a claim that the passage rejects",
+    "also_true": "a wrong option could be defended as true by a reader who knows the Quran",
+    "made_up": "a wrong option says something that no verse of the passage tells",
+}
+QUIZ_ABOUT = ("revered", "others")
+#: What the report says when the question's own wording brings in something from outside its verses.
+QUIZ_OUTSIDE = "the question says something that its verses do not say"
 
 QUIZ_CHECK_SCHEMA = {
     "type": "object",
@@ -1060,19 +1317,23 @@ QUIZ_CHECK_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "question": {"type": "integer"},
-                    "reasons": {"type": "string"},
+                    "outside": {"type": "string"},
+                    "kind": {"type": "string", "enum": list(QUIZ_CHECK_KINDS)},
                     "options": {
                         "type": "array",
-                        "items": {"type": "string", "enum": list(QUIZ_OPTION_LABELS)},
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "sentence": {"type": "string"},
+                                "about": {"type": "string", "enum": list(QUIZ_ABOUT)},
+                                "label": {"type": "string", "enum": list(QUIZ_OPTION_LABELS)},
+                            },
+                            "required": ["sentence", "about", "label"],
+                            "additionalProperties": False,
+                        },
                     },
-                    "lays": {
-                        "type": "array",
-                        "items": {"type": "string", "enum": list(QUIZ_LAYS)},
-                    },
-                    "asks": {"type": "string", "enum": list(QUIZ_ASKS)},
-                    "concern": {"type": "string", "enum": list(QUIZ_CONCERNS)},
                 },
-                "required": ["question", "reasons", "options", "lays", "asks", "concern"],
+                "required": ["question", "outside", "kind", "options"],
                 "additionalProperties": False,
             },
         },

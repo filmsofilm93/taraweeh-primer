@@ -5,7 +5,7 @@ submitting or after anything in data/ or a prompt has changed:
 
     python scripts/check_bundles.py
     python scripts/check_bundles.py --quotes     # also list every quote, one per line
-    python scripts/check_bundles.py --parts      # also list every summary heading and quiz question
+    python scripts/check_bundles.py --parts      # also list every summary heading, and every quiz question with its options
 
 It reads every bundle in data/primers/ (the pre-generated primers the app
 loads when it starts) and says, for each one:
@@ -25,9 +25,10 @@ Then, for all of them together:
 
 - which quotes are hidden until Qasim approves them (their ids are not in
   data/approved.txt), and which ids in data/approved.txt match no quote;
-- which quiz questions data/hidden.txt keeps from readers, which nights that
-  leaves without a quiz (fewer than three questions left: app/hidden.py), and
-  which ids in data/hidden.txt match no question;
+- which quiz questions and which in-depth summaries data/hidden.txt keeps
+  from readers, which nights that leaves without a quiz (fewer than three
+  questions left: app/hidden.py), and which ids in data/hidden.txt match
+  nothing;
 - which nights of the one-juz preset have no bundle yet, in each language;
 - whether data/review.md still says what the bundles hold.
 
@@ -122,6 +123,8 @@ def part_lines(result: Checked) -> list[str]:
     """One bundle's in-depth summary and quiz, a line for each heading and each question."""
     lines: list[str] = []
     if result.detail:
+        mark = "  (HIDDEN by data/hidden.txt)" if detail_hidden(result) else ""
+        lines.append(f"summary  {result.from_key} to {result.to_key} [{detail_id_of(result)}]{mark}")
         for section in result.detail.get("sections") or []:
             words = sum(len(str(text).split()) for text in section.get("paragraphs") or [])
             lines.append(
@@ -131,13 +134,28 @@ def part_lines(result: Checked) -> list[str]:
     for question in result.quiz or []:
         options = question.get("options") or []
         answer = question.get("answer")
-        right = options[answer - 1] if isinstance(answer, int) and 1 <= answer <= len(options) else "?"
         mark = "  (HIDDEN by data/hidden.txt)" if hidden.is_hidden(question.get("id")) else ""
+        # Every option is listed, the right one marked: a fault in a question
+        # is most often in what it offers as wrong.
+        offered = "  |  ".join(
+            f"{'RIGHT ' if place == answer else ''}{place}. {option}"
+            for place, option in enumerate(options, start=1)
+        )
         lines.append(
             f"quiz     {question.get('from_key')} to {question.get('to_key')} [{question.get('id')}]{mark}: "
-            f"{question.get('question')}  ->  {answer}. {right}"
+            f"{question.get('question')}  ->  {offered or '?'}"
         )
     return lines
+
+
+def detail_id_of(result: Checked) -> str:
+    """The id a line of data/hidden.txt would name to hide this bundle's in-depth summary."""
+    return hidden.detail_id(result.from_key, result.to_key)
+
+
+def detail_hidden(result: Checked) -> bool:
+    """Whether this bundle has an in-depth summary that data/hidden.txt keeps from readers."""
+    return bool(result.detail) and hidden.is_hidden(detail_id_of(result))
 
 
 def hidden_count(result: Checked) -> int:
@@ -157,6 +175,8 @@ def parts_summary(result: Checked) -> str:
             f"{len(result.detail.get('sections') or [])} sections, "
             f"{checks.detail_words(result.detail)} words"
         )
+        if detail_hidden(result):
+            summary += " (hidden, so readers are offered NO in-depth summary)"
     else:
         summary = "none"
     quiz = f"{len(result.quiz)} questions" if result.quiz else "none"
@@ -395,22 +415,29 @@ def main(argv: list[str] | None = None) -> int:
     # -- the hide list -------------------------------------------------------------
     listed = hidden.hidden_ids()
     question_ids = {q.get("id") for r in readable for q in r.quiz or []}
+    detail_ids = {detail_id_of(r) for r in readable if r.detail}
     hidden_here = sorted(listed & question_ids)
-    hidden_orphans = sorted(listed - question_ids)
+    hidden_details = sorted(listed & detail_ids)
+    hidden_orphans = sorted(listed - question_ids - detail_ids)
     quizless = sorted(
         (r for r in readable if r.quiz and not quiz_shown(r)), key=order
     )
     print("\nKept from readers by data/hidden.txt (to show one again, take its line out):")
     for question_id in hidden_here:
         print(f"  {question_id}")
-    if not hidden_here:
+    for r in sorted((r for r in readable if detail_hidden(r)), key=order):
+        number = number_of.get((r.from_key, r.to_key))
+        where = f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
+        print(f"  {detail_id_of(r)}  (the in-depth summary of {where}, "
+              f"{LANGUAGE_NAMES.get(r.language, r.language)}: not offered)")
+    if not hidden_here and not hidden_details:
         print("  none")
     for r in quizless:
         number = number_of.get((r.from_key, r.to_key))
         where = f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
         print(f"  note: {where} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
               f"{hidden.QUIZ_LEAST} questions, so its quiz is not offered")
-    print("Ids in data/hidden.txt that match no quiz question in any bundle:")
+    print("Ids in data/hidden.txt that match no quiz question and no in-depth summary in any bundle:")
     for question_id in hidden_orphans:
         print(f"  {question_id}")
     if not hidden_orphans:
@@ -475,6 +502,9 @@ def main(argv: list[str] | None = None) -> int:
           f"({sum(hidden_count(r) for r in readable)} question(s) across the bundles); "
           f"shown: {sum(quiz_shown(r) for r in readable)}; bundles left without a quiz by it: {len(quizless)}; "
           f"ids in data/hidden.txt that match nothing: {len(hidden_orphans)}.")
+    print(f"  In-depth summaries kept from readers by data/hidden.txt: {len(hidden_details)} id(s) "
+          f"({sum(1 for r in readable if detail_hidden(r))} bundle(s)); "
+          f"shown: {sum(1 for r in readable if r.detail and not detail_hidden(r))}.")
     print("  Nights with no bundle yet: "
           + "; ".join(f"{LANGUAGE_NAMES.get(k, k)} {len(v)}" for k, v in missing.items()) + ".")
     if not results:

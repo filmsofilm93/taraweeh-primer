@@ -338,7 +338,8 @@ def good_quiz(spans=None, wrong_from=("1:1", "2:1")) -> dict:
     for n, (a, b) in enumerate(spans or QUIZ_SPANS, start=1):
         questions.append(
             {
-                "from_key": a, "to_key": b, "question": f"[question {n}]?", "right": f"[right {n}]",
+                "from_key": a, "to_key": b, "kind": "story",
+                "question": f"[question {n}]?", "right": f"[right {n}]",
                 "wrong": [
                     {"option": f"[wrong {n} first]", "verse": wrong_from[0]},
                     {"option": f"[wrong {n} second]", "verse": wrong_from[1]},
@@ -359,30 +360,42 @@ def quiz_check_reply(prompt: str, changes: dict | None = None) -> dict:
 
     The English quiz is labelled option by option; a translated quiz is only
     answered (the two forms of Prompt 10). ``changes`` maps a question
-    number to fields to change, for example ``{2: {"asks": "words"}}``, or
-    ``{2: {"answer": 0}}`` for a translated question that cannot be settled.
+    number to fields to change, for example ``{2: {"kind": "words"}}``,
+    ``{2: {"outside": "[words]"}}``, ``{2: {"labels": ["wrong"] * 3}}`` (the
+    three options' labels, in order), or ``{2: {"answer": 0}}`` for a
+    translated question that cannot be settled.
     """
-    labelled = '"asks"' in prompt
+    labelled = is_labelled_check(prompt)
     changes = changes or {}
     checks = []
     blocks = _CHECKED_QUESTION.split(prompt)[1:]
     for number, block in zip(blocks[0::2], blocks[1::2]):
         options = _CHECKED_OPTION.findall(block)
         right = next((int(place) for place, text in options if text.startswith(RIGHT_MARKS)), 0)
+        change = dict(changes.get(int(number), {}))
         if labelled:
+            labels = change.pop("labels", None) or [
+                "right" if int(place) == right else "wrong" for place, _ in options
+            ]
             verdict = {
                 "question": int(number),
-                "reasons": "[reasons]",
-                "options": ["right" if int(place) == right else "told" for place, _ in options],
-                "lays": ["nothing" for _ in options],
-                "asks": "who",
-                "concern": "none",
+                "outside": "",
+                "kind": "story",
+                "options": [
+                    {"sentence": f"[sentence {place}]", "about": "others", "label": label}
+                    for place, label in enumerate(labels, start=1)
+                ],
             }
         else:
             verdict = {"question": int(number), "answer": right, "note": ""}
-        verdict.update(changes.get(int(number), {}))
+        verdict.update(change)
         checks.append(verdict)
     return {"checks": checks}
+
+
+def is_labelled_check(prompt: str) -> bool:
+    """Whether a Prompt 10 request is the English one, which labels every option."""
+    return '"kind"' in prompt
 
 
 def part_strings_reply(prompt: str) -> list[dict]:

@@ -1,11 +1,14 @@
-"""The hide list (data/hidden.txt): a marked quiz question never reaches a reader.
+"""The hide list (data/hidden.txt): a marked question or summary never reaches a reader.
 
-The rule under test is written in ``app/hidden.py``:
+The rules under test are written in ``app/hidden.py``. For a quiz:
 
 1. a listed id is taken out of the quiz, its count and its key, in English
    and in Urdu;
 2. when that leaves fewer than three questions the night has no quiz;
 3. a quiz no listed id touches is left as it is.
+
+For an in-depth summary: when the id of its range is listed, the night has no
+in-depth summary, in English and in Urdu, and nothing else changes.
 """
 
 from __future__ import annotations
@@ -56,6 +59,13 @@ def ids_of(runs=FIVE_RUNS) -> list[str]:
     return [question["id"] for question in h.quiz_content(runs=runs)]
 
 
+def page(client, language="en") -> str:
+    response = client.get(f"/m/test/tonight?lang={language}")
+    assert response.status_code == 200
+    return html.unescape(response.get_data(as_text=True))
+
+
+
 # -- the file --------------------------------------------------------------------
 
 
@@ -88,13 +98,22 @@ def test_a_missing_file_hides_nothing(tmp_path, monkeypatch):
         hidden.reset_hidden()
 
 
-def test_the_shipped_file_holds_only_ids_of_quiz_questions():
-    """Every line of the real data/hidden.txt that is not a note has the form of a question's id."""
+DETAIL_ID = re.compile(r"^detail-(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})$")
+
+
+def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
+    """Every line of the real data/hidden.txt that is not a note has the form of one of the two ids."""
     lines = hidden.HIDDEN_FILE.read_text(encoding="utf-8").splitlines()
     ids = [line.split("#", 1)[0].strip() for line in lines if line.split("#", 1)[0].strip()]
     assert ids, "the list ships with at least the question hidden on 10 Dec 2026"
-    assert all(checks.QUIZ_ID.match(item) for item in ids)
+    assert all(checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) for item in ids)
     assert len(ids) == len(set(ids))
+    # A summary's id names a real range: its first verse is not after its last.
+    for item in ids:
+        match = DETAIL_ID.match(item)
+        if match:
+            first, last = (int(match[1]), int(match[2])), (int(match[3]), int(match[4]))
+            assert first <= last
 
 
 # -- the rule ----------------------------------------------------------------------
@@ -132,7 +151,72 @@ def test_the_floor_is_the_least_the_pipeline_itself_keeps():
     assert hidden.QUIZ_LEAST == checks.QUIZ_QUESTIONS[0] == 3
 
 
+# -- the rule for a summary ------------------------------------------------------------
+
+
+def test_a_summary_takes_its_id_from_the_range_it_was_written_for():
+    assert hidden.detail_id("6:111", "7:87") == "detail-6-111-7-87"
+    assert hidden.detail_id("1:1", "2:141") == "detail-1-1-2-141"
+    assert DETAIL_ID.match(hidden.detail_id("114:1", "114:6"))
+    # Not the form of a question's id, so one can never be taken for the other.
+    assert not checks.QUIZ_ID.match(hidden.detail_id("6:111", "7:87"))
+
+
+def test_a_listed_summary_is_hidden_whole_and_any_other_is_left_as_it_is(monkeypatch):
+    sections = h.detail_content()["sections"]
+    assert hidden.shown_detail(sections, "1:1", "2:141") is sections
+    assert hidden.shown_detail(None, "1:1", "2:141") is None
+
+    hide(monkeypatch, "detail-1-1-2-141")
+    assert hidden.shown_detail(sections, "1:1", "2:141") is None
+    assert hidden.shown_detail(sections, "2:142", "2:252") is sections  # another night's
+    assert hidden.shown_detail(sections, "1:1", "2:140") is sections  # another range from the same verse
+
+
 # -- what a page is given ------------------------------------------------------------
+
+
+def test_a_hidden_summary_is_not_in_the_view_in_either_language_and_the_quiz_stays(session, monkeypatch):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    h.add_verses(session, ["2:21", "2:136"])
+    h.add_translations(session, ["2:21", "2:136"])
+    for language in ("en", "ur"):
+        content = h.full_content(language)
+        content["detail"] = h.detail_content(language)
+        content["quiz"] = h.quiz_content(language, runs=FIVE_RUNS)
+        h.add_primer(session, content, language=language)
+
+    whole = night_one(session, mosque)
+    assert [s.heading for s in whole.detail.sections] == [f"[en detail heading {n}]" for n in (1, 2, 3)]
+
+    hide(monkeypatch, hidden.detail_id(*h.NIGHT_1))
+    for language in ("en", "ur"):
+        view = night_one(session, mosque, language)
+        assert view.detail is None
+        assert [q.id for q in view.quiz.questions] == ids_of()  # the quiz is not touched
+        assert view.state == viewmodel.TONIGHT and view.summary  # nor is the rest of the night
+    assert night_one(session, mosque).quiz.key == whole.quiz.key
+
+    hide(monkeypatch, "detail-2-142-2-252")  # another night's summary is listed: this one shows
+    assert night_one(session, mosque).detail is not None
+
+
+def test_no_page_carries_a_hidden_summary(client, session, monkeypatch):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content("en")
+    content["detail"] = h.detail_content("en")
+    h.add_primer(session, content, language="en")
+    assert mosque is not None
+
+    before = page(client)
+    assert "[en detail heading 2]" in before and "[en detail 2 paragraph one]" in before
+
+    hide(monkeypatch, hidden.detail_id(*h.NIGHT_1))
+    after = page(client)
+    assert "[en detail" not in after
+    assert "[en theme three]" in after  # the cards are as they were
 
 
 def test_a_hidden_question_is_not_in_the_view_and_the_rest_are_counted_as_shown(session, monkeypatch):
@@ -183,12 +267,6 @@ def test_a_three_question_quiz_loses_its_quiz_to_one_hidden_question(session, mo
 
 
 # -- the pages -----------------------------------------------------------------------
-
-
-def page(client, language="en") -> str:
-    response = client.get(f"/m/test/tonight?lang={language}")
-    assert response.status_code == 200
-    return html.unescape(response.get_data(as_text=True))
 
 
 @pytest.mark.parametrize("language", ["en", "ur"])
@@ -242,12 +320,32 @@ def test_the_bundle_check_counts_and_marks_what_is_hidden(monkeypatch):
     check_bundles, result = _checked(5)
     assert check_bundles.parts_summary(result).endswith("quiz: 5 questions")
     assert not any("HIDDEN" in line for line in check_bundles.part_lines(result))
+    # Every option is listed, and the right one is marked.
+    assert check_bundles.part_lines(result)[0].endswith("[question 1]  ->  RIGHT 1. [a]  |  2. [b]  |  3. [c]")
 
     hide(monkeypatch, "quiz-2-2-00000002")
     assert check_bundles.hidden_count(result) == 1 and check_bundles.quiz_shown(result) == 4
     assert check_bundles.parts_summary(result).endswith("quiz: 5 questions (1 hidden; 4 shown)")
     marked = [line for line in check_bundles.part_lines(result) if "HIDDEN by data/hidden.txt" in line]
     assert len(marked) == 1 and "[quiz-2-2-00000002]" in marked[0]
+
+
+def test_the_bundle_check_names_a_summary_by_its_id_and_marks_it_when_hidden(monkeypatch):
+    check_bundles, result = _checked(3)
+    result.detail = h.detail_content()
+    first = check_bundles.part_lines(result)[0]
+    assert first == "summary  1:1 to 2:141 [detail-1-1-2-141]"
+    assert "hidden" not in check_bundles.parts_summary(result)
+
+    hide(monkeypatch, "detail-1-1-2-141")
+    assert check_bundles.detail_hidden(result)
+    assert check_bundles.part_lines(result)[0] == "summary  1:1 to 2:141 [detail-1-1-2-141]  (HIDDEN by data/hidden.txt)"
+    assert "readers are offered NO in-depth summary" in check_bundles.parts_summary(result)
+    assert check_bundles.parts_summary(result).endswith("quiz: 3 questions")  # the quiz is not touched
+
+    result.detail = None  # a bundle with no summary has nothing to hide
+    assert not check_bundles.detail_hidden(result)
+    assert check_bundles.parts_summary(result).startswith("in-depth summary: none")
 
 
 def test_the_bundle_check_says_when_hiding_leaves_no_quiz(monkeypatch):
@@ -267,5 +365,6 @@ def test_the_bundle_check_reports_the_real_list_and_ends_sound(capsys, monkeypat
     out = capsys.readouterr().out
     assert code == 0 and "RESULT: every shipped bundle is sound." in out
     assert "Kept from readers by data/hidden.txt" in out
-    assert "Ids in data/hidden.txt that match no quiz question in any bundle:" in out
+    assert "Ids in data/hidden.txt that match no quiz question and no in-depth summary in any bundle:" in out
     assert "Quiz questions kept from readers by data/hidden.txt:" in out
+    assert "In-depth summaries kept from readers by data/hidden.txt:" in out

@@ -12,7 +12,14 @@ model's word:
    three distinct options, the answer's number, the lengths, and that no
    string holds Arabic script, a quotation mark or a verse number. A
    question that fails is dropped.
-2. The model gives the right answer and the two wrong ones apart, and
+2. Code reads the words of every question (``wording_problems``, from
+   ``wording.py``) and drops one whose wrong answer would put a word of
+   harm or fault beside a revered name, whose wrong answer is Allah or
+   the Prophet, whose words are those of a ruling, or which uses a name
+   that the translation of the range does not use. A word list is blunt
+   and refuses some sound questions; it never lets through the ones it is
+   there for, whatever a model says of them.
+3. The model gives the right answer and the two wrong ones apart, and
    never a number: asked for one on the first real run, it gave the wrong
    number for two questions of five. Code gives each question its id and
    decides where the right option stands (``place_answers``), by a rule
@@ -20,20 +27,28 @@ model's word:
    Each wrong answer comes with the verse of the night it is taken from,
    so that nothing is made up; code checks those keys
    (``wrong_from_problems``) and does not store them.
-3. A second request (Prompt 10) answers every question blind: it sees the
+4. A second request (Prompt 10) judges every question blind: it sees the
    question, the three options and the named translation of the cited
-   verses, and not which option was meant. A question is kept only when
-   that pass picks the same option and raises no concern
-   (``check_blind``). A question that cannot be answered from its verses
-   alone, or that has two defensible answers, goes here; so does one that
-   asks for the words of Allah, a prophet or an angel, and one with a
-   wrong option that no verse of the passage tells.
+   verses, and not which option was meant. For each option it writes out
+   the sentence the option makes as an answer and labels that sentence;
+   for the question it says what kind of question it is. A question is
+   kept only when that pass finds the same option right, labels the other
+   two plainly wrong (not a harm or a fault said of a revered one, not a
+   creed the passage rejects, not something a reader who knows the Quran
+   could defend, not made up), and calls the question one of the six
+   kinds that may be asked (``_verdict``). Rulings, blame and punishment,
+   creeds and what someone said are refused here.
+5. A question that passed is answered once more from the other language's
+   named translation of its verses, so that an answer which rests on one
+   translator's wording is not kept.
 
 To spread the questions, code cuts the range into equal parts
-(``range_parts``) and Prompt 9 asks for one question from each. Two more
-questions are asked for than the page shows, because the checks refuse
-about one in three; when more than enough pass, the ones kept are evenly
-spaced (``thin_out``).
+(``range_parts``), as many as the most questions a page shows, and
+Prompt 9 is asked to take one or two from each part that offers a
+question of a kind that may be asked. Four more questions are asked for
+than the page shows (``question_count``): the checks are strict, and a
+spare question costs a fraction of a cent. When more than enough pass,
+the ones kept are evenly spaced (``thin_out``).
 
 With three or more sound questions the quiz is kept. With fewer, the whole
 quiz is asked for once more with the reasons, and the reply that left more
@@ -52,7 +67,7 @@ import hashlib
 from ..providers.types import LLM, LLMError
 from ..quran_meta import QuranMeta, get_meta
 from ..translations import plain_text
-from . import checks, prompts
+from . import checks, prompts, wording
 from .quoting import Report
 from .spelling import plain_latin
 
@@ -62,12 +77,8 @@ CHECK_STAGE = "quiz_check"
 #: A range shorter than this gets no quiz: there is too little to ask about.
 MIN_VERSES = 6
 
-#: What the second pass's concerns mean, for the report.
-CONCERNS = {
-    "ruling": "it asks for a ruling",
-    "judging": "it passes judgement on people beyond its verses",
-    "tone": "an option is not respectful",
-}
+#: How many more questions Prompt 9 is asked for than the page shows.
+SPARE_QUESTIONS = 4
 
 
 def most_questions(verses: int) -> int:
@@ -78,14 +89,15 @@ def most_questions(verses: int) -> int:
 
 
 def question_count(verses: int) -> int:
-    """How many questions Prompt 9 is asked for: two more than the most that are shown.
+    """How many questions Prompt 9 is asked for: four more than the most that are shown.
 
-    The code checks and the second pass refuse about one question in three,
-    and a second request costs far more than two spare questions. A short
-    range is not asked for more questions than half its verses.
+    The code checks and the second pass are strict on purpose and refuse
+    about half of what is written; a second request costs far more than a
+    few spare questions. A short range is not asked for more questions
+    than half its verses.
     """
     most = most_questions(verses)
-    return min(most + 2, max(most, verses // 2))
+    return min(most + SPARE_QUESTIONS, max(most, verses // 2))
 
 
 def range_parts(from_key: str, to_key: str, count: int, meta: QuranMeta) -> list[tuple[str, str]]:
@@ -203,8 +215,63 @@ def wrong_from_problems(question: dict, from_key: str, to_key: str, meta: QuranM
     return problems
 
 
+def wording_problems(
+    question: dict, names: wording.Names | None = None, cited: str | None = None
+) -> list[str]:
+    """What the words of a question, as settled (the right option first), show to be wrong with it.
+
+    Code's own reading, the same every time (``wording.py``): a wrong
+    answer that would put a word of harm or fault beside a revered name; a
+    wrong answer that is Allah or the Prophet; the vocabulary of a ruling
+    in the question or its right answer; another faith's people, the
+    hypocrites or the disbelievers named anywhere; when ``cited`` holds
+    the translation of the question's verses, a word in the question or
+    its right answer that those verses hold only in the translator's
+    brackets; and, when ``names`` holds the names the translation of the
+    range uses, a name that is not one of them.
+    """
+    problems: list[str] = []
+    asked = question.get("question") or ""
+    options = [option for option in question.get("options") or [] if isinstance(option, str)]
+    for option in options[1:]:
+        for bad in (wording.lays_on_revered(asked, option), wording.names_as_wrong(option)):
+            if bad and bad not in problems:
+                problems.append(bad)
+    word = wording.ruling_words(asked, *options[:1])
+    if word:
+        problems.append(f"it uses the words of a ruling ({word!r}); no question is asked about a ruling")
+    named = wording.other_faith_named(asked, *options)
+    if named:
+        problems.append(
+            f"it names another faith's people or those the passage blames ({named!r}); "
+            "no question is asked about them"
+        )
+    if cited:
+        added = wording.translator_words(cited, asked, *options[:1])
+        if added:
+            problems.append(
+                f"it rests on a word the translator added in brackets ({added!r}); "
+                "ask only about the verse's own words"
+            )
+    if names is not None:
+        foreign: list[str] = []
+        for text in (asked, *options, question.get("explain") or ""):
+            foreign += [name for name in wording.names_not_in(text, names) if name not in foreign]
+        if foreign:
+            problems.append(
+                "it uses a name that the translation of this range does not use ("
+                + ", ".join(foreign) + "); call things what the translation calls them"
+            )
+    return problems
+
+
 def sound_questions(
-    reply, from_key: str, to_key: str, meta: QuranMeta
+    reply,
+    from_key: str,
+    to_key: str,
+    meta: QuranMeta,
+    names: wording.Names | None = None,
+    translations: dict[str, str] | None = None,
 ) -> tuple[list[dict], list[str], dict[str, list[str]]]:
     """The questions of a reply that pass the code checks, and what was wrong with the rest.
 
@@ -214,6 +281,10 @@ def sound_questions(
     each kept question's id to the
     verses its wrong options are said to be taken from, for Prompt 10; they
     are not part of a stored question.
+
+    ``names`` holds the names the translation of the range uses, and
+    ``translations`` the named translation by verse key; with them the
+    words of each question are read too (``wording_problems``).
     """
     raw = reply.get("questions") if isinstance(reply, dict) else None
     if not isinstance(raw, list) or not raw:
@@ -225,6 +296,9 @@ def sound_questions(
         bad = checks.question_problems(question, from_key, to_key, language="en", meta=meta)
         if isinstance(question, dict):
             bad = bad + wrong_from_problems(question, from_key, to_key, meta)
+            if not bad:
+                cited = cited_lines(question, translations, meta) if translations else None
+                bad = wording_problems(question, names, cited)
         if bad:
             where = f" (on {question.get('from_key')})" if isinstance(question, dict) else ""
             problems.append(f"question {number}{where}: " + "; ".join(bad))
@@ -376,39 +450,39 @@ def _answer(question: dict, chosen) -> str | None:
 def _verdict(question: dict, verdict: dict) -> str | None:
     """Why the English second pass refuses a question, or None when it passes.
 
-    It passes when exactly one option is labelled as shown right by the
-    question's own verses and that is the stored answer; no option is
-    labelled as told by no verse (made up); no wrong option is labelled as
-    laying a fault or a harm on Allah, a prophet, an angel, Mary or the
-    believers; the question does not ask for the
-    words of Allah, a prophet or an angel; and no concern is raised.
+    It passes when the pass finds nothing in the question's own wording
+    that its verses do not say; calls it one of the six kinds that may be
+    asked (``prompts.QUIZ_KINDS``: not a ruling, not blame or punishment,
+    not a creed, not someone's words, not a small detail); exactly one
+    option is labelled as shown right by the question's own verses, and
+    that is the stored answer; and each of the other two is labelled
+    plainly "wrong". Any other label on a wrong option refuses the
+    question: a harm or a fault said of a revered one, a creed the passage
+    rejects, something a reader who knows the Quran could defend, or
+    something no verse given tells.
     """
-    labels = verdict.get("options")
-    if not isinstance(labels, list) or len(labels) != len(question["options"]):
+    options = verdict.get("options")
+    if (
+        not isinstance(options, list)
+        or len(options) != len(question["options"])
+        or any(not isinstance(option, dict) for option in options)
+    ):
         return "the second pass did not label its three options"
+    labels = [option.get("label") for option in options]
+    outside = verdict.get("outside")
+    if not isinstance(outside, str) or outside.strip():
+        return prompts.QUIZ_OUTSIDE
+    kind = verdict.get("kind")
+    if kind not in prompts.QUIZ_KINDS:
+        return prompts.QUIZ_REFUSED_KINDS.get(kind, "the second pass could not say what kind of question it is")
     own = [place for place, label in enumerate(labels, start=1) if label == "right"]
     if len(own) != 1:
         return _NOT_SETTLED
     if own[0] != question["answer"]:
         return _ANOTHER
-    if verdict.get("asks") == "words":
-        return (
-            "it asks for the words of Allah, a prophet or an angel, "
-            "so its wrong options give them words they did not say"
-        )
-    if "none" in labels:
-        return "a wrong option says something that no verse of the passage tells"
-    lays = verdict.get("lays")
-    if not isinstance(lays, list) or len(lays) != len(labels):
-        return "the second pass did not say what its three options would lay on anyone"
-    if any(laid != "nothing" for place, laid in enumerate(lays, start=1) if place != own[0]):
-        return (
-            "a wrong option, taken for the answer, would lay a fault or a punishment "
-            "on Allah, a prophet, an angel, Mary or the believers"
-        )
-    concern = verdict.get("concern")
-    if concern != "none":
-        return CONCERNS.get(concern, "a concern was raised")
+    for label in labels:
+        if label not in ("right", "wrong"):
+            return prompts.QUIZ_REFUSED_LABELS.get(label, "a wrong option was not labelled as plainly wrong")
     return None
 
 
@@ -448,9 +522,12 @@ def make_quiz(
         report.note(STAGE, f"no quiz: the range has {verses} verses, fewer than {MIN_VERSES}")
         return None
     most = most_questions(verses)
-    parts = range_parts(from_key, to_key, question_count(verses), meta)
-    base = prompts.quiz_prompt(from_key, to_key, translation_name, lines, parts=parts)
+    parts = range_parts(from_key, to_key, most, meta)
+    base = prompts.quiz_prompt(
+        from_key, to_key, translation_name, lines, parts=parts, question_count=question_count(verses)
+    )
     least = checks.QUIZ_QUESTIONS[0]
+    names = wording.Names(lines)
 
     tries: list[tuple[list[dict], list[str]]] = []  # what passed, and what was wrong with the rest
     problems: list[str] = []
@@ -464,7 +541,7 @@ def make_quiz(
         except LLMError as exc:
             report.note(STAGE, f"the quiz could not be written ({exc})")
             break
-        sound, problems, wrong_from = sound_questions(reply, from_key, to_key, meta)
+        sound, problems, wrong_from = sound_questions(reply, from_key, to_key, meta, names, translations)
         passed: list[dict] = []
         if len(sound) >= least:
             passed, refused = check_blind(

@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "165c854af9a9029e9c90c72d96ea65da138a6c565ebbf120fdb26e991cd4f33d",
+  "primer_key": "8189173f8859dad35b699a1c0b50d6555f7bfd8b2b6ed023f82c215fa057786d",
   "from_key": "2:142",
   "to_key": "2:252",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T17:44:17",
+  "created_at": "2026-12-10T21:38:38",
   "content": {
    "range": {
     "from": "2:142",
@@ -135,10 +135,10 @@
      {
       "from_key": "2:142",
       "to_key": "2:167",
-      "heading": "A new direction and steady remembrance",
+      "heading": "The qiblah and remembering Allah",
       "paragraphs": [
-       "The passage opens with the change of prayer direction. Critics object, but the believers are told that east and west belong to Allah, and that they are to face the Sacred Mosque wherever they are. Those given earlier Scripture are said to know this is true, and the believers are told not to doubt and to race to good.",
-       "Allah then calls them to remember Him, be grateful, and seek help through patience and prayer, since trials of fear, hunger and loss will come. The section ends with oneness and signs in creation, then warns of those who set up rivals to Allah and regret it."
+       "Some people object to the change of the qiblah, and the passage answers that east and west belong to Allah. Believers are called a median community. Muhammad and the believers are told to turn toward al-Masjid al-Haram wherever they are.",
+       "Those given the Scripture are said to know this is the truth. Believers are told to remember Allah, be grateful, and seek help through patience and prayer. Signs in creation are set out, and those who set up equals to Allah are warned."
       ]
      },
      {
@@ -146,26 +146,17 @@
       "to_key": "2:188",
       "heading": "Lawful food, righteousness and fasting",
       "paragraphs": [
-       "People are told to eat what is lawful and good and not follow Satan. Those who only copy their fathers are rebuked, and a few foods are named as forbidden, with allowance for real need. Hiding what Allah sent down is condemned.",
-       "True righteousness is then described as faith, generosity, prayer, keeping promises and patience. Next come retribution for killing and bequests, followed by fasting in Ramadan with ease for the sick and travelers, Allah's nearness to those who call, the night and dawn limits, and a ban on taking wealth unjustly."
+       "Mankind is told to eat what is lawful and good and not to follow Satan. Those who only follow their fathers are criticised. Certain foods are forbidden, with allowance for necessity, and true righteousness is described as belief and good deeds.",
+       "Believers are told that retribution is prescribed for killing, with room for mercy, and that bequests are to be made. Fasting is decreed, with Ramadan named as the month the Quran was revealed. Ease is given to the ill and travelers, and Allah is said to be near."
       ]
      },
      {
       "from_key": "2:189",
-      "to_key": "2:203",
-      "heading": "Fighting limits and the rites of hajj",
-      "paragraphs": [
-       "Asked about the crescent moons, the answer is that they mark time for people and for hajj. Believers are told to fight those who fight them, without crossing limits, to stop if the enemy stops, and to spend in Allah's way and do good.",
-       "The passage then turns to hajj and umrah: completing them, the offerings for those prevented, the days of fasting as a substitute, and avoiding quarrels. The best provision is fear of Allah. It ends with remembering Allah, including a prayer for good in this world and the next."
-      ]
-     },
-     {
-      "from_key": "2:204",
       "to_key": "2:220",
-      "heading": "Sincerity, hardship and spending",
+      "heading": "Fighting, pilgrimage and hardship",
       "paragraphs": [
-       "Different kinds of people are described: one with pleasing words who spreads corruption, and another who gives himself up to seek Allah's approval. Believers are called to enter Islam fully, and those who ignore clear proofs are warned.",
-       "Humanity's old unity and the prophets' role are recalled. Believers are told that trials came to earlier generations, yet Allah's help is near. They then hear about what to spend, fighting that may be disliked yet good, the sacred month, wine and gambling, and kindness to orphans."
+       "The crescent moons are described as measures of time. Believers are told to fight those who fight them but not to transgress, to spend in the way of Allah, and to do good. The passage sets out the rules of the pilgrimage and names fear of Allah as the best provision.",
+       "Different kinds of people are described, from those who want only this world to one who sells himself for Allah's approval. Believers are told to enter Islam completely and are reminded that trials come and the help of Allah is near. Questions on spending, battle, wine, gambling and orphans are answered."
       ]
      },
      {
@@ -173,8 +164,8 @@
       "to_key": "2:242",
       "heading": "Marriage, divorce and guarding prayer",
       "paragraphs": [
-       "This section gives rules for family life: whom believers may marry, conduct during menstruation, and oaths that must not block good. It sets waiting periods and terms for divorce, reconciliation and the wife's ransom, and describes nursing, widows' waiting time, and provision for divorced women.",
-       "In the middle, believers are told to guard the prayers, especially the middle one, and to pray even on foot or riding when afraid. The section closes by saying Allah makes His verses clear so people may use reason."
+       "The passage sets out rules on marriage and on menstruation, and speaks of oaths that should not block good or peace. It describes the waiting time and the limits that apply to divorce, and says that Allah knows what hearts have earned.",
+       "Further rules cover the nursing of children, provision for divorced women, and the waiting time and maintenance for widows. Believers are told to guard the prayers, especially the middle prayer, and to pray on foot or riding if they fear an enemy."
       ]
      },
      {
@@ -182,88 +173,110 @@
       "to_key": "2:252",
       "heading": "Saul, Goliath and David",
       "paragraphs": [
-       "Believers are reminded of people who fled their homes from death, and are told to fight in Allah's cause and to lend Allah a goodly loan. Then comes the account of the Children of Israel asking their prophet for a king. Most turned away when fighting was prescribed, and many objected to Saul, though Allah chose him.",
-       "Saul tested his troops at a river and few stayed firm. Those certain of meeting Allah asked for patience and victory. David killed Goliath and received kingship and wisdom. The passage closes by affirming that these are Allah's verses."
+       "The passage mentions people who left their homes fearing death, and believers are told to fight in the cause of Allah and to give a goodly loan to Him. The Children of Israel then ask their prophet for a king, and Saul is named, though they doubt him.",
+       "A sign of his kingship is given, and a river tests his soldiers. Most drink, while a few stay firm and pray for patience. David kills Goliath, and Allah gives him kingship and wisdom. The passage ends by calling these verses true."
       ]
      }
     ]
    },
    "quiz": [
     {
-     "id": "quiz-2-153-dcdfdf61",
-     "question": "Believers are told to seek help in hard times. Which pair of means does this passage name for seeking help?",
+     "id": "quiz-2-153-f45c2c22",
+     "question": "Believers are told to seek help through which two things?",
      "options": [
+      "Spending in the way of Allah",
       "Patience and prayer",
-      "Charity and fasting",
-      "Remembrance and gratitude"
+      "Making peace among people"
      ],
-     "answer": 1,
+     "answer": 2,
      "from_key": "2:153",
      "to_key": "2:153",
-     "explain": "The verse tells the believers to seek help through patience and prayer, and says Allah is with the patient."
+     "explain": "The verse calls believers who have faith to seek help through patience and prayer, and says Allah is with the patient."
     },
     {
-     "id": "quiz-2-164-9eafbfbc",
-     "question": "Which natural wonder does this passage name as a sign for people who use reason, bringing the dead earth back to life?",
+     "id": "quiz-2-164-232e1388",
+     "question": "Which sign gives life to the earth after it was lifeless?",
      "options": [
-      "The moon marking time for people",
-      "Rain sent down from the heavens",
-      "A river that tests an army"
+      "Rain sent down from the sky",
+      "The crescent moons",
+      "A river that tests"
      ],
-     "answer": 2,
+     "answer": 1,
      "from_key": "2:164",
      "to_key": "2:164",
-     "explain": "The verse lists rain sent down from the heavens, giving life to the earth after its lifelessness, among the signs for people who use reason."
+     "explain": "The verse lists rain sent from the sky, giving life to the earth after its lifelessness, as a sign for people who use reason."
     },
     {
-     "id": "quiz-2-185-756d87c1",
-     "question": "What does the passage say was revealed in the month of Ramadan?",
+     "id": "quiz-2-197-cac3af3e",
+     "question": "What does the passage call the best provision to take along?",
      "options": [
-      "The qiblah toward the Sacred Mosque",
-      "The chest carried by angels",
-      "The Quran, a guidance for the people"
+      "Remembrance of Allah",
+      "Gratitude for good things",
+      "Fear of Allah"
      ],
      "answer": 3,
-     "from_key": "2:185",
-     "to_key": "2:185",
-     "explain": "The verse says Ramadan is the month in which the Quran was revealed as guidance for the people and clear proofs."
+     "from_key": "2:197",
+     "to_key": "2:197",
+     "explain": "The verse says that the best provision is fear of Allah."
     },
     {
-     "id": "quiz-2-213-44259827",
-     "question": "According to this passage, why did Allah send the prophets with the Scripture?",
+     "id": "quiz-2-213-36e507ed",
+     "question": "What did Allah send down with the prophets to judge between people?",
      "options": [
-      "To make a king over the Israelites",
-      "To judge between people over what they differed in",
-      "To show how Allah checks some people by others"
+      "A king chosen over them",
+      "Feeding a poor person",
+      "The Scripture in truth"
      ],
-     "answer": 2,
+     "answer": 3,
      "from_key": "2:213",
      "to_key": "2:213",
-     "explain": "The verse says Allah sent prophets as bringers of good news and warners, with the Scripture to judge between people in their differences."
+     "explain": "The verse says Allah sent the prophets and sent down with them the Scripture in truth to judge between people."
     },
     {
-     "id": "quiz-2-222-2130af9c",
-     "question": "What kind of people does Allah say He loves, in the passage about keeping pure?",
+     "id": "quiz-2-245-2839c6b3",
+     "question": "What are people invited to give so that Allah multiplies it many times over?",
      "options": [
-      "Those who do good to others",
-      "Those who are patient in hardship",
-      "Those constantly repentant and those who purify themselves"
+      "A goodly loan",
+      "Improvement for orphans",
+      "A bequest for parents"
      ],
-     "answer": 3,
-     "from_key": "2:222",
-     "to_key": "2:222",
-     "explain": "The verse says Allah loves those who are constantly repentant and those who purify themselves."
+     "answer": 1,
+     "from_key": "2:245",
+     "to_key": "2:245",
+     "explain": "The verse invites people to lend Allah a goodly loan, which He will multiply for them many times over."
     }
    ],
    "report": {
     "failed_checks": [
      {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "the paragraphs come to 662 words, 12 over the limit of 650",
+       "section 2's paragraph 1 uses a name that the translation of this range does not use (Hajj, Umrah); call things only what the translation calls them, and name no verse or surah",
+       "section 4's heading uses a name that the translation of this range does not use (Hajj); call things only what the translation calls them, and name no verse or surah",
+       "section 4's paragraph 1 uses a name that the translation of this range does not use (Hajj, Umrah); call things only what the translation calls them, and name no verse or surah"
+      ]
+     },
+     {
       "stage": "quiz",
       "item": "quiz",
       "attempt": 1,
       "problems": [
-       "the question on 2:201: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
-       "the question on 2:238: a wrong option says something that no verse of the passage tells"
+       "question 2 (on 2:251): a wrong answer names a revered one ('Moses') in reply to a question about a harm or a fault ('killed'); a wrong answer names a revered one ('Aaron') in reply to a question about a harm or a fault ('killed')",
+       "only 0 question(s) passed every check; at least 3 are needed"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 2,
+      "problems": [
+       "the question on 2:151: the question says something that its verses do not say",
+       "the question on 2:189: it asks for a number, a surah's name or a word's meaning, or rests on words the translator added",
+       "the question on 2:248: the question says something that its verses do not say",
+       "the question on 2:251: a wrong option says something that no verse of the passage tells"
       ]
      }
     ],
@@ -307,12 +320,22 @@
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 2:201: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+      "reason": "the question on 2:151: the question says something that its verses do not say"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 2:238: a wrong option says something that no verse of the passage tells"
+      "reason": "the question on 2:189: it asks for a number, a surah's name or a word's meaning, or rests on words the translator added"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 2:248: the question says something that its verses do not say"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 2:251: a wrong option says something that no verse of the passage tells"
      }
     ],
     "term_hits": [],
@@ -340,7 +363,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T18:09:17+00:00",
+    "generated_at": "2026-12-10T21:38:38+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
@@ -1710,6 +1733,223 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002186.mp3"
   },
   {
+   "verse_key": "2:197",
+   "text_uthmani": "ٱلْحَجُّ أَشْهُرٌ مَّعْلُومَـٰتٌ ۚ فَمَن فَرَضَ فِيهِنَّ ٱلْحَجَّ فَلَا رَفَثَ وَلَا فُسُوقَ وَلَا جِدَالَ فِى ٱلْحَجِّ ۗ وَمَا تَفْعَلُوا۟ مِنْ خَيْرٍ يَعْلَمْهُ ٱللَّهُ ۗ وَتَزَوَّدُوا۟ فَإِنَّ خَيْرَ ٱلزَّادِ ٱلتَّقْوَىٰ ۚ وَٱتَّقُونِ يَـٰٓأُو۟لِى ٱلْأَلْبَـٰبِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلْحَجُّ",
+     "char_type": "word",
+     "translation": "(For) the Hajj",
+     "transliteration": "al-ḥaju"
+    },
+    {
+     "position": 2,
+     "text": "أَشْهُرٌۭ",
+     "char_type": "word",
+     "translation": "(are) months",
+     "transliteration": "ashhurun"
+    },
+    {
+     "position": 3,
+     "text": "مَّعْلُومَـٰتٌۭ ۚ",
+     "char_type": "word",
+     "translation": "well known",
+     "transliteration": "maʿlūmātun"
+    },
+    {
+     "position": 4,
+     "text": "فَمَن",
+     "char_type": "word",
+     "translation": "then whoever",
+     "transliteration": "faman"
+    },
+    {
+     "position": 5,
+     "text": "فَرَضَ",
+     "char_type": "word",
+     "translation": "undertakes",
+     "transliteration": "faraḍa"
+    },
+    {
+     "position": 6,
+     "text": "فِيهِنَّ",
+     "char_type": "word",
+     "translation": "therein",
+     "transliteration": "fīhinna"
+    },
+    {
+     "position": 7,
+     "text": "ٱلْحَجَّ",
+     "char_type": "word",
+     "translation": "the Hajj",
+     "transliteration": "l-ḥaja"
+    },
+    {
+     "position": 8,
+     "text": "فَلَا",
+     "char_type": "word",
+     "translation": "then no",
+     "transliteration": "falā"
+    },
+    {
+     "position": 9,
+     "text": "رَفَثَ",
+     "char_type": "word",
+     "translation": "sexual relations",
+     "transliteration": "rafatha"
+    },
+    {
+     "position": 10,
+     "text": "وَلَا",
+     "char_type": "word",
+     "translation": "and no",
+     "transliteration": "walā"
+    },
+    {
+     "position": 11,
+     "text": "فُسُوقَ",
+     "char_type": "word",
+     "translation": "wickedness",
+     "transliteration": "fusūqa"
+    },
+    {
+     "position": 12,
+     "text": "وَلَا",
+     "char_type": "word",
+     "translation": "and no",
+     "transliteration": "walā"
+    },
+    {
+     "position": 13,
+     "text": "جِدَالَ",
+     "char_type": "word",
+     "translation": "quarrelling",
+     "transliteration": "jidāla"
+    },
+    {
+     "position": 14,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "during",
+     "transliteration": "fī"
+    },
+    {
+     "position": 15,
+     "text": "ٱلْحَجِّ ۗ",
+     "char_type": "word",
+     "translation": "the Hajj",
+     "transliteration": "l-ḥaji"
+    },
+    {
+     "position": 16,
+     "text": "وَمَا",
+     "char_type": "word",
+     "translation": "And whatever",
+     "transliteration": "wamā"
+    },
+    {
+     "position": 17,
+     "text": "تَفْعَلُوا۟",
+     "char_type": "word",
+     "translation": "you do",
+     "transliteration": "tafʿalū"
+    },
+    {
+     "position": 18,
+     "text": "مِنْ",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 19,
+     "text": "خَيْرٍۢ",
+     "char_type": "word",
+     "translation": "good",
+     "transliteration": "khayrin"
+    },
+    {
+     "position": 20,
+     "text": "يَعْلَمْهُ",
+     "char_type": "word",
+     "translation": "knows it",
+     "transliteration": "yaʿlamhu"
+    },
+    {
+     "position": 21,
+     "text": "ٱللَّهُ ۗ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 22,
+     "text": "وَتَزَوَّدُوا۟",
+     "char_type": "word",
+     "translation": "And take provision",
+     "transliteration": "watazawwadū"
+    },
+    {
+     "position": 23,
+     "text": "فَإِنَّ",
+     "char_type": "word",
+     "translation": "(but) indeed",
+     "transliteration": "fa-inna"
+    },
+    {
+     "position": 24,
+     "text": "خَيْرَ",
+     "char_type": "word",
+     "translation": "(the) best",
+     "transliteration": "khayra"
+    },
+    {
+     "position": 25,
+     "text": "ٱلزَّادِ",
+     "char_type": "word",
+     "translation": "provision",
+     "transliteration": "l-zādi"
+    },
+    {
+     "position": 26,
+     "text": "ٱلتَّقْوَىٰ ۚ",
+     "char_type": "word",
+     "translation": "(is) righteousness",
+     "transliteration": "l-taqwā"
+    },
+    {
+     "position": 27,
+     "text": "وَٱتَّقُونِ",
+     "char_type": "word",
+     "translation": "And fear Me",
+     "transliteration": "wa-ittaqūni"
+    },
+    {
+     "position": 28,
+     "text": "يَـٰٓأُو۟لِى",
+     "char_type": "word",
+     "translation": "O men",
+     "transliteration": "yāulī"
+    },
+    {
+     "position": 29,
+     "text": "ٱلْأَلْبَـٰبِ",
+     "char_type": "word",
+     "translation": "(of) understanding",
+     "transliteration": "l-albābi"
+    },
+    {
+     "position": 30,
+     "text": "١٩٧",
+     "char_type": "end",
+     "translation": "(197)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002197.mp3"
+  },
+  {
    "verse_key": "2:201",
    "text_uthmani": "وَمِنْهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْـَٔاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ",
    "words": [
@@ -2179,207 +2419,130 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002213.mp3"
   },
   {
-   "verse_key": "2:222",
-   "text_uthmani": "وَيَسْـَٔلُونَكَ عَنِ ٱلْمَحِيضِ ۖ قُلْ هُوَ أَذًى فَٱعْتَزِلُوا۟ ٱلنِّسَآءَ فِى ٱلْمَحِيضِ ۖ وَلَا تَقْرَبُوهُنَّ حَتَّىٰ يَطْهُرْنَ ۖ فَإِذَا تَطَهَّرْنَ فَأْتُوهُنَّ مِنْ حَيْثُ أَمَرَكُمُ ٱللَّهُ ۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلتَّوَّٰبِينَ وَيُحِبُّ ٱلْمُتَطَهِّرِينَ",
+   "verse_key": "2:245",
+   "text_uthmani": "مَّن ذَا ٱلَّذِى يُقْرِضُ ٱللَّهَ قَرْضًا حَسَنًا فَيُضَـٰعِفَهُۥ لَهُۥٓ أَضْعَافًا كَثِيرَةً ۚ وَٱللَّهُ يَقْبِضُ وَيَبْصُۜطُ وَإِلَيْهِ تُرْجَعُونَ",
    "words": [
     {
      "position": 1,
-     "text": "وَيَسْـَٔلُونَكَ",
+     "text": "مَّن",
      "char_type": "word",
-     "translation": "And they ask you",
-     "transliteration": "wayasalūnaka"
+     "translation": "Who",
+     "transliteration": "man"
     },
     {
      "position": 2,
-     "text": "عَنِ",
+     "text": "ذَا",
      "char_type": "word",
-     "translation": "about",
-     "transliteration": "ʿani"
+     "translation": "(is) the one",
+     "transliteration": "dhā"
     },
     {
      "position": 3,
-     "text": "ٱلْمَحِيضِ ۖ",
+     "text": "ٱلَّذِى",
      "char_type": "word",
-     "translation": "[the] menstruation",
-     "transliteration": "l-maḥīḍi"
+     "translation": "who",
+     "transliteration": "alladhī"
     },
     {
      "position": 4,
-     "text": "قُلْ",
+     "text": "يُقْرِضُ",
      "char_type": "word",
-     "translation": "Say",
-     "transliteration": "qul"
+     "translation": "will lend",
+     "transliteration": "yuq'riḍu"
     },
     {
      "position": 5,
-     "text": "هُوَ",
-     "char_type": "word",
-     "translation": "It",
-     "transliteration": "huwa"
-    },
-    {
-     "position": 6,
-     "text": "أَذًۭى",
-     "char_type": "word",
-     "translation": "(is) a hurt",
-     "transliteration": "adhan"
-    },
-    {
-     "position": 7,
-     "text": "فَٱعْتَزِلُوا۟",
-     "char_type": "word",
-     "translation": "so keep away (from)",
-     "transliteration": "fa-iʿ'tazilū"
-    },
-    {
-     "position": 8,
-     "text": "ٱلنِّسَآءَ",
-     "char_type": "word",
-     "translation": "[the] women",
-     "transliteration": "l-nisāa"
-    },
-    {
-     "position": 9,
-     "text": "فِى",
-     "char_type": "word",
-     "translation": "during",
-     "transliteration": "fī"
-    },
-    {
-     "position": 10,
-     "text": "ٱلْمَحِيضِ ۖ",
-     "char_type": "word",
-     "translation": "(their) [the] menstruation",
-     "transliteration": "l-maḥīḍi"
-    },
-    {
-     "position": 11,
-     "text": "وَلَا",
-     "char_type": "word",
-     "translation": "And (do) not",
-     "transliteration": "walā"
-    },
-    {
-     "position": 12,
-     "text": "تَقْرَبُوهُنَّ",
-     "char_type": "word",
-     "translation": "approach them",
-     "transliteration": "taqrabūhunna"
-    },
-    {
-     "position": 13,
-     "text": "حَتَّىٰ",
-     "char_type": "word",
-     "translation": "until",
-     "transliteration": "ḥattā"
-    },
-    {
-     "position": 14,
-     "text": "يَطْهُرْنَ ۖ",
-     "char_type": "word",
-     "translation": "they are cleansed",
-     "transliteration": "yaṭhur'na"
-    },
-    {
-     "position": 15,
-     "text": "فَإِذَا",
-     "char_type": "word",
-     "translation": "Then when",
-     "transliteration": "fa-idhā"
-    },
-    {
-     "position": 16,
-     "text": "تَطَهَّرْنَ",
-     "char_type": "word",
-     "translation": "they are purified",
-     "transliteration": "taṭahharna"
-    },
-    {
-     "position": 17,
-     "text": "فَأْتُوهُنَّ",
-     "char_type": "word",
-     "translation": "then come to them",
-     "transliteration": "fatūhunna"
-    },
-    {
-     "position": 18,
-     "text": "مِنْ",
-     "char_type": "word",
-     "translation": "from",
-     "transliteration": "min"
-    },
-    {
-     "position": 19,
-     "text": "حَيْثُ",
-     "char_type": "word",
-     "translation": "where",
-     "transliteration": "ḥaythu"
-    },
-    {
-     "position": 20,
-     "text": "أَمَرَكُمُ",
-     "char_type": "word",
-     "translation": "has ordered you",
-     "transliteration": "amarakumu"
-    },
-    {
-     "position": 21,
-     "text": "ٱللَّهُ ۚ",
-     "char_type": "word",
-     "translation": "Allah",
-     "transliteration": "l-lahu"
-    },
-    {
-     "position": 22,
-     "text": "إِنَّ",
-     "char_type": "word",
-     "translation": "Indeed",
-     "transliteration": "inna"
-    },
-    {
-     "position": 23,
      "text": "ٱللَّهَ",
      "char_type": "word",
-     "translation": "Allah",
+     "translation": "(to) Allah ",
      "transliteration": "l-laha"
     },
     {
-     "position": 24,
-     "text": "يُحِبُّ",
+     "position": 6,
+     "text": "قَرْضًا",
      "char_type": "word",
-     "translation": "loves",
-     "transliteration": "yuḥibbu"
+     "translation": "a loan",
+     "transliteration": "qarḍan"
     },
     {
-     "position": 25,
-     "text": "ٱلتَّوَّٰبِينَ",
+     "position": 7,
+     "text": "حَسَنًۭا",
      "char_type": "word",
-     "translation": "those who turn in repentance",
-     "transliteration": "l-tawābīna"
+     "translation": "good",
+     "transliteration": "ḥasanan"
     },
     {
-     "position": 26,
-     "text": "وَيُحِبُّ",
+     "position": 8,
+     "text": "فَيُضَـٰعِفَهُۥ",
      "char_type": "word",
-     "translation": "and loves",
-     "transliteration": "wayuḥibbu"
+     "translation": "so (that) He multiplies it",
+     "transliteration": "fayuḍāʿifahu"
     },
     {
-     "position": 27,
-     "text": "ٱلْمُتَطَهِّرِينَ",
+     "position": 9,
+     "text": "لَهُۥٓ",
      "char_type": "word",
-     "translation": "those who purify themselves",
-     "transliteration": "l-mutaṭahirīna"
+     "translation": "for him ",
+     "transliteration": "lahu"
     },
     {
-     "position": 28,
-     "text": "٢٢٢",
+     "position": 10,
+     "text": "أَضْعَافًۭا",
+     "char_type": "word",
+     "translation": "manifolds",
+     "transliteration": "aḍʿāfan"
+    },
+    {
+     "position": 11,
+     "text": "كَثِيرَةًۭ ۚ",
+     "char_type": "word",
+     "translation": "many",
+     "transliteration": "kathīratan"
+    },
+    {
+     "position": 12,
+     "text": "وَٱللَّهُ",
+     "char_type": "word",
+     "translation": "And Allah",
+     "transliteration": "wal-lahu"
+    },
+    {
+     "position": 13,
+     "text": "يَقْبِضُ",
+     "char_type": "word",
+     "translation": "withholds",
+     "transliteration": "yaqbiḍu"
+    },
+    {
+     "position": 14,
+     "text": "وَيَبْصُۜطُ",
+     "char_type": "word",
+     "translation": "and grants abundance",
+     "transliteration": "wayabṣuṭu"
+    },
+    {
+     "position": 15,
+     "text": "وَإِلَيْهِ",
+     "char_type": "word",
+     "translation": "and to Him",
+     "transliteration": "wa-ilayhi"
+    },
+    {
+     "position": 16,
+     "text": "تُرْجَعُونَ",
+     "char_type": "word",
+     "translation": "you will be returned",
+     "transliteration": "tur'jaʿūna"
+    },
+    {
+     "position": 17,
+     "text": "٢٤٥",
      "char_type": "end",
-     "translation": "(222)",
+     "translation": "(245)",
      "transliteration": ""
     }
    ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002222.mp3"
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002245.mp3"
   },
   {
    "verse_key": "2:250",

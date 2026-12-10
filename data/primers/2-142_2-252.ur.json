@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "ad703f59efa5ef0daf38b72a83ce0f75bfb76123f96ea4ca7a706d2415709abb",
+  "primer_key": "c1c0a0300e560e617e1a690021fe9fb456b042fb7384180cfd470d9783ce9eed",
   "from_key": "2:142",
   "to_key": "2:252",
   "language": "ur",
   "translation_id": 183,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T17:44:44",
+  "created_at": "2026-12-10T21:39:04",
   "content": {
    "range": {
     "from": "2:142",
@@ -135,37 +135,28 @@
      {
       "from_key": "2:142",
       "to_key": "2:167",
-      "heading": "نئی سمت اور مسلسل ذکر",
+      "heading": "قبلہ اور اللہ کا ذکر",
       "paragraphs": [
-       "اس حصے کا آغاز نماز کی سمت کی تبدیلی سے ہوتا ہے۔ معترضین اعتراض کرتے ہیں، مگر اہل ایمان کو بتایا جاتا ہے کہ مشرق اور مغرب اللہ ہی کے ہیں، اور یہ کہ وہ جہاں کہیں ہوں مسجد حرام کی طرف رخ کریں۔ جن لوگوں کو پہلے کتاب دی گئی ان کے بارے میں کہا گیا ہے کہ وہ جانتے ہیں کہ یہ حق ہے، اور اہل ایمان سے کہا جاتا ہے کہ شک نہ کریں اور نیکی کی طرف لپکیں۔",
-       "پھر اللہ انہیں بلاتا ہے کہ وہ اسے یاد کریں، شکر ادا کریں، اور صبر اور نماز کے ذریعے مدد مانگیں، کیونکہ خوف، بھوک اور نقصان کی آزمائشیں آئیں گی۔ یہ حصہ توحید اور کائنات میں موجود نشانیوں پر ختم ہوتا ہے، پھر ان لوگوں سے خبردار کرتا ہے جو اللہ کے شریک ٹھہراتے ہیں اور بعد میں پچھتاتے ہیں۔"
+       "کچھ لوگ قبلے کی تبدیلی پر اعتراض کرتے ہیں، اور یہ حصہ جواب دیتا ہے کہ مشرق اور مغرب اللہ ہی کے ہیں۔ مومنوں کو درمیانی امت کہا گیا ہے۔ محمد صلی اللہ علیہ وسلم اور مومنوں کو حکم دیا گیا ہے کہ وہ جہاں کہیں ہوں مسجد حرام کی طرف رخ کریں۔",
+       "کہا گیا ہے کہ جنہیں کتاب دی گئی وہ جانتے ہیں کہ یہی حق ہے۔ مومنوں سے کہا گیا ہے کہ اللہ کو یاد کریں، شکر ادا کریں، اور صبر اور نماز کے ذریعے مدد مانگیں۔ تخلیق میں موجود نشانیاں بیان کی گئی ہیں، اور جو لوگ اللہ کے برابر ٹھہراتے ہیں انہیں خبردار کیا گیا ہے۔"
       ]
      },
      {
       "from_key": "2:168",
       "to_key": "2:188",
-      "heading": "حلال خوراک، نیکی اور روزہ",
+      "heading": "حلال کھانا، نیکی اور روزہ",
       "paragraphs": [
-       "لوگوں سے کہا جاتا ہے کہ حلال اور پاکیزہ چیزیں کھائیں اور شیطان کی پیروی نہ کریں۔ جو لوگ صرف اپنے باپ دادا کی نقالی کرتے ہیں ان کو ڈانٹا گیا ہے، اور چند چیزوں کو حرام قرار دیا گیا ہے، البتہ حقیقی ضرورت کی صورت میں اجازت ہے۔ اللہ نے جو کچھ نازل کیا اسے چھپانے کی مذمت کی گئی ہے۔",
-       "پھر حقیقی نیکی کو ایمان، سخاوت، نماز، وعدوں کی پاسداری اور صبر کے طور پر بیان کیا گیا ہے۔ اس کے بعد قتل میں قصاص اور وصیتوں کا ذکر آتا ہے، پھر رمضان کے روزے، جن میں بیماروں اور مسافروں کے لیے آسانی ہے، اللہ کا پکارنے والوں کے قریب ہونا، رات اور فجر کی حدیں، اور ناحق مال کھانے کی ممانعت۔"
+       "انسانوں سے کہا گیا ہے کہ جو حلال اور پاکیزہ ہے وہ کھائیں اور شیطان کی پیروی نہ کریں۔ جو لوگ صرف اپنے باپ دادا کی پیروی کرتے ہیں ان پر تنقید کی گئی ہے۔ کچھ کھانے حرام ہیں، البتہ مجبوری میں رعایت ہے، اور حقیقی نیکی کو ایمان اور اچھے اعمال بتایا گیا ہے۔",
+       "مومنوں کو بتایا گیا ہے کہ قتل پر قصاص مقرر کیا گیا ہے، جس میں رحم کی گنجائش ہے، اور یہ کہ وصیت کی جائے۔ روزے فرض کیے گئے ہیں، اور رمضان کو وہ مہینہ بتایا گیا ہے جس میں قرآن نازل ہوا۔ بیماروں اور مسافروں کو آسانی دی گئی ہے، اور کہا گیا ہے کہ اللہ قریب ہے۔"
       ]
      },
      {
       "from_key": "2:189",
-      "to_key": "2:203",
-      "heading": "جنگ کی حدیں اور حج کے مناسک",
-      "paragraphs": [
-       "نئے چاندوں کے بارے میں پوچھا گیا تو جواب دیا گیا کہ وہ لوگوں کے لیے اور حج کے لیے وقت کی علامت ہیں۔ اہل ایمان سے کہا گیا ہے کہ ان سے لڑیں جو ان سے لڑتے ہیں، مگر حد سے نہ بڑھیں، اگر دشمن رک جائے تو رک جائیں، اور اللہ کی راہ میں خرچ کریں اور نیکی کریں۔",
-       "پھر بات حج اور عمرہ کی طرف جاتی ہے: انہیں مکمل کرنا، رکاوٹ پیش آنے والوں کے لیے قربانیاں، متبادل کے طور پر روزوں کے دن، اور جھگڑوں سے بچنا۔ بہترین زاد راہ اللہ کا خوف ہے۔ اختتام اللہ کے ذکر پر ہوتا ہے، جس میں دنیا اور آخرت میں بھلائی کی دعا بھی شامل ہے۔"
-      ]
-     },
-     {
-      "from_key": "2:204",
       "to_key": "2:220",
-      "heading": "اخلاص، مشکلات اور خرچ",
+      "heading": "جنگ، حج اور آزمائش",
       "paragraphs": [
-       "مختلف قسم کے لوگوں کا حال بیان کیا گیا ہے: ایک وہ جس کی باتیں بھلی لگتی ہیں مگر وہ فساد پھیلاتا ہے، اور دوسرا وہ جو اللہ کی رضا کی طلب میں اپنی جان لگا دیتا ہے۔ اہل ایمان کو بلایا گیا ہے کہ پورے کے پورے اسلام میں داخل ہو جائیں، اور جو لوگ واضح دلائل کو نظر انداز کرتے ہیں انہیں خبردار کیا گیا ہے۔",
-       "انسانیت کی قدیم وحدت اور انبیاء کے کردار کو یاد دلایا گیا ہے۔ اہل ایمان کو بتایا گیا ہے کہ پچھلی نسلوں پر آزمائشیں آئیں، پھر بھی اللہ کی مدد قریب ہے۔ پھر وہ سنتے ہیں کہ کیا خرچ کرنا ہے، وہ جنگ جو ناپسند ہو مگر بہتر ہو، حرمت والا مہینہ، شراب اور جوا، اور یتیموں کے ساتھ حسن سلوک۔"
+       "نئے چاند کو وقت کے پیمانے بتایا گیا ہے۔ مومنوں سے کہا گیا ہے کہ جو ان سے لڑیں ان سے لڑیں مگر حد سے نہ بڑھیں، اللہ کی راہ میں خرچ کریں اور نیکی کریں۔ اس حصے میں حج کے احکام بیان کیے گئے ہیں اور اللہ کے خوف کو بہترین زادِ راہ بتایا گیا ہے۔",
+       "مختلف قسم کے لوگوں کا ذکر ہے، ان سے لے کر جو صرف دنیا چاہتے ہیں، اس شخص تک جو اللہ کی رضا کے لیے اپنی جان بیچ دیتا ہے۔ مومنوں سے کہا گیا ہے کہ اسلام میں پورے کے پورے داخل ہو جائیں، اور انہیں یاد دلایا گیا ہے کہ آزمائشیں آتی ہیں اور اللہ کی مدد قریب ہے۔ خرچ کرنے، جنگ، شراب، جوا اور یتیموں کے بارے میں سوالوں کے جواب دیے گئے ہیں۔"
       ]
      },
      {
@@ -173,86 +164,86 @@
       "to_key": "2:242",
       "heading": "نکاح، طلاق اور نماز کی حفاظت",
       "paragraphs": [
-       "یہ حصہ خاندانی زندگی کے احکام بیان کرتا ہے: اہل ایمان کس سے نکاح کر سکتے ہیں، حیض کے دوران کا طرز عمل، اور وہ قسمیں جو نیکی میں رکاوٹ نہ بنیں۔ اس میں عدت کی مدتیں اور طلاق، رجوع اور بیوی کے فدیے کی شرائط مقرر کی گئی ہیں، اور دودھ پلانے، بیواؤں کی عدت، اور طلاق یافتہ عورتوں کے لیے سامان کا بیان ہے۔",
-       "درمیان میں اہل ایمان کو حکم دیا گیا ہے کہ نمازوں کی حفاظت کریں، خاص طور پر درمیانی نماز کی، اور خوف کی حالت میں پیدل یا سوار ہو کر بھی نماز پڑھیں۔ یہ حصہ اس بات پر ختم ہوتا ہے کہ اللہ اپنی آیات واضح کرتا ہے تاکہ لوگ عقل سے کام لیں۔"
+       "اس حصے میں نکاح اور حیض کے احکام بیان کیے گئے ہیں، اور ایسی قسموں کا ذکر ہے جو نیکی یا صلح میں رکاوٹ نہ بنیں۔ اس میں عدت اور طلاق کی حدود بیان کی گئی ہیں، اور کہا گیا ہے کہ اللہ جانتا ہے کہ دلوں نے کیا کمایا۔",
+       "مزید احکام میں بچوں کو دودھ پلانے، طلاق یافتہ عورتوں کے لیے سامان، اور بیواؤں کی عدت اور نان نفقہ کا بیان ہے۔ مومنوں سے کہا گیا ہے کہ نمازوں کی حفاظت کریں، خاص طور پر درمیانی نماز کی، اور دشمن کا خوف ہو تو پیدل یا سواری پر نماز پڑھیں۔"
       ]
      },
      {
       "from_key": "2:243",
       "to_key": "2:252",
-      "heading": "طالوت، جالوت اور داؤد",
+      "heading": "طالوت، جالوت اور داؤد علیہ السلام",
       "paragraphs": [
-       "اہل ایمان کو ان لوگوں کی یاد دلائی گئی ہے جو موت کے ڈر سے اپنے گھروں سے بھاگ نکلے، اور حکم دیا گیا ہے کہ اللہ کی راہ میں لڑیں اور اللہ کو قرض حسنہ دیں۔ پھر بنی اسرائیل کا واقعہ آتا ہے جنہوں نے اپنے نبی سے ایک بادشاہ مانگا۔ جب لڑائی فرض کی گئی تو اکثر پھر گئے، اور بہت سوں نے طالوت پر اعتراض کیا، حالانکہ اللہ نے اسے چنا تھا۔",
-       "طالوت نے اپنے لشکر کو ایک دریا پر آزمایا اور تھوڑے ہی ثابت قدم رہے۔ جنہیں اللہ سے ملاقات کا یقین تھا انہوں نے صبر اور فتح کی دعا کی۔ داؤد علیہ السلام نے جالوت کو قتل کیا اور انہیں بادشاہی اور حکمت ملی۔ یہ حصہ اس تصدیق پر ختم ہوتا ہے کہ یہ اللہ کی آیات ہیں۔"
+       "اس حصے میں ان لوگوں کا ذکر ہے جو موت کے ڈر سے اپنے گھروں سے نکل گئے، اور مومنوں سے کہا گیا ہے کہ اللہ کی راہ میں لڑیں اور اسے اچھا قرض دیں۔ پھر بنی اسرائیل اپنے نبی سے بادشاہ مانگتے ہیں، اور طالوت کا نام لیا جاتا ہے، مگر وہ ان پر شک کرتے ہیں۔",
+       "ان کی بادشاہت کی ایک نشانی دی جاتی ہے، اور ایک دریا ان کے سپاہیوں کی آزمائش کرتا ہے۔ اکثر اس سے پی لیتے ہیں، جبکہ چند ثابت قدم رہتے ہیں اور صبر کی دعا کرتے ہیں۔ داؤد علیہ السلام جالوت کو قتل کرتے ہیں، اور اللہ انہیں بادشاہت اور حکمت عطا کرتا ہے۔ یہ حصہ ان آیات کو سچ قرار دینے پر ختم ہوتا ہے۔"
       ]
      }
     ]
    },
    "quiz": [
     {
-     "id": "quiz-2-153-dcdfdf61",
-     "question": "مومنوں سے کہا گیا ہے کہ مشکل وقت میں مدد مانگیں۔ اس عبارت میں مدد مانگنے کے لیے کون سی دو چیزیں بتائی گئی ہیں؟",
+     "id": "quiz-2-153-f45c2c22",
+     "question": "ایمان والوں کو کن دو چیزوں کے ذریعے مدد مانگنے کا حکم دیا گیا ہے؟",
      "options": [
+      "اللہ کی راہ میں خرچ کرنا",
       "صبر اور نماز",
-      "صدقہ اور روزہ",
-      "ذکر اور شکر"
+      "لوگوں کے درمیان صلح کرانا"
      ],
-     "answer": 1,
+     "answer": 2,
      "from_key": "2:153",
      "to_key": "2:153",
-     "explain": "آیت مومنوں سے کہتی ہے کہ صبر اور نماز کے ذریعے مدد مانگو، اور بتاتی ہے کہ اللہ صبر کرنے والوں کے ساتھ ہے۔"
+     "explain": "اس آیت میں ایمان والوں کو صبر اور نماز کے ذریعے مدد مانگنے کا حکم دیا گیا ہے، اور بتایا گیا ہے کہ اللہ صبر کرنے والوں کے ساتھ ہے۔"
     },
     {
-     "id": "quiz-2-164-9eafbfbc",
-     "question": "یہ عبارت کون سا قدرتی عجوبہ عقل سے کام لینے والے لوگوں کے لیے نشانی کے طور پر بتاتی ہے، جو مردہ زمین کو دوبارہ زندہ کر دیتا ہے؟",
+     "id": "quiz-2-164-232e1388",
+     "question": "کون سی نشانی زمین کو بے جان ہونے کے بعد زندگی دیتی ہے؟",
      "options": [
-      "چاند جو لوگوں کے لیے وقت کی پہچان ہے",
-      "آسمان سے اتاری گئی بارش",
-      "ایک دریا جو ایک لشکر کی آزمائش کرتا ہے"
+      "آسمان سے برسایا گیا پانی",
+      "نئے چاند",
+      "آزمائش لینے والی ایک نہر"
      ],
-     "answer": 2,
+     "answer": 1,
      "from_key": "2:164",
      "to_key": "2:164",
-     "explain": "آیت میں آسمان سے اتاری گئی بارش، جو زمین کو اس کی بے جانی کے بعد زندگی دیتی ہے، عقل سے کام لینے والے لوگوں کے لیے نشانیوں میں گنوائی گئی ہے۔"
+     "explain": "اس آیت میں آسمان سے برسائے گئے پانی کو، جو زمین کو اس کے بے جان ہونے کے بعد زندگی دیتا ہے، عقل سے کام لینے والوں کے لیے ایک نشانی کے طور پر بیان کیا گیا ہے۔"
     },
     {
-     "id": "quiz-2-185-756d87c1",
-     "question": "عبارت کے مطابق رمضان کے مہینے میں کیا نازل کیا گیا؟",
+     "id": "quiz-2-197-cac3af3e",
+     "question": "اس حصے میں ساتھ لے جانے کے لیے بہترین زادِ راہ کسے کہا گیا ہے؟",
      "options": [
-      "مسجد حرام کی طرف قبلہ",
-      "فرشتوں کا اٹھایا ہوا صندوق",
-      "قرآن، جو لوگوں کے لیے ہدایت ہے"
+      "اللہ کا ذکر",
+      "اچھی چیزوں پر شکر",
+      "اللہ کا خوف"
      ],
      "answer": 3,
-     "from_key": "2:185",
-     "to_key": "2:185",
-     "explain": "آیت بتاتی ہے کہ رمضان وہ مہینہ ہے جس میں قرآن نازل کیا گیا، جو لوگوں کے لیے ہدایت اور واضح دلیلیں ہے۔"
+     "from_key": "2:197",
+     "to_key": "2:197",
+     "explain": "اس آیت میں کہا گیا ہے کہ بہترین زادِ راہ اللہ کا خوف ہے۔"
     },
     {
-     "id": "quiz-2-213-44259827",
-     "question": "اس عبارت کے مطابق اللہ نے نبیوں کو کتاب کے ساتھ کیوں بھیجا؟",
+     "id": "quiz-2-213-36e507ed",
+     "question": "لوگوں کے درمیان فیصلہ کرنے کے لیے اللہ نے نبیوں کے ساتھ کیا نازل کیا؟",
      "options": [
-      "بنی اسرائیل پر ایک بادشاہ مقرر کرنے کے لیے",
-      "لوگوں کے درمیان ان کے اختلافات کا فیصلہ کرنے کے لیے",
-      "یہ دکھانے کے لیے کہ اللہ بعض لوگوں کو بعض کے ذریعے روکتا ہے"
+      "ان پر چنا ہوا ایک بادشاہ",
+      "کسی غریب کو کھانا کھلانا",
+      "حق کے ساتھ کتاب"
      ],
-     "answer": 2,
+     "answer": 3,
      "from_key": "2:213",
      "to_key": "2:213",
-     "explain": "آیت بتاتی ہے کہ اللہ نے نبیوں کو خوشخبری دینے والے اور خبردار کرنے والے بنا کر کتاب کے ساتھ بھیجا تاکہ لوگوں کے اختلافات میں ان کے درمیان فیصلہ کرے۔"
+     "explain": "اس آیت میں کہا گیا ہے کہ اللہ نے نبیوں کو بھیجا اور ان کے ساتھ حق کے ساتھ کتاب نازل کی تاکہ وہ لوگوں کے درمیان فیصلہ کرے۔"
     },
     {
-     "id": "quiz-2-222-2130af9c",
-     "question": "پاکیزگی اختیار کرنے کے بارے میں اس عبارت میں اللہ کس طرح کے لوگوں سے محبت کرنے کا ذکر کرتا ہے؟",
+     "id": "quiz-2-245-2839c6b3",
+     "question": "لوگوں کو کیا دینے کی دعوت دی گئی ہے تاکہ اللہ اسے کئی گنا بڑھا دے؟",
      "options": [
-      "جو دوسروں کے ساتھ بھلائی کرتے ہیں",
-      "جو تکلیف میں صبر کرتے ہیں",
-      "جو بار بار توبہ کرتے ہیں اور جو خود کو پاک رکھتے ہیں"
+      "اچھا قرض",
+      "یتیموں کی بھلائی",
+      "والدین کے لیے وصیت"
      ],
-     "answer": 3,
-     "from_key": "2:222",
-     "to_key": "2:222",
-     "explain": "آیت بتاتی ہے کہ اللہ ان لوگوں سے محبت کرتا ہے جو بار بار توبہ کرتے ہیں اور جو خود کو پاک رکھتے ہیں۔"
+     "answer": 1,
+     "from_key": "2:245",
+     "to_key": "2:245",
+     "explain": "اس آیت میں لوگوں کو اللہ کو اچھا قرض دینے کی دعوت دی گئی ہے، جسے وہ ان کے لیے کئی گنا بڑھا دے گا۔"
     }
    ],
    "report": {
@@ -261,7 +252,7 @@
     "term_hits": [],
     "notes": [],
     "searches": {},
-    "generated_at": "2026-12-10T18:09:28+00:00",
+    "generated_at": "2026-12-10T21:39:04+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
@@ -1631,6 +1622,223 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002186.mp3"
   },
   {
+   "verse_key": "2:197",
+   "text_uthmani": "ٱلْحَجُّ أَشْهُرٌ مَّعْلُومَـٰتٌ ۚ فَمَن فَرَضَ فِيهِنَّ ٱلْحَجَّ فَلَا رَفَثَ وَلَا فُسُوقَ وَلَا جِدَالَ فِى ٱلْحَجِّ ۗ وَمَا تَفْعَلُوا۟ مِنْ خَيْرٍ يَعْلَمْهُ ٱللَّهُ ۗ وَتَزَوَّدُوا۟ فَإِنَّ خَيْرَ ٱلزَّادِ ٱلتَّقْوَىٰ ۚ وَٱتَّقُونِ يَـٰٓأُو۟لِى ٱلْأَلْبَـٰبِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلْحَجُّ",
+     "char_type": "word",
+     "translation": "(For) the Hajj",
+     "transliteration": "al-ḥaju"
+    },
+    {
+     "position": 2,
+     "text": "أَشْهُرٌۭ",
+     "char_type": "word",
+     "translation": "(are) months",
+     "transliteration": "ashhurun"
+    },
+    {
+     "position": 3,
+     "text": "مَّعْلُومَـٰتٌۭ ۚ",
+     "char_type": "word",
+     "translation": "well known",
+     "transliteration": "maʿlūmātun"
+    },
+    {
+     "position": 4,
+     "text": "فَمَن",
+     "char_type": "word",
+     "translation": "then whoever",
+     "transliteration": "faman"
+    },
+    {
+     "position": 5,
+     "text": "فَرَضَ",
+     "char_type": "word",
+     "translation": "undertakes",
+     "transliteration": "faraḍa"
+    },
+    {
+     "position": 6,
+     "text": "فِيهِنَّ",
+     "char_type": "word",
+     "translation": "therein",
+     "transliteration": "fīhinna"
+    },
+    {
+     "position": 7,
+     "text": "ٱلْحَجَّ",
+     "char_type": "word",
+     "translation": "the Hajj",
+     "transliteration": "l-ḥaja"
+    },
+    {
+     "position": 8,
+     "text": "فَلَا",
+     "char_type": "word",
+     "translation": "then no",
+     "transliteration": "falā"
+    },
+    {
+     "position": 9,
+     "text": "رَفَثَ",
+     "char_type": "word",
+     "translation": "sexual relations",
+     "transliteration": "rafatha"
+    },
+    {
+     "position": 10,
+     "text": "وَلَا",
+     "char_type": "word",
+     "translation": "and no",
+     "transliteration": "walā"
+    },
+    {
+     "position": 11,
+     "text": "فُسُوقَ",
+     "char_type": "word",
+     "translation": "wickedness",
+     "transliteration": "fusūqa"
+    },
+    {
+     "position": 12,
+     "text": "وَلَا",
+     "char_type": "word",
+     "translation": "and no",
+     "transliteration": "walā"
+    },
+    {
+     "position": 13,
+     "text": "جِدَالَ",
+     "char_type": "word",
+     "translation": "quarrelling",
+     "transliteration": "jidāla"
+    },
+    {
+     "position": 14,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "during",
+     "transliteration": "fī"
+    },
+    {
+     "position": 15,
+     "text": "ٱلْحَجِّ ۗ",
+     "char_type": "word",
+     "translation": "the Hajj",
+     "transliteration": "l-ḥaji"
+    },
+    {
+     "position": 16,
+     "text": "وَمَا",
+     "char_type": "word",
+     "translation": "And whatever",
+     "transliteration": "wamā"
+    },
+    {
+     "position": 17,
+     "text": "تَفْعَلُوا۟",
+     "char_type": "word",
+     "translation": "you do",
+     "transliteration": "tafʿalū"
+    },
+    {
+     "position": 18,
+     "text": "مِنْ",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 19,
+     "text": "خَيْرٍۢ",
+     "char_type": "word",
+     "translation": "good",
+     "transliteration": "khayrin"
+    },
+    {
+     "position": 20,
+     "text": "يَعْلَمْهُ",
+     "char_type": "word",
+     "translation": "knows it",
+     "transliteration": "yaʿlamhu"
+    },
+    {
+     "position": 21,
+     "text": "ٱللَّهُ ۗ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 22,
+     "text": "وَتَزَوَّدُوا۟",
+     "char_type": "word",
+     "translation": "And take provision",
+     "transliteration": "watazawwadū"
+    },
+    {
+     "position": 23,
+     "text": "فَإِنَّ",
+     "char_type": "word",
+     "translation": "(but) indeed",
+     "transliteration": "fa-inna"
+    },
+    {
+     "position": 24,
+     "text": "خَيْرَ",
+     "char_type": "word",
+     "translation": "(the) best",
+     "transliteration": "khayra"
+    },
+    {
+     "position": 25,
+     "text": "ٱلزَّادِ",
+     "char_type": "word",
+     "translation": "provision",
+     "transliteration": "l-zādi"
+    },
+    {
+     "position": 26,
+     "text": "ٱلتَّقْوَىٰ ۚ",
+     "char_type": "word",
+     "translation": "(is) righteousness",
+     "transliteration": "l-taqwā"
+    },
+    {
+     "position": 27,
+     "text": "وَٱتَّقُونِ",
+     "char_type": "word",
+     "translation": "And fear Me",
+     "transliteration": "wa-ittaqūni"
+    },
+    {
+     "position": 28,
+     "text": "يَـٰٓأُو۟لِى",
+     "char_type": "word",
+     "translation": "O men",
+     "transliteration": "yāulī"
+    },
+    {
+     "position": 29,
+     "text": "ٱلْأَلْبَـٰبِ",
+     "char_type": "word",
+     "translation": "(of) understanding",
+     "transliteration": "l-albābi"
+    },
+    {
+     "position": 30,
+     "text": "١٩٧",
+     "char_type": "end",
+     "translation": "(197)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002197.mp3"
+  },
+  {
    "verse_key": "2:201",
    "text_uthmani": "وَمِنْهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْـَٔاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ",
    "words": [
@@ -2100,207 +2308,130 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002213.mp3"
   },
   {
-   "verse_key": "2:222",
-   "text_uthmani": "وَيَسْـَٔلُونَكَ عَنِ ٱلْمَحِيضِ ۖ قُلْ هُوَ أَذًى فَٱعْتَزِلُوا۟ ٱلنِّسَآءَ فِى ٱلْمَحِيضِ ۖ وَلَا تَقْرَبُوهُنَّ حَتَّىٰ يَطْهُرْنَ ۖ فَإِذَا تَطَهَّرْنَ فَأْتُوهُنَّ مِنْ حَيْثُ أَمَرَكُمُ ٱللَّهُ ۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلتَّوَّٰبِينَ وَيُحِبُّ ٱلْمُتَطَهِّرِينَ",
+   "verse_key": "2:245",
+   "text_uthmani": "مَّن ذَا ٱلَّذِى يُقْرِضُ ٱللَّهَ قَرْضًا حَسَنًا فَيُضَـٰعِفَهُۥ لَهُۥٓ أَضْعَافًا كَثِيرَةً ۚ وَٱللَّهُ يَقْبِضُ وَيَبْصُۜطُ وَإِلَيْهِ تُرْجَعُونَ",
    "words": [
     {
      "position": 1,
-     "text": "وَيَسْـَٔلُونَكَ",
+     "text": "مَّن",
      "char_type": "word",
-     "translation": "And they ask you",
-     "transliteration": "wayasalūnaka"
+     "translation": "Who",
+     "transliteration": "man"
     },
     {
      "position": 2,
-     "text": "عَنِ",
+     "text": "ذَا",
      "char_type": "word",
-     "translation": "about",
-     "transliteration": "ʿani"
+     "translation": "(is) the one",
+     "transliteration": "dhā"
     },
     {
      "position": 3,
-     "text": "ٱلْمَحِيضِ ۖ",
+     "text": "ٱلَّذِى",
      "char_type": "word",
-     "translation": "[the] menstruation",
-     "transliteration": "l-maḥīḍi"
+     "translation": "who",
+     "transliteration": "alladhī"
     },
     {
      "position": 4,
-     "text": "قُلْ",
+     "text": "يُقْرِضُ",
      "char_type": "word",
-     "translation": "Say",
-     "transliteration": "qul"
+     "translation": "will lend",
+     "transliteration": "yuq'riḍu"
     },
     {
      "position": 5,
-     "text": "هُوَ",
-     "char_type": "word",
-     "translation": "It",
-     "transliteration": "huwa"
-    },
-    {
-     "position": 6,
-     "text": "أَذًۭى",
-     "char_type": "word",
-     "translation": "(is) a hurt",
-     "transliteration": "adhan"
-    },
-    {
-     "position": 7,
-     "text": "فَٱعْتَزِلُوا۟",
-     "char_type": "word",
-     "translation": "so keep away (from)",
-     "transliteration": "fa-iʿ'tazilū"
-    },
-    {
-     "position": 8,
-     "text": "ٱلنِّسَآءَ",
-     "char_type": "word",
-     "translation": "[the] women",
-     "transliteration": "l-nisāa"
-    },
-    {
-     "position": 9,
-     "text": "فِى",
-     "char_type": "word",
-     "translation": "during",
-     "transliteration": "fī"
-    },
-    {
-     "position": 10,
-     "text": "ٱلْمَحِيضِ ۖ",
-     "char_type": "word",
-     "translation": "(their) [the] menstruation",
-     "transliteration": "l-maḥīḍi"
-    },
-    {
-     "position": 11,
-     "text": "وَلَا",
-     "char_type": "word",
-     "translation": "And (do) not",
-     "transliteration": "walā"
-    },
-    {
-     "position": 12,
-     "text": "تَقْرَبُوهُنَّ",
-     "char_type": "word",
-     "translation": "approach them",
-     "transliteration": "taqrabūhunna"
-    },
-    {
-     "position": 13,
-     "text": "حَتَّىٰ",
-     "char_type": "word",
-     "translation": "until",
-     "transliteration": "ḥattā"
-    },
-    {
-     "position": 14,
-     "text": "يَطْهُرْنَ ۖ",
-     "char_type": "word",
-     "translation": "they are cleansed",
-     "transliteration": "yaṭhur'na"
-    },
-    {
-     "position": 15,
-     "text": "فَإِذَا",
-     "char_type": "word",
-     "translation": "Then when",
-     "transliteration": "fa-idhā"
-    },
-    {
-     "position": 16,
-     "text": "تَطَهَّرْنَ",
-     "char_type": "word",
-     "translation": "they are purified",
-     "transliteration": "taṭahharna"
-    },
-    {
-     "position": 17,
-     "text": "فَأْتُوهُنَّ",
-     "char_type": "word",
-     "translation": "then come to them",
-     "transliteration": "fatūhunna"
-    },
-    {
-     "position": 18,
-     "text": "مِنْ",
-     "char_type": "word",
-     "translation": "from",
-     "transliteration": "min"
-    },
-    {
-     "position": 19,
-     "text": "حَيْثُ",
-     "char_type": "word",
-     "translation": "where",
-     "transliteration": "ḥaythu"
-    },
-    {
-     "position": 20,
-     "text": "أَمَرَكُمُ",
-     "char_type": "word",
-     "translation": "has ordered you",
-     "transliteration": "amarakumu"
-    },
-    {
-     "position": 21,
-     "text": "ٱللَّهُ ۚ",
-     "char_type": "word",
-     "translation": "Allah",
-     "transliteration": "l-lahu"
-    },
-    {
-     "position": 22,
-     "text": "إِنَّ",
-     "char_type": "word",
-     "translation": "Indeed",
-     "transliteration": "inna"
-    },
-    {
-     "position": 23,
      "text": "ٱللَّهَ",
      "char_type": "word",
-     "translation": "Allah",
+     "translation": "(to) Allah ",
      "transliteration": "l-laha"
     },
     {
-     "position": 24,
-     "text": "يُحِبُّ",
+     "position": 6,
+     "text": "قَرْضًا",
      "char_type": "word",
-     "translation": "loves",
-     "transliteration": "yuḥibbu"
+     "translation": "a loan",
+     "transliteration": "qarḍan"
     },
     {
-     "position": 25,
-     "text": "ٱلتَّوَّٰبِينَ",
+     "position": 7,
+     "text": "حَسَنًۭا",
      "char_type": "word",
-     "translation": "those who turn in repentance",
-     "transliteration": "l-tawābīna"
+     "translation": "good",
+     "transliteration": "ḥasanan"
     },
     {
-     "position": 26,
-     "text": "وَيُحِبُّ",
+     "position": 8,
+     "text": "فَيُضَـٰعِفَهُۥ",
      "char_type": "word",
-     "translation": "and loves",
-     "transliteration": "wayuḥibbu"
+     "translation": "so (that) He multiplies it",
+     "transliteration": "fayuḍāʿifahu"
     },
     {
-     "position": 27,
-     "text": "ٱلْمُتَطَهِّرِينَ",
+     "position": 9,
+     "text": "لَهُۥٓ",
      "char_type": "word",
-     "translation": "those who purify themselves",
-     "transliteration": "l-mutaṭahirīna"
+     "translation": "for him ",
+     "transliteration": "lahu"
     },
     {
-     "position": 28,
-     "text": "٢٢٢",
+     "position": 10,
+     "text": "أَضْعَافًۭا",
+     "char_type": "word",
+     "translation": "manifolds",
+     "transliteration": "aḍʿāfan"
+    },
+    {
+     "position": 11,
+     "text": "كَثِيرَةًۭ ۚ",
+     "char_type": "word",
+     "translation": "many",
+     "transliteration": "kathīratan"
+    },
+    {
+     "position": 12,
+     "text": "وَٱللَّهُ",
+     "char_type": "word",
+     "translation": "And Allah",
+     "transliteration": "wal-lahu"
+    },
+    {
+     "position": 13,
+     "text": "يَقْبِضُ",
+     "char_type": "word",
+     "translation": "withholds",
+     "transliteration": "yaqbiḍu"
+    },
+    {
+     "position": 14,
+     "text": "وَيَبْصُۜطُ",
+     "char_type": "word",
+     "translation": "and grants abundance",
+     "transliteration": "wayabṣuṭu"
+    },
+    {
+     "position": 15,
+     "text": "وَإِلَيْهِ",
+     "char_type": "word",
+     "translation": "and to Him",
+     "transliteration": "wa-ilayhi"
+    },
+    {
+     "position": 16,
+     "text": "تُرْجَعُونَ",
+     "char_type": "word",
+     "translation": "you will be returned",
+     "transliteration": "tur'jaʿūna"
+    },
+    {
+     "position": 17,
+     "text": "٢٤٥",
      "char_type": "end",
-     "translation": "(222)",
+     "translation": "(245)",
      "transliteration": ""
     }
    ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002222.mp3"
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002245.mp3"
   },
   {
    "verse_key": "2:250",

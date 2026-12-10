@@ -4,12 +4,19 @@
 a "#" are ignored. It is read the way ``data/approved.txt`` is
 (``app/approvals.py``), once, when the app starts. The two lists work in
 opposite directions: a quote that needs approval stays hidden until its id
-is in the approved list, while a quiz question is shown until its id is in
-this one.
+is in the approved list, while a quiz question or an in-depth summary is
+shown until its id is in this one.
 
-Today the ids here are quiz questions (``quiz-<surah>-<ayah>-<8 hex>``, as
-``python scripts/check_bundles.py --parts`` prints them). A question's id is
-the same in the English and the Urdu primer, so one line hides it in both.
+Two kinds of id can stand here, and ``python scripts/check_bundles.py
+--parts`` prints both:
+
+- a quiz question: ``quiz-<surah>-<ayah>-<8 hex>``;
+- a night's in-depth summary: ``detail-<surah>-<ayah>-<surah>-<ayah>``, the
+  first and the last verse of the range it was written for
+  (``detail_id``).
+
+An id is the same in the English and the Urdu primer, so one line hides the
+thing in both.
 
 The rule for a quiz (``shown_questions``)
 -----------------------------------------
@@ -22,9 +29,17 @@ The rule for a quiz (``shown_questions``)
    questions has no quiz.
 3. A quiz that none of the listed ids touches is left exactly as it is.
 
+The rule for an in-depth summary (``shown_detail``)
+---------------------------------------------------
+A summary is shown whole or not at all (half of one would read as the whole
+night), so it is hidden whole: when the id of a range is listed, a night on
+that range has no in-depth summary, in either language. The id names the
+range and not the wording, so a summary written again for the same range
+stays hidden until the line is taken out: someone reads the new one first.
+
 Nothing is changed in a stored primer or in a bundle: the list only decides
-what is shown. Taking a line out of the file shows the question again the
-next time the app starts.
+what is shown. Taking a line out of the file shows the thing again the next
+time the app starts.
 """
 
 from __future__ import annotations
@@ -70,3 +85,15 @@ def shown_questions(questions: list[dict] | None) -> list[dict] | None:
     if len(left) == len(questions):
         return questions
     return left if len(left) >= QUIZ_LEAST else None
+
+
+def detail_id(from_key: str, to_key: str) -> str:
+    """The id of the in-depth summary written for a range: ``detail-6-111-7-87`` for 6:111 to 7:87."""
+    return "detail-" + "-".join(str(key).strip().replace(":", "-") for key in (from_key, to_key))
+
+
+def shown_detail(sections: list[dict] | None, from_key: str, to_key: str) -> list[dict] | None:
+    """A range's in-depth summary as the hide list leaves it: the same sections, or None when it is listed."""
+    if not sections:
+        return sections
+    return None if is_hidden(detail_id(from_key, to_key)) else sections

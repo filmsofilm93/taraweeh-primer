@@ -11,9 +11,17 @@ cover the range exactly (the first starts on the range's first verse, each
 next one starts on the verse after the previous one ends, the last ends on
 the range's last verse), that each has a short heading and one to three
 paragraphs, that the whole is within its length, and that no string holds
-Arabic script, a quotation mark or a verse number. A reply that fails is
-asked for once more with the reasons. If neither reply is sound the primer
-is saved without this part: it is optional, and never fails a night.
+Arabic script, a quotation mark or a verse number. Code also reads the
+wording (``wording_problems``, from ``wording.py``): every word written as
+a name must be a name the translation of the range uses, no paragraph may
+turn to the reader ("you", "we", "Muslims should"), no section may write an
+explanation where its verses write the religion's own name, and the
+headings are in sentence case. A reply that fails is asked for once more with the reasons.
+If neither reply is sound the primer is saved without this part: it is
+optional, and never fails a night. Two faults alone do not cost the part:
+a length a little outside its band, and headings still in Title Case after
+the second reply, which code then writes in sentence case itself
+(``wording.sentence_case``), with a line in the report.
 
 The stored part is ``{"sections": [{"from_key", "to_key", "heading",
 "paragraphs"}]}``: keys and the model's own English, and no verse text.
@@ -25,7 +33,7 @@ from dataclasses import dataclass
 
 from ..providers.types import LLM, LLMError
 from ..quran_meta import QuranMeta, get_meta
-from . import checks, prompts
+from . import checks, prompts, wording
 from .quoting import Report
 from .spelling import plain_latin
 
@@ -110,6 +118,93 @@ def settle(reply, meta: QuranMeta) -> dict:
     return {"sections": sections}
 
 
+TITLE_CASE = (
+    "the headings are in Title Case; write every heading in sentence case, "
+    "with a capital letter on its first word and on names only"
+)
+
+
+def verse_texts(lines: str) -> dict[str, str]:
+    """The translation by verse key, from the ``key|text`` lines the prompts read."""
+    texts: dict[str, str] = {}
+    for line in (lines or "").splitlines():
+        key, bar, text = line.partition("|")
+        if bar and key.strip():
+            texts[key.strip()] = text
+    return texts
+
+
+def wording_problems(
+    detail: dict,
+    names: wording.Names,
+    texts: dict[str, str] | None = None,
+    meta: QuranMeta | None = None,
+) -> list[str]:
+    """What the words of an in-depth summary show to be wrong with it (``wording.py``).
+
+    ``names`` holds the names the translation of the range uses. Listed: a
+    heading or a paragraph that uses a name the translation does not; a
+    paragraph that turns to the reader; headings in Title Case; and, when
+    ``texts`` holds the translation by verse key, a section that writes an
+    explanation where its own verses write the religion's name.
+    """
+    problems: list[str] = []
+    sections = [s for s in detail.get("sections") or [] if isinstance(s, dict)]
+    # In Title Case every word of a heading has a capital, so a capital there
+    # says nothing about names: the headings are then read as code would
+    # write them in sentence case, and the one fault reported is the case.
+    title_case = wording.in_title_case([str(s.get("heading") or "") for s in sections], names)
+    for number, section in enumerate(sections, start=1):
+        own_verses = ""
+        if texts:
+            try:
+                keys = (meta or get_meta()).keys(section.get("from_key"), section.get("to_key"))
+            except Exception:  # noqa: BLE001 - keys that are no range are reported by checks.detail_problems
+                keys = []
+            own_verses = "\n".join(texts.get(key, "") for key in keys)
+        pieces = [("heading", section.get("heading"))] + [
+            (f"paragraph {place}", paragraph)
+            for place, paragraph in enumerate(section.get("paragraphs") or [], start=1)
+        ]
+        for where, text in pieces:
+            if not isinstance(text, str):
+                continue
+            read = wording.sentence_case(text, names) if title_case and where == "heading" else text
+            foreign = wording.names_not_in(read, names)
+            if foreign:
+                problems.append(
+                    f"section {number}'s {where} uses a name that the translation of this range does "
+                    f"not use ({', '.join(foreign)}); call things only what the translation calls them, "
+                    "and name no verse or surah"
+                )
+            glossed = wording.religion_glossed(text, own_verses) if own_verses else None
+            if glossed:
+                problems.append(
+                    f"section {number}'s {where} says {glossed!r} where its verses say Islam or Muslim; "
+                    "use the translation's own word, not the explanation the translator adds in brackets"
+                )
+            said = wording.speaks_to_reader(text) if where != "heading" else None
+            if said:
+                problems.append(
+                    f"section {number}'s {where} turns to the reader ({said!r}); say what the passage "
+                    "tells those it addresses, and give no advice of your own"
+                )
+    if title_case:
+        problems.append(TITLE_CASE)
+    return problems
+
+
+def in_sentence_case(detail: dict, names: wording.Names) -> dict:
+    """The same summary with every heading written in sentence case by code."""
+    return {
+        **detail,
+        "sections": [
+            {**section, "heading": wording.sentence_case(section["heading"], names)}
+            for section in detail["sections"]
+        ],
+    }
+
+
 def make_detail(
     llm: LLM,
     *,
@@ -141,8 +236,16 @@ def make_detail(
         per_section=per_section,
     )
 
+    names = wording.Names(lines)
+    texts = verse_texts(lines)
+
     def judge(detail: dict, words: tuple[int, int]) -> list[str]:
-        return checks.detail_problems(detail, from_key, to_key, language="en", meta=meta, words=words)
+        problems = checks.detail_problems(detail, from_key, to_key, language="en", meta=meta, words=words)
+        if problems:
+            # The sections may not be ranges at all: the words are read once they are.
+            return problems + wording_problems(detail, names)
+        # Both lists go back together, so one second request can mend everything.
+        return wording_problems(detail, names, texts, meta)
 
     tries: list[dict] = []
     problems: list[str] = []
@@ -170,16 +273,24 @@ def make_detail(
                 "section, keeping only its main line"
             ]
 
-    # Neither reply was sound. One whose only fault is a length a little
-    # outside the accepted band is kept and listed, the later one first.
+    # Neither reply was sound. One whose only faults are a length a little
+    # outside the accepted band, or headings in Title Case (which code can
+    # put right by itself), is kept and listed, the later one first.
     for detail in reversed(tries):
-        if not judge(detail, bands.tolerated):
+        left = judge(detail, bands.tolerated)
+        if left == [TITLE_CASE]:
+            detail = in_sentence_case(detail, names)
+            left = judge(detail, bands.tolerated)
+            if not left:
+                report.note(STAGE, "the headings came back in Title Case twice; code wrote them in sentence case")
+        if not left:
             words = checks.detail_words(detail)
-            report.note(
-                STAGE,
-                f"kept outside its length: {words} words; {bands.accepted[0]} to "
-                f"{bands.accepted[1]} are asked of a range this size",
-            )
+            if not bands.accepted[0] <= words <= bands.accepted[1]:
+                report.note(
+                    STAGE,
+                    f"kept outside its length: {words} words; {bands.accepted[0]} to "
+                    f"{bands.accepted[1]} are asked of a range this size",
+                )
             return detail
     if tries:
         report.drop(STAGE, "in-depth summary", "failed its checks twice: " + "; ".join(problems[:6]))

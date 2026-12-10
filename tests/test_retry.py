@@ -556,7 +556,7 @@ def test_a_failed_optional_part_forgets_its_own_replies_and_no_other(kit):
 
 def test_a_failed_quiz_forgets_the_quiz_and_its_second_pass_only(kit):
     refuse = lambda prompt: quiz_check_reply(  # noqa: E731
-        prompt, {1: {"concern": "tone"}, 2: {"asks": "words"}}
+        prompt, {1: {"kind": "blame"}, 2: {"kind": "words"}}
     )
     kit.sdk = ScriptedSDK(quiz_check=refuse)
     primers = kit.build()

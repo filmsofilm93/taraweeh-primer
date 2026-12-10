@@ -33,6 +33,7 @@ Rules from the build brief that live here:
 - A quiz question whose id is in data/hidden.txt is never shown, and neither
   the count on the last card nor the quiz's key knows of it. When hiding
   leaves fewer than three questions, the night has no quiz (``app/hidden.py``).
+  An in-depth summary whose range is listed there is not shown at all.
 
 There is no request handling in this module.
 """
@@ -1354,9 +1355,13 @@ def _fill_from_primer(
     dua_keys = list(dict.fromkeys(dua_keys))  # keep order, drop repeats
     listed_duas = dua_keys if max_duas is None else dua_keys[: max(max_duas, 0)]
 
-    detail_shape = _detail_shape(content.get("detail"), meta, night)
-    # Questions marked in data/hidden.txt are taken out here, before anything is
-    # built from them: no page, count or key downstream ever sees one.
+    # A summary or a question marked in data/hidden.txt is taken out here, before
+    # anything is built from it: no page, count or key downstream ever sees one.
+    detail_shape = hidden.shown_detail(
+        _detail_shape(content.get("detail"), meta, night),
+        meta.normalize(night.from_key),
+        meta.normalize(night.to_key),
+    )
     quiz_shape = hidden.shown_questions(_quiz_shape(content.get("quiz"), meta, night))
 
     verse_keys = {x.get("verse_key") for x in listen_raw} | set(listed_duas)

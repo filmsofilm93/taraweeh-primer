@@ -849,13 +849,16 @@ def test_the_range_is_cut_into_equal_parts_and_a_long_quiz_is_thinned_evenly():
         (quiz.thin_out(seven, 5)[0], quiz.thin_out(seven, 5)[-1]) == (seven[0], seven[-1])
     assert len(quiz.thin_out(seven, 5)) == 5 and quiz.thin_out(seven[:4], 5) == seven[:4]
     assert (quiz.most_questions(148), quiz.most_questions(12), quiz.most_questions(6)) == (5, 4, 3)
-    assert quiz.question_count(148) == 7 and quiz.question_count(12) == 6 and quiz.question_count(6) == 3
+    assert quiz.question_count(148) == 9 and quiz.question_count(12) == 6 and quiz.question_count(6) == 3
 
 
-def _labels(**changes) -> dict:
+def _labels(labels=("wrong", "right", "wrong"), **changes) -> dict:
     verdict = {
-        "question": 1, "reasons": "[reasons]", "options": ["told", "right", "told"],
-        "lays": ["nothing", "nothing", "nothing"], "asks": "who", "concern": "none",
+        "question": 1, "outside": "", "kind": "story",
+        "options": [
+            {"sentence": f"[sentence {place}]", "about": "others", "label": label}
+            for place, label in enumerate(labels or (), start=1)
+        ],
     }
     return {**verdict, **changes}
 
@@ -864,18 +867,26 @@ def _labels(**changes) -> dict:
     "changes, said",
     [
         ({}, None),
-        ({"lays": ["nothing", "fault", "nothing"]}, None),  # what is said of the right answer is the verse's
-        ({"options": ["right", "told", "told"]}, "another option"),
-        ({"options": ["told", "right", "right"]}, "could not settle"),
-        ({"options": ["told", "told", "told"]}, "could not settle"),
-        ({"options": ["none", "right", "told"]}, "no verse of the passage"),
-        ({"asks": "words"}, "words they did not say"),
-        ({"lays": ["fault", "nothing", "nothing"]}, "a fault or a punishment"),
-        ({"lays": ["nothing", "nothing", "harm"]}, "a fault or a punishment"),
-        ({"lays": None}, "did not say"),
-        ({"concern": "ruling"}, "ruling"),
-        ({"concern": "judging"}, "judgement"),
-        ({"concern": "tone"}, "respectful"),
+        ({"kind": "parable"}, None),
+        ({"labels": ("right", "wrong", "wrong")}, "another option"),
+        ({"labels": ("wrong", "right", "right")}, "could not settle"),
+        ({"labels": ("wrong", "wrong", "wrong")}, "could not settle"),
+        ({"labels": ("made_up", "right", "wrong")}, "no verse of the passage"),
+        ({"labels": ("wrong", "right", "also_true")}, "could be defended as true"),
+        ({"labels": ("disrespect", "right", "wrong")}, "a harm, a fault, a lower rank"),
+        ({"labels": ("wrong", "right", "creed")}, "the passage rejects"),
+        ({"labels": ("wrong", "right", "[no such label]")}, "not labelled as plainly wrong"),
+        ({"labels": ("wrong", "right")}, "did not label its three options"),
+        ({"options": None}, "did not label its three options"),
+        ({"kind": "words"}, "words they did not say"),
+        ({"kind": "ruling"}, "ruling"),
+        ({"kind": "blame"}, "a fault, a warning or a punishment"),
+        ({"kind": "creed"}, "what a faith or a group believes"),
+        ({"kind": "detail"}, "words the translator added"),
+        ({"kind": "[no such kind]"}, "could not say what kind"),
+        ({"kind": None}, "could not say what kind"),
+        ({"outside": "[words from outside]"}, "its verses do not say"),
+        ({"outside": None}, "its verses do not say"),
     ],
 )
 def test_the_second_pass_keeps_a_question_only_when_every_label_allows_it(changes, said):
@@ -883,6 +894,18 @@ def test_the_second_pass_keeps_a_question_only_when_every_label_allows_it(change
     assert question["answer"] == 2
     verdict = quiz._verdict(question, _labels(**changes))
     assert verdict is None if said is None else said in verdict
+
+
+def test_every_refusal_the_second_pass_can_give_has_its_own_line():
+    """A kind or a label the schema allows and code does not keep must say why."""
+    assert set(prompts.QUIZ_CHECK_KINDS) == set(prompts.QUIZ_REFUSED_KINDS) | set(prompts.QUIZ_KINDS)
+    assert not set(prompts.QUIZ_REFUSED_KINDS) & set(prompts.QUIZ_KINDS)
+    assert set(prompts.QUIZ_OPTION_LABELS) == set(prompts.QUIZ_REFUSED_LABELS) | {"right", "wrong"}
+    kinds = prompts.QUIZ_CHECK_SCHEMA["properties"]["checks"]["items"]["properties"]["kind"]["enum"]
+    assert kinds == list(prompts.QUIZ_CHECK_KINDS)
+    assert prompts.QUIZ_SCHEMA["properties"]["questions"]["items"]["properties"]["kind"]["enum"] == list(
+        prompts.QUIZ_KINDS
+    )
 
 
 def test_a_translated_question_is_kept_only_when_its_reader_picks_the_stored_answer():
@@ -903,7 +926,10 @@ def test_the_second_pass_never_sees_the_right_answer_or_the_explanation():
 
 def test_the_new_prompts_fence_the_translation_as_data_and_ask_for_no_scripture():
     parts = quiz.range_parts(FROM_KEY, TO_KEY, 3, get_meta())
-    asked = prompts.quiz_prompt(FROM_KEY, TO_KEY, "[translation name]", "1:1|[translation 1:1]", parts=parts)
+    asked = prompts.quiz_prompt(
+        FROM_KEY, TO_KEY, "[translation name]", "1:1|[translation 1:1]", parts=parts, question_count=7
+    )
+    assert "7 items in recitation order" in asked and "{" + "question_count" + "}" not in asked
     told = prompts.detail_prompt(
         FROM_KEY, TO_KEY, "[translation name]", "1:1|[translation 1:1]", [],
         section_count="3 or 4", word_low=100, word_high=200, per_section=50,
