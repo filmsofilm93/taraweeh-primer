@@ -122,6 +122,8 @@ html[dir="rtl"] .prep-intro { border-radius: 10px 0 0 10px; }
 .prep-cite { margin-top: 10px; color: var(--ink-muted); font-size: 0.84rem; line-height: 1.5; }
 .prep-cite cite { font-style: normal; }
 .prep-source { margin-top: 2px; color: var(--ink-muted); font-size: 0.8rem; line-height: 1.5; overflow-wrap: anywhere; }
+/* On screen the link is a touch target: 44px tall even when it is one line. */
+.prep-source a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .prep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .prep-status { color: var(--text-2); font-size: var(--size-small); }
@@ -164,6 +166,7 @@ html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu);
   .prep-bar, .prep-actions { display: none; }
   .prep { max-width: none; padding: 0; }
   .prep-page a { color: #000; text-decoration: none; }
+  .prep-source a { display: inline; min-height: 0; }
 
   .prep-head { padding-bottom: 6pt; border-bottom: 1.5pt solid #000; }
   .prep-mosque, .prep-juz, .prep-range, .prep-span, .prep-gist, .prep-why, .prep-ai, .prep-none,

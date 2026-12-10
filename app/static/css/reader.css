@@ -22,7 +22,12 @@ html {
   text-size-adjust: 100%;
   background: var(--ground);
   color-scheme: dark;
+  /* The header stays at the top of the screen: a link to #card-3 or #sheet-how,
+     or a control reached with Tab, must not land under it. */
+  scroll-padding-top: 6rem;
 }
+/* With scripts, Back and Next stay at the foot of the screen: the same care there. */
+html.js { scroll-padding-bottom: 7rem; }
 
 body.reader {
   margin: 0;
@@ -126,7 +131,10 @@ body.reader {
 
 .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .top-name {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* A long name takes a second line before it is cut short (at the largest text
+     size on a small phone even a short name needs it). */
+  min-width: 0; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--text-2);
 }
@@ -160,8 +168,6 @@ html[data-size="3"] .size-steps i { background: var(--gold); }
 
 .cards, .single { flex: 1; display: flex; flex-direction: column; }
 .card { display: flex; flex-direction: column; padding: 0 20px; }
-/* A link to #card-3 or #sheet-how must not land under the sticky header. */
-.card, .sheet { scroll-margin-top: 6rem; }
 .single { padding: 0 20px 28px; }
 .card-body { flex: 1; padding-top: 6px; }
 
@@ -597,6 +603,9 @@ html[lang="ur"] .cover-mosque, html[lang="ur"] .ai-badge {
 html[lang="ur"] .top-name, html[lang="ur"] .eyebrow, html[lang="ur"] .cover-juz, html[lang="ur"] .range dt,
 html[lang="ur"] .closing-label, html[lang="ur"] .word-heading, html[lang="ur"] .app-translation-label { font-size: 0.86rem; font-weight: 400; }
 html[lang="ur"] .top-name { line-height: 2.2; }
+/* A line of Nastaliq is tall. On a night's cards the name in the header repeats
+   the cover's heading, so there it keeps to one line and may end in an ellipsis. */
+html[lang="ur"] .reader--night .top-name { -webkit-line-clamp: 1; line-clamp: 1; }
 
 html[lang="ur"] .card-title, html[lang="ur"] .cover-night, html[lang="ur"] .cover-mosque, html[lang="ur"] .sheet-title,
 html[lang="ur"] .notice-title, html[lang="ur"] .complete-title, html[lang="ur"] .listen-ref, html[lang="ur"] .closing-range,

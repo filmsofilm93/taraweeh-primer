@@ -5,8 +5,9 @@
 {% from "reader/_macros.html" import tools %}
 {% block page_class %}reader--night{% endblock %}
 {% block page %}
-<a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
 <div class="app" id="app">
+  {#- Inside the frame, so it goes quiet with everything else while a sheet is open. -#}
+  <a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
   <header class="top">
     <div class="progress" aria-hidden="true">
       {% for card in cards %}<span class="progress-seg"></span>{% endfor %}
