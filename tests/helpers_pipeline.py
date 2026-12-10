@@ -213,6 +213,8 @@ _NEW_OPENINGS = {
     "You are writing the longer summary": "detail",
     "Write a short quiz for a taraweeh primer": "quiz",
     "Check a quiz about a passage of the Quran": "quiz_check",
+    "Check the longer summary of a taraweeh primer": "detail_check",
+    "You are mending the longer summary": "detail_rewrite",
 }
 _PART_STRINGS = {
     "are the headings and paragraphs of a longer summary": "detail_strings",
@@ -382,7 +384,10 @@ def quiz_check_reply(prompt: str, changes: dict | None = None) -> dict:
                 "outside": "",
                 "kind": "story",
                 "options": [
-                    {"sentence": f"[sentence {place}]", "about": "others", "label": label}
+                    {
+                        "sentence": f"[sentence {place}]", "about": "others",
+                        "tonight": "", "defence": "", "label": label,
+                    }
                     for place, label in enumerate(labels, start=1)
                 ],
             }
@@ -391,6 +396,40 @@ def quiz_check_reply(prompt: str, changes: dict | None = None) -> dict:
         verdict.update(change)
         checks.append(verdict)
     return {"checks": checks}
+
+
+_CHECKED_LINE = re.compile(r"^(\d+\.\d+) ", re.M)
+_MENDED_SECTION = re.compile(r"^Section (\d+)\nHeading: ", re.M)
+
+
+def detail_check_reply(prompt: str, changes: dict | None = None) -> dict:
+    """The summary's second reader as one who finds nothing: every line retells a verse, no words copied.
+
+    ``changes`` maps a line's number to fields to change, for example
+    ``{"2.1": {"words": "[words at fault]", "kind": "not_said"}}``.
+    """
+    changes = changes or {}
+    block = prompt[prompt.index("<summary>"):prompt.index("</summary>")]
+    return {
+        "checks": [
+            {"line": line, "verses": "1:1", "words": "", "kind": "none", **changes.get(line, {})}
+            for line in _CHECKED_LINE.findall(block)
+        ]
+    }
+
+
+def detail_rewrite_reply(prompt: str) -> dict:
+    """The sections at fault written again: a placeholder heading and one placeholder paragraph each."""
+    block = prompt[prompt.index("<summary>"):prompt.index("</summary>")]
+    return {
+        "sections": [
+            {
+                "section": int(number), "heading": f"[section {number} heading, mended]",
+                "paragraphs": [f"[section {number} paragraph, mended] {_words(57)}"],
+            }
+            for number in _MENDED_SECTION.findall(block)
+        ]
+    }
 
 
 def is_labelled_check(prompt: str) -> bool:
@@ -435,6 +474,8 @@ class FakeLLM:
             "detail": [good_detail()],
             "quiz": [good_quiz()],
             "quiz_check": quiz_check_reply,
+            "detail_check": detail_check_reply,
+            "detail_rewrite": detail_rewrite_reply,
             "detail_strings": part_strings_reply,
             "quiz_strings": part_strings_reply,
         }

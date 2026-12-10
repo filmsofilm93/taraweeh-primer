@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "ceb6390c52fb982aff6c91c3dc9c826e4c2344b9f1585a0749ca898133332a1d",
+  "primer_key": "b58d920b2953fa6eaa1a7b3f996e256c1b1bbf04b227071ab365ec38d750c753",
   "from_key": "4:24",
   "to_key": "4:147",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T21:46:34",
+  "created_at": "2026-12-10T23:18:53",
   "content": {
    "range": {
     "from": "4:24",
@@ -130,138 +130,45 @@
      "quote_translation": "His saying, may He be exalted: يَا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ ... the verse. [135]. (371 - Asbat reported from al-Suddi, who said: It was revealed about the Prophet ﷺ. A rich man and a poor man brought a dispute to him, and his inclination was with the poor man, thinking that the poor man would not wrong the rich man. But Allah, may He be exalted, refused anything except that he stand for justice between the rich and the poor, so He said: يا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ until it reached إِنْ يَكُنْ غَنِيًّا أَوْ فَقِيرًا فَاللَّهُ أَوْلى بِهِما.)"
     }
    ],
-   "detail": {
-    "sections": [
-     {
-      "from_key": "4:24",
-      "to_key": "4:42",
-      "heading": "Marriage, wealth and kindness",
-      "paragraphs": [
-       "The passage sets out who may be married, with due compensation given to wives, and allows marriage to believing slave girls for those without means. Allah is said to want to make things clear, accept repentance and lighten difficulties.",
-       "Believers are told not to take wealth unjustly, to avoid major sins, and not to envy. Men are described as in charge of women, and arbitrators are sent when a couple quarrel. Believers are told to worship Allah and do good to parents, neighbors and the needy. A witness from every nation is promised."
-      ]
-     },
-     {
-      "from_key": "4:43",
-      "to_key": "4:70",
-      "heading": "Prayer, trusts and obeying the Messenger",
-      "paragraphs": [
-       "Believers are told not to approach prayer while intoxicated or in janabah, and clean earth is allowed when water is not found. Some of those given the Scripture are criticized for twisting words, and Allah is said not to forgive association with Him.",
-       "Believers are commanded to return trusts, judge with justice, and obey Allah, the Messenger and those in authority. Hypocrites who turn from the Messenger's judgment are rebuked. Those who obey are promised the company of the prophets and the righteous."
-      ]
-     },
-     {
-      "from_key": "4:71",
-      "to_key": "4:91",
-      "heading": "Striving and dealing with hypocrites",
-      "paragraphs": [
-       "Believers are told to take precautions and go forth to fight in the cause of Allah. Those who linger behind are criticized, and the oppressed men, women and children are mentioned as a reason to fight. Death is said to reach everyone.",
-       "The passage urges reflection on the Qur'an, obedience to the Messenger, and returning a greeting with a better one. It then speaks of hypocrites, telling believers not to take allies from them until they emigrate, with exceptions for those who offer peace or have a treaty."
-      ]
-     },
-     {
-      "from_key": "4:92",
-      "to_key": "4:104",
-      "heading": "Killing, emigration and travelling prayer",
-      "paragraphs": [
-       "The passage sets out the penalty for killing a believer by mistake: freeing a believing slave and compensation, or fasting two months if unable. Killing a believer intentionally is warned against with Hell. Believers are told to investigate before calling someone a non-believer.",
-       "Those who strive are preferred over those who stay behind. Those who wrong themselves by not emigrating are warned, with exceptions for the oppressed. Shortening prayer while travelling is allowed, and a manner of praying in fear is described."
-      ]
-     },
-     {
-      "from_key": "4:105",
-      "to_key": "4:126",
-      "heading": "Honest judgment and seeking forgiveness",
-      "paragraphs": [
-       "The Messenger is told that the Book was revealed in truth so he may judge fairly, and not to argue for the deceitful. Those who do wrong and then seek forgiveness will find Allah Forgiving and Merciful, while blaming an innocent person is called a slander.",
-       "The passage again says Allah does not forgive association with Him, and describes Satan's promises as delusion. Believers who do righteous deeds, male or female, are promised gardens. Paradise is not gained by wishful thinking, and Abraham is named as a friend of Allah."
-      ]
-     },
-     {
-      "from_key": "4:127",
-      "to_key": "4:134",
-      "heading": "Fairness within the family",
-      "paragraphs": [
-       "The passage answers a question about women, orphan girls and children, and tells that their rights must be kept in justice. A wife who fears contempt may settle with her husband, and settlement is said to be best.",
-       "Husbands are told they cannot be equal between wives in feeling, but should not leave one hanging. If a couple separate, Allah will enrich each. Everything in the heavens and earth belongs to Allah, who is Free of need, and rewards of both worlds are with Him."
-      ]
-     },
-     {
-      "from_key": "4:135",
-      "to_key": "4:147",
-      "heading": "Justice, faith and the hypocrites",
-      "paragraphs": [
-       "Believers are told to stand firmly for justice as witnesses for Allah, even against themselves or relatives, and to believe in Allah, His angels, books, messengers and the Last Day. Those who repeatedly turn from belief are warned.",
-       "Hypocrites are described as taking disbelievers as allies, praying lazily and wavering between two sides, and are told of the lowest depths of the Fire. Those who repent, hold fast to Allah and are sincere are with the believers. Allah is called Appreciative and Knowing."
-      ]
-     }
-    ]
-   },
    "quiz": [
     {
-     "id": "quiz-4-32-3143ee90",
-     "question": "Instead of wishing for what Allah gave others, what are people told to ask Him for?",
+     "id": "quiz-4-32-eaaaa795",
+     "question": "Instead of wishing for what Allah gave to others, what are people told to do?",
      "options": [
-      "Deepening shade",
-      "His bounty",
-      "Scripture and wisdom"
-     ],
-     "answer": 2,
-     "from_key": "4:32",
-     "to_key": "4:32",
-     "explain": "The verse tells people not to wish for what others have received, but to ask Allah of His bounty."
-    },
-    {
-     "id": "quiz-4-57-fb12539b",
-     "question": "What will Allah admit those who believe and do righteous deeds into, to stay forever?",
-     "options": [
-      "Gardens with rivers flowing beneath",
-      "A wide earth to emigrate in",
-      "A far-reaching word"
-     ],
-     "answer": 1,
-     "from_key": "4:57",
-     "to_key": "4:57",
-     "explain": "The verse promises believers who do righteous deeds gardens beneath which rivers flow, where they abide forever."
-    },
-    {
-     "id": "quiz-4-69-0940aa31",
-     "question": "Those who obey Allah and the Messenger will be in whose company?",
-     "options": [
-      "Those who linger behind",
-      "Arbitrators from both families",
-      "Prophets, truthful ones, martyrs and the righteous"
+      "Be kind to the near neighbor",
+      "Spend out of what Allah provided",
+      "Ask Allah for His bounty"
      ],
      "answer": 3,
-     "from_key": "4:69",
-     "to_key": "4:69",
-     "explain": "The verse says the obedient will be with those Allah has favored: the prophets, the steadfast affirmers of truth, the martyrs and the righteous."
+     "from_key": "4:32",
+     "to_key": "4:32",
+     "explain": "The verse tells people not to wish for what Allah gave others more of, but to ask Allah for His bounty."
     },
     {
-     "id": "quiz-4-100-2500ac1a",
-     "question": "What will one who emigrates for the cause of Allah find on the earth?",
+     "id": "quiz-4-57-ce297402",
+     "question": "What is promised to those who believe and do righteous deeds?",
      "options": [
-      "Many places and abundance",
-      "Wealth taken from others",
-      "Reward of this world alone"
+      "A great kingdom",
+      "Gardens with rivers flowing beneath",
+      "Many places and abundance on earth"
      ],
-     "answer": 1,
-     "from_key": "4:100",
-     "to_key": "4:100",
-     "explain": "The verse says whoever emigrates for Allah's cause will find on the earth many alternative places and abundance."
+     "answer": 2,
+     "from_key": "4:57",
+     "to_key": "4:57",
+     "explain": "The verse promises believers who do righteous deeds gardens beneath which rivers flow, where they stay forever."
     },
     {
-     "id": "quiz-4-114-bc843ef3",
-     "question": "Which kind of private conversation does the passage say holds good, earning a great reward?",
+     "id": "quiz-4-135-ae4199d7",
+     "question": "Even against yourselves or relatives, what are believers told to stand firm in?",
      "options": [
-      "Urging charity, what is right and reconciliation",
-      "Spending to be seen by people",
-      "Lingering behind from others"
+      "Holding fast to Allah",
+      "Justice",
+      "Seeking a settlement"
      ],
-     "answer": 1,
-     "from_key": "4:114",
-     "to_key": "4:114",
-     "explain": "The verse says there is good in private talk that urges charity, what is right, or conciliation between people, and promises a great reward."
+     "answer": 2,
+     "from_key": "4:135",
+     "to_key": "4:135",
+     "explain": "The verse tells believers to stand firm in justice as witnesses for Allah, even against themselves or kin."
     }
    ],
    "report": {
@@ -277,14 +184,27 @@
       ]
      },
      {
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "section 1: 'arbitrators from both families are to be sent when a couple fear a split': it gives a command, a ruling or a judgment in the summary's own voice",
+       "section 2: 'accused of twisting words and mocking the Messenger': it says something the section's verses do not say, or the opposite",
+       "section 4: 'Believers are told to shorten prayer when traveling': it widens, narrows or drops a condition, an exception or whom the verse speaks of",
+       "section 5: 'husbands are told they cannot be equal in feeling between wives': it says something the section's verses do not say, or the opposite"
+      ]
+     },
+     {
       "stage": "quiz",
       "item": "quiz",
       "attempt": 1,
       "problems": [
-       "question 1 (on 4:31): it uses the words of a ruling ('forbidden'); no question is asked about a ruling",
-       "question 8 (on 4:135): a wrong answer puts a word of harm or fault ('enemy') beside a revered name ('believers'); a wrong answer puts a word of harm or fault ('deceitful') beside a revered name ('believers')",
-       "the question on 4:124 repeats an answer of the one on 4:57; no answer may be used in two questions",
-       "the question on 4:82: the question says something that its verses do not say"
+       "question 3 (on 4:69): a wrong answer puts a word of harm or fault ('oppressed') beside a revered name ('obey Allah'); it repeats 12 words in a row from the translation ('the prophets the steadfast affirmers of truth the martyrs and the righteous'); say it in your own words",
+       "question 4 (on 4:84): it uses the words of a ruling ('fighting'); no question is asked about a ruling",
+       "question 7 (on 4:106): a wrong answer puts a word of harm or fault ('enemy') beside a revered name ('Book')",
+       "the question on 4:86: it asks about a ruling",
+       "the question on 4:103: it asks about a ruling",
+       "the question on 4:114: a wrong option states a belief or a claim that the passage rejects"
       ]
      }
     ],
@@ -326,24 +246,39 @@
       "passage_id": "021b4beb-fb90-54d9-9fc8-9e3bd090255b"
      },
      {
-      "stage": "quiz",
-      "item": "a question",
-      "reason": "question 1 (on 4:31): it uses the words of a ruling ('forbidden'); no question is asked about a ruling"
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "reason": "still at fault after its sections were written again: section 1: 'when a couple fear a split, the passage tells them to send an arbitrator from his people and one from hers': it widens, narrows or drops a condition, an exception or whom the verse speaks of; section 1: 'Believers are told to worship Allah alone and do good to parents, relatives, orphans, the needy and neighbors.': it says something"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "question 8 (on 4:135): a wrong answer puts a word of harm or fault ('enemy') beside a revered name ('believers'); a wrong answer puts a word of harm or fault ('deceitful') beside a revered name ('believers')"
+      "reason": "question 3 (on 4:69): a wrong answer puts a word of harm or fault ('oppressed') beside a revered name ('obey Allah'); it repeats 12 words in a row from the translation ('the prophets the steadfast affirmers of truth the martyrs and the righteous'); say it in your own words"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 4:124 repeats an answer of the one on 4:57; no answer may be used in two questions"
+      "reason": "question 4 (on 4:84): it uses the words of a ruling ('fighting'); no question is asked about a ruling"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 4:82: the question says something that its verses do not say"
+      "reason": "question 7 (on 4:106): a wrong answer puts a word of harm or fault ('enemy') beside a revered name ('Book')"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 4:86: it asks about a ruling"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 4:103: it asks about a ruling"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 4:114: a wrong option states a belief or a claim that the passage rejects"
      }
     ],
     "term_hits": [],
@@ -359,6 +294,30 @@
      {
       "stage": "occasions",
       "note": "4:103: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "detail_check",
+      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 2: 'the passage gives clean earth as the means when water is not found': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
+     },
+     {
+      "stage": "detail_check",
+      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 4: 'Believers are told to take precautions and go forth in the cause of Allah.': it says something the section's verses do not say, or the opposite"
+     },
+     {
+      "stage": "detail_check",
+      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 5: 'Those who do wrong and then seek forgiveness will find Allah Forgiving.': it says something the section's verses do not say, or the opposite"
+     },
+     {
+      "stage": "detail_check",
+      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 5: 'Satan is described as an enemy who gives only delusion': it says something the section's verses do not say, or the opposite"
+     },
+     {
+      "stage": "detail_check",
+      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 5: 'Believers who do righteous deeds, male or female, are promised Paradise.': it says something the section's verses do not say, or the opposite"
+     },
+     {
+      "stage": "quiz",
+      "note": "no question falls in the middle third of the range"
      }
     ],
     "searches": {
@@ -366,7 +325,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T21:46:34+00:00",
+    "generated_at": "2026-12-10T23:27:23+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

@@ -32,19 +32,31 @@ time, before or beside the model's judgement:
 - ``translator_words`` : a question or a right answer that uses a word its
   verses hold only inside the translator's brackets.
 
+- ``lifted_problem`` : a line that repeats the stored translation word
+  for word: eight words in a row, a whole verse of five words or more, or
+  a quiz option of five words or more that stands whole in it. The
+  model's own lines are shown under the AI label; a quotation of the
+  translation is copied by code and shown as one, never typed by a model.
+- ``terms_not_in`` : in Urdu, a term of fiqh or a name for the House that
+  the stored Urdu translation of the night does not use.
+
 These are word lists, and a word list is blunt: it refuses some questions
 that a careful reader would have passed. That is the side to err on. A
 refused question costs a spare one; an unsound question shown costs trust.
 None of these lists adds a word to anything a reader sees: code here only
 refuses, or lowers a capital letter in a heading.
 
-All of this reads English, the language both parts are written in. The Urdu
-of a part is a translation of text that has already passed here.
+All of this reads English, the language both parts are written in, but for
+the last two, which read whatever language they are given. The Urdu of a
+part is a translation of text that has already passed here.
 """
 
 from __future__ import annotations
 
+import json
 import re
+import unicodedata
+from functools import lru_cache
 
 from .spelling import plain_latin
 
@@ -87,6 +99,14 @@ def _name_key(word: str) -> str:
     return word.replace("'", "")
 
 
+def _sound(word: str) -> str:
+    """A name as it sounds, however a transliteration spells it: one key for "Iblees" and "Iblis"."""
+    key = _name_key(word).lower()
+    for long, short in (("ee", "i"), ("oo", "u"), ("aa", "a")):
+        key = key.replace(long, short)
+    return key[:-1] if len(key) > 4 and key.endswith("h") else key
+
+
 def _written(text: str) -> list[tuple[str, bool]]:
     """Every word of ``text``, in plain spelling, with whether it opens a sentence."""
     text = _plain(text)
@@ -122,6 +142,12 @@ class Names:
                     lower.add(word)
         found = middle | {word for word in capital if word.lower() not in lower}
         self.names = frozenset(_name_key(word) for word in found) | ALWAYS_NAMES
+        # How each name sounds, for ``spelled_as_translation``. A sound that two
+        # of the translation's names share says nothing.
+        by_sound: dict[str, set[str]] = {}
+        for word in found:
+            by_sound.setdefault(_sound(word), set()).add(_name_key(word))
+        self.by_sound = {sound: next(iter(words)) for sound, words in by_sound.items() if len(words) == 1}
 
     def __contains__(self, word: str) -> bool:
         return _name_key(word) in self.names
@@ -135,19 +161,147 @@ _ALWAYS_CAPITAL = frozenset({"I"})
 ALWAYS_NAMES = frozenset({"Allah", "Quran", "Prophet", "Messenger", "Muhammad"})
 
 
+#: Plain words that may open a sentence though the translation never writes
+#: them: the linking words of a summary, and a few everyday nouns.
+_PLAIN_OPENERS = frozenset(
+    """
+    additionally afterward afterwards altogether anybody anyone anything besides
+    crucially elsewhere eventually everybody everyone everything finally firstly
+    furthermore however importantly initially instead lastly later likewise
+    meanwhile moreover nevertheless next nobody nonetheless notably nothing
+    overall readers secondly similarly somebody someone something sometimes
+    subsequently thereafter thirdly throughout together tonight ultimately
+    unlike whoever whatever whenever wherever
+    """.split()
+)
+
+
+@lru_cache(maxsize=1)
+def plain_vocabulary() -> frozenset[str]:
+    """Every word the named English translation writes without a capital, anywhere in the Quran.
+
+    Read once from the stored translation file (its text and its
+    footnotes), by stem. It is how code tells an ordinary English word at
+    the start of a sentence from a name: a word the translator never once
+    writes in small letters is no ordinary word of this app's English.
+    Empty when the file cannot be read, and then the first word of a
+    sentence is not judged at all, as before.
+    """
+    from ..config import get_settings
+    from ..sources import get_sources
+
+    try:
+        source = get_sources().translations.get("en")
+        path = get_settings().data_dir / "qul" / (source.file if source else "")
+        verses = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, AttributeError):
+        return frozenset()
+    found: set[str] = set()
+    for verse in verses.values() if isinstance(verses, dict) else []:
+        text = verse.get("t") if isinstance(verse, dict) else None
+        for match in _WORD.finditer(_plain(text if isinstance(text, str) else "")):
+            word = _bare(match.group(0))
+            if word and word[0].islower():
+                found.add(word)
+    return frozenset(found)
+
+
+#: Endings under which an ordinary word may stand at the start of a sentence
+#: ("Penalties", "Fairness", "Urging") while the translation has its plain form.
+_WORD_ENDINGS = (
+    "ness", "ship", "less", "ment", "ions", "ful", "ity", "ing", "ion", "ive", "ers",
+    "ed", "es", "ly", "er", "al", "s", "y",
+)
+
+
+_ENGLISH_ENDINGS = (
+    "tion", "tions", "sion", "sions", "ness", "ment", "ments", "ance", "ances", "ence", "ences",
+    "ship", "ships", "ities", "ings", "ing", "ed", "ly", "ous", "ive", "ful", "less", "able", "ible",
+)
+
+
+def _forms(word: str):
+    """A lower-case word and the plainer forms it may be built on."""
+    yield word
+    if word.endswith("ies"):
+        yield word[:-3] + "y"
+    for ending in _WORD_ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= 3:
+            root = word[: -len(ending)]
+            yield root
+            yield root + "e"
+            yield root + "y"
+            if root[-1] == root[-2]:
+                yield root[:-1]
+
+
+def _ordinary(word: str) -> bool:
+    """Whether a capitalised first word of a sentence is an ordinary English word, as far as code can tell."""
+    vocabulary = plain_vocabulary()
+    lower = word.lower()
+    if not vocabulary or len(lower) < 3 or lower in _PLAIN_OPENERS:
+        return True
+    # A word built the way English builds its own ("Alliances", "Cleaved") is
+    # ordinary whether or not the translation happens to use it; the names and
+    # terms this is there to catch are not built so.
+    if len(lower) > 6 and lower.endswith(_ENGLISH_ENDINGS):
+        return True
+    return any(form in vocabulary for form in _forms(lower))
+
+
+_CAPITAL_INSIDE = re.compile(r"[a-z][A-Z]")
+
+
 def names_not_in(text: str, names: Names) -> list[str]:
     """The words ``text`` writes as names that the translation never writes as one, in order.
 
-    Only a capital in the middle of a sentence is read as the mark of a
-    name: the first word of a sentence has one whatever it is.
+    A capital in the middle of a sentence is the mark of a name. The first
+    word of a sentence has a capital whatever it is, so it is read another
+    way: it is taken for a name from outside when it is not one of the
+    translation's names and the translation never writes it in small
+    letters anywhere in the Quran (``plain_vocabulary``; seen on 10 Dec
+    2026: a summary opened a sentence with the usual name of the washing
+    before prayer, which the translation never uses, and the old rule
+    skipped every first word).
     """
     missing: list[str] = []
     for word, opens in _written(text):
-        if opens or not word[0].isupper() or word in _ALWAYS_CAPITAL:
+        if _CAPITAL_INSIDE.search(word):
+            # A transliteration's way of marking a letter ("iHram", seen that
+            # night): no word of the translation, in plain letters, is written
+            # so. Listed wherever it stands.
+            if word not in missing:
+                missing.append(word)
             continue
-        if word not in names and word not in missing:
+        if not word[0].isupper() or word in _ALWAYS_CAPITAL or word in names:
+            continue
+        if opens and _ordinary(word):
+            continue
+        if word not in missing:
             missing.append(word)
     return missing
+
+
+def spelled_as_translation(text: str, names: Names) -> tuple[str, list[str]]:
+    """``text`` with a name of the translation that it spells another way written as the translation spells it.
+
+    Only a word that ``names_not_in`` would refuse is looked at, and it is
+    changed only when it sounds as exactly one name of the translation
+    does (a long vowel written double or single, a last "h" written or
+    not). Seen on 10 Dec 2026: the summary of the demo night was lost
+    because it wrote in one common spelling the name that the translation
+    of 7:11 writes in another. Returns the text and what was changed
+    ("X as Y"), for the report.
+    """
+    changed: list[str] = []
+    for word in names_not_in(text, names):
+        own = names.by_sound.get(_sound(word))
+        if own and own != word:
+            new = re.sub(rf"(?<![A-Za-z]){re.escape(word)}(?![A-Za-z])", own, text)
+            if new != text:
+                text = new
+                changed.append(f"{word} as {own}")
+    return text, changed
 
 
 def in_title_case(headings: list[str], names: Names) -> bool:
@@ -458,3 +612,171 @@ def ruling_words(*texts: str) -> str | None:
         if match:
             return match.group(0)
     return None
+
+
+# -- no lifted translation text -----------------------------------------------------------
+
+#: This many words in a row from the stored translation is a quotation, not a
+#: retelling. The review (R5) proposed eight. Chosen on 10 Dec 2026 from every
+#: saved summary and quiz reply of nights 1 to 8 (about 1,250 lines of the
+#: model's): of the 41 runs of exactly eight words, most were statements no
+#: retelling can avoid, built on names that are themselves four to seven
+#: words long ("the heavens and the earth", "the Children of Israel", "those
+#: who believe and do righteous deeds"), and with eight as the limit all
+#: three summaries of the first trial (nights 1, 6 and 8) were lost to such
+#: runs alone. From nine words up nearly every run was a clause or a list of
+#: the verse itself. The prompts still ask for no more than seven.
+LIFTED_WORDS = 9
+#: In the in-depth summary a run is first a reason to write the section
+#: again. What is still there afterwards is refused only at this length;
+#: a shorter run is kept and named in the build's report. Why 13: when
+#: nights 1 to 8 were built with one length for both (10 Dec 2026), seven
+#: of eight summaries were lost, five of them to runs in a section that
+#: had just been written again. Every such run of 9 to 12 words was a list
+#: the verse itself gives or a set phrase of the translation (the articles
+#: of belief of 4:136, the four ranks of 4:69, "created the heavens and
+#: earth in six days", "forbidden to be killed except by legal right"),
+#: which a summary that may add nothing and change no name can hardly say
+#: otherwise. The two runs of 15 words were each a verse's whole sentence.
+LIFTED_REFUSED = 13
+#: A whole verse of at least this many words, standing in a line, is that verse.
+LIFTED_VERSE_WORDS = 5
+#: A quiz option of at least this many words that stands whole in the
+#: translation is the translation's sentence and not the model's. The review
+#: proposed four. Run over every saved quiz reply of nights 1 to 8, four
+#: caught 34 options and five 17, and most were names and the translation's
+#: own terms for things ("the family of ...", "the people of ...", a
+#: prophet named with his mother), which Prompt 9 itself tells the writer
+#: to use. At six, all 6 caught were a clause or a list taken whole.
+LIFTED_OPTION_WORDS = 6
+
+_FOOTNOTE = re.compile(r"\[\[.*?\]\]", re.DOTALL)
+_LETTERS = re.compile(r"[^\W\d_]+")
+
+
+def plain_words(text: str) -> list[str]:
+    """The words of a text as they are compared: no case, no marks, no footnotes, no punctuation.
+
+    The same for English and Urdu. A translation's long-vowel marks and an
+    Urdu word's vowel signs are dropped on both sides, so a line cannot
+    differ from the translation by a mark alone.
+    """
+    text = unicodedata.normalize("NFKD", _FOOTNOTE.sub(" ", text or ""))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return _LETTERS.findall(text.casefold())
+
+
+class Translation:
+    """The stored translation of a night's range, ready to be compared with the model's lines.
+
+    ``verses`` are the texts in recitation order (the ``key|text`` lines
+    the prompts read, or the plain texts). A run of words may cross from
+    one verse into the next: it is still the translation's words in a row.
+    """
+
+    def __init__(self, verses: list[str] | str):
+        if isinstance(verses, str):
+            verses = verses.splitlines()
+        by_verse = [
+            plain_words(line.partition("|")[2] if re.match(r"^\d{1,3}:\d{1,3}\|", line) else line)
+            for line in verses
+        ]
+        words = [word for verse in by_verse for word in verse]
+        self.runs = frozenset(
+            tuple(words[i:i + LIFTED_WORDS]) for i in range(len(words) - LIFTED_WORDS + 1)
+        )
+        self.short_verses = frozenset(
+            " ".join(verse) for verse in by_verse if LIFTED_VERSE_WORDS <= len(verse) < LIFTED_WORDS
+        )
+        self.text = " " + " ".join(words) + " "
+
+
+def lifted_problem(
+    text: str, translation: Translation, *, option: bool = False, least: int = 0
+) -> str | None:
+    """Why a line of the model's reads as a quotation of the stored translation, or None.
+
+    Refused: ``LIFTED_WORDS`` words in a row that the translation has in a
+    row; a whole verse of ``LIFTED_VERSE_WORDS`` words or more; and, for a
+    quiz ``option``, a whole option of ``LIFTED_OPTION_WORDS`` words or
+    more that stands in the translation as it is. The reason names the
+    words, so a second request can put them another way. ``least`` asks
+    only for runs of that many words or more (never fewer than
+    ``LIFTED_WORDS``): see ``LIFTED_REFUSED``.
+    """
+    words = plain_words(text)
+    least = max(least, LIFTED_WORDS)
+    i = 0
+    while i <= len(words) - LIFTED_WORDS:
+        if tuple(words[i:i + LIFTED_WORDS]) not in translation.runs:
+            i += 1
+            continue
+        j = i + LIFTED_WORDS
+        while j < len(words) and tuple(words[j - LIFTED_WORDS + 1:j + 1]) in translation.runs:
+            j += 1
+        if j - i >= least:
+            return (
+                f"it repeats {j - i} words in a row from the translation "
+                f"({' '.join(words[i:j])!r}); say it in your own words"
+            )
+        i = j - LIFTED_WORDS + 1
+    line = " " + " ".join(words) + " "
+    for verse in translation.short_verses:
+        # Asked only for long runs, a short verse counts as any run of its length does.
+        if f" {verse} " in line and (least <= LIFTED_WORDS or len(verse.split()) >= least):
+            return f"it holds a whole verse of the translation word for word ({verse!r}); say it in your own words"
+    if option and len(words) >= LIFTED_OPTION_WORDS and line in translation.text:
+        return (
+            f"the answer is the translation's own phrase word for word ({' '.join(words)!r}); "
+            "put it in your own plain words"
+        )
+    return None
+
+
+def lifted_words(text: str, translation: Translation) -> str | None:
+    """The words inside the quotation marks of ``lifted_problem``'s reason, or None."""
+    problem = lifted_problem(text, translation)
+    match = re.search(r"\('(.+?)'\)", problem or "")
+    return match.group(1) if match else None
+
+
+# -- Urdu: terms the Urdu translation does not use ------------------------------------------
+
+#: Words of fiqh and names that an Urdu writer reaches for where the English
+#: says something plainer (seen in the Urdu of nights 1 to 8 on 10 Dec 2026:
+#: an obligation's legal name where the English said "told to", the legal
+#: names of a waiting period and of the washing before prayer, and a name
+#: for the House that the English did not give it). Each is good Urdu where
+#: the stored Urdu translation of the night uses it, and an addition where
+#: it does not: a ruling's name is a ruling, and the app gives none. The
+#: honorific after a prophet's name is not here: it is good Urdu and asked
+#: for.
+URDU_TERMS = (
+    "واجب", "فرض", "فرائض", "مستحب", "مکروہ", "سنت", "نفل", "مباح", "جائز", "ناجائز",
+    "عدت", "وضو", "تیمم", "غسل", "اذان", "اقامت", "قضا", "کفارہ", "فدیہ", "حد", "حدود",
+    "قصاص", "دیت", "مہر", "خلع", "طلاق", "نکاح", "رجعت", "ایلاء", "ظہار", "لعان",
+    "بیت اللہ", "خانہ کعبہ", "کعبہ", "حرم", "قبلہ", "شریعت", "فقہ", "فتوی", "فتویٰ",
+)
+
+
+def _urdu_plain(text: str) -> str:
+    """Urdu as it is compared: no vowel signs, one form of each letter, single spaces."""
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return " " + " ".join(_LETTERS.findall(text)) + " "
+
+
+def terms_not_in(text: str, translation: str) -> list[str]:
+    """The terms of ``URDU_TERMS`` that ``text`` uses and the Urdu translation given does not, in order.
+
+    A term is looked for as a whole word, alone or with a following word
+    joined to it by a space (so a plural or a compound is not matched by
+    its first letters).
+    """
+    line, source = _urdu_plain(text), _urdu_plain(translation)
+    found: list[str] = []
+    for term in URDU_TERMS:
+        plain = _urdu_plain(term)
+        if plain in line and plain not in source and term not in found:
+            found.append(term)
+    return found

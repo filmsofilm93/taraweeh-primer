@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "e30e9d2331869a6f43a45d191b0e9a205a1d8b99f9b2fe26a0371c1d46da04fa",
+  "primer_key": "06ec4cbe8d6f47a5295d01c6f4ab1ae6a4e25d0f3d11257c397dbdb8ece1523f",
   "from_key": "3:93",
   "to_key": "4:23",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T21:44:36",
+  "created_at": "2026-12-10T23:22:10",
   "content": {
    "range": {
     "from": "3:93",
@@ -163,123 +163,111 @@
      {
       "from_key": "3:93",
       "to_key": "3:120",
-      "heading": "Scripture, the House and unity",
+      "heading": "People of the Scripture and the believers",
       "paragraphs": [
-       "The passage opens with the Children of Israel and the Torah. Muhammad is told to challenge them to bring it and recite it, and people are told to follow the religion of Abraham. The first House of worship at Bakkah is described, with a pilgrimage owed to it by those who are able.",
-       "The People of the Scripture are questioned for rejecting Allah's verses. Believers are told to fear Allah, hold firmly to His rope together, and remember how He joined their hearts. A nation is to invite to good. Faces turn white or black on the Day, and believers are warned about those who wish them hardship."
+       "The passage opens with food lawful to the Children of Israel and a challenge to bring the Torah. It names the first House established for mankind, at Bakkah, and a pilgrimage owed to Allah by those able to make the way. The People of the Scripture are questioned for rejecting Allah's verses.",
+       "Believers are told to fear Allah, hold firmly to His rope together and not divide. Some faces will turn white and some black on that Day. The believers are called the best nation, and are warned against taking outsiders as intimates, since their hatred is concealed."
       ]
      },
      {
       "from_key": "3:121",
-      "to_key": "3:155",
-      "heading": "The battle of Uhud",
-      "paragraphs": [
-       "Believers are reminded of the morning Muhammad posted them for battle, and of Allah's help at Badr. Angels are promised if they stay patient and conscious of Allah. They are told to avoid doubled usury, obey Allah and the Messenger, and hasten to forgiveness and a garden for the righteous.",
-       "Allah alternates hard days among people so the believers become evident. Muhammad is only a messenger, and earlier prophets had steadfast followers who asked forgiveness. Those who turned back at Uhud are said to have slipped, yet Allah forgave them."
-      ]
-     },
-     {
-      "from_key": "3:156",
       "to_key": "3:175",
-      "heading": "Mercy, martyrs and reliance",
+      "heading": "The day of Uhud and its lessons",
       "paragraphs": [
-       "Believers are told not to speak as the disbelievers did about those who died, since Allah gives life and causes death. Muhammad is described as lenient and is told to pardon, consult and rely on Allah. Those killed in Allah's cause are called alive with their Lord, rejoicing. Believers who answered the call after injury said Allah is sufficient for them, and are told to fear Him, not Satan's supporters."
+       "The passage recalls the morning the Prophet posted believers for battle, and the earlier victory at Badr. Believers are told to be patient and conscious of Allah, and to avoid usury. They are urged to hasten to forgiveness and a garden prepared for the righteous, who spend, restrain anger and pardon people.",
+       "After the setback, believers are told not to weaken or grieve. Some lost courage and disputed the order, yet Allah forgave them. The Prophet is told to consult them and then rely on Allah. Those killed in Allah's cause are described as alive with their Lord, and the believers who answered the call said Allah is sufficient for them."
       ]
      },
      {
       "from_key": "3:176",
       "to_key": "3:200",
-      "heading": "Tests, signs and endurance",
+      "heading": "Tests, reflection and patience",
       "paragraphs": [
-       "Muhammad is told not to grieve over those who hasten into disbelief. Extra time is given to them only so that they increase in sin. Those who withhold wealth are warned, and those who killed prophets are rebuked. Every soul tastes death, and the life of this world is called the enjoyment of delusion.",
-       "Believers are told they will be tested and should be patient. Signs in creation are for people of understanding, who remember Allah and ask for forgiveness. Their Lord answers that no worker's deed is lost. Believers are told to persevere, endure, remain stationed and fear Allah."
+       "Those who hasten into disbelief will never harm Allah, and extra time given to disbelievers brings them a humiliating punishment. The passage condemns those who withhold what Allah gave them, and those who killed prophets. Every soul will taste death, and the life of this world is called the enjoyment of delusion.",
+       "Believers will be tested and will hear abuse, and patience is called a matter of resolve. In the creation of the heavens and earth are signs for those of understanding, who pray to their Lord. He answers that no worker's deed is lost, male or female. Believers are told to persevere, endure and remain stationed."
       ]
      },
      {
       "from_key": "4:1",
       "to_key": "4:14",
-      "heading": "Orphans, marriage and inheritance",
+      "heading": "Orphans, inheritance and limits",
       "paragraphs": [
-       "Mankind is told to fear their Lord, who created them from one soul. The passage commands giving orphans their property, not consuming it, and testing them before release, with witnesses. It speaks of marrying two, three or four if justice is kept, or only one, and of giving women their bridal gifts.",
-       "Men and women are given shares of what relatives leave. The passage sets out portions for children, parents, spouses and siblings, after any bequest or debt. These are called limits set by Allah, with gardens for those who obey and the Fire for those who disobey."
+       "Mankind is told to fear their Lord, who created them from one soul. The passage then turns to orphans: believers are told to give them their properties, not swap good for defective, and not consume it. Guardians test orphans, release property when sound judgement appears, and bring witnesses. The passage also speaks of marrying, with a warning about justice, and of bridal gifts for women.",
+       "Men and women both have a share of what parents and relatives leave. The passage sets out portions for children, parents, spouses and siblings, after any bequest or debt. Those who devour orphans' property consume fire. These are called Allah's limits: obedience brings gardens, and transgressing them brings the Fire."
       ]
      },
      {
       "from_key": "4:15",
-      "to_key": "4:23",
-      "heading": "Repentance and prohibited marriages",
+      "to_key": "4:19",
+      "heading": "Immorality, repentance and wives",
       "paragraphs": [
-       "The passage sets out how immorality is to be dealt with, with four witnesses, and says those who repent and correct themselves are to be left alone. Repentance is accepted from those who do wrong in ignorance and repent soon, but not from those who wait until death comes.",
-       "Believers are told not to inherit women by compulsion, to live with them in kindness, and not to take back what was given. Marrying women whom fathers married is forbidden, and a list of prohibited women follows. It closes by calling Allah Forgiving and Merciful."
+       "The passage sets out how to deal with women who commit immorality: four witnesses are required, and they are confined to houses. Two who commit it are punished, but if they repent and correct themselves, they are to be left alone. Allah is Accepting of Repentance.",
+       "Repentance is for those who do wrong in ignorance and repent soon after, not for those who delay until death arrives. Believers are told they may not inherit women by compulsion or make difficulties for them to take back gifts, except in clear immorality. They are told to live with them in kindness."
+      ]
+     },
+     {
+      "from_key": "4:20",
+      "to_key": "4:23",
+      "heading": "Marriage and prohibited relatives",
+      "paragraphs": [
+       "If a man wants to replace one wife with another, he is told not to take back anything he gave, even a great amount. The passage asks how he could, since they have gone in unto each other and the wives took a solemn covenant from him.",
+       "Believers are told not to marry women their fathers married, except what already occurred. The passage then lists women prohibited for marriage: mothers, daughters, sisters, aunts, nieces, milk relations, wives' mothers, step-daughters, sons' wives, and two sisters together. It ends noting Allah is Forgiving and Merciful."
       ]
      }
     ]
    },
    "quiz": [
     {
-     "id": "quiz-3-103-cfadc1d5",
-     "question": "What does the passage tell believers to hold firmly to, all together?",
+     "id": "quiz-3-103-295420f9",
+     "question": "What are the believers told to hold firmly to together, so that they do not become divided?",
      "options": [
+      "The rope of Allah",
       "The standing place",
-      "The Book and wisdom",
-      "The rope of Allah"
+      "The wealth they own"
      ],
-     "answer": 3,
+     "answer": 1,
      "from_key": "3:103",
      "to_key": "3:103",
-     "explain": "The verse calls believers to hold firmly to the rope of Allah all together and not to become divided."
+     "explain": "The verse tells the believers to hold firmly together to the rope of Allah and not to split apart."
     },
     {
-     "id": "quiz-3-117-7e16f378",
-     "question": "What is the spending of this worldly life compared to in the parable?",
+     "id": "quiz-3-133-d0f6a611",
+     "question": "The garden prepared for the righteous is described as being as wide as what?",
      "options": [
-      "A garden as wide as the heavens",
-      "A frosty wind striking a harvest",
-      "A rope held all together"
-     ],
-     "answer": 2,
-     "from_key": "3:117",
-     "to_key": "3:117",
-     "explain": "The verse compares what they spend in worldly life to a wind with frost that strikes and destroys a harvest."
-    },
-    {
-     "id": "quiz-3-133-3b0fb2e3",
-     "question": "Which quality is praised in the righteous who hasten to a garden as wide as the heavens and earth?",
-     "options": [
-      "They gather wealth in this world",
-      "They restrain anger and pardon people",
-      "They sit and wait at home"
+      "The heavens alone",
+      "The heavens and the earth",
+      "The earth alone"
      ],
      "answer": 2,
      "from_key": "3:133",
-     "to_key": "3:134",
-     "explain": "The righteous spend in ease and hardship, restrain anger and pardon people, and Allah loves the doers of good."
+     "to_key": "3:133",
+     "explain": "The verse calls believers to hasten to forgiveness and to a garden as wide as the heavens and the earth, prepared for the righteous."
     },
     {
-     "id": "quiz-3-169-b87e541e",
-     "question": "How does the passage describe those killed in the cause of Allah?",
+     "id": "quiz-3-195-f91302d3",
+     "question": "What does Allah promise to those who emigrated and were harmed in His cause?",
      "options": [
-      "Gathered before a final decision",
-      "Enjoying a small passing enjoyment",
-      "Alive with their Lord, receiving provision"
+      "Safety for whoever enters a House",
+      "Their misdeeds removed and gardens with rivers",
+      "A share in worldly rewards only"
      ],
-     "answer": 3,
-     "from_key": "3:169",
-     "to_key": "3:170",
-     "explain": "The verses say never to think of them as dead, for they are alive with their Lord, receiving provision and rejoicing."
+     "answer": 2,
+     "from_key": "3:195",
+     "to_key": "3:195",
+     "explain": "Their Lord answers that He will remove their misdeeds and admit them to gardens beneath which rivers flow."
     },
     {
-     "id": "quiz-3-190-79dc6f1e",
-     "question": "Which signs for those of understanding does the passage point to?",
+     "id": "quiz-4-1-e1cea74d",
+     "question": "What are all people told to do toward their Lord, who created them from one soul?",
      "options": [
-      "The standing place of Abraham",
-      "The harvest struck by frost",
-      "The creation of heavens and earth, and night and day"
+      "Hasten to the battle",
+      "Test the orphans",
+      "Fear Him"
      ],
      "answer": 3,
-     "from_key": "3:190",
-     "to_key": "3:191",
-     "explain": "The verse says the creation of the heavens and earth and the alternation of night and day are signs for those of understanding."
+     "from_key": "4:1",
+     "to_key": "4:1",
+     "explain": "The verse calls all mankind to fear their Lord, who made them from a single soul."
     }
    ],
    "report": {
@@ -326,27 +314,18 @@
       ]
      },
      {
-      "stage": "detail",
-      "item": "in-depth summary",
-      "attempt": 1,
-      "problems": [
-       "the paragraphs come to 764 words, 114 over the limit of 650"
-      ]
-     },
-     {
       "stage": "quiz",
       "item": "quiz",
       "attempt": 1,
       "problems": [
-       "question 1 (on 3:96): it rests on a word the translator added in brackets ('worship'); ask only about the verse's own words",
-       "question 2 (on 3:103): a wrong answer names a revered one ('Messenger') in reply to a question about a harm or a fault ('enemies'); a wrong answer puts a word of harm or fault ('weak') beside a revered name ('believers')",
-       "question 3 (on 3:123): it rests on a word the translator added in brackets ('battle'); ask only about the verse's own words",
-       "question 5 (on 3:146): a wrong answer puts a word of harm or fault ('turned back') beside a revered name ('prophet'); a wrong answer puts a word of harm or fault ('hid') beside a revered name ('prophet'); it uses the words of a ruling ('fought'); no question is asked about a ruling",
-       "question 6 (on 3:164): it rests on a word the translator added in brackets ('great'); ask only about the verse's own words",
-       "question 7 (on 3:173): a wrong answer puts a word of harm or fault ('anger') beside a revered name ('believers')",
-       "question 8 (on 3:190): a wrong answer names a revered one ('Abraham') in reply to a question about a harm or a fault ('lying'); it rests on a word the translator added in brackets ('lying'); ask only about the verse's own words",
-       "question 9 (on 3:200): a wrong answer puts a word of harm or fault ('disbelievers') beside a revered name ('believers'); it names another faith's people or those the passage blames ('disbelievers'); no question is asked about them",
-       "only 0 question(s) passed every check; at least 3 are needed"
+       "question 2 (on 3:123): it rests on a word the translator added in brackets ('battle'); ask only about the verse's own words",
+       "question 4 (on 3:136): it repeats 13 words in a row from the translation ('their reward is forgiveness from their lord and gardens beneath which rivers flow'); say it in your own words",
+       "question 8 (on 3:190): it rests on a word the translator added in brackets ('lying'); ask only about the verse's own words",
+       "the question on 3:134: a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book",
+       "the question on 3:159: a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book",
+       "the question on 3:164: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 3:173: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
+       "only 2 question(s) passed every check; at least 3 are needed"
       ]
      },
      {
@@ -354,9 +333,14 @@
       "item": "quiz",
       "attempt": 2,
       "problems": [
-       "the question on 3:173: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
-       "the question on 3:195: a wrong option says something that no verse of the passage tells",
-       "the question on 3:200: a wrong option could be defended as true by a reader who knows the Quran"
+       "question 1 (on 3:97): the answer is the translation's own phrase word for word ('the creation of the heavens and the earth'); put it in your own plain words",
+       "question 2 (on 3:103): a wrong answer puts a word of harm or fault ('weak') beside a revered name ('believers')",
+       "question 9 (on 3:198): it repeats 13 words in a row from the translation ('those who feared their lord will have gardens beneath which rivers flow abiding'); say it in your own words",
+       "the question on 3:123: a wrong option says something that no verse of the passage tells",
+       "the question on 3:164: a wrong option says something that no verse of the passage tells",
+       "the question on 3:185: the question says something that its verses do not say",
+       "the question on 3:200: a wrong option could be defended as true by a reader who knows the Quran",
+       "only 2 question(s) passed every check; at least 3 are needed"
       ]
      }
     ],
@@ -388,12 +372,32 @@
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 3:173: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+      "reason": "question 1 (on 3:97): the answer is the translation's own phrase word for word ('the creation of the heavens and the earth'); put it in your own plain words"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 3:195: a wrong option says something that no verse of the passage tells"
+      "reason": "question 2 (on 3:103): a wrong answer puts a word of harm or fault ('weak') beside a revered name ('believers')"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 9 (on 3:198): it repeats 13 words in a row from the translation ('those who feared their lord will have gardens beneath which rivers flow abiding'); say it in your own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 3:123: a wrong option says something that no verse of the passage tells"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 3:164: a wrong option says something that no verse of the passage tells"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 3:185: the question says something that its verses do not say"
      },
      {
       "stage": "quiz",
@@ -441,6 +445,14 @@
      {
       "stage": "occasions",
       "note": "3:103: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "quiz",
+      "note": "neither reply alone left enough sound questions; those of both were put together"
+     },
+     {
+      "stage": "quiz",
+      "note": "no question falls in the middle third of the range"
      }
     ],
     "searches": {
@@ -448,7 +460,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T21:44:36+00:00",
+    "generated_at": "2026-12-10T23:32:28+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

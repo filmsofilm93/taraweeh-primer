@@ -11,72 +11,62 @@
 # is taken out (app/hidden.py). The app reads this file when it starts.
 # To show a thing again, take its line out.
 
-# ---- 10 Dec 2026, first list -------------------------------------------------
+# ---- 10 Dec 2026, late: nights 1 to 8 built again with the final rules ---------
+# Every question and every summary of nights 1 to 8 was read again beside the
+# stored translation, English and Urdu (agent Q6). These are the ones that reader
+# would still not show. None was edited: a line here only hides. Qasim decides;
+# nothing here is his approval or refusal. Each reason is small enough to read in
+# a minute, and each line can be taken out by him alone.
+#
+# History, in one line: the ten questions and two summaries hidden earlier that
+# day were all written again by this build; nine of the old question lines
+# matched nothing any more and were taken out, the tenth (quiz-2-25-e3f11dbe)
+# now has two plainly wrong options and is shown, and the old night 8 summary
+# (hidden for what it said of 7:83) was replaced by one that says what 7:83 says.
 
-# Night 6, on 5:75. Two of its three options say of the Messiah and his mother that
-# they were struck by a thunderbolt, or made to wander for years. A wrong answer
-# must never lay a harm on a revered person. Hidden on 10 Dec 2026, before any
-# reader saw it. (When nights 1 to 8 were built again that day, this question was
-# not written again, so the line now matches nothing. It is kept for the record.)
-quiz-5-75-51d5a2ff
+# Night 1, on 2:31. It asks who was taught "the names of all things before the
+# angels". The verse says "the names - all of them", and that they were then
+# shown to the angels: "of all things" and "before the angels" are not its words
+# (the Urdu says "in front of the angels").
+quiz-2-31-13f178c3
 
-# ---- 10 Dec 2026, after nights 1 to 8 were built again with the tighter rules --
-# Every question and every summary was read beside the stored translation. These
-# are the ones the reader (agent Q5) would still not show. None was edited: a
-# line here only hides. Qasim decides; nothing here is his approval or refusal.
+# Night 4, on 3:195. A wrong option gives those who emigrated and were harmed in
+# the cause of Allah "a share in worldly rewards only". A wrong answer must not
+# lay a lower rank on the believers. Night 4 keeps three questions.
+quiz-3-195-f91302d3
 
-# Night 1, on 2:25. A wrong option ("a successive authority on earth") is
-# something the stored translation of 24:55 promises to the same people, those who
-# believe and do righteous deeds: a reader who knows the Quran could defend it.
-quiz-2-25-e3f11dbe
+# Night 7, on 6:76 to 6:78. It calls what the verses tell "Abraham's search".
+# The verses do not call it that, and whether he was searching or arguing with
+# his people is for the commentators, not for a quiz. Everything else in the
+# question is sound. With it hidden, night 7 keeps two questions, so no quiz.
+quiz-6-76-ae10ac71
 
-# Night 3, on 3:46. The question says he was promised to speak "as a sign"; the
-# verse it cites does not say that. The second reader could not settle it in Urdu.
-quiz-3-46-1f816cfb
+# Night 8, on 6:161. It asks whose way the correct religion is, and its wrong
+# options are two other prophets. A reader could well say that their way was
+# the same religion. Night 8 keeps three questions, so its quiz is shown.
+quiz-6-161-8b25f6c8
 
-# Night 4, on 3:103. A wrong option ("the Book and wisdom") can be defended as an
-# answer to what the believers are told to hold to.
-quiz-3-103-cfadc1d5
+# Night 2, the in-depth summary of 2:142 to 2:252. It says "Saul tested his
+# soldiers at a river"; in 2:249 Saul says that Allah will test them. It says
+# "If they fear an enemy, they may pray on foot or riding": a permission in the
+# summary's own voice, resting on words the translator added in brackets (2:239).
+# The Urdu ends one sentence with "should not" where the English reports. Small
+# things; the first to look at if Qasim wants a summary back.
+detail-2-142-2-252
 
-# Night 4, on 3:117. The verse speaks of what one group spends; the question
-# leaves the group out and asks about "the spending of this worldly life", which
-# reads as all spending. It also turns on a parable of loss.
-quiz-3-117-7e16f378
+# Night 4, the in-depth summary of 3:93 to 4:23. On 4:15 and 4:16 it says "four
+# witnesses are required, and they are confined to houses. Two who commit it are
+# punished": a ruling stated bare, without the verse's "until death takes them or
+# Allah ordains for them another way". It also says of 3:118 "their hatred is
+# concealed", where the verse says it has already appeared and that what is
+# concealed is greater.
+detail-3-93-4-23
 
-# Night 4, on 3:169. A wrong option gives those killed in the cause of Allah
-# "a small passing enjoyment", which the stored translation of 3:196-197, in the
-# same night's reading, says of the disbelievers.
-quiz-3-169-b87e541e
-
-# Night 4, on 3:190. A wrong option ("the standing place of Abraham") is named
-# among clear signs by 3:97, in the same night's reading.
-quiz-3-190-79dc6f1e
-# With these four hidden, night 4 keeps one question, so it has no quiz.
-
-# Night 5, on 4:100. Its wrong options put "wealth taken from others" and "reward
-# of this world alone" on one who emigrates for the cause of Allah.
-quiz-4-100-2500ac1a
-
-# Night 7, on 6:1. All three options name things the same night's verses say
-# Allah made or brings forth (5:97 for the first, 6:95 and 6:99 for the second);
-# only the words "as a reason for praising Him" tell them apart.
-quiz-6-1-a338e98f
-
-# Night 8, on 7:8. Its wrong options offer the faults of other groups (taking
-# devils as allies, sitting on every path) as the mark of the successful.
-quiz-7-8-ad07696c
-
-# Night 8, the in-depth summary of 6:111 to 7:87. Its last section says the people
-# of Lot were destroyed "except his wife". The stored translation of 7:83 says the
-# opposite: he and his family were saved, except his wife. The Urdu carries the
-# same mistake. One sentence is wrong; a summary can only be hidden whole.
-# Night 8 is the night the demo mosque shows.
-detail-6-111-7-87
-
-# Night 6, the in-depth summary of 4:148 to 5:81. It calls the washing in 5:6
-# "Wudu" (Urdu: the same word). The stored translation does not use that name, and
-# the summary is to call things only what the translation calls them. The name
-# check missed it because the word starts a sentence. Nothing in the sentence is
-# wrong in fact; this one is hidden for the rule, and is the first to look at if
-# Qasim wants a summary back.
+# Night 6, the in-depth summary of 4:148 to 5:81 (written again; the old reason,
+# a name for the washing in 5:6, is gone). It says "Allah will bring a people He
+# loves" without the condition 5:54 opens with (whoever of you should revert from
+# his religion). It says the son of Adam "regretted it"; 5:31 says he became of
+# the regretful after he saw the crow, and does not say of what. It says a
+# messenger "has come with light"; 5:15 says the Messenger came, and that a light
+# and a clear Book came from Allah.
 detail-4-148-5-81

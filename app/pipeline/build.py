@@ -362,12 +362,13 @@ def build_translation(
 
     # The in-depth summary and the quiz, each by a request of its own and
     # each optional: one that cannot be kept is left out of this language.
+    reading = range_reading(session, from_key, to_key, language, meta)
     if english.get("detail"):
         content["detail"] = optional_part(
             llm, report, translate.DETAIL_STAGE, "in-depth summary",
             lambda own: translate.translate_detail(
                 own, english["detail"], language, from_key=from_key, to_key=to_key,
-                label=label, report=report,
+                label=label, report=report, reading=reading,
             ),
         )
     if english.get("quiz"):
@@ -377,7 +378,7 @@ def build_translation(
                 own, english["quiz"], language, from_key=from_key, to_key=to_key,
                 translations=cited_translations(session, english["quiz"], language, meta),
                 translation_name=get_sources().translations[language].name,
-                label=label, report=report,
+                label=label, report=report, reading=reading,
             ),
         )
     keep_sound_parts(content, report, language=language, meta=meta)
@@ -418,6 +419,32 @@ def other_translations(
         ).all()
         found.append((translation.name, {key: text for key, text in rows}))
     return found
+
+
+def range_reading(session: Session, from_key: str, to_key: str, language: str, meta) -> list[str] | None:
+    """A night's range in a language's own named translation, in recitation order, footnotes out.
+
+    The translated summary and quiz are held to it: no line of theirs may
+    repeat it word for word. None when it is not stored for every verse of
+    the range, and then that check is not made.
+    """
+    from ..translations import plain_text
+
+    translation = get_sources().translations.get(language)
+    if translation is None or translation.id is None:
+        return None
+    keys = meta.keys(from_key, to_key)
+    rows = dict(
+        session.execute(
+            select(VerseTranslation.verse_key, VerseTranslation.text).where(
+                VerseTranslation.translation_id == translation.id,
+                VerseTranslation.verse_key.in_(keys),
+            )
+        ).all()
+    )
+    if any(not (rows.get(key) or "").strip() for key in keys):
+        return None
+    return [plain_text(rows[key]) for key in keys]
 
 
 def cited_translations(session: Session, quiz_part: list[dict], language: str, meta) -> dict[str, str]:

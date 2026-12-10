@@ -36,7 +36,7 @@ import re
 
 from ..models import Passage
 from ..providers.types import LLM, LLMError
-from . import arabic, checks, prompts
+from . import arabic, checks, prompts, wording
 from . import quiz as quiz_stage
 from .errors import PipelineError
 from .quoting import Report, quote_arabic
@@ -389,6 +389,35 @@ def _part_texts(
     return {entry["id"]: " ".join(entry["text"].split()) for entry in _as_list(reply)}, None
 
 
+def own_words_problems(texts: list[tuple[str, str, bool]], language: str, reading: list[str] | None) -> list[str]:
+    """What is wrong with translated lines as the stored translation of the night shows it.
+
+    ``texts`` are ``(where, text, whether it is a quiz option)``;
+    ``reading`` is the night's range in this language's own named
+    translation, in recitation order (None when it is not stored, and
+    then nothing is checked). Listed: a line that repeats that translation
+    word for word (``wording.lifted_problem``), and, in Urdu, a term of
+    fiqh or a traditional name that the translation of the night does not
+    use (``wording.terms_not_in``).
+    """
+    if not reading:
+        return []
+    stored = wording.Translation(reading)
+    whole = "\n".join(reading)
+    problems: list[str] = []
+    for where, text, is_option in texts:
+        lifted = wording.lifted_problem(text, stored, option=is_option)
+        if lifted:
+            problems.append(f"{where}: {lifted}")
+        terms = wording.terms_not_in(text, whole) if language == "ur" else []
+        if terms:
+            problems.append(
+                f"{where}: it uses a term the English does not ({'، '.join(terms)}); "
+                "say in plain words what the English says"
+            )
+    return problems
+
+
 def translate_detail(
     llm: LLM,
     detail: dict,
@@ -398,6 +427,7 @@ def translate_detail(
     to_key: str,
     label: str,
     report: Report,
+    reading: list[str] | None = None,
 ) -> dict | None:
     """The in-depth summary in another language, or None when no sound translation came back.
 
@@ -406,8 +436,11 @@ def translate_detail(
     result must pass the same check a stored summary passes
     (``checks.detail_problems``), which for Urdu means: no Latin letters,
     no small honorific sign, no ornate bracket and no word written with its
-    vowel marks. A reply that fails is asked for once more with the
-    reasons; a second failure leaves the part out.
+    vowel marks. With ``reading`` (the night in this language's own named
+    translation) no line may repeat that translation word for word, and
+    an Urdu line may not use a term of fiqh that the translation of the
+    night does not (``own_words_problems``). A reply that fails is asked
+    for once more with the reasons; a second failure leaves the part out.
     """
     items = detail_strings(detail)
     problems: list[str] = []
@@ -435,6 +468,14 @@ def translate_detail(
                 ]
             }
             problems = checks.detail_problems(translated, from_key, to_key, language=language)
+            problems += own_words_problems(
+                [
+                    (f"section {number}", text, False)
+                    for number, section in enumerate(translated["sections"], start=1)
+                    for text in (section["heading"], *section["paragraphs"])
+                ],
+                language, reading,
+            )
             if not problems:
                 return translated
         report.failed(DETAIL_STAGE, "in-depth summary", problems, attempt)
@@ -453,6 +494,7 @@ def translate_quiz(
     translation_name: str,
     label: str,
     report: Report,
+    reading: list[str] | None = None,
 ) -> list[dict] | None:
     """The quiz in another language, or None when fewer than three questions can be kept.
 
@@ -494,6 +536,11 @@ def translate_quiz(
                 "explain": texts[f"q{number}.explain"],
             }
             bad = checks.question_problems(translated, from_key, to_key, language=language)
+            bad += own_words_problems(
+                [("its question", translated["question"], False), ("its explain", translated["explain"], False)]
+                + [(f"option {place}", option, True) for place, option in enumerate(translated["options"], start=1)],
+                language, reading,
+            )
             if bad:
                 problems.append(f"question {number}: " + "; ".join(bad))
             else:

@@ -540,8 +540,9 @@ def test_a_failed_optional_part_forgets_its_own_replies_and_no_other(kit):
     assert cached_replies(kit.cache) == len(asked) - 2
     first = kit.sent()
 
-    # Built again (as generate.py --force does): only the summary and its
-    # translation are asked for; the rest is served from what was saved.
+    # Built again (as generate.py --force does): only the summary, its second
+    # reading and its translation are asked for; the rest is served from what
+    # was saved.
     for primer in primers.values():
         kit.session.delete(primer)
     kit.session.commit()
@@ -550,7 +551,7 @@ def test_a_failed_optional_part_forgets_its_own_replies_and_no_other(kit):
     assert without_date({**again["en"].content, "detail": None, "report": {}}) == without_date(
         {**english, "detail": None, "report": {}}
     )
-    assert kit.sdk.kinds()[first[0]:] == ["detail", "detail_strings"]
+    assert kit.sdk.kinds()[first[0]:] == ["detail", "detail_check", "detail_strings"]
     assert kit.sent()[1:] == first[1:]  # Qaf heard nothing
 
 

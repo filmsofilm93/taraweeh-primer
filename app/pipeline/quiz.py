@@ -38,9 +38,20 @@ model's word:
    could defend, not made up), and calls the question one of the six
    kinds that may be asked (``_verdict``). Rulings, blame and punishment,
    creeds and what someone said are refused here.
+   The pass is also given the whole night's reading, once. For each
+   option it copies out the keys of the verses of the night that say the
+   option of the question's subject, and writes the case a well-read
+   Muslim could make for it from anywhere in the Quran. A question is
+   refused when either is filled in for a wrong option: a wrong answer
+   must be wrong, and not only by the verse it is shown beside.
 5. A question that passed is answered once more from the other language's
    named translation of its verses, so that an answer which rests on one
    translator's wording is not kept.
+6. No question, answer or explanation may repeat the stored translation
+   word for word (``wording.lifted_problem``): eight words in a row, a
+   whole verse, or an answer of six words or more that stands whole in
+   it. Such a question is dropped; when too few are left the writer is
+   asked once more with the words named.
 
 To spread the questions, code cuts the range into equal parts
 (``range_parts``), as many as the most questions a page shows, and
@@ -63,6 +74,7 @@ English. No verse text is stored.
 from __future__ import annotations
 
 import hashlib
+import re
 
 from ..providers.types import LLM, LLMError
 from ..quran_meta import QuranMeta, get_meta
@@ -216,7 +228,10 @@ def wrong_from_problems(question: dict, from_key: str, to_key: str, meta: QuranM
 
 
 def wording_problems(
-    question: dict, names: wording.Names | None = None, cited: str | None = None
+    question: dict,
+    names: wording.Names | None = None,
+    cited: str | None = None,
+    translation: wording.Translation | None = None,
 ) -> list[str]:
     """What the words of a question, as settled (the right option first), show to be wrong with it.
 
@@ -227,8 +242,10 @@ def wording_problems(
     hypocrites or the disbelievers named anywhere; when ``cited`` holds
     the translation of the question's verses, a word in the question or
     its right answer that those verses hold only in the translator's
-    brackets; and, when ``names`` holds the names the translation of the
-    range uses, a name that is not one of them.
+    brackets; when ``names`` holds the names the translation of the
+    range uses, a name that is not one of them; and, when ``translation``
+    holds the range's stored translation ready to compare, a question, an
+    answer or an explanation that repeats it word for word.
     """
     problems: list[str] = []
     asked = question.get("question") or ""
@@ -253,6 +270,13 @@ def wording_problems(
                 f"it rests on a word the translator added in brackets ({added!r}); "
                 "ask only about the verse's own words"
             )
+    if translation is not None:
+        lines = [(asked, False), (question.get("explain") or "", False)] + [(option, True) for option in options]
+        for text, is_option in lines:
+            lifted = wording.lifted_problem(text, translation, option=is_option)
+            if lifted:
+                problems.append(lifted)
+                break
     if names is not None:
         foreign: list[str] = []
         for text in (asked, *options, question.get("explain") or ""):
@@ -276,11 +300,11 @@ def sound_questions(
     """The questions of a reply that pass the code checks, and what was wrong with the rest.
 
     Returned in recitation order, each with its id and with its right
-    option placed by code. Of two questions that share a verse, or that
-    offer the same answer, the later one is left out. The third value maps
-    each kept question's id to the
-    verses its wrong options are said to be taken from, for Prompt 10; they
-    are not part of a stored question.
+    option placed by code. Two of them may still share a verse or an
+    answer: which of the two is kept is decided after the second pass
+    (``distinct_questions``). The third value maps each kept question's id
+    to the verses its wrong options are said to be taken from, for Prompt
+    10; they are not part of a stored question.
 
     ``names`` holds the names the translation of the range uses, and
     ``translations`` the named translation by verse key; with them the
@@ -291,6 +315,11 @@ def sound_questions(
         return [], ["the reply holds no questions"], {}
     problems: list[str] = []
     sound: list[dict] = []
+    stored = None
+    if translations:
+        stored = wording.Translation(
+            [plain_text(translations.get(key, "")) for key in meta.keys(from_key, to_key)]
+        )
     for number, item in enumerate(raw, start=1):
         question = settle_question(item, meta)
         bad = checks.question_problems(question, from_key, to_key, language="en", meta=meta)
@@ -298,18 +327,49 @@ def sound_questions(
             bad = bad + wrong_from_problems(question, from_key, to_key, meta)
             if not bad:
                 cited = cited_lines(question, translations, meta) if translations else None
-                bad = wording_problems(question, names, cited)
+                bad = wording_problems(question, names, cited, stored)
         if bad:
             where = f" (on {question.get('from_key')})" if isinstance(question, dict) else ""
             problems.append(f"question {number}{where}: " + "; ".join(bad))
             continue
         sound.append(question)
 
-    sound.sort(key=lambda question: meta.index(question["from_key"]))
+    sound.sort(key=lambda question: (meta.index(question["from_key"]), meta.index(question["to_key"])))
     kept: list[dict] = []
     wrong_from: dict[str, list[str]] = {}
-    used: dict[str, str] = {}  # an option as it is compared -> the first verse of its question
     for question in sound:
+        made = {
+            "id": quiz_id(question["from_key"], question["to_key"], question["question"]),
+            "question": question["question"],
+            "options": list(question["options"]),
+            "answer": question["answer"],
+            "from_key": question["from_key"],
+            "to_key": question["to_key"],
+            "explain": question["explain"],
+        }
+        if made["id"] in wrong_from:
+            problems.append(f"the question on {question['from_key']} is written twice")
+            continue
+        kept.append(made)
+        wrong_from[made["id"]] = list(question["wrong_from"])
+    place_answers(kept)
+    return kept, problems, wrong_from
+
+
+def distinct_questions(questions: list[dict], meta: QuranMeta) -> tuple[list[dict], list[str]]:
+    """The questions with no verse and no answer used twice, and a line for each one left out.
+
+    Of two questions that share a verse, or that offer the same answer,
+    the later one is left out. This is done after the second pass, among
+    the questions that passed it: done before, it left out sound
+    questions in favour of one that the second pass then refused (seen on
+    10 Dec 2026: three questions of night 6 lost to one that was refused,
+    and no quiz that night).
+    """
+    kept: list[dict] = []
+    problems: list[str] = []
+    used: dict[str, str] = {}  # an option as it is compared -> the first verse of its question
+    for question in questions:
         if kept and meta.index(question["from_key"]) <= meta.index(kept[-1]["to_key"]):
             problems.append(
                 f"the question on {question['from_key']} shares a verse with the one on "
@@ -325,20 +385,8 @@ def sound_questions(
             )
             continue
         used.update({option: question["from_key"] for option in plain})
-        kept.append(
-            {
-                "id": quiz_id(question["from_key"], question["to_key"], question["question"]),
-                "question": question["question"],
-                "options": list(question["options"]),
-                "answer": question["answer"],
-                "from_key": question["from_key"],
-                "to_key": question["to_key"],
-                "explain": question["explain"],
-            }
-        )
-        wrong_from[kept[-1]["id"]] = list(question["wrong_from"])
-    place_answers(kept)
-    return kept, problems, wrong_from
+        kept.append(question)
+    return kept, problems
 
 
 def _lines(keys: list[str], translations: dict[str, str]) -> str:
@@ -363,8 +411,13 @@ def check_blind(
     wrong_from: dict[str, list[str]] | None = None,
     meta: QuranMeta | None = None,
     reading: str = "",
+    night: tuple[str, str] | None = None,
 ) -> tuple[list[dict], list[str]]:
     """Prompt 10: have every question judged from its verses alone, not knowing the answer.
+
+    ``night`` is the range being read tonight. With it the English pass is
+    given the whole night's translation, once, and names for each option
+    the verses of the night that say it (see ``_verdict``).
 
     ``translations`` maps verse keys to the named translation the page will
     show beside the answer. Returns the questions that passed and, for each
@@ -397,14 +450,15 @@ def check_blind(
             cited = set(meta.keys(q["from_key"], q["to_key"]))
             elsewhere = sorted(set(wrong_from.get(q["id"]) or []) - cited, key=meta.index)
             others.append(_lines(elsewhere, translations) if elsewhere else "(none)")
+    whole = _lines(meta.keys(*night), translations) if night and others is not None else ""
     prompt = prompts.quiz_check_prompt(
-        translation_name, questions, [cited_lines(q, translations, meta) for q in questions], others
+        translation_name, questions, [cited_lines(q, translations, meta) for q in questions], others, whole
     )
     schema = prompts.QUIZ_CHECK_SCHEMA if others is not None else prompts.QUIZ_CHECK_TRANSLATED_SCHEMA
     try:
         reply = llm.call_json(
             stage=CHECK_STAGE, prompt=prompt, schema=schema,
-            system=prompts.SYSTEM, max_tokens=3000, label=label,
+            system=prompts.SYSTEM, max_tokens=6000 if others is not None else 3000, label=label,
         )
     except LLMError as exc:
         return [], [f"the second pass could not be used ({exc})"]
@@ -416,7 +470,10 @@ def check_blind(
     passed: list[dict] = []
     problems: list[str] = []
     for question, verdict in zip(questions, verdicts):
-        bad = _verdict(question, verdict) if others is not None else _answer(question, verdict.get("answer"))
+        bad = (
+            _verdict(question, verdict, night, meta) if others is not None
+            else _answer(question, verdict.get("answer"))
+        )
         if bad:
             problems.append(f"the question on {question['from_key']}{reading}: {bad}")
         else:
@@ -447,7 +504,17 @@ def _answer(question: dict, chosen) -> str | None:
     return None if chosen == question["answer"] else _ANOTHER
 
 
-def _verdict(question: dict, verdict: dict) -> str | None:
+def _keys_named(text, night: tuple[str, str] | None, meta: QuranMeta | None) -> list[str]:
+    """The verse keys of tonight's range that the second pass copied out for an option."""
+    found = re.findall(r"\d{1,3}:\d{1,3}", text if isinstance(text, str) else "")
+    if night is None or meta is None:
+        return found
+    return [key for key in found if checks.key_problem(key, night[0], night[1], meta) is None]
+
+
+def _verdict(
+    question: dict, verdict: dict, night: tuple[str, str] | None = None, meta: QuranMeta | None = None
+) -> str | None:
     """Why the English second pass refuses a question, or None when it passes.
 
     It passes when the pass finds nothing in the question's own wording
@@ -460,6 +527,12 @@ def _verdict(question: dict, verdict: dict) -> str | None:
     question: a harm or a fault said of a revered one, a creed the passage
     rejects, something a reader who knows the Quran could defend, or
     something no verse given tells.
+
+    Whatever its label, a wrong option also refuses the question when the
+    pass copied out for it the key of a verse of tonight's reading that
+    says it of the question's subject ("tonight"), or wrote a case for it
+    from elsewhere in the Quran ("defence"). The label is a judgement; a
+    copied key is a finding, and code decides from the finding.
     """
     options = verdict.get("options")
     if (
@@ -483,7 +556,35 @@ def _verdict(question: dict, verdict: dict) -> str | None:
     for label in labels:
         if label not in ("right", "wrong"):
             return prompts.QUIZ_REFUSED_LABELS.get(label, "a wrong option was not labelled as plainly wrong")
+    for place, option in enumerate(options, start=1):
+        if place == question["answer"]:
+            continue
+        said = _keys_named(option.get("tonight"), night, meta)
+        if said:
+            return f"{prompts.QUIZ_SAID_TONIGHT} ({', '.join(said[:3])})"
+        if isinstance(option.get("defence"), str) and option["defence"].strip():
+            return prompts.QUIZ_DEFENDED
     return None
+
+
+def together_questions(first: list[dict], second: list[dict], meta: QuranMeta) -> list[dict]:
+    """The questions of two replies that passed every check, as one list in recitation order.
+
+    Those of ``first`` are all kept. One of ``second`` is added when it
+    shares no verse with a question already kept and repeats none of
+    their answers, the two rules a single reply is held to.
+    """
+    kept = list(first)
+    for question in second:
+        low, high = meta.index(question["from_key"]), meta.index(question["to_key"])
+        overlaps = any(
+            meta.index(other["from_key"]) <= high and low <= meta.index(other["to_key"]) for other in kept
+        )
+        used = {checks.same_option(option) for other in kept for option in other["options"]}
+        if overlaps or any(checks.same_option(option) in used for option in question["options"]):
+            continue
+        kept.append(question)
+    return sorted(kept, key=lambda question: meta.index(question["from_key"]))
 
 
 def thirds_missed(questions: list[dict], from_key: str, to_key: str, meta: QuranMeta) -> list[str]:
@@ -543,14 +644,16 @@ def make_quiz(
             break
         sound, problems, wrong_from = sound_questions(reply, from_key, to_key, meta, names, translations)
         passed: list[dict] = []
-        if len(sound) >= least:
+        if sound:
+            # Even when too few are left for a quiz: a question that passes
+            # here may make one together with those of the second reply.
             passed, refused = check_blind(
                 llm, sound, translations=translations, translation_name=translation_name,
-                label=label, wrong_from=wrong_from, meta=meta,
+                label=label, wrong_from=wrong_from, meta=meta, night=(from_key, to_key),
             )
             problems = problems + refused
             for name, texts in other_translations or []:
-                if len(passed) < least:
+                if not passed:
                     break
                 if not _all_stored(passed, texts, meta):
                     if attempt == 1:
@@ -565,6 +668,8 @@ def make_quiz(
                     meta=meta, reading=f", read beside the {name} translation",
                 )
                 problems = problems + refused
+            passed, alike = distinct_questions(passed, meta)
+            problems = problems + alike
         if len(passed) < least:
             problems = problems + [
                 f"only {len(passed)} question(s) passed every check; at least {least} are needed"
@@ -582,6 +687,14 @@ def make_quiz(
     questions, left_out = tries[chosen]
     if len(tries) == 2 and chosen == 0:
         report.note(STAGE, "the first reply left more sound questions than the second, and was used")
+    if len(tries) == 2 and len(questions) < least:
+        # Neither reply alone left enough. Every question that passed, in
+        # either reply, passed every check by itself: taken together they
+        # may make a quiz, where each alone made none.
+        together = together_questions(tries[chosen][0], tries[1 - chosen][0], meta)
+        if len(together) >= least:
+            questions = together
+            report.note(STAGE, "neither reply alone left enough sound questions; those of both were put together")
     if len(questions) < least:
         report.drop(
             STAGE, "quiz",

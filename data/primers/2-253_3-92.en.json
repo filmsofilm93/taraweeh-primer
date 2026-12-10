@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "ea278596b7c8d4bb5172bdf6a3ba0f0652d711ed3412b6f9edb56effea8f25fe",
+  "primer_key": "41e4704fc48c49f298c64abc66221fc5ab5187aab90af1839dbfaec9bd372ed8",
   "from_key": "2:253",
   "to_key": "3:92",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T21:42:43",
+  "created_at": "2026-12-10T23:20:01",
   "content": {
    "range": {
     "from": "2:253",
@@ -145,138 +145,71 @@
     "quote_translation": "نَفَقَ الشَّيْءُ: it passed and was used up, yanfuqu, either through sale, as in: nafaqa al-bay' nafāqan (the sale went briskly), and from it comes nafāq al-ayyim (the demand for a widow); and nafaqa al-qawm when their market is brisk; or through death, as in: nafaqat al-dābba nufūqan (the animal died); or through running out, as in: nafiqat al-darāhim (the dirhams ran out), tunfaqu (they are spent), and anfaqtuhā (I spent them)."
    },
    "occasions": [],
-   "detail": {
-    "sections": [
-     {
-      "from_key": "2:253",
-      "to_key": "2:260",
-      "heading": "Messengers and Allah's power over life",
-      "paragraphs": [
-       "The passage opens by saying that some messengers were raised above others, and that Jesus, the son of Mary, was given clear proofs. Their followers differed, and Allah could have willed otherwise. Believers are told to spend before a Day when no ransom or intercession will help.",
-       "Allah is then described as Ever-Living and Self-Sustaining, with no deity except Him. The passage says there is no compulsion in religion, and tells of Abraham's argument with a king, a man revived after a hundred years, and Abraham's request to see how the dead are given life."
-      ]
-     },
-     {
-      "from_key": "2:261",
-      "to_key": "2:274",
-      "heading": "Spending in the way of Allah",
-      "paragraphs": [
-       "Believers are given the picture of a seed that grows seven spikes, each with a hundred grains. They are told not to follow charity with reminders or injury, and the passage compares spending for show to a smooth stone left bare by rain.",
-       "Spending sought for Allah's approval is like a garden that yields double. Believers are told to give from good things, not defective ones, and are warned that Satan threatens them with poverty. Giving openly or secretly is mentioned, with the poor who do not beg given special mention."
-      ]
-     },
-     {
-      "from_key": "2:275",
-      "to_key": "2:283",
-      "heading": "Interest and the writing of debts",
-      "paragraphs": [
-       "The passage says Allah has permitted trade and forbidden interest, and it describes a grave end for those who return to it. Believers are told to give up remaining interest, keep their principal, and allow time to anyone in hardship.",
-       "Believers are then told to write down debts for a set term, with a scribe and witnesses, and to cause no harm to either. On a journey a security deposit may be taken. Trusts are to be honoured and testimony not concealed."
-      ]
-     },
-     {
-      "from_key": "2:284",
-      "to_key": "3:32",
-      "heading": "Belief, prayer and the Book",
-      "paragraphs": [
-       "Allah owns all that is in the heavens and earth and knows what hearts hide. The Messenger and the believers are described as believing in Allah, His angels, books and messengers, and they ask for forgiveness and ease. A new surah begins, speaking of the Book sent down, the Torah, the Gospel and the Criterion.",
-       "Some verses are precise and others unspecific, and the firm in knowledge say they believe in all of it. The passage turns to the end of those who disbelieve, the beautified love of worldly desires, and better gardens for those who fear Allah. Believers are told to follow the Messenger and obey."
-      ]
-     },
-     {
-      "from_key": "3:33",
-      "to_key": "3:63",
-      "heading": "Mary, Zechariah and Jesus",
-      "paragraphs": [
-       "Allah chose Adam, Noah and the families of Abraham and 'Imran. The wife of 'Imran pledged her child, and Mary was born and placed in Zechariah's care. Zechariah found provision with her, prayed for offspring, and was given good news of John despite his old age.",
-       "Angels told Mary she was chosen, and gave her news of Jesus, who would speak in the cradle and bring signs by Allah's permission. The passage says Jesus is like Adam, created from dust. Those who argue after knowledge came are invited to a mutual invocation against liars."
-      ]
-     },
-     {
-      "from_key": "3:64",
-      "to_key": "3:80",
-      "heading": "Call to the People of the Scripture",
-      "paragraphs": [
-       "The People of the Scripture are invited to a fair word: worship Allah alone and take no one as lord besides Him. They are asked why they argue about Abraham, who the passage says was neither a Jew nor a Christian but a Muslim.",
-       "The passage describes some of them as wishing to mislead, confusing truth with falsehood, altering the Scripture and breaking trusts. It adds that a prophet would never tell people to serve him instead of Allah."
-      ]
-     },
-     {
-      "from_key": "3:81",
-      "to_key": "3:92",
-      "heading": "Covenant, Islam and spending",
-      "paragraphs": [
-       "Allah took a covenant from the prophets to believe in and support a messenger confirming what they had. Those who turn away are called defiantly disobedient. Believers say they believe in all the prophets, making no distinction, and are Muslims.",
-       "The passage says no religion other than Islam will be accepted, and describes the fate of those who disbelieve after belief, though the repentant are forgiven. It ends by saying the good reward is not attained until one spends from what one loves, and Allah knows it."
-      ]
-     }
-    ]
-   },
    "quiz": [
     {
-     "id": "quiz-2-253-16d2d670",
-     "question": "Which messenger was given clear proofs and supported with the Pure Spirit?",
+     "id": "quiz-2-259-a4b3a305",
+     "question": "A man passed a ruined township and was revived. Which animal was he told to look at?",
      "options": [
-      "Jesus, the son of Mary",
-      "Adam",
-      "Isaac"
+      "His donkey",
+      "Fine horses",
+      "Cattle"
      ],
      "answer": 1,
-     "from_key": "2:253",
-     "to_key": "2:253",
-     "explain": "The verse says Allah gave Jesus, the son of Mary, clear proofs and supported him with the Pure Spirit."
+     "from_key": "2:259",
+     "to_key": "2:259",
+     "explain": "Allah told the revived man to look at his donkey and at its bones, which He raises and covers with flesh."
     },
     {
-     "id": "quiz-2-265-5d59e86e",
-     "question": "What is spending wealth to seek Allah's approval compared to?",
+     "id": "quiz-3-14-c5858bdb",
+     "question": "What does the passage offer those who fear Allah as better than worldly enjoyment?",
      "options": [
-      "A smooth stone with dust on it",
-      "A garden on high ground hit by a downpour",
-      "A palm garden burned by a whirlwind"
+      "Gardens with rivers flowing beneath",
+      "Heaped-up gold and silver",
+      "Tilled land and cattle"
      ],
-     "answer": 2,
-     "from_key": "2:265",
-     "to_key": "2:265",
-     "explain": "Spending to seek Allah's approval is likened to a garden on high ground that yields double fruit after a downpour."
+     "answer": 1,
+     "from_key": "3:14",
+     "to_key": "3:15",
+     "explain": "After listing worldly pleasures, the verses offer those who fear Allah gardens with rivers, pure spouses and His approval."
     },
     {
-     "id": "quiz-3-15-36455f0e",
-     "question": "What does Allah promise to those who fear Him, as better than the enjoyments of this world?",
+     "id": "quiz-3-17-b2feb43f",
+     "question": "Which habit is praised in the patient and true, along with spending in Allah's way?",
      "options": [
-      "Heaped-up sums of gold and silver",
-      "Large tracts of tilled land",
-      "Gardens with rivers flowing beneath"
+      "Asking people again and again",
+      "Heaping up gold and silver",
+      "Seeking forgiveness before dawn"
      ],
      "answer": 3,
-     "from_key": "3:15",
-     "to_key": "3:15",
-     "explain": "The verse promises those who fear Allah gardens beneath which rivers flow, purified spouses and Allah's approval."
+     "from_key": "3:17",
+     "to_key": "3:17",
+     "explain": "The verse describes the praised people as those who seek forgiveness in the hours before dawn."
     },
     {
-     "id": "quiz-3-37-a9f39f3c",
-     "question": "In whose care was Mary placed after her Lord accepted her?",
+     "id": "quiz-3-37-06117515",
+     "question": "Into whose care was Mary placed after her Lord accepted her?",
      "options": [
-      "Imran",
+      "Noah",
       "Zechariah",
       "Moses"
      ],
      "answer": 2,
      "from_key": "3:37",
      "to_key": "3:37",
-     "explain": "Her Lord accepted Mary with good acceptance and put her in the care of Zechariah."
+     "explain": "Her Lord accepted Mary well and put her in the care of Zechariah, who found provision with her."
     },
     {
-     "id": "quiz-3-46-1f816cfb",
-     "question": "Where was Jesus promised to speak to the people, as a sign, besides when grown?",
+     "id": "quiz-3-92-9259bb1c",
+     "question": "To attain good, what does the passage say a person must spend from?",
      "options": [
-      "In the prayer chamber",
-      "On a hill",
-      "In the cradle"
+      "Defective goods",
+      "What they love",
+      "Interest still owed"
      ],
-     "answer": 3,
-     "from_key": "3:46",
-     "to_key": "3:46",
-     "explain": "The angels told Mary that Jesus would speak to the people in the cradle and in maturity."
+     "answer": 2,
+     "from_key": "3:92",
+     "to_key": "3:92",
+     "explain": "The verse says a person will not attain the good until they spend from what they love."
     }
    ],
    "report": {
@@ -314,11 +247,11 @@
       ]
      },
      {
-      "stage": "detail",
+      "stage": "detail_check",
       "item": "in-depth summary",
       "attempt": 1,
       "problems": [
-       "section 5's paragraph 2 uses a name that the translation of this range does not use (Be); call things only what the translation calls them, and name no verse or surah"
+       "section 4: 'tells believers to follow the Messenger if they love Allah': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
       ]
      },
      {
@@ -326,14 +259,16 @@
       "item": "quiz",
       "attempt": 1,
       "problems": [
-       "question 5 (on 3:33): a wrong answer puts a word of harm or fault ('wrongdoers') beside a revered name ('Adam')",
+       "question 1 (on 2:253): it repeats 9 words in a row from the translation ('gave jesus the son of mary clear proofs and'); say it in your own words",
+       "question 3 (on 2:261): it rests on a word the translator added in brackets ('reward'); ask only about the verse's own words",
        "question 8 (on 3:59): it uses a name that the translation of this range does not use (Be); call things what the translation calls them",
        "question 9 (on 3:92): it rests on a word the translator added in brackets ('reward'); ask only about the verse's own words",
-       "the question on 3:37 repeats an answer of the one on 2:253; no answer may be used in two questions",
-       "the question on 2:259: a wrong option says something that no verse of the passage tells",
-       "the question on 2:261: a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book",
-       "the question on 3:17: a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book",
-       "only 2 question(s) passed every check; at least 3 are needed"
+       "the question on 2:260: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
+       "the question on 3:33: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 3:37: the question says something that its verses do not say",
+       "the question on 3:42: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
+       "the question on 3:39, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)",
+       "only 0 question(s) passed every check; at least 3 are needed"
       ]
      },
      {
@@ -341,9 +276,10 @@
       "item": "quiz",
       "attempt": 2,
       "problems": [
-       "question 7 (on 3:49): it rests on a word the translator added in brackets ('make'); ask only about the verse's own words",
-       "question 8 (on 3:67): it rests on a word the translator added in brackets ('submitting'); ask only about the verse's own words",
-       "the question on 2:260: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+       "question 1 (on 2:253): it rests on a word the translator added in brackets ('Gabriel'); ask only about the verse's own words",
+       "question 3 (on 2:261): it repeats 13 words in a row from the translation ('the example of those who spend their wealth in the way of allah'); say it in your own words",
+       "question 7 (on 3:52): it rests on a word the translator added in brackets ('cause'); ask only about the verse's own words",
+       "the question on 3:59: a wrong option says something that no verse of the passage tells"
       ]
      }
     ],
@@ -397,19 +333,29 @@
       "passage_id": "2f8a5ae0-9f17-54cf-b57b-58b28c700ee3"
      },
      {
-      "stage": "quiz",
-      "item": "a question",
-      "reason": "question 7 (on 3:49): it rests on a word the translator added in brackets ('make'); ask only about the verse's own words"
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "reason": "still at fault after its sections were written again: section 4: 'if people love Allah, they should follow him': it gives a command, a ruling or a judgment in the summary's own voice"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "question 8 (on 3:67): it rests on a word the translator added in brackets ('submitting'); ask only about the verse's own words"
+      "reason": "question 1 (on 2:253): it rests on a word the translator added in brackets ('Gabriel'); ask only about the verse's own words"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 2:260: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+      "reason": "question 3 (on 2:261): it repeats 13 words in a row from the translation ('the example of those who spend their wealth in the way of allah'); say it in your own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 7 (on 3:52): it rests on a word the translator added in brackets ('cause'); ask only about the verse's own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 3:59: a wrong option says something that no verse of the passage tells"
      }
     ],
     "term_hits": [],
@@ -429,10 +375,6 @@
      {
       "stage": "occasions",
       "note": "3:92: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
-     },
-     {
-      "stage": "quiz",
-      "note": "no question falls in the last third of the range"
      }
     ],
     "searches": {
@@ -441,7 +383,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T21:42:43+00:00",
+    "generated_at": "2026-12-10T23:32:27+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
@@ -941,384 +883,6 @@
  ],
  "verses": [
   {
-   "verse_key": "2:253",
-   "text_uthmani": "۞ تِلْكَ ٱلرُّسُلُ فَضَّلْنَا بَعْضَهُمْ عَلَىٰ بَعْضٍ ۘ مِّنْهُم مَّن كَلَّمَ ٱللَّهُ ۖ وَرَفَعَ بَعْضَهُمْ دَرَجَـٰتٍ ۚ وَءَاتَيْنَا عِيسَى ٱبْنَ مَرْيَمَ ٱلْبَيِّنَـٰتِ وَأَيَّدْنَـٰهُ بِرُوحِ ٱلْقُدُسِ ۗ وَلَوْ شَآءَ ٱللَّهُ مَا ٱقْتَتَلَ ٱلَّذِينَ مِنۢ بَعْدِهِم مِّنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَـٰتُ وَلَـٰكِنِ ٱخْتَلَفُوا۟ فَمِنْهُم مَّنْ ءَامَنَ وَمِنْهُم مَّن كَفَرَ ۚ وَلَوْ شَآءَ ٱللَّهُ مَا ٱقْتَتَلُوا۟ وَلَـٰكِنَّ ٱللَّهَ يَفْعَلُ مَا يُرِيدُ",
-   "words": [
-    {
-     "position": 1,
-     "text": "۞ تِلْكَ",
-     "char_type": "word",
-     "translation": "These",
-     "transliteration": "til'ka"
-    },
-    {
-     "position": 2,
-     "text": "ٱلرُّسُلُ",
-     "char_type": "word",
-     "translation": "(are) the Messengers",
-     "transliteration": "l-rusulu"
-    },
-    {
-     "position": 3,
-     "text": "فَضَّلْنَا",
-     "char_type": "word",
-     "translation": "We (have) preferred",
-     "transliteration": "faḍḍalnā"
-    },
-    {
-     "position": 4,
-     "text": "بَعْضَهُمْ",
-     "char_type": "word",
-     "translation": "some of them",
-     "transliteration": "baʿḍahum"
-    },
-    {
-     "position": 5,
-     "text": "عَلَىٰ",
-     "char_type": "word",
-     "translation": "over",
-     "transliteration": "ʿalā"
-    },
-    {
-     "position": 6,
-     "text": "بَعْضٍۢ ۘ",
-     "char_type": "word",
-     "translation": "others",
-     "transliteration": "baʿḍin"
-    },
-    {
-     "position": 7,
-     "text": "مِّنْهُم",
-     "char_type": "word",
-     "translation": "Among them",
-     "transliteration": "min'hum"
-    },
-    {
-     "position": 8,
-     "text": "مَّن",
-     "char_type": "word",
-     "translation": "(were those with) whom",
-     "transliteration": "man"
-    },
-    {
-     "position": 9,
-     "text": "كَلَّمَ",
-     "char_type": "word",
-     "translation": "spoke",
-     "transliteration": "kallama"
-    },
-    {
-     "position": 10,
-     "text": "ٱللَّهُ ۖ",
-     "char_type": "word",
-     "translation": "Allah",
-     "transliteration": "l-lahu"
-    },
-    {
-     "position": 11,
-     "text": "وَرَفَعَ",
-     "char_type": "word",
-     "translation": "and He raised",
-     "transliteration": "warafaʿa"
-    },
-    {
-     "position": 12,
-     "text": "بَعْضَهُمْ",
-     "char_type": "word",
-     "translation": "some of them",
-     "transliteration": "baʿḍahum"
-    },
-    {
-     "position": 13,
-     "text": "دَرَجَـٰتٍۢ ۚ",
-     "char_type": "word",
-     "translation": "(in) degrees",
-     "transliteration": "darajātin"
-    },
-    {
-     "position": 14,
-     "text": "وَءَاتَيْنَا",
-     "char_type": "word",
-     "translation": "And We gave",
-     "transliteration": "waātaynā"
-    },
-    {
-     "position": 15,
-     "text": "عِيسَى",
-     "char_type": "word",
-     "translation": "Isa",
-     "transliteration": "ʿīsā"
-    },
-    {
-     "position": 16,
-     "text": "ٱبْنَ",
-     "char_type": "word",
-     "translation": "son",
-     "transliteration": "ib'na"
-    },
-    {
-     "position": 17,
-     "text": "مَرْيَمَ",
-     "char_type": "word",
-     "translation": "(of) Maryam",
-     "transliteration": "maryama"
-    },
-    {
-     "position": 18,
-     "text": "ٱلْبَيِّنَـٰتِ",
-     "char_type": "word",
-     "translation": "the clear proofs",
-     "transliteration": "l-bayināti"
-    },
-    {
-     "position": 19,
-     "text": "وَأَيَّدْنَـٰهُ",
-     "char_type": "word",
-     "translation": "and We supported him",
-     "transliteration": "wa-ayyadnāhu"
-    },
-    {
-     "position": 20,
-     "text": "بِرُوحِ",
-     "char_type": "word",
-     "translation": "with Spirit",
-     "transliteration": "birūḥi"
-    },
-    {
-     "position": 21,
-     "text": "ٱلْقُدُسِ ۗ",
-     "char_type": "word",
-     "translation": "[the] Holy",
-     "transliteration": "l-qudusi"
-    },
-    {
-     "position": 22,
-     "text": "وَلَوْ",
-     "char_type": "word",
-     "translation": "And if",
-     "transliteration": "walaw"
-    },
-    {
-     "position": 23,
-     "text": "شَآءَ",
-     "char_type": "word",
-     "translation": "(had) willed",
-     "transliteration": "shāa"
-    },
-    {
-     "position": 24,
-     "text": "ٱللَّهُ",
-     "char_type": "word",
-     "translation": "Allah",
-     "transliteration": "l-lahu"
-    },
-    {
-     "position": 25,
-     "text": "مَا",
-     "char_type": "word",
-     "translation": "not",
-     "transliteration": "mā"
-    },
-    {
-     "position": 26,
-     "text": "ٱقْتَتَلَ",
-     "char_type": "word",
-     "translation": "(would have) fought each other",
-     "transliteration": "iq'tatala"
-    },
-    {
-     "position": 27,
-     "text": "ٱلَّذِينَ",
-     "char_type": "word",
-     "translation": "those who",
-     "transliteration": "alladhīna"
-    },
-    {
-     "position": 28,
-     "text": "مِنۢ",
-     "char_type": "word",
-     "translation": "(came) from",
-     "transliteration": "min"
-    },
-    {
-     "position": 29,
-     "text": "بَعْدِهِم",
-     "char_type": "word",
-     "translation": "after them",
-     "transliteration": "baʿdihim"
-    },
-    {
-     "position": 30,
-     "text": "مِّنۢ",
-     "char_type": "word",
-     "translation": "from",
-     "transliteration": "min"
-    },
-    {
-     "position": 31,
-     "text": "بَعْدِ",
-     "char_type": "word",
-     "translation": "after",
-     "transliteration": "baʿdi"
-    },
-    {
-     "position": 32,
-     "text": "مَا",
-     "char_type": "word",
-     "translation": "[what]",
-     "transliteration": "mā"
-    },
-    {
-     "position": 33,
-     "text": "جَآءَتْهُمُ",
-     "char_type": "word",
-     "translation": "came to them",
-     "transliteration": "jāathumu"
-    },
-    {
-     "position": 34,
-     "text": "ٱلْبَيِّنَـٰتُ",
-     "char_type": "word",
-     "translation": "the clear proofs",
-     "transliteration": "l-bayinātu"
-    },
-    {
-     "position": 35,
-     "text": "وَلَـٰكِنِ",
-     "char_type": "word",
-     "translation": "[And] but",
-     "transliteration": "walākini"
-    },
-    {
-     "position": 36,
-     "text": "ٱخْتَلَفُوا۟",
-     "char_type": "word",
-     "translation": "they differed",
-     "transliteration": "ikh'talafū"
-    },
-    {
-     "position": 37,
-     "text": "فَمِنْهُم",
-     "char_type": "word",
-     "translation": "[so] of them",
-     "transliteration": "famin'hum"
-    },
-    {
-     "position": 38,
-     "text": "مَّنْ",
-     "char_type": "word",
-     "translation": "(are some) who",
-     "transliteration": "man"
-    },
-    {
-     "position": 39,
-     "text": "ءَامَنَ",
-     "char_type": "word",
-     "translation": "believed",
-     "transliteration": "āmana"
-    },
-    {
-     "position": 40,
-     "text": "وَمِنْهُم",
-     "char_type": "word",
-     "translation": "and of them",
-     "transliteration": "wamin'hum"
-    },
-    {
-     "position": 41,
-     "text": "مَّن",
-     "char_type": "word",
-     "translation": "(are some) who",
-     "transliteration": "man"
-    },
-    {
-     "position": 42,
-     "text": "كَفَرَ ۚ",
-     "char_type": "word",
-     "translation": "denied",
-     "transliteration": "kafara"
-    },
-    {
-     "position": 43,
-     "text": "وَلَوْ",
-     "char_type": "word",
-     "translation": "And if",
-     "transliteration": "walaw"
-    },
-    {
-     "position": 44,
-     "text": "شَآءَ",
-     "char_type": "word",
-     "translation": "(had) willed",
-     "transliteration": "shāa"
-    },
-    {
-     "position": 45,
-     "text": "ٱللَّهُ",
-     "char_type": "word",
-     "translation": "Allah",
-     "transliteration": "l-lahu"
-    },
-    {
-     "position": 46,
-     "text": "مَا",
-     "char_type": "word",
-     "translation": "not",
-     "transliteration": "mā"
-    },
-    {
-     "position": 47,
-     "text": "ٱقْتَتَلُوا۟",
-     "char_type": "word",
-     "translation": "they (would have) fought each other",
-     "transliteration": "iq'tatalū"
-    },
-    {
-     "position": 48,
-     "text": "وَلَـٰكِنَّ",
-     "char_type": "word",
-     "translation": "[and] but",
-     "transliteration": "walākinna"
-    },
-    {
-     "position": 49,
-     "text": "ٱللَّهَ",
-     "char_type": "word",
-     "translation": "Allah",
-     "transliteration": "l-laha"
-    },
-    {
-     "position": 50,
-     "text": "يَفْعَلُ",
-     "char_type": "word",
-     "translation": "does",
-     "transliteration": "yafʿalu"
-    },
-    {
-     "position": 51,
-     "text": "مَا",
-     "char_type": "word",
-     "translation": "what",
-     "transliteration": "mā"
-    },
-    {
-     "position": 52,
-     "text": "يُرِيدُ",
-     "char_type": "word",
-     "translation": "He intends",
-     "transliteration": "yurīdu"
-    },
-    {
-     "position": 53,
-     "text": "٢٥٣",
-     "char_type": "end",
-     "translation": "(253)",
-     "transliteration": ""
-    }
-   ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002253.mp3"
-  },
-  {
    "verse_key": "2:255",
    "text_uthmani": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
    "words": [
@@ -1681,6 +1245,489 @@
     }
    ],
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002255.mp3"
+  },
+  {
+   "verse_key": "2:259",
+   "text_uthmani": "أَوْ كَٱلَّذِى مَرَّ عَلَىٰ قَرْيَةٍ وَهِىَ خَاوِيَةٌ عَلَىٰ عُرُوشِهَا قَالَ أَنَّىٰ يُحْىِۦ هَـٰذِهِ ٱللَّهُ بَعْدَ مَوْتِهَا ۖ فَأَمَاتَهُ ٱللَّهُ مِا۟ئَةَ عَامٍ ثُمَّ بَعَثَهُۥ ۖ قَالَ كَمْ لَبِثْتَ ۖ قَالَ لَبِثْتُ يَوْمًا أَوْ بَعْضَ يَوْمٍ ۖ قَالَ بَل لَّبِثْتَ مِا۟ئَةَ عَامٍ فَٱنظُرْ إِلَىٰ طَعَامِكَ وَشَرَابِكَ لَمْ يَتَسَنَّهْ ۖ وَٱنظُرْ إِلَىٰ حِمَارِكَ وَلِنَجْعَلَكَ ءَايَةً لِّلنَّاسِ ۖ وَٱنظُرْ إِلَى ٱلْعِظَامِ كَيْفَ نُنشِزُهَا ثُمَّ نَكْسُوهَا لَحْمًا ۚ فَلَمَّا تَبَيَّنَ لَهُۥ قَالَ أَعْلَمُ أَنَّ ٱللَّهَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ",
+   "words": [
+    {
+     "position": 1,
+     "text": "أَوْ",
+     "char_type": "word",
+     "translation": "Or",
+     "transliteration": "aw"
+    },
+    {
+     "position": 2,
+     "text": "كَٱلَّذِى",
+     "char_type": "word",
+     "translation": "like the one who",
+     "transliteration": "ka-alladhī"
+    },
+    {
+     "position": 3,
+     "text": "مَرَّ",
+     "char_type": "word",
+     "translation": "passed",
+     "transliteration": "marra"
+    },
+    {
+     "position": 4,
+     "text": "عَلَىٰ",
+     "char_type": "word",
+     "translation": "by",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 5,
+     "text": "قَرْيَةٍۢ",
+     "char_type": "word",
+     "translation": "a township",
+     "transliteration": "qaryatin"
+    },
+    {
+     "position": 6,
+     "text": "وَهِىَ",
+     "char_type": "word",
+     "translation": "and it",
+     "transliteration": "wahiya"
+    },
+    {
+     "position": 7,
+     "text": "خَاوِيَةٌ",
+     "char_type": "word",
+     "translation": "(had) overturned",
+     "transliteration": "khāwiyatun"
+    },
+    {
+     "position": 8,
+     "text": "عَلَىٰ",
+     "char_type": "word",
+     "translation": "on",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 9,
+     "text": "عُرُوشِهَا",
+     "char_type": "word",
+     "translation": "its roofs",
+     "transliteration": "ʿurūshihā"
+    },
+    {
+     "position": 10,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 11,
+     "text": "أَنَّىٰ",
+     "char_type": "word",
+     "translation": "How",
+     "transliteration": "annā"
+    },
+    {
+     "position": 12,
+     "text": "يُحْىِۦ",
+     "char_type": "word",
+     "translation": "(will) bring to life",
+     "transliteration": "yuḥ'yī"
+    },
+    {
+     "position": 13,
+     "text": "هَـٰذِهِ",
+     "char_type": "word",
+     "translation": "this (town)",
+     "transliteration": "hādhihi"
+    },
+    {
+     "position": 14,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 15,
+     "text": "بَعْدَ",
+     "char_type": "word",
+     "translation": "after",
+     "transliteration": "baʿda"
+    },
+    {
+     "position": 16,
+     "text": "مَوْتِهَا ۖ",
+     "char_type": "word",
+     "translation": "its death",
+     "transliteration": "mawtihā"
+    },
+    {
+     "position": 17,
+     "text": "فَأَمَاتَهُ",
+     "char_type": "word",
+     "translation": "Then he was made to die",
+     "transliteration": "fa-amātahu"
+    },
+    {
+     "position": 18,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "(by) Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 19,
+     "text": "مِا۟ئَةَ",
+     "char_type": "word",
+     "translation": "(for) a hundred",
+     "transliteration": "mi-ata"
+    },
+    {
+     "position": 20,
+     "text": "عَامٍۢ",
+     "char_type": "word",
+     "translation": "year(s)",
+     "transliteration": "ʿāmin"
+    },
+    {
+     "position": 21,
+     "text": "ثُمَّ",
+     "char_type": "word",
+     "translation": "then",
+     "transliteration": "thumma"
+    },
+    {
+     "position": 22,
+     "text": "بَعَثَهُۥ ۖ",
+     "char_type": "word",
+     "translation": "He raised him",
+     "transliteration": "baʿathahu"
+    },
+    {
+     "position": 23,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 24,
+     "text": "كَمْ",
+     "char_type": "word",
+     "translation": "How long",
+     "transliteration": "kam"
+    },
+    {
+     "position": 25,
+     "text": "لَبِثْتَ ۖ",
+     "char_type": "word",
+     "translation": "(have) you remained",
+     "transliteration": "labith'ta"
+    },
+    {
+     "position": 26,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 27,
+     "text": "لَبِثْتُ",
+     "char_type": "word",
+     "translation": "I remained",
+     "transliteration": "labith'tu"
+    },
+    {
+     "position": 28,
+     "text": "يَوْمًا",
+     "char_type": "word",
+     "translation": "(for) a day",
+     "transliteration": "yawman"
+    },
+    {
+     "position": 29,
+     "text": "أَوْ",
+     "char_type": "word",
+     "translation": "or",
+     "transliteration": "aw"
+    },
+    {
+     "position": 30,
+     "text": "بَعْضَ",
+     "char_type": "word",
+     "translation": "a part",
+     "transliteration": "baʿḍa"
+    },
+    {
+     "position": 31,
+     "text": "يَوْمٍۢ ۖ",
+     "char_type": "word",
+     "translation": "(of) a day",
+     "transliteration": "yawmin"
+    },
+    {
+     "position": 32,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 33,
+     "text": "بَل",
+     "char_type": "word",
+     "translation": "Nay",
+     "transliteration": "bal"
+    },
+    {
+     "position": 34,
+     "text": "لَّبِثْتَ",
+     "char_type": "word",
+     "translation": "you (have) remained",
+     "transliteration": "labith'ta"
+    },
+    {
+     "position": 35,
+     "text": "مِا۟ئَةَ",
+     "char_type": "word",
+     "translation": "one hundred",
+     "transliteration": "mi-ata"
+    },
+    {
+     "position": 36,
+     "text": "عَامٍۢ",
+     "char_type": "word",
+     "translation": "year(s)",
+     "transliteration": "ʿāmin"
+    },
+    {
+     "position": 37,
+     "text": "فَٱنظُرْ",
+     "char_type": "word",
+     "translation": "Then look",
+     "transliteration": "fa-unẓur"
+    },
+    {
+     "position": 38,
+     "text": "إِلَىٰ",
+     "char_type": "word",
+     "translation": "at",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 39,
+     "text": "طَعَامِكَ",
+     "char_type": "word",
+     "translation": "your food",
+     "transliteration": "ṭaʿāmika"
+    },
+    {
+     "position": 40,
+     "text": "وَشَرَابِكَ",
+     "char_type": "word",
+     "translation": "and your drink",
+     "transliteration": "washarābika"
+    },
+    {
+     "position": 41,
+     "text": "لَمْ",
+     "char_type": "word",
+     "translation": "(they did) not",
+     "transliteration": "lam"
+    },
+    {
+     "position": 42,
+     "text": "يَتَسَنَّهْ ۖ",
+     "char_type": "word",
+     "translation": "change with time",
+     "transliteration": "yatasannah"
+    },
+    {
+     "position": 43,
+     "text": "وَٱنظُرْ",
+     "char_type": "word",
+     "translation": "and look",
+     "transliteration": "wa-unẓur"
+    },
+    {
+     "position": 44,
+     "text": "إِلَىٰ",
+     "char_type": "word",
+     "translation": "at",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 45,
+     "text": "حِمَارِكَ",
+     "char_type": "word",
+     "translation": "your donkey",
+     "transliteration": "ḥimārika"
+    },
+    {
+     "position": 46,
+     "text": "وَلِنَجْعَلَكَ",
+     "char_type": "word",
+     "translation": "and We will make you",
+     "transliteration": "walinajʿalaka"
+    },
+    {
+     "position": 47,
+     "text": "ءَايَةًۭ",
+     "char_type": "word",
+     "translation": "a sign",
+     "transliteration": "āyatan"
+    },
+    {
+     "position": 48,
+     "text": "لِّلنَّاسِ ۖ",
+     "char_type": "word",
+     "translation": "for the people",
+     "transliteration": "lilnnāsi"
+    },
+    {
+     "position": 49,
+     "text": "وَٱنظُرْ",
+     "char_type": "word",
+     "translation": "And look",
+     "transliteration": "wa-unẓur"
+    },
+    {
+     "position": 50,
+     "text": "إِلَى",
+     "char_type": "word",
+     "translation": "at",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 51,
+     "text": "ٱلْعِظَامِ",
+     "char_type": "word",
+     "translation": "the bones",
+     "transliteration": "l-ʿiẓāmi"
+    },
+    {
+     "position": 52,
+     "text": "كَيْفَ",
+     "char_type": "word",
+     "translation": "how",
+     "transliteration": "kayfa"
+    },
+    {
+     "position": 53,
+     "text": "نُنشِزُهَا",
+     "char_type": "word",
+     "translation": "We raise them",
+     "transliteration": "nunshizuhā"
+    },
+    {
+     "position": 54,
+     "text": "ثُمَّ",
+     "char_type": "word",
+     "translation": "then",
+     "transliteration": "thumma"
+    },
+    {
+     "position": 55,
+     "text": "نَكْسُوهَا",
+     "char_type": "word",
+     "translation": "We cover them",
+     "transliteration": "naksūhā"
+    },
+    {
+     "position": 56,
+     "text": "لَحْمًۭا ۚ",
+     "char_type": "word",
+     "translation": "(with) flesh",
+     "transliteration": "laḥman"
+    },
+    {
+     "position": 57,
+     "text": "فَلَمَّا",
+     "char_type": "word",
+     "translation": "Then when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 58,
+     "text": "تَبَيَّنَ",
+     "char_type": "word",
+     "translation": "became clear",
+     "transliteration": "tabayyana"
+    },
+    {
+     "position": 59,
+     "text": "لَهُۥ",
+     "char_type": "word",
+     "translation": "to him",
+     "transliteration": "lahu"
+    },
+    {
+     "position": 60,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "he said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 61,
+     "text": "أَعْلَمُ",
+     "char_type": "word",
+     "translation": "I know",
+     "transliteration": "aʿlamu"
+    },
+    {
+     "position": 62,
+     "text": "أَنَّ",
+     "char_type": "word",
+     "translation": "that",
+     "transliteration": "anna"
+    },
+    {
+     "position": 63,
+     "text": "ٱللَّهَ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-laha"
+    },
+    {
+     "position": 64,
+     "text": "عَلَىٰ",
+     "char_type": "word",
+     "translation": "(is) on",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 65,
+     "text": "كُلِّ",
+     "char_type": "word",
+     "translation": "every",
+     "transliteration": "kulli"
+    },
+    {
+     "position": 66,
+     "text": "شَىْءٍۢ",
+     "char_type": "word",
+     "translation": "thing",
+     "transliteration": "shayin"
+    },
+    {
+     "position": 67,
+     "text": "قَدِيرٌۭ",
+     "char_type": "word",
+     "translation": "All-Powerful",
+     "transliteration": "qadīrun"
+    },
+    {
+     "position": 68,
+     "text": "٢٥٩",
+     "char_type": "end",
+     "translation": "(259)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002259.mp3"
   },
   {
    "verse_key": "2:260",
@@ -2150,209 +2197,6 @@
     }
    ],
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002261.mp3"
-  },
-  {
-   "verse_key": "2:265",
-   "text_uthmani": "وَمَثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمُ ٱبْتِغَآءَ مَرْضَاتِ ٱللَّهِ وَتَثْبِيتًا مِّنْ أَنفُسِهِمْ كَمَثَلِ جَنَّةٍۭ بِرَبْوَةٍ أَصَابَهَا وَابِلٌ فَـَٔاتَتْ أُكُلَهَا ضِعْفَيْنِ فَإِن لَّمْ يُصِبْهَا وَابِلٌ فَطَلٌّ ۗ وَٱللَّهُ بِمَا تَعْمَلُونَ بَصِيرٌ",
-   "words": [
-    {
-     "position": 1,
-     "text": "وَمَثَلُ",
-     "char_type": "word",
-     "translation": "And (the) example",
-     "transliteration": "wamathalu"
-    },
-    {
-     "position": 2,
-     "text": "ٱلَّذِينَ",
-     "char_type": "word",
-     "translation": "(of) those who",
-     "transliteration": "alladhīna"
-    },
-    {
-     "position": 3,
-     "text": "يُنفِقُونَ",
-     "char_type": "word",
-     "translation": "spend",
-     "transliteration": "yunfiqūna"
-    },
-    {
-     "position": 4,
-     "text": "أَمْوَٰلَهُمُ",
-     "char_type": "word",
-     "translation": "their wealth",
-     "transliteration": "amwālahumu"
-    },
-    {
-     "position": 5,
-     "text": "ٱبْتِغَآءَ",
-     "char_type": "word",
-     "translation": "seeking",
-     "transliteration": "ib'tighāa"
-    },
-    {
-     "position": 6,
-     "text": "مَرْضَاتِ",
-     "char_type": "word",
-     "translation": "(the) pleasure",
-     "transliteration": "marḍāti"
-    },
-    {
-     "position": 7,
-     "text": "ٱللَّهِ",
-     "char_type": "word",
-     "translation": "(of) Allah",
-     "transliteration": "l-lahi"
-    },
-    {
-     "position": 8,
-     "text": "وَتَثْبِيتًۭا",
-     "char_type": "word",
-     "translation": "and certainty",
-     "transliteration": "watathbītan"
-    },
-    {
-     "position": 9,
-     "text": "مِّنْ",
-     "char_type": "word",
-     "translation": "from",
-     "transliteration": "min"
-    },
-    {
-     "position": 10,
-     "text": "أَنفُسِهِمْ",
-     "char_type": "word",
-     "translation": "their (inner) souls",
-     "transliteration": "anfusihim"
-    },
-    {
-     "position": 11,
-     "text": "كَمَثَلِ",
-     "char_type": "word",
-     "translation": "(is) like",
-     "transliteration": "kamathali"
-    },
-    {
-     "position": 12,
-     "text": "جَنَّةٍۭ",
-     "char_type": "word",
-     "translation": "a garden",
-     "transliteration": "jannatin"
-    },
-    {
-     "position": 13,
-     "text": "بِرَبْوَةٍ",
-     "char_type": "word",
-     "translation": "on a height",
-     "transliteration": "birabwatin"
-    },
-    {
-     "position": 14,
-     "text": "أَصَابَهَا",
-     "char_type": "word",
-     "translation": "fell on it",
-     "transliteration": "aṣābahā"
-    },
-    {
-     "position": 15,
-     "text": "وَابِلٌۭ",
-     "char_type": "word",
-     "translation": "heavy rain",
-     "transliteration": "wābilun"
-    },
-    {
-     "position": 16,
-     "text": "فَـَٔاتَتْ",
-     "char_type": "word",
-     "translation": "so it yielded",
-     "transliteration": "faātat"
-    },
-    {
-     "position": 17,
-     "text": "أُكُلَهَا",
-     "char_type": "word",
-     "translation": "its harvest",
-     "transliteration": "ukulahā"
-    },
-    {
-     "position": 18,
-     "text": "ضِعْفَيْنِ",
-     "char_type": "word",
-     "translation": "double",
-     "transliteration": "ḍiʿ'fayni"
-    },
-    {
-     "position": 19,
-     "text": "فَإِن",
-     "char_type": "word",
-     "translation": "Then if",
-     "transliteration": "fa-in"
-    },
-    {
-     "position": 20,
-     "text": "لَّمْ",
-     "char_type": "word",
-     "translation": "(does) not",
-     "transliteration": "lam"
-    },
-    {
-     "position": 21,
-     "text": "يُصِبْهَا",
-     "char_type": "word",
-     "translation": "fall (on) it",
-     "transliteration": "yuṣib'hā"
-    },
-    {
-     "position": 22,
-     "text": "وَابِلٌۭ",
-     "char_type": "word",
-     "translation": "heavy rain",
-     "transliteration": "wābilun"
-    },
-    {
-     "position": 23,
-     "text": "فَطَلٌّۭ ۗ",
-     "char_type": "word",
-     "translation": "then a drizzle",
-     "transliteration": "faṭallun"
-    },
-    {
-     "position": 24,
-     "text": "وَٱللَّهُ",
-     "char_type": "word",
-     "translation": "And Allah",
-     "transliteration": "wal-lahu"
-    },
-    {
-     "position": 25,
-     "text": "بِمَا",
-     "char_type": "word",
-     "translation": "of what",
-     "transliteration": "bimā"
-    },
-    {
-     "position": 26,
-     "text": "تَعْمَلُونَ",
-     "char_type": "word",
-     "translation": "you do",
-     "transliteration": "taʿmalūna"
-    },
-    {
-     "position": 27,
-     "text": "بَصِيرٌ",
-     "char_type": "word",
-     "translation": "(is) All-Seer",
-     "transliteration": "baṣīrun"
-    },
-    {
-     "position": 28,
-     "text": "٢٦٥",
-     "char_type": "end",
-     "translation": "(265)",
-     "transliteration": ""
-    }
-   ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002265.mp3"
   },
   {
    "verse_key": "2:285",

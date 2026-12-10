@@ -69,7 +69,9 @@ def over_by(length: int, limit: int, unit: str = "characters") -> str:
 def key_problem(key, from_key: str, to_key: str, meta: QuranMeta | None = None) -> str | None:
     """Why ``key`` cannot be used for this range, or None when it can."""
     meta = meta or get_meta()
-    if not isinstance(key, str) or not meta.is_valid(key):
+    # ASCII only: int() also reads the digits of other scripts, and a stored key
+    # is always written with 0 to 9.
+    if not isinstance(key, str) or not key.isascii() or not meta.is_valid(key):
         return f"{key!r} is not a verse key"
     if not meta.in_range(key, from_key, to_key):
         return f"{key} is outside the range {from_key} to {to_key}"
@@ -598,6 +600,10 @@ _VERSE_REFERENCE = re.compile(
     "|(?:آیت|آیات)\\s*(?:نمبر\\s*)?[0-9٠-٩۰-۹]",
     re.IGNORECASE,
 )
+#: Characters no line of the model's may hold: control characters (NUL among
+#: them) and the marks that embed, override or isolate the direction of text.
+#: The zero-width joiners that Urdu spelling uses are not among them.
+_HIDDEN_CHARACTER = re.compile("[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]")
 #: Latin letters, plain or with the marks transliteration uses.
 _LATIN_LETTER = re.compile(r"[A-Za-zÀ-ɏḀ-ỿ]")
 #: Options that only make sense beside the other options, in a fixed order.
@@ -627,6 +633,8 @@ def model_text_problem(text, language: str = "en") -> str | None:
     """
     if not isinstance(text, str) or not text.strip():
         return "it is empty"
+    if _HIDDEN_CHARACTER.search(text):
+        return "it holds a control character or a mark that overrides the direction of text"
     if _QUOTATION_MARKS.search(text):
         return "it uses quotation marks; paraphrase, and quote nothing"
     if _VERSE_REFERENCE.search(text):
@@ -827,7 +835,9 @@ def question_problems(
         if len(set(plain)) != len(plain) or "" in plain:
             problems.append("two of its options are the same")
     answer = question.get("answer")
-    if isinstance(answer, bool) or answer not in (1, 2, 3):
+    # A whole number and nothing else: 2.0 and True equal a number here, and the
+    # page, which asks for an int, would then show no quiz at all.
+    if type(answer) is not int or answer not in (1, 2, 3):
         problems.append(f"its answer is {answer!r}; it must be 1, 2 or 3")
     return problems
 
@@ -889,7 +899,8 @@ _QUOTE_PROPERTIES = {
     "quote_translation": {"type": "string", "minLength": 1},
 }
 _QUOTE_REQUIRED = ["id", "passage_id", "sentences", "quote_translation"]
-_KEY = {"type": "string", "pattern": r"^\d{1,3}:\d{1,3}$"}
+# The digits 0 to 9 only: "\d" also matches the digits of other scripts.
+_KEY = {"type": "string", "pattern": r"^[0-9]{1,3}:[0-9]{1,3}$"}
 
 #: The primer content contract (the build brief's "Primer content").
 CONTENT_SCHEMA = {

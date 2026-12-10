@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "c175fce29605522c25c209a0ca3a1c52b423a086c780fe7baec187757bb49697",
+  "primer_key": "63a16da97df5f31e19aa5c4bac795d2d18791513180d2af7a57f04fb5545ce0e",
   "from_key": "1:1",
   "to_key": "2:141",
   "language": "ur",
   "translation_id": 183,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T21:36:04",
+  "created_at": "2026-12-10T23:18:24",
   "content": {
    "range": {
     "from": "1:1",
@@ -151,129 +151,71 @@
     "quote_translation": "اور انسان کی استقامت کا مطلب ہے سیدھے راستے کو لازم پکڑنا، جیسا کہ اللہ کے اس قول میں ہے: إِنَّ الَّذِينَ قالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقامُوا"
    },
    "occasions": [],
-   "detail": {
-    "sections": [
-     {
-      "from_key": "1:1",
-      "to_key": "1:7",
-      "heading": "حمد و ثنا اور ہدایت کی دعا",
-      "paragraphs": [
-       "افتتاحیہ اللہ کے نام سے شروع ہوتا ہے جو نہایت مہربان اور خاص رحم کرنے والا ہے۔ اس میں اللہ کی حمد کی گئی ہے کہ وہ تمام جہانوں کا رب اور روزِ جزا کا مالک ہے۔",
-       "پھر کہنے والے کہتے ہیں کہ وہ صرف اللہ کی عبادت کرتے ہیں اور صرف اسی سے مدد مانگتے ہیں۔ وہ سیدھے راستے کی ہدایت مانگتے ہیں، ان لوگوں کے راستے کی جن پر اس نے انعام کیا، نہ کہ ان کے راستے کی جنہوں نے غضب کمایا یا بھٹک گئے۔"
-      ]
-     },
-     {
-      "from_key": "2:1",
-      "to_key": "2:20",
-      "heading": "مومن، منکر اور منافق",
-      "paragraphs": [
-       "کتاب کو شک سے پاک اور اللہ سے ڈرنے والوں کے لیے ہدایت بتایا گیا ہے۔ وہ غیب پر ایمان رکھتے ہیں، نماز قائم کرتے ہیں، جو کچھ انہیں دیا گیا اس میں سے خرچ کرتے ہیں، اور آخرت پر یقین رکھتے ہیں۔ انہیں کامیاب کہا گیا ہے۔",
-       "اس کے بعد ان لوگوں کا ذکر ہے جو انکار کرتے ہیں، جن کے دلوں اور کانوں پر مہر لگا دی گئی ہے۔ پھر تیسرا گروہ ہے جو کہتا ہے کہ وہ ایمان لایا مگر ایمان نہیں رکھتا، اور صرف خود کو دھوکا دیتا ہے۔ دو مثالیں، بھڑکائی ہوئی آگ اور اندھیری بارش، ان کی الجھن کو ظاہر کرتی ہیں، اور اللہ ہر چیز پر قدرت رکھنے والا ہے۔"
-      ]
-     },
-     {
-      "from_key": "2:21",
-      "to_key": "2:39",
-      "heading": "عبادت، کتاب اور آدم",
-      "paragraphs": [
-       "انسانوں سے کہا جاتا ہے کہ اس رب کی عبادت کرو جس نے انہیں پیدا کیا، زمین کو بچھونا اور آسمان کو چھت بنایا، اور بارش اتاری۔ جو لوگ کتاب کے بارے میں شک میں ہیں انہیں چیلنج دیا گیا ہے کہ اس جیسی ایک سورت لے آئیں۔ مومنوں سے ایسے باغات کا وعدہ ہے جن میں نہریں بہتی ہیں، اور منکروں کو آگ سے خبردار کیا گیا ہے۔",
-       "پھر اس حصے میں آدم علیہ السلام کا ذکر ہے۔ اللہ زمین میں ایک نائب بنانے کا اعلان کرتا ہے، آدم علیہ السلام کو نام سکھاتا ہے، اور فرشتے سجدہ کرتے ہیں سوائے ابلیس کے۔ آدم علیہ السلام اور ان کی بیوی جنت میں لغزش کر بیٹھتے ہیں، انہیں اتار دیا جاتا ہے، اور آدم علیہ السلام کی توبہ قبول ہوتی ہے، اور آگے ہدایت آنے کا وعدہ کیا جاتا ہے۔"
-      ]
-     },
-     {
-      "from_key": "2:40",
-      "to_key": "2:83",
-      "heading": "بنی اسرائیل اور ان کا عہد",
-      "paragraphs": [
-       "بنی اسرائیل کو اللہ کے احسانات یاد کرنے اور اس کا عہد نبھانے کی دعوت دی جاتی ہے۔ ان سے کہا جاتا ہے کہ ایمان لاؤ، حق کو باطل کے ساتھ نہ ملاؤ، نماز قائم کرو، زکوٰۃ دو، اور صبر کے ذریعے مدد مانگو۔ انہیں فرعون سے نجات، سمندر کے پھٹنے، اور بچھڑے کی یاد دلائی جاتی ہے۔",
-       "یہ حصہ آگے معافی، من و سلویٰ، پتھر سے پانی، اور گائے کے قصے تک جاتا ہے۔ اس میں ایسے دلوں کا ذکر ہے جو پتھروں کی طرح سخت ہو گئے، اور ان لوگوں کا جنہوں نے کتاب میں تحریف کی۔ اس کا اختتام اس عہد پر ہوتا ہے کہ صرف اللہ کی عبادت کرو اور والدین اور دوسروں کے ساتھ اچھا سلوک کرو۔"
-      ]
-     },
-     {
-      "from_key": "2:84",
-      "to_key": "2:123",
-      "heading": "ٹوٹے ہوئے وعدے اور نئی کتاب",
-      "paragraphs": [
-       "بنی اسرائیل کو ایک ایسے عہد کی یاد دلائی جاتی ہے کہ وہ ایک دوسرے کا خون نہ بہائیں، جسے انہوں نے توڑ دیا جبکہ وہ کتاب کے صرف ایک حصے پر ایمان رکھتے تھے۔ ان کے پاس رسول آئے، جن میں عیسیٰ علیہ السلام بھی تھے، اور بعض کو جھٹلایا گیا یا قتل کیا گیا۔ جب ایک کتاب آئی جو ان کے پاس موجود کی تصدیق کرتی تھی تو بہت سوں نے انکار کیا۔",
-       "اس حصے میں جبریل، میکال، اور ہاروت و ماروت کے قصے کا ذکر ہے۔ مومنوں سے کہا جاتا ہے کہ سنیں اور معاف کر دیں۔ یہودی اور عیسائی ہر ایک جنت کو اپنے لیے مخصوص قرار دیتا ہے، مگر اس حصے میں کہا گیا ہے کہ اجر ان کا ہے جو سر جھکا دیں اور نیکی کریں۔ اس کا اختتام اس پر ہوتا ہے کہ بنی اسرائیل کو دوبارہ اللہ کا احسان یاد کرنے کی تاکید کی جاتی ہے۔"
-      ]
-     },
-     {
-      "from_key": "2:124",
-      "to_key": "2:141",
-      "heading": "ابراہیم علیہ السلام اور ان کا دین",
-      "paragraphs": [
-       "ابراہیم علیہ السلام کو کئی احکام کے ذریعے آزمایا جاتا ہے اور انہیں امام بنایا جاتا ہے۔ وہ اور اسماعیل علیہ السلام بیت اللہ کی بنیادیں اٹھاتے ہیں اور ایک مسلم امت، ان ہی میں سے ایک رسول، اور اپنی توبہ کی قبولیت کی دعا کرتے ہیں۔ ابراہیم علیہ السلام سے کہا جاتا ہے کہ سر تسلیم خم کرو اور وہ کہتے ہیں کہ میں نے تمام جہانوں کے رب کے آگے سر جھکا دیا۔",
-       "وہ اور یعقوب علیہ السلام اپنے بیٹوں کو تاکید کرتے ہیں کہ مسلمان ہی مرنا۔ جو لوگ کہتے ہیں کہ یہودی یا عیسائی بن جاؤ انہیں جواب دیا جاتا ہے کہ راستہ ابراہیم علیہ السلام کا دین ہے۔ مومن تمام نبیوں پر ایمان کا اعلان کرتے ہیں، اور اس حصے میں دو بار کہا گیا ہے کہ گزری ہوئی امت صرف اپنے اعمال کی ذمہ دار ہے۔"
-      ]
-     }
-    ]
-   },
    "quiz": [
     {
-     "id": "quiz-2-22-fb2e5fee",
-     "question": "لوگوں کے لیے اللہ کی نشانیوں میں سے، اللہ نے آسمان کو ان کے لیے کیا بنایا؟",
+     "id": "quiz-1-6-5bf9cc88",
+     "question": "افتتاحی دعا میں لوگوں کو اللہ سے کیا مانگنا سکھایا گیا ہے؟",
      "options": [
-      "بچھا ہوا بچھونا",
-      "ٹھہرنے کی جگہ",
-      "ایک چھت"
+      "اہلِ شہر کے لیے ایک پرامن شہر",
+      "ان کی توبہ کی قبولیت",
+      "سیدھے راستے کی ہدایت"
      ],
      "answer": 3,
-     "from_key": "2:22",
-     "to_key": "2:22",
-     "explain": "آیت میں ہے کہ اللہ نے زمین کو لوگوں کے لیے بچھونا اور آسمان کو چھت بنایا، اور بارش برسائی تاکہ رزق کے طور پر پھل اگائے۔"
+     "from_key": "1:6",
+     "to_key": "1:6",
+     "explain": "افتتاحی دعا لوگوں کو سکھاتی ہے کہ وہ اللہ سے مانگیں کہ وہ انہیں سیدھے راستے پر چلائے۔"
     },
     {
      "id": "quiz-2-25-e3f11dbe",
-     "question": "اللہ ان لوگوں سے کیا وعدہ کرتا ہے جو ایمان لائے اور نیک عمل کیے؟",
+     "question": "اللہ ان لوگوں سے کیا وعدہ کرتا ہے جو ایمان لائے اور نیک کام کیے؟",
      "options": [
       "ایسے باغات جن کے نیچے نہریں بہتی ہیں",
-      "زمین میں یکے بعد دیگرے اقتدار",
-      "لوگوں پر قیادت"
+      "زمین پر کچھ وقت کے لیے ٹھہرنے کی جگہ",
+      "ایک شہر جس میں داخل ہو کر جی بھر کر کھائیں"
      ],
      "answer": 1,
      "from_key": "2:25",
      "to_key": "2:25",
-     "explain": "آیت ایمان والوں سے، جو نیک عمل کرتے ہیں، کہتی ہے کہ ان کے لیے ایسے باغات ہوں گے جن کے نیچے نہریں بہتی ہیں، ان میں پاکیزہ بیویاں ہوں گی، اور وہ ہمیشہ وہیں رہیں گے۔"
+     "explain": "اللہ ایسے باغات کی خوش خبری دیتا ہے جن کے نیچے نہریں بہتی ہیں، جن میں پھل اور پاکیزہ بیویاں ہیں، اور جہاں ایمان والے ہمیشہ رہیں گے۔"
     },
     {
-     "id": "quiz-2-60-063c6a41",
-     "question": "جب موسیٰ علیہ السلام نے اپنی قوم کے لیے پانی کی دعا کی تو اللہ نے ان کے لیے کیا نکالا؟",
-     "options": [
-      "پتھر سے پھوٹتے چشمے",
-      "ان کے سامنے پھٹا ہوا سمندر",
-      "بادلوں کا سایہ"
-     ],
-     "answer": 1,
-     "from_key": "2:60",
-     "to_key": "2:60",
-     "explain": "اللہ نے موسیٰ علیہ السلام سے فرمایا کہ اپنی لاٹھی پتھر پر مارو، تو بارہ چشمے پھوٹ پڑے اور ہر قبیلے نے اپنے پانی پینے کی جگہ پہچان لی۔"
-    },
-    {
-     "id": "quiz-2-87-2ec50bc4",
-     "question": "کسے واضح دلائل دیے گئے اور روح پاک سے تائید دی گئی؟",
-     "options": [
-      "ابراہیم علیہ السلام",
-      "عیسیٰ علیہ السلام، مریم کے بیٹے",
-      "سلیمان علیہ السلام"
-     ],
-     "answer": 2,
-     "from_key": "2:87",
-     "to_key": "2:87",
-     "explain": "آیت میں ہے کہ اللہ نے عیسیٰ علیہ السلام، مریم کے بیٹے، کو واضح دلائل دیے اور روح پاک سے ان کی تائید کی۔"
-    },
-    {
-     "id": "quiz-2-127-07b0b1c7",
-     "question": "ابراہیم علیہ السلام کے ساتھ مل کر بیت اللہ کی بنیادیں کس نے اٹھائیں؟",
+     "id": "quiz-2-31-13f178c3",
+     "question": "اللہ نے فرشتوں کے سامنے کس کو تمام چیزوں کے نام سکھائے؟",
      "options": [
       "موسیٰ علیہ السلام",
       "آدم علیہ السلام",
-      "اسماعیل علیہ السلام"
+      "سلیمان علیہ السلام"
      ],
-     "answer": 3,
-     "from_key": "2:127",
-     "to_key": "2:127",
-     "explain": "آیت میں ہے کہ ابراہیم علیہ السلام بیت اللہ کی بنیادیں اٹھا رہے تھے، اور اسماعیل علیہ السلام ان کے ساتھ تھے، اور دونوں اللہ سے دعا کر رہے تھے کہ وہ ان سے اسے قبول فرمائے۔"
+     "answer": 2,
+     "from_key": "2:31",
+     "to_key": "2:31",
+     "explain": "اللہ نے آدم علیہ السلام کو تمام نام سکھائے اور پھر انہیں فرشتوں کے سامنے پیش کیا۔"
+    },
+    {
+     "id": "quiz-2-60-1b4beb34",
+     "question": "جب موسیٰ علیہ السلام نے اپنی قوم کے لیے پانی کی دعا کی تو اللہ نے پتھر سے کیا نکالا؟",
+     "options": [
+      "سائے کے بادل",
+      "پانی کے چشمے",
+      "سبز ساگ اور مسور کی دال"
+     ],
+     "answer": 2,
+     "from_key": "2:60",
+     "to_key": "2:60",
+     "explain": "اللہ نے موسیٰ علیہ السلام سے فرمایا کہ اپنی لاٹھی پتھر پر مارو، تو چشمے پھوٹ پڑے اور ہر قبیلے نے اپنے پینے کی جگہ پہچان لی۔"
+    },
+    {
+     "id": "quiz-2-125-180f3d89",
+     "question": "عبادت کرنے والوں کے لیے گھر کو پاک رکھنے کی ذمہ داری ابراہیم علیہ السلام کے ساتھ مل کر کس کو سونپی گئی؟",
+     "options": [
+      "اسماعیل علیہ السلام",
+      "یعقوب علیہ السلام",
+      "اسحاق علیہ السلام"
+     ],
+     "answer": 1,
+     "from_key": "2:125",
+     "to_key": "2:125",
+     "explain": "اللہ نے ابراہیم علیہ السلام اور اسماعیل علیہ السلام کو مل کر ذمہ داری سونپی کہ وہ گھر کو طواف کرنے والوں، وہاں ٹھہرنے والوں اور نماز پڑھنے والوں کے لیے پاک رکھیں۔"
     }
    ],
    "report": {
@@ -282,7 +224,7 @@
     "term_hits": [],
     "notes": [],
     "searches": {},
-    "generated_at": "2026-12-10T21:36:04+00:00",
+    "generated_at": "2026-12-10T23:27:26+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
@@ -1057,181 +999,6 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/001007.mp3"
   },
   {
-   "verse_key": "2:22",
-   "text_uthmani": "ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ فِرَٰشًا وَٱلسَّمَآءَ بِنَآءً وَأَنزَلَ مِنَ ٱلسَّمَآءِ مَآءً فَأَخْرَجَ بِهِۦ مِنَ ٱلثَّمَرَٰتِ رِزْقًا لَّكُمْ ۖ فَلَا تَجْعَلُوا۟ لِلَّهِ أَندَادًا وَأَنتُمْ تَعْلَمُونَ",
-   "words": [
-    {
-     "position": 1,
-     "text": "ٱلَّذِى",
-     "char_type": "word",
-     "translation": "The One Who",
-     "transliteration": "alladhī"
-    },
-    {
-     "position": 2,
-     "text": "جَعَلَ",
-     "char_type": "word",
-     "translation": "made",
-     "transliteration": "jaʿala"
-    },
-    {
-     "position": 3,
-     "text": "لَكُمُ",
-     "char_type": "word",
-     "translation": "for you",
-     "transliteration": "lakumu"
-    },
-    {
-     "position": 4,
-     "text": "ٱلْأَرْضَ",
-     "char_type": "word",
-     "translation": "the earth",
-     "transliteration": "l-arḍa"
-    },
-    {
-     "position": 5,
-     "text": "فِرَٰشًۭا",
-     "char_type": "word",
-     "translation": "a resting place",
-     "transliteration": "firāshan"
-    },
-    {
-     "position": 6,
-     "text": "وَٱلسَّمَآءَ",
-     "char_type": "word",
-     "translation": "and the sky",
-     "transliteration": "wal-samāa"
-    },
-    {
-     "position": 7,
-     "text": "بِنَآءًۭ",
-     "char_type": "word",
-     "translation": "a canopy",
-     "transliteration": "bināan"
-    },
-    {
-     "position": 8,
-     "text": "وَأَنزَلَ",
-     "char_type": "word",
-     "translation": "and sent down",
-     "transliteration": "wa-anzala"
-    },
-    {
-     "position": 9,
-     "text": "مِنَ",
-     "char_type": "word",
-     "translation": "from",
-     "transliteration": "mina"
-    },
-    {
-     "position": 10,
-     "text": "ٱلسَّمَآءِ",
-     "char_type": "word",
-     "translation": "the sky",
-     "transliteration": "l-samāi"
-    },
-    {
-     "position": 11,
-     "text": "مَآءًۭ",
-     "char_type": "word",
-     "translation": "water",
-     "transliteration": "māan"
-    },
-    {
-     "position": 12,
-     "text": "فَأَخْرَجَ",
-     "char_type": "word",
-     "translation": "then brought forth",
-     "transliteration": "fa-akhraja"
-    },
-    {
-     "position": 13,
-     "text": "بِهِۦ",
-     "char_type": "word",
-     "translation": "therewith",
-     "transliteration": "bihi"
-    },
-    {
-     "position": 14,
-     "text": "مِنَ",
-     "char_type": "word",
-     "translation": "[of]",
-     "transliteration": "mina"
-    },
-    {
-     "position": 15,
-     "text": "ٱلثَّمَرَٰتِ",
-     "char_type": "word",
-     "translation": "the fruits",
-     "transliteration": "l-thamarāti"
-    },
-    {
-     "position": 16,
-     "text": "رِزْقًۭا",
-     "char_type": "word",
-     "translation": "(as) provision",
-     "transliteration": "riz'qan"
-    },
-    {
-     "position": 17,
-     "text": "لَّكُمْ ۖ",
-     "char_type": "word",
-     "translation": "for you",
-     "transliteration": "lakum"
-    },
-    {
-     "position": 18,
-     "text": "فَلَا",
-     "char_type": "word",
-     "translation": "So (do) not",
-     "transliteration": "falā"
-    },
-    {
-     "position": 19,
-     "text": "تَجْعَلُوا۟",
-     "char_type": "word",
-     "translation": "set up",
-     "transliteration": "tajʿalū"
-    },
-    {
-     "position": 20,
-     "text": "لِلَّهِ",
-     "char_type": "word",
-     "translation": "to Allah",
-     "transliteration": "lillahi"
-    },
-    {
-     "position": 21,
-     "text": "أَندَادًۭا",
-     "char_type": "word",
-     "translation": "rivals",
-     "transliteration": "andādan"
-    },
-    {
-     "position": 22,
-     "text": "وَأَنتُمْ",
-     "char_type": "word",
-     "translation": "while you",
-     "transliteration": "wa-antum"
-    },
-    {
-     "position": 23,
-     "text": "تَعْلَمُونَ",
-     "char_type": "word",
-     "translation": "[you] know",
-     "transliteration": "taʿlamūna"
-    },
-    {
-     "position": 24,
-     "text": "٢٢",
-     "char_type": "end",
-     "translation": "(22)",
-     "transliteration": ""
-    }
-   ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002022.mp3"
-  },
-  {
    "verse_key": "2:25",
    "text_uthmani": "وَبَشِّرِ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ أَنَّ لَهُمْ جَنَّـٰتٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَـٰرُ ۖ كُلَّمَا رُزِقُوا۟ مِنْهَا مِن ثَمَرَةٍ رِّزْقًا ۙ قَالُوا۟ هَـٰذَا ٱلَّذِى رُزِقْنَا مِن قَبْلُ ۖ وَأُتُوا۟ بِهِۦ مُتَشَـٰبِهًا ۖ وَلَهُمْ فِيهَآ أَزْوَٰجٌ مُّطَهَّرَةٌ ۖ وَهُمْ فِيهَا خَـٰلِدُونَ",
    "words": [
@@ -1694,6 +1461,125 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002030.mp3"
   },
   {
+   "verse_key": "2:31",
+   "text_uthmani": "وَعَلَّمَ ءَادَمَ ٱلْأَسْمَآءَ كُلَّهَا ثُمَّ عَرَضَهُمْ عَلَى ٱلْمَلَـٰٓئِكَةِ فَقَالَ أَنۢبِـُٔونِى بِأَسْمَآءِ هَـٰٓؤُلَآءِ إِن كُنتُمْ صَـٰدِقِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَعَلَّمَ",
+     "char_type": "word",
+     "translation": "And He taught",
+     "transliteration": "waʿallama"
+    },
+    {
+     "position": 2,
+     "text": "ءَادَمَ",
+     "char_type": "word",
+     "translation": "Adam",
+     "transliteration": "ādama"
+    },
+    {
+     "position": 3,
+     "text": "ٱلْأَسْمَآءَ",
+     "char_type": "word",
+     "translation": "the names ",
+     "transliteration": "l-asmāa"
+    },
+    {
+     "position": 4,
+     "text": "كُلَّهَا",
+     "char_type": "word",
+     "translation": "all of them",
+     "transliteration": "kullahā"
+    },
+    {
+     "position": 5,
+     "text": "ثُمَّ",
+     "char_type": "word",
+     "translation": "Then",
+     "transliteration": "thumma"
+    },
+    {
+     "position": 6,
+     "text": "عَرَضَهُمْ",
+     "char_type": "word",
+     "translation": "He displayed them",
+     "transliteration": "ʿaraḍahum"
+    },
+    {
+     "position": 7,
+     "text": "عَلَى",
+     "char_type": "word",
+     "translation": "to",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 8,
+     "text": "ٱلْمَلَـٰٓئِكَةِ",
+     "char_type": "word",
+     "translation": "the angels",
+     "transliteration": "l-malāikati"
+    },
+    {
+     "position": 9,
+     "text": "فَقَالَ",
+     "char_type": "word",
+     "translation": "then He said",
+     "transliteration": "faqāla"
+    },
+    {
+     "position": 10,
+     "text": "أَنۢبِـُٔونِى",
+     "char_type": "word",
+     "translation": "Inform Me",
+     "transliteration": "anbiūnī"
+    },
+    {
+     "position": 11,
+     "text": "بِأَسْمَآءِ",
+     "char_type": "word",
+     "translation": "of (the) names",
+     "transliteration": "bi-asmāi"
+    },
+    {
+     "position": 12,
+     "text": "هَـٰٓؤُلَآءِ",
+     "char_type": "word",
+     "translation": "(of) these",
+     "transliteration": "hāulāi"
+    },
+    {
+     "position": 13,
+     "text": "إِن",
+     "char_type": "word",
+     "translation": "if",
+     "transliteration": "in"
+    },
+    {
+     "position": 14,
+     "text": "كُنتُمْ",
+     "char_type": "word",
+     "translation": "you are",
+     "transliteration": "kuntum"
+    },
+    {
+     "position": 15,
+     "text": "صَـٰدِقِينَ",
+     "char_type": "word",
+     "translation": "truthful",
+     "transliteration": "ṣādiqīna"
+    },
+    {
+     "position": 16,
+     "text": "٣١",
+     "char_type": "end",
+     "translation": "(31)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002031.mp3"
+  },
+  {
    "verse_key": "2:60",
    "text_uthmani": "۞ وَإِذِ ٱسْتَسْقَىٰ مُوسَىٰ لِقَوْمِهِۦ فَقُلْنَا ٱضْرِب بِّعَصَاكَ ٱلْحَجَرَ ۖ فَٱنفَجَرَتْ مِنْهُ ٱثْنَتَا عَشْرَةَ عَيْنًا ۖ قَدْ عَلِمَ كُلُّ أُنَاسٍ مَّشْرَبَهُمْ ۖ كُلُوا۟ وَٱشْرَبُوا۟ مِن رِّزْقِ ٱللَّهِ وَلَا تَعْثَوْا۟ فِى ٱلْأَرْضِ مُفْسِدِينَ",
    "words": [
@@ -1904,214 +1790,172 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002060.mp3"
   },
   {
-   "verse_key": "2:87",
-   "text_uthmani": "وَلَقَدْ ءَاتَيْنَا مُوسَى ٱلْكِتَـٰبَ وَقَفَّيْنَا مِنۢ بَعْدِهِۦ بِٱلرُّسُلِ ۖ وَءَاتَيْنَا عِيسَى ٱبْنَ مَرْيَمَ ٱلْبَيِّنَـٰتِ وَأَيَّدْنَـٰهُ بِرُوحِ ٱلْقُدُسِ ۗ أَفَكُلَّمَا جَآءَكُمْ رَسُولٌۢ بِمَا لَا تَهْوَىٰٓ أَنفُسُكُمُ ٱسْتَكْبَرْتُمْ فَفَرِيقًا كَذَّبْتُمْ وَفَرِيقًا تَقْتُلُونَ",
+   "verse_key": "2:125",
+   "text_uthmani": "وَإِذْ جَعَلْنَا ٱلْبَيْتَ مَثَابَةً لِّلنَّاسِ وَأَمْنًا وَٱتَّخِذُوا۟ مِن مَّقَامِ إِبْرَٰهِـۧمَ مُصَلًّى ۖ وَعَهِدْنَآ إِلَىٰٓ إِبْرَٰهِـۧمَ وَإِسْمَـٰعِيلَ أَن طَهِّرَا بَيْتِىَ لِلطَّآئِفِينَ وَٱلْعَـٰكِفِينَ وَٱلرُّكَّعِ ٱلسُّجُودِ",
    "words": [
     {
      "position": 1,
-     "text": "وَلَقَدْ",
+     "text": "وَإِذْ",
      "char_type": "word",
-     "translation": "And indeed",
-     "transliteration": "walaqad"
+     "translation": "And when",
+     "transliteration": "wa-idh"
     },
     {
      "position": 2,
-     "text": "ءَاتَيْنَا",
+     "text": "جَعَلْنَا",
      "char_type": "word",
-     "translation": "We gave",
-     "transliteration": "ātaynā"
+     "translation": "We made",
+     "transliteration": "jaʿalnā"
     },
     {
      "position": 3,
-     "text": "مُوسَى",
+     "text": "ٱلْبَيْتَ",
      "char_type": "word",
-     "translation": "Musa",
-     "transliteration": "mūsā"
+     "translation": "the House",
+     "transliteration": "l-bayta"
     },
     {
      "position": 4,
-     "text": "ٱلْكِتَـٰبَ",
+     "text": "مَثَابَةًۭ",
      "char_type": "word",
-     "translation": "the Book",
-     "transliteration": "l-kitāba"
+     "translation": "a place of return",
+     "transliteration": "mathābatan"
     },
     {
      "position": 5,
-     "text": "وَقَفَّيْنَا",
+     "text": "لِّلنَّاسِ",
      "char_type": "word",
-     "translation": "and We followed up",
-     "transliteration": "waqaffaynā"
+     "translation": "for mankind",
+     "transliteration": "lilnnāsi"
     },
     {
      "position": 6,
-     "text": "مِنۢ",
+     "text": "وَأَمْنًۭا",
      "char_type": "word",
-     "translation": "from",
-     "transliteration": "min"
+     "translation": "and (a place of) security",
+     "transliteration": "wa-amnan"
     },
     {
      "position": 7,
-     "text": "بَعْدِهِۦ",
+     "text": "وَٱتَّخِذُوا۟",
      "char_type": "word",
-     "translation": "after him",
-     "transliteration": "baʿdihi"
+     "translation": "and (said), \"Take",
+     "transliteration": "wa-ittakhidhū"
     },
     {
      "position": 8,
-     "text": "بِٱلرُّسُلِ ۖ",
+     "text": "مِن",
      "char_type": "word",
-     "translation": "with [the] Messengers",
-     "transliteration": "bil-rusuli"
+     "translation": "[from]",
+     "transliteration": "min"
     },
     {
      "position": 9,
-     "text": "وَءَاتَيْنَا",
+     "text": "مَّقَامِ",
      "char_type": "word",
-     "translation": "And We gave",
-     "transliteration": "waātaynā"
+     "translation": "(the) standing place",
+     "transliteration": "maqāmi"
     },
     {
      "position": 10,
-     "text": "عِيسَى",
+     "text": "إِبْرَٰهِـۧمَ",
      "char_type": "word",
-     "translation": "Isa",
-     "transliteration": "ʿīsā"
+     "translation": "(of) Ibrahim",
+     "transliteration": "ib'rāhīma"
     },
     {
      "position": 11,
-     "text": "ٱبْنَ",
+     "text": "مُصَلًّۭى ۖ",
      "char_type": "word",
-     "translation": "(the) son",
-     "transliteration": "ib'na"
+     "translation": "(as) a place of prayer",
+     "transliteration": "muṣallan"
     },
     {
      "position": 12,
-     "text": "مَرْيَمَ",
+     "text": "وَعَهِدْنَآ",
      "char_type": "word",
-     "translation": "(of) Maryam",
-     "transliteration": "maryama"
+     "translation": "And We made a covenant",
+     "transliteration": "waʿahid'nā"
     },
     {
      "position": 13,
-     "text": "ٱلْبَيِّنَـٰتِ",
+     "text": "إِلَىٰٓ",
      "char_type": "word",
-     "translation": "[the] clear signs",
-     "transliteration": "l-bayināti"
+     "translation": "with",
+     "transliteration": "ilā"
     },
     {
      "position": 14,
-     "text": "وَأَيَّدْنَـٰهُ",
+     "text": "إِبْرَٰهِـۧمَ",
      "char_type": "word",
-     "translation": "and We supported him",
-     "transliteration": "wa-ayyadnāhu"
+     "translation": "Ibrahim",
+     "transliteration": "ib'rāhīma"
     },
     {
      "position": 15,
-     "text": "بِرُوحِ",
+     "text": "وَإِسْمَـٰعِيلَ",
      "char_type": "word",
-     "translation": "(with)",
-     "transliteration": "birūḥi"
+     "translation": "and Ishmael",
+     "transliteration": "wa-is'māʿīla"
     },
     {
      "position": 16,
-     "text": "ٱلْقُدُسِ ۗ",
+     "text": "أَن",
      "char_type": "word",
-     "translation": "the Holy Spirit",
-     "transliteration": "l-qudusi"
+     "translation": "[that]",
+     "transliteration": "an"
     },
     {
      "position": 17,
-     "text": "أَفَكُلَّمَا",
+     "text": "طَهِّرَا",
      "char_type": "word",
-     "translation": "Is it (not) so (that) whenever",
-     "transliteration": "afakullamā"
+     "translation": "[You both] purify",
+     "transliteration": "ṭahhirā"
     },
     {
      "position": 18,
-     "text": "جَآءَكُمْ",
+     "text": "بَيْتِىَ",
      "char_type": "word",
-     "translation": "came to you",
-     "transliteration": "jāakum"
+     "translation": "My House",
+     "transliteration": "baytiya"
     },
     {
      "position": 19,
-     "text": "رَسُولٌۢ",
+     "text": "لِلطَّآئِفِينَ",
      "char_type": "word",
-     "translation": "a Messenger",
-     "transliteration": "rasūlun"
+     "translation": "for those who circumambulate",
+     "transliteration": "lilṭṭāifīna"
     },
     {
      "position": 20,
-     "text": "بِمَا",
+     "text": "وَٱلْعَـٰكِفِينَ",
      "char_type": "word",
-     "translation": "with what",
-     "transliteration": "bimā"
+     "translation": "and those who seclude themselves for devotion and prayer",
+     "transliteration": "wal-ʿākifīna"
     },
     {
      "position": 21,
-     "text": "لَا",
+     "text": "وَٱلرُّكَّعِ",
      "char_type": "word",
-     "translation": "(does) not",
-     "transliteration": "lā"
+     "translation": "and those who bow down",
+     "transliteration": "wal-rukaʿi"
     },
     {
      "position": 22,
-     "text": "تَهْوَىٰٓ",
+     "text": "ٱلسُّجُودِ",
      "char_type": "word",
-     "translation": "desire",
-     "transliteration": "tahwā"
+     "translation": "and those who prostrate",
+     "transliteration": "l-sujūdi"
     },
     {
      "position": 23,
-     "text": "أَنفُسُكُمُ",
-     "char_type": "word",
-     "translation": "yourselves",
-     "transliteration": "anfusukumu"
-    },
-    {
-     "position": 24,
-     "text": "ٱسْتَكْبَرْتُمْ",
-     "char_type": "word",
-     "translation": "you acted arrogantly",
-     "transliteration": "is'takbartum"
-    },
-    {
-     "position": 25,
-     "text": "فَفَرِيقًۭا",
-     "char_type": "word",
-     "translation": "So a party",
-     "transliteration": "fafarīqan"
-    },
-    {
-     "position": 26,
-     "text": "كَذَّبْتُمْ",
-     "char_type": "word",
-     "translation": "you denied",
-     "transliteration": "kadhabtum"
-    },
-    {
-     "position": 27,
-     "text": "وَفَرِيقًۭا",
-     "char_type": "word",
-     "translation": "and a party",
-     "transliteration": "wafarīqan"
-    },
-    {
-     "position": 28,
-     "text": "تَقْتُلُونَ",
-     "char_type": "word",
-     "translation": "you kill(ed)",
-     "transliteration": "taqtulūna"
-    },
-    {
-     "position": 29,
-     "text": "٨٧",
+     "text": "١٢٥",
      "char_type": "end",
-     "translation": "(87)",
+     "translation": "(125)",
      "transliteration": ""
     }
    ],
-   "audio_url": "https://verses.quran.com/Alafasy/mp3/002087.mp3"
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002125.mp3"
   },
   {
    "verse_key": "2:126",

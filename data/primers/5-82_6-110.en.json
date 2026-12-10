@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "55a914d884bf212d0b9568f76013d89802d9ed0deaffc80c03a33a1e2b34d430",
+  "primer_key": "ee61dcf2b2e207d20a42cfd2336dc4351387459d8f2e51bb1f63d5cc3df3e1e8",
   "from_key": "5:82",
   "to_key": "6:110",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail2.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz2.quiz_check2.translate4.translate_detail1.translate_quiz1.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T21:50:11",
+  "created_at": "2026-12-10T23:18:10",
   "content": {
    "range": {
     "from": "5:82",
@@ -116,138 +116,45 @@
    ],
    "word": null,
    "occasions": [],
-   "detail": {
-    "sections": [
-     {
-      "from_key": "5:82",
-      "to_key": "5:86",
-      "heading": "Tearful listeners and the deniers",
-      "paragraphs": [
-       "The passage opens by describing the people closest in affection to the believers: those who call themselves Christians, among whom are priests and monks who are not arrogant. When they hear the revelation, their eyes fill with tears at the truth, and they ask to be counted among the witnesses.",
-       "Allah rewards them with gardens where rivers flow, while those who deny His signs are the companions of Hellfire."
-      ]
-     },
-     {
-      "from_key": "5:87",
-      "to_key": "5:108",
-      "heading": "Lawful things, oaths and warnings",
-      "paragraphs": [
-       "Believers are told not to forbid the good things Allah has made lawful, and to eat what is lawful and good. The passage sets out the expiation for broken oaths: feeding ten needy people, clothing them, freeing a slave, or else fasting three days. Intoxicants, gambling, stone altars and divining arrows are called defilement from Satan's work, to be avoided.",
-       "Rules follow about hunting game while in the state of ihram, with penalties and an allowance for sea game. Believers are told to obey, to avoid needless questions, to reject invented customs and blind following of fathers, and to take two witnesses when a bequest is made."
-      ]
-     },
-     {
-      "from_key": "5:109",
-      "to_key": "5:120",
-      "heading": "Jesus questioned and the table",
-      "paragraphs": [
-       "On a coming Day Allah gathers the messengers and asks what answer they received; they say they have no knowledge, for He knows the unseen. Allah then reminds Jesus, son of Mary, of the favors given to him: support by the Pure Spirit, the Torah and the Gospel, and signs done by Allah's permission.",
-       "The disciples ask for a table of food from heaven, and Allah promises to send it with a severe warning for any who disbelieve afterwards. Jesus is then asked whether he told people to take him and his mother as deities, and he denies it. Allah says the truthful will benefit from their truthfulness."
-      ]
-     },
-     {
-      "from_key": "6:1",
-      "to_key": "6:35",
-      "heading": "Praise, denial and patience",
-      "paragraphs": [
-       "The new surah begins with praise of Allah, who created the heavens, the earth, darkness and light, yet disbelievers still set up equals to Him. He created people from clay, knows what they hide and show, and has decreed mercy upon Himself. People turn from every sign, as earlier generations did before they were destroyed.",
-       "The Messenger is told to say that Allah alone is the protector, and that he fears the punishment of a tremendous Day. Deniers will be gathered, will wish to return, and will admit what they hid. Earlier messengers were also denied and were patient until Allah's victory came."
-      ]
-     },
-     {
-      "from_key": "6:36",
-      "to_key": "6:73",
-      "heading": "Allah's knowledge and the call to Him",
-      "paragraphs": [
-       "Only those who listen respond, and the dead will be raised. Earlier nations were seized with hardship, and when they did not humble themselves, Allah opened every door of ease until He seized them suddenly. Messengers come only as bringers of good news and warners.",
-       "The Messenger is told to say that he is no angel and follows only what is revealed. Allah holds the keys of the unseen, knows every leaf that falls, takes souls by night, and sends guardian-angels. He rescues people from distress, yet they still associate others with Him. Believers are told to turn from those who mock the verses."
-      ]
-     },
-     {
-      "from_key": "6:74",
-      "to_key": "6:94",
-      "heading": "Abraham and the guided prophets",
-      "paragraphs": [
-       "Abraham tells his father Azar that idols are manifest error. He looks at a star, the moon and the sun, and each sets, so he declares himself free of what his people associate with Allah and turns his face to the Creator. He answers their argument, saying those who do not mix belief with injustice have security.",
-       "Allah names many prophets whom He guided, among them Isaac, Jacob, Noah, Moses, Jesus and Jonah. The Messenger is told to follow their guidance and ask no payment. Those who invent lies about Allah, or deny a Book sent down, face a grim end when they come before Him alone."
-      ]
-     },
-     {
-      "from_key": "6:95",
-      "to_key": "6:110",
-      "heading": "Signs in creation and following revelation",
-      "paragraphs": [
-       "Allah splits grain and date seeds, brings the living from the dead, splits the daybreak, and made night for rest. He set the sun and moon for calculation and the stars for guidance. He sends rain that brings forth plants, palms, grapes, olives and pomegranates, which are signs for believing people.",
-       "Allah is above having partners or a son, and vision does not perceive Him. The Messenger is told to follow what was revealed to him and turn from those who associate others with Allah, and not to insult what they invoke. Those who swear they would believe if a sign came will not believe."
-      ]
-     }
-    ]
-   },
    "quiz": [
     {
-     "id": "quiz-5-110-c37da5aa",
-     "question": "Among the favors Allah reminds Jesus of, what did Jesus make from clay with Allah's permission?",
+     "id": "quiz-6-38-5b2e8083",
+     "question": "What does the passage say the creatures on earth and the birds in flight are like?",
      "options": [
-      "A table of food",
-      "The form of a bird",
-      "A garden with rivers"
+      "Guardians over people",
+      "Communities like people",
+      "Stars that guide travelers"
      ],
      "answer": 2,
-     "from_key": "5:110",
-     "to_key": "5:110",
-     "explain": "The verse says Jesus designed from clay the form of a bird, and by Allah's permission it became a bird."
+     "from_key": "6:38",
+     "to_key": "6:38",
+     "explain": "Every creature on earth and every bird that flies is described as a community like humankind."
     },
     {
-     "id": "quiz-5-119-254d76b8",
-     "question": "What does Allah give to the truthful on the Day when their truthfulness benefits them?",
+     "id": "quiz-6-76-ae10ac71",
+     "question": "In Abraham's search, which three things did he look at in turn, before he turned to Allah, who created the heavens and earth?",
      "options": [
-      "Gardens with rivers beneath",
-      "A table sent from heaven",
-      "Sacrificial animals"
+      "A star, the moon and the sun",
+      "A leaf, a grain and a bird",
+      "Clay, a seed and a date"
      ],
      "answer": 1,
-     "from_key": "5:119",
-     "to_key": "5:119",
-     "explain": "The verse promises the truthful gardens beneath which rivers flow, where they abide forever with Allah pleased with them."
+     "from_key": "6:76",
+     "to_key": "6:78",
+     "explain": "Abraham saw a star, then the moon, then the sun; each set, and he then turned his face to the Creator."
     },
     {
-     "id": "quiz-6-1-a338e98f",
-     "question": "Which pair of things does Allah say He made, as a reason for praising Him?",
+     "id": "quiz-6-95-1cc6e5b0",
+     "question": "Which thing does Allah cleave open, as a sign pointing to Him, in the verse about grain?",
      "options": [
-      "The garlands and the months",
-      "The grain and the dates",
-      "The darkness and the light"
+      "Clusters hanging low",
+      "Grain and date seeds",
+      "Clay of the earth"
      ],
-     "answer": 3,
-     "from_key": "6:1",
-     "to_key": "6:1",
-     "explain": "The verse praises Allah who created the heavens and the earth and made the darkness and the light."
-    },
-    {
-     "id": "quiz-6-2-5537203d",
-     "question": "What does the passage say Allah created human beings from?",
-     "options": [
-      "Light",
-      "Rain",
-      "Clay"
-     ],
-     "answer": 3,
-     "from_key": "6:2",
-     "to_key": "6:2",
-     "explain": "The verse says Allah created people from clay and then decreed a term known to Him."
-    },
-    {
-     "id": "quiz-6-99-b59b7b42",
-     "question": "Which sign of Allah does the passage point to as the source of growth of all things?",
-     "options": [
-      "Rain sent down from the sky",
-      "The stars for guidance",
-      "The night made for rest"
-     ],
-     "answer": 1,
-     "from_key": "6:99",
-     "to_key": "6:99",
-     "explain": "The verse says Allah sends down rain from the sky and by it produces the growth of all things, with greenery, grains, palms and gardens."
+     "answer": 2,
+     "from_key": "6:95",
+     "to_key": "6:95",
+     "explain": "The verse names Allah as the cleaver of grain and date seeds, who brings the living out of the dead."
     }
    ],
    "report": {
@@ -317,8 +224,9 @@
       "item": "in-depth summary",
       "attempt": 1,
       "problems": [
-       "the paragraphs come to 676 words, 26 over the limit of 650",
-       "section 2's paragraph 2 uses a name that the translation of this range does not use (Kaabah); call things only what the translation calls them, and name no verse or surah"
+       "the paragraphs come to 666 words, 16 over the limit of 650",
+       "section 2's paragraph 2 uses a name that the translation of this range does not use (Kaabah); call things only what the translation calls them, and name no verse or surah",
+       "section 7's paragraph 1 uses a name that the translation of this range does not use (One); call things only what the translation calls them, and name no verse or surah"
       ]
      },
      {
@@ -326,7 +234,15 @@
       "item": "in-depth summary",
       "attempt": 2,
       "problems": [
-       "the paragraphs come to 703 words, 53 over the limit of 650"
+       "section 1's paragraph 1: it repeats 9 words in a row from the translation ('the jews and those who associate others with allah'); say it in your own words"
+      ]
+     },
+     {
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "section 5: 'The Prophet is told to be patient as earlier messengers were.': it puts on Allah, a prophet, an angel, Mary or a revealed Book something the verses do not, or has a harm fall on someone the verses say was saved"
       ]
      },
      {
@@ -334,10 +250,12 @@
       "item": "quiz",
       "attempt": 1,
       "problems": [
-       "question 7 (on 6:76): it uses a name that the translation of this range does not use (One); call things what the translation calls them",
-       "question 8 (on 6:84): it rests on a word the translator added in brackets ('Abraham'); ask only about the verse's own words",
-       "the question on 6:34: a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book",
-       "the question on 6:59: it turns on what a faith or a group believes"
+       "question 1 (on 5:114): it rests on a word the translator added in brackets ('spread'); ask only about the verse's own words; the answer is the translation's own phrase word for word ('a written scripture on a page'); put it in your own plain words",
+       "question 2 (on 6:1): it repeats 15 words in a row from the translation ('allah who created the heavens and the earth and made the darkness and the light'); say it in your own words",
+       "question 7 (on 6:84): it rests on a word the translator added in brackets ('Abraham'); ask only about the verse's own words",
+       "the question on 6:2: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 6:97: a wrong option says something that no verse of the passage tells",
+       "the question on 6:59, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)"
       ]
      }
     ],
@@ -379,24 +297,39 @@
       "passage_id": "00708065-ae74-5a5d-9a97-b685dc2dbf66"
      },
      {
-      "stage": "quiz",
-      "item": "a question",
-      "reason": "question 7 (on 6:76): it uses a name that the translation of this range does not use (One); call things what the translation calls them"
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "reason": "still at fault after its sections were written again: section 1: 'are promised gardens': it widens, narrows or drops a condition, an exception or whom the verse speaks of; section 5: 'Those who mock the verses are to be avoided': it gives a command, a ruling or a judgment in the summary's own voice"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "question 8 (on 6:84): it rests on a word the translator added in brackets ('Abraham'); ask only about the verse's own words"
+      "reason": "question 1 (on 5:114): it rests on a word the translator added in brackets ('spread'); ask only about the verse's own words; the answer is the translation's own phrase word for word ('a written scripture on a page'); put it in your own plain words"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 6:34: a wrong option, taken for the answer, would say a harm, a fault, a lower rank or something untrue of Allah, a prophet, an angel, Mary, the Companions, the believers or a revealed Book"
+      "reason": "question 2 (on 6:1): it repeats 15 words in a row from the translation ('allah who created the heavens and the earth and made the darkness and the light'); say it in your own words"
      },
      {
       "stage": "quiz",
       "item": "a question",
-      "reason": "the question on 6:59: it turns on what a faith or a group believes"
+      "reason": "question 7 (on 6:84): it rests on a word the translator added in brackets ('Abraham'); ask only about the verse's own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 6:2: a wrong option could be defended as true by a reader who knows the Quran"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 6:97: a wrong option says something that no verse of the passage tells"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 6:59, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)"
      }
     ],
     "term_hits": [
@@ -434,12 +367,8 @@
       "note": "6:79: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
      },
      {
-      "stage": "detail",
-      "note": "kept outside its length: 703 words; 350 to 650 are asked of a range this size"
-     },
-     {
       "stage": "quiz",
-      "note": "no question falls in the middle third of the range"
+      "note": "no question falls in the first third of the range"
      }
     ],
     "searches": {
@@ -447,7 +376,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T21:50:11+00:00",
+    "generated_at": "2026-12-10T23:40:14+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

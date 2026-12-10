@@ -24,11 +24,17 @@ STAGE_VERSIONS: dict[str, int] = {
     # for them, stayed exactly as they were.
     # Raised to 2 on 10 Dec 2026, when the rules of Prompts 8, 9 and 10 were
     # tightened after the first eight nights were read (see prompts.py).
-    "detail": 2,  # Prompt 8, the in-depth summary
-    "quiz": 2,  # Prompt 9, the quiz
-    "quiz_check": 2,  # Prompt 10, the blind second pass over the quiz
-    "translate_detail": 1,  # Prompt 11, the in-depth summary in another language
-    "translate_quiz": 1,  # Prompt 11, the quiz in another language
+    # Raised again that night, for the last time before every night was
+    # written: a second reader for the summary (two stages of its own), no
+    # line lifted from the translation, and a quiz reader that sees the whole
+    # night. The nine stages above were not touched.
+    "detail": 3,  # Prompt 8, the in-depth summary
+    "detail_check": 1,  # Prompt 12, the second reader of the in-depth summary
+    "detail_rewrite": 1,  # Prompt 13, the sections that reader faulted, written again once
+    "quiz": 3,  # Prompt 9, the quiz
+    "quiz_check": 3,  # Prompt 10, the blind second pass over the quiz
+    "translate_detail": 2,  # Prompt 11, the in-depth summary in another language
+    "translate_quiz": 2,  # Prompt 11, the quiz in another language
 }
 
 LANGUAGES = ("en", "ur")

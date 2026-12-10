@@ -152,7 +152,7 @@ def kept_stages(cache: DiskCache) -> set[str]:
 
 # The two optional parts keep a note of their own replies: when a build fails
 # for another stage's reason, theirs passed their own checks and stay saved.
-PART_STAGES = {"detail", "quiz", "quiz_check"}
+PART_STAGES = {"detail", "detail_check", "quiz", "quiz_check"}
 
 
 def cached_qaf_answers(cache: DiskCache) -> int:
