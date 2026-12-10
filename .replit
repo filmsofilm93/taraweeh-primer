@@ -1,0 +1,34 @@
+# How Replit runs Taraweeh Primer. README.md, "Put it on Replit", walks
+# through this file step by step. Written from Replit's documentation as
+# read on 10 Dec 2026 (docs.replit.com: Replit App Configuration, Deployment
+# types, Ports, How Publish updates your production database).
+
+entrypoint = "main.py"
+modules = ["python-3.11"]
+
+# The Run button in the workspace: the same command as on a Mac.
+run = "PORT=5000 python3 main.py"
+
+[nix]
+channel = "stable-24_05"
+
+# The published app.
+[deployment]
+# "vm" means a Reserved VM: one server that stays on. The app makes new
+# primers in a background thread, and Replit pauses an Autoscale app between
+# visits, which would stop that thread half-way.
+deploymentTarget = "vm"
+# One server process with several threads. Do not add "--preload": the
+# background thread that makes primers would not survive it.
+run = ["python3", "-m", "gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "8", "--timeout", "120", "main:app"]
+
+# The app creates its own tables and loads the Quran and the ready-made
+# primers each time it starts. So Replit must not copy the workspace
+# database's structure or data over the live one when publishing.
+[deployment.database]
+replitManagedMigrations = false
+
+# The app listens on port 5000; Replit serves that at the public address.
+[[ports]]
+localPort = 5000
+externalPort = 80
