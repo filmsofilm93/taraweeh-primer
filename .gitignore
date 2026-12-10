@@ -14,6 +14,14 @@ instance/
 *.db
 data/cache/
 
+# Replit's own folders (libraries it installs, its package cache, its tool
+# settings). The app keeps nothing in them.
+/.pythonlibs/
+/.upm/
+/.cache/
+/.config/
+/.local/
+
 # Editors and OS
 .DS_Store
 .idea/
