@@ -148,6 +148,19 @@ body.lead {
   font-size: var(--size-small);
 }
 
+/* A link inside a small-print sentence (the lost-PIN address): 44 px tall to
+   touch. Padding above and below a link that sits in a line of text moves
+   nothing on the page; only the area that takes a tap grows. */
+.lead p.muted a {
+  padding-block: 13px;
+}
+
+/* Reached with the keyboard, it gives the padding up, so that its focus
+   ring stays close around the address and does not cross the line above. */
+.lead p.muted a:focus-visible {
+  padding-block: 0;
+}
+
 /* ---------- Notices ---------- */
 
 .lead-note {
@@ -552,6 +565,17 @@ body.lead {
   border-radius: 10px;
   background: var(--ground);
   overflow-wrap: anywhere;
+}
+
+/* The link takes a tap anywhere in its box, which is at least 44 px tall.
+   Its padding is the box's own, undone by the same negative margin, so the
+   address sits exactly where it did. */
+.lead .link-box a {
+  display: block;
+  min-height: var(--tap);
+  margin: -10px -12px;
+  padding: 10px 12px;
+  border-radius: 9px;
 }
 
 .lead .link-list {
