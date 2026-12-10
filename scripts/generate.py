@@ -16,8 +16,13 @@ What it does, in batches of five nights:
    term-filter hits and items waiting for approval.
 4. Rewrites data/review.md: every occasion report and dictionary entry with
    its id, Arabic, translations and citation, for Qasim to approve by adding
-   ids to data/approved.txt.
+   ids to data/approved.txt. The file is left alone when nothing in it but
+   its date would change.
 5. Prints the Qaf searches used and the model cost so far.
+
+--dry-run shows the plan and the projected cost, then stops. It writes
+nothing at all: no file, no table and no row (the database is opened
+read-only, and one that does not exist yet is not created). It needs no key.
 
 It refuses to start a run whose projected model cost is over 20 US dollars
 unless --qasim-approved-cost is given, and it stops at once if the weekly
@@ -41,6 +46,7 @@ from app.config import DATA_DIR  # noqa: E402
 from app.models import EventLog, Primer  # noqa: E402
 from app.pipeline import build_range, bundles, costs, find_current, review  # noqa: E402
 from app.providers.types import QafBudgetReached  # noqa: E402
+from scripts import _readonly  # noqa: E402
 
 BATCH_SIZE = 5
 COST_LIMIT_DOLLARS = 20.0
@@ -135,20 +141,36 @@ def main(argv: list[str] | None = None) -> int:
     if versions.SOURCE_LANGUAGE not in languages:
         print("Note: a translation is made from the English primer, which must already be ready.")
 
-    db.init_engine()
-    db.create_all()
+    readable = True
+    if args.dry_run:
+        # A dry run writes nothing: the database is opened read-only, and neither
+        # a missing database nor a missing table is created.
+        url = _readonly.readonly_url()
+        if url is not None:
+            db.init_engine(url)
+        readable = url is not None and {Primer.__tablename__, EventLog.__tablename__} <= _readonly.tables(
+            db.get_engine()
+        )
+        if not readable:
+            print("Dry run: there is no database with primers yet, so every night counts as not built.")
+    else:
+        db.init_engine()
+        db.create_all()
     started = datetime.now(timezone.utc)
 
     # -- the plan and its projected cost --------------------------------------
-    with db.session_scope() as session:
-        measured = cost_per_night(session, {f"{n.from_key}-{n.to_key}" for n in all_nights})
-        todo: list[tuple[int, str]] = []
-        for night in chosen:
-            for language in languages:
-                row = find_current(session, night.from_key, night.to_key, language)
-                ready = row is not None and row.status == Primer.READY and row.content
-                if args.force or not ready:
-                    todo.append((night.number, language))
+    measured: dict[str, float] = {}
+    todo: list[tuple[int, str]] = [(night.number, language) for night in chosen for language in languages]
+    if readable:
+        with db.session_scope() as session:
+            measured = cost_per_night(session, {f"{n.from_key}-{n.to_key}" for n in all_nights})
+            todo = []
+            for night in chosen:
+                for language in languages:
+                    row = find_current(session, night.from_key, night.to_key, language)
+                    ready = row is not None and row.status == Primer.READY and row.content
+                    if args.force or not ready:
+                        todo.append((night.number, language))
     per_night = {**ESTIMATED_DOLLARS, **measured}
     projected = sum(per_night.get(language, max(per_night.values())) for _, language in todo)
     english_nights = len({n for n, language in todo if language == versions.SOURCE_LANGUAGE})
@@ -167,10 +189,12 @@ def main(argv: list[str] | None = None) -> int:
             "Ask Qasim. If he approves, run the same command again with --qasim-approved-cost."
         )
         return 2
-    if args.dry_run or not todo:
-        if not todo:
-            print("Nothing to build.")
-            write_review(numbers)
+    if args.dry_run:
+        print("Dry run: nothing was built and nothing was written." if todo else "Nothing to build.")
+        return 0
+    if not todo:
+        print("Nothing to build.")
+        write_review(numbers)
         return 0
 
     from app.providers import get_llm, get_qaf
@@ -211,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
                         path = bundles.write_bundle(session, primer)
                         batch_bundles.append(bundles.export_bundle(session, primer))
                         written.append(language)
-                        print(f"  wrote {path.relative_to(ROOT)}")
+                        print(f"  wrote {_shown(path)}")
                 session.add(EventLog(
                     kind=EventLog.GENERATION, scope="script",
                     data={"night": night.number, "range": f"{night.from_key}-{night.to_key}",
@@ -250,11 +274,34 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if failures or stopped else 0
 
 
-def write_review(numbers: dict[tuple[str, str], int]) -> None:
-    """Rewrite data/review.md from every bundle in data/primers/."""
+def _shown(path: Path) -> str:
+    """A path as it is printed: from the project folder when it is inside it."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def write_review(numbers: dict[tuple[str, str], int]) -> bool:
+    """Rewrite data/review.md from every bundle in data/primers/. False when it was left as it was.
+
+    The file carries the moment it was written. When nothing else would
+    change it is not written again, so a run that built nothing leaves no
+    change behind for git to show.
+    """
     found = [bundle for _, bundle in bundles.read_bundles()]
-    REVIEW_FILE.write_text(review.review_markdown(found, numbers), encoding="utf-8")
-    print(f"\nWrote {REVIEW_FILE.relative_to(ROOT)} from {len(found)} bundle(s) in data/primers/.")
+    text = review.review_markdown(found, numbers)
+    try:
+        current = REVIEW_FILE.read_text(encoding="utf-8")
+    except OSError:
+        current = None
+    if current is not None and review.without_date(current) == review.without_date(text):
+        print(f"\n{_shown(REVIEW_FILE)} already says what the {len(found)} bundle(s) in data/primers/ "
+              "hold: left as it was.")
+        return False
+    REVIEW_FILE.write_text(text, encoding="utf-8")
+    print(f"\nWrote {_shown(REVIEW_FILE)} from {len(found)} bundle(s) in data/primers/.")
+    return True
 
 
 if __name__ == "__main__":

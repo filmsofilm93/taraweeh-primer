@@ -14,6 +14,7 @@ the model except the translations, which are labelled as the app's own.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from datetime import datetime, timezone
 
@@ -82,6 +83,18 @@ def _review_entries(by_language: dict[str, dict]) -> list[dict]:
                     (w for w in words if w.get("position") == quote.get("position")), None
                 )
     return list(entries.values())
+
+
+_WRITTEN_ON = re.compile(r"(Written by `scripts/generate\.py` on )[^.\n]*?UTC")
+
+
+def without_date(text: str) -> str:
+    """A review file's text with the moment it was written left out.
+
+    Two review files that are equal this way say the same thing, so the
+    older one need not be written again.
+    """
+    return _WRITTEN_ON.sub(r"\1(date)", text or "", count=1)
 
 
 def review_markdown(bundles: list[dict], night_numbers: dict[tuple[str, str], int] | None = None) -> str:

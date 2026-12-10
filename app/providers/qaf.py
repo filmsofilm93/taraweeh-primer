@@ -26,6 +26,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
+import requests
+
 from .http import DiskCache, HttpClient, HttpError
 from .types import CatalogCandidate, QafBudgetReached, QafNeighbour, QafPassage
 
@@ -388,3 +390,24 @@ class QafApiClient:
             )
             for item in (result.data or {}).get("candidates") or []
         ]
+
+
+# --------------------------------------------------------------------------
+# Offline: saved answers only
+
+
+class _SendsNothing:
+    """Stands in for the HTTP session of an offline client: no request ever leaves."""
+
+    def request(self, *args: Any, **kwargs: Any):
+        raise requests.ConnectionError("this client is offline: nothing is sent")
+
+
+def offline_client(cache: DiskCache | None = None, **options: Any) -> QafApiClient:
+    """A Qaf client that answers from the disk cache and can send nothing (dry runs).
+
+    It needs no key. A search or a passage that is not saved fails with
+    "Qaf could not be reached" at once, without a retry.
+    """
+    http = HttpClient(namespace="qaf", cache=cache, session=_SendsNothing(), retries=0)
+    return QafApiClient(api_key="", http=http, **options)

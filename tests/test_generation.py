@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import create_engine, select, update
+from sqlalchemy.orm import Session
 
 from app import db, generation, nights, schedule, versions
+from app.config import reset_settings
 from app.generation import CapReached
 from app.models import Chapter, EventLog, Meta, Mosque, Passage, Primer, Verse
 from app.pipeline import build_range, bundles, current_primer_key
@@ -829,3 +834,269 @@ def test_a_fresh_build_is_priced_from_each_stages_fullest_run_not_a_cached_rebui
     stages = fresh[("1:1-2:5", "en")]
     assert stages["outline"].calls == 1 and stages["lesson"].calls == 2
     assert stages["lesson"].input_tokens == 1000
+
+
+# -- the scripts: a dry run writes nothing, a report only reads ----------------
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _files(folder: Path) -> dict[str, str]:
+    """Every file under a folder with the hash of its bytes."""
+    return {str(p.relative_to(folder)): _digest(p) for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+@pytest.fixture()
+def script_env(tmp_path, monkeypatch):
+    """Run a script against a database file of the test's own, with no key in the settings.
+
+    Returns a function: give it a file name and it points DATABASE_URL at
+    that file in the test's folder (the file is not created).
+    """
+    for name in ("QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "QF_CLIENT_ID", "QF_CLIENT_SECRET"):
+        monkeypatch.setenv(name, "")
+
+    def use(name: str) -> Path:
+        path = tmp_path / name
+        monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")
+        reset_settings()
+        return path
+
+    yield use
+    db.session.remove()
+    monkeypatch.undo()
+    reset_settings()
+
+
+def _database_file(path: Path, fill=None) -> Path:
+    """A real SQLite file with the app's tables, filled by ``fill(session)``."""
+    from app import models  # noqa: F401  (registers the tables)
+
+    engine = create_engine(f"sqlite:///{path}", future=True)
+    db.Base.metadata.create_all(engine)
+    if fill is not None:
+        with Session(engine) as session:
+            fill(session)
+            session.commit()
+    engine.dispose()
+    return path
+
+
+def test_a_dry_run_of_the_generate_script_writes_nothing(script_env, tmp_path, monkeypatch, capsys):
+    from scripts import generate
+
+    review_file = tmp_path / "review.md"
+    review_file.write_text("[the review list as it was]", encoding="utf-8")
+    monkeypatch.setattr(generate, "REVIEW_FILE", review_file)
+    monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path / "primers")
+
+    # 1. No database yet: none is created, and every night counts as not built.
+    missing = script_env("none.db")
+    before = _files(tmp_path)
+    assert generate.main(["--nights", "1,2", "--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert "To build: 4 primer(s); 0 already ready." in said and "nothing was written" in said
+    assert not missing.exists() and _files(tmp_path) == before
+
+    # 2. A database with tables but no primers: read, and left byte for byte as it was.
+    _database_file(script_env("empty.db"))
+    before = _files(tmp_path)
+    assert generate.main(["--nights", "1", "--dry-run"]) == 0
+    assert "To build: 2 primer(s)" in capsys.readouterr().out
+    assert _files(tmp_path) == before
+
+    # 3. Nothing to build (the case that used to rewrite data/review.md).
+    night = nights.compute_nights("juz", {}, {})[0]
+
+    def ready(session):
+        for language in versions.LANGUAGES:
+            session.add(Primer(
+                primer_key=current_primer_key(night.from_key, night.to_key, language),
+                from_key=night.from_key, to_key=night.to_key, language=language, translation_id=1,
+                status=Primer.READY, content={"summary": "[summary placeholder]"},
+            ))
+
+    _database_file(script_env("built.db"), ready)
+    before = _files(tmp_path)
+    assert generate.main(["--nights", "1", "--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert "To build: 0 primer(s); 2 already ready." in said and "Nothing to build." in said
+    assert _files(tmp_path) == before
+    assert review_file.read_text(encoding="utf-8") == "[the review list as it was]"
+
+
+def test_a_dry_run_cannot_write_to_the_database_it_opened(script_env):
+    from sqlalchemy.exc import OperationalError
+
+    from scripts import _readonly
+
+    path = _database_file(script_env("some.db"))
+    db.init_engine(_readonly.readonly_url())
+    with pytest.raises(OperationalError, match="readonly"):
+        with db.session_scope() as session:
+            session.add(Meta(key="[a key]", value={}))
+    assert _readonly.tables(db.get_engine()) >= {"primer", "event_log"}
+    assert _readonly.readonly_url() == _readonly.sqlite_readonly_url(path)
+
+
+def test_the_review_file_is_left_alone_when_only_its_date_would_change(seed_files, tmp_path, monkeypatch, capsys):
+    from app.pipeline import review
+    from scripts import generate
+
+    review_file = tmp_path / "review.md"
+    monkeypatch.setattr(generate, "REVIEW_FILE", review_file)
+    assert generate.write_review({}) is True  # first time: written
+    written = review_file.read_text(encoding="utf-8")
+    assert "Written by `scripts/generate.py` on " in written
+
+    # The same file written at an earlier moment: nothing but the date differs.
+    stamp = review._WRITTEN_ON.search(written).group(0)
+    earlier = written.replace(stamp, "Written by `scripts/generate.py` on 01 Jan 2026, 00:00 UTC")
+    assert earlier != written and review.without_date(earlier) == review.without_date(written)
+    review_file.write_text(earlier, encoding="utf-8")
+    assert generate.write_review({}) is False
+    assert review_file.read_text(encoding="utf-8") == earlier
+    assert "left as it was" in capsys.readouterr().out
+
+    # Anything else that differs is written again.
+    review_file.write_text(earlier.replace("Review list", "[an older heading]"), encoding="utf-8")
+    assert generate.write_review({}) is True
+    assert review.without_date(review_file.read_text(encoding="utf-8")) == review.without_date(written)
+
+
+def test_the_verse_test_dry_run_needs_no_key_sends_nothing_and_writes_nothing(
+    script_env, tmp_path, monkeypatch, capsys
+):
+    from app.providers.qaf import QafError
+    from scripts import verse_test
+
+    out_file = tmp_path / "verse_test.md"
+    monkeypatch.setattr(verse_test, "OUT", out_file)
+
+    # 1. No database yet: it says what to do, and creates nothing.
+    missing = script_env("none.db")
+    assert verse_test.main(["--dry-run"]) == 2
+    assert "--dry-run creates nothing" in capsys.readouterr().out
+    assert not missing.exists() and not out_file.exists()
+
+    # 2. The stored Quran is there, no answer is saved, and there is no Qaf key.
+    _database_file(script_env("quran.db"), lambda session: seed_verses(session, "1:1", "2:286", words=False))
+    before = _files(tmp_path)
+    assert verse_test.main(["--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert said.count("- Not searched: no saved answer, and --dry-run sends nothing") == len(verse_test.VERSES)
+    assert "Qaf searches this run sent: 0" in said
+    assert _files(tmp_path) == before and not out_file.exists()
+
+    # 3. A search is saved but the passage it led to is not: said plainly, no request made.
+    class SavedSearchesOnly:
+        def search_is_saved(self, query, **filters):
+            return True
+
+        def search(self, query, **filters):
+            return [main_passage()]
+
+        def get_passage(self, passage_id, radius=0):
+            raise QafError("Qaf could not be reached.")
+
+        def searches_this_week(self):
+            return 0
+
+    monkeypatch.setattr(verse_test, "get_qaf_offline", SavedSearchesOnly)
+    assert verse_test.main(["--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert said.count("- Not searched: its top passage is not among the saved answers") == len(verse_test.VERSES)
+    assert _files(tmp_path) == before and not out_file.exists()
+
+
+def test_comparing_the_quarters_with_another_file_writes_nothing(tmp_path, monkeypatch, capsys):
+    from scripts import build_quarters
+
+    data = build_quarters.build()
+    other = tmp_path / "info.json"
+    other.write_text(json.dumps({"maqras": {"references": [
+        {"maqra": number, "start": {"chapter": int(key.split(":")[0]), "verse": int(key.split(":")[1])}}
+        for number, key in enumerate(data["quarters"], start=1)
+    ]}}), encoding="utf-8")
+    out_file = tmp_path / "quarters.json"
+    monkeypatch.setattr(build_quarters, "OUT", out_file)
+    monkeypatch.setattr("sys.argv", ["build_quarters.py", "--compare", str(other)])
+    build_quarters.main()
+    assert "0 of 240 quarter starts differ" in capsys.readouterr().out
+    assert not out_file.exists()
+
+
+# -- the cost report -------------------------------------------------------------
+
+
+def _call(minute: int, stage: str, label: str, tokens: int = 1000) -> EventLog:
+    return EventLog(
+        kind=EventLog.LLM_CALL, scope=stage, created_at=datetime(2026, 12, 1, 10, minute, tzinfo=timezone.utc),
+        data={"label": label, "model": "claude-sonnet-5-5", "input_tokens": tokens, "output_tokens": tokens},
+    )
+
+
+def _search(minute: int, label: str) -> EventLog:
+    return EventLog(
+        kind=EventLog.QAF_SEARCH, scope="week", created_at=datetime(2026, 12, 1, 10, minute, tzinfo=timezone.utc),
+        data={"label": label, "query_chars": 20, "results": 5},
+    )
+
+
+def test_the_cost_report_adds_up_several_logs_and_counts_a_copied_call_once(tmp_path, monkeypatch, capsys):
+    from scripts import cost_report
+
+    night = nights.compute_nights("juz", {}, {})[0]
+    label = f"{night.from_key}-{night.to_key}"
+    first = _database_file(tmp_path / "first.db", lambda session: session.add_all([
+        _call(1, "outline", f"{label}|en"), _call(2, "lesson", f"{label}|en"), _search(3, f"{label}|en|lesson"),
+    ]))
+    # The second database began as a copy of the first and went on from there.
+    second = tmp_path / "second.db"
+    shutil.copy(first, second)
+    engine = create_engine(f"sqlite:///{second}", future=True)
+    with Session(engine) as session:
+        session.add_all([_call(4, "translate", f"{label}|ur"), _search(5, f"{label}|en|deeper")])
+        session.commit()
+    engine.dispose()
+    third = _database_file(tmp_path / "third.db", lambda session: session.add(_search(6, "verse test 2:255")))
+
+    out_file = tmp_path / "cost_report.md"
+    monkeypatch.setattr(cost_report, "OUT", out_file)
+    before = _files(tmp_path)
+    arguments = ["--db", str(first), "--db", str(second), "--db", str(third)]
+    assert cost_report.main(arguments) == 0
+    said = capsys.readouterr().out
+    assert "first.db: 2 model call(s), 1 Qaf search(es)" in said
+    assert "second.db: 3 model call(s), 2 Qaf search(es)" in said
+    assert "Counted once each: 3 model call(s), 3 Qaf search(es)." in said
+    # 3 calls of 1,000 tokens in and out at 2 and 10 dollars a million.
+    assert "Model: 3 call(s), $0.04 (3,000 input and 3,000 output tokens)." in said
+    assert "Qaf: 3 search(es) really sent." in said and "All searches in the log: 3" in said
+    assert f"night 1 ({label}) en" in said and f"night 1 ({label}) ur" in said
+    assert "en: $0.024 a night over 1 night(s)" in said and "ur: $0.012 a night over 1 night(s)" in said
+    # A report only reads: no file was written, and the databases are byte for byte as they were.
+    assert _files(tmp_path) == before and not out_file.exists()
+
+    # --write saves the same text, with the date, as the tracked file.
+    assert cost_report.main(arguments + ["--write", "--note", "[what each log is]"]) == 0
+    saved = out_file.read_text(encoding="utf-8")
+    assert "Written by `scripts/cost_report.py --write` on " in saved and "[what each log is]" in saved
+    assert "Counted once each: 3 model call(s), 3 Qaf search(es)." in saved
+    assert {name: digest for name, digest in _files(tmp_path).items() if name != "cost_report.md"} == before
+
+
+def test_the_cost_report_creates_no_database_and_records_no_empty_log(script_env, tmp_path, monkeypatch, capsys):
+    from scripts import cost_report
+
+    out_file = tmp_path / "cost_report.md"
+    monkeypatch.setattr(cost_report, "OUT", out_file)
+    missing = script_env("none.db")
+    assert cost_report.main([]) == 0
+    assert "The call log is empty" in capsys.readouterr().out and not missing.exists()
+    assert cost_report.main(["--write"]) == 1  # nothing to record: the file is not written
+    assert not out_file.exists() and not missing.exists()
+    assert cost_report.main(["--db", str(tmp_path / "not-there.db")]) == 2
+    assert "there is no database file" in capsys.readouterr().out

@@ -5,7 +5,7 @@ night's lesson depend on this. Run it from the project folder, with the
 virtual environment on:
 
     python scripts/verse_test.py              # prints the result and writes data/verse_test.md
-    python scripts/verse_test.py --dry-run    # only saved answers: sends no search
+    python scripts/verse_test.py --dry-run    # only saved answers: sends nothing, writes nothing
 
 What it does:
 
@@ -23,6 +23,11 @@ What it does:
 Cost: one Qaf search per verse per round (10, or 20 with the second round).
 Answers are saved in data/cache/, so running it again costs nothing.
 --max-searches (default 25) stops the run before it could send more.
+
+--dry-run reads the saved answers and the stored Quran and nothing else. It
+sends nothing to Qaf or to the Quran API, so it needs no key, and it writes
+nothing: no file, and no table or row in the database (which is opened
+read-only). It prints its result and leaves data/verse_test.md alone.
 
 How a pass is decided is written into the output, and in `judge()` below.
 No verse or book text in this file or its output is typed by hand: the
@@ -45,10 +50,13 @@ sys.path.insert(0, str(ROOT))
 
 from app import db, quran_store  # noqa: E402
 from app.config import DATA_DIR  # noqa: E402
-from app.providers import ProviderNotConfigured, get_qaf  # noqa: E402
+from app.models import Verse  # noqa: E402
+from app.providers import ProviderNotConfigured, get_qaf, get_qaf_offline  # noqa: E402
+from app.providers.qaf import QafError  # noqa: E402
 from app.providers.types import QafBudgetReached, QafPassage  # noqa: E402
 from app.quran_meta import get_meta  # noqa: E402
 from app.sources import get_sources  # noqa: E402
+from scripts import _readonly  # noqa: E402
 
 #: Ten varied verses from surahs 1 and 2: four short, three middling, three long.
 VERSES = ("1:2", "1:5", "2:2", "2:21", "2:30", "2:43", "2:153", "2:183", "2:255", "2:286")
@@ -412,19 +420,37 @@ def main(argv: list[str] | None = None) -> int:
     if pinned is None:
         print("No tafsir author with a pinned book is named in data/sources.json.")
         return 2
-    try:
-        qaf = get_qaf()
-    except ProviderNotConfigured as exc:
-        print(exc)
-        return 2
-
-    db.init_engine()
-    db.create_all()
-    with db.session_scope() as session:
-        quran_store.load_local(session)
-    with db.session_scope() as session:  # surah names for the second round, from the Quran API
-        for surah in sorted({int(key.split(":")[0]) for key in VERSES}):
-            quran_store.ensure_range(session, f"{surah}:1", f"{surah}:1")
+    if args.dry_run:
+        # Saved answers only: no key is needed, nothing is sent, and the database is
+        # opened read-only, so nothing in it can be created or changed.
+        qaf = get_qaf_offline()
+        url = _readonly.readonly_url()
+        stored = False
+        if url is not None:
+            db.init_engine(url)
+            if Verse.__tablename__ in _readonly.tables(db.get_engine()):
+                with db.session_scope() as session:
+                    stored = all(quran_store.get_verses(session, key, key) for key in VERSES)
+        if not stored:
+            print(
+                "The stored Quran is not in the database yet, and --dry-run creates nothing.\n"
+                "Start the app once (python main.py) or run: python scripts/import_quran.py --no-api\n"
+                "Then run this again."
+            )
+            return 2
+    else:
+        try:
+            qaf = get_qaf()
+        except ProviderNotConfigured as exc:
+            print(exc)
+            return 2
+        db.init_engine()
+        db.create_all()
+        with db.session_scope() as session:
+            quran_store.load_local(session)
+        with db.session_scope() as session:  # surah names for the second round, from the Quran API
+            for surah in sorted({int(key.split(":")[0]) for key in VERSES}):
+                quran_store.ensure_range(session, f"{surah}:1", f"{surah}:1")
 
     started = qaf.searches_this_week()
     limit = 0 if args.dry_run else args.max_searches
@@ -456,6 +482,13 @@ def main(argv: list[str] | None = None) -> int:
                 except QafBudgetReached as exc:
                     outcome = Outcome(key=key, words=len(verse.text_simple.split()), verse_text=verse.text_simple, query=query)
                     outcome.error = str(exc)
+                    outcomes.append(outcome)
+                except QafError:
+                    if not args.dry_run:
+                        raise
+                    # The search is saved but the passage it led to is not.
+                    outcome = Outcome(key=key, words=len(verse.text_simple.split()), verse_text=verse.text_simple, query=query)
+                    outcome.error = "its top passage is not among the saved answers, and --dry-run sends nothing"
                     outcomes.append(outcome)
         return outcomes
 

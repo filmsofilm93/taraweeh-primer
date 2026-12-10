@@ -13,7 +13,7 @@ from sqlalchemy import select
 from app import db, quotes
 from app.models import EventLog
 from app.providers.http import DiskCache, HttpClient
-from app.providers.qaf import QafApiClient, QafError, QafNotFound, passage_from_json
+from app.providers.qaf import QafApiClient, QafError, QafNotFound, offline_client, passage_from_json
 from app.providers.types import QafBudgetReached, QafClient
 from helpers_providers import FakeResponse, FakeSession, Sleeps, fixture
 
@@ -324,3 +324,32 @@ def test_the_client_satisfies_the_contract(tmp_path):
     for name in ("search", "get_passage", "catalog_lookup", "searches_this_week"):
         assert callable(getattr(typed, name))
     assert passage_from_json(PASSAGE).id == PASSAGE["id"]
+
+
+# -- offline: saved answers only (dry runs) --------------------------------------
+
+
+def test_an_offline_client_answers_from_the_saved_answers_and_sends_nothing(tmp_path):
+    # A normal client asks once, so the answers are saved on disk.
+    client, session, _, _ = make(tmp_path, [SEARCH, PASSAGE, PASSAGE])
+    asked = client.search("some words", book_ids=[BOOK_ID], limit=5)
+    read = client.get_passage(asked[0].id, radius=2)
+    assert len(session.calls) == 3
+
+    events: list[tuple] = []
+    offline = offline_client(
+        DiskCache(tmp_path / "cache"),
+        log_event=lambda kind, scope, data: events.append((kind, scope, data)) or True,
+        count_events=lambda kind, since: 0,
+    )
+    # No key is needed, and the same questions get the same answers.
+    assert offline.search_is_saved("some words", book_ids=[BOOK_ID], limit=5)
+    assert offline.search("some words", book_ids=[BOOK_ID], limit=5) == asked
+    assert offline.get_passage(asked[0].id, radius=2) == read
+    # A question with no saved answer fails at once, and nothing is counted as a search.
+    assert not offline.search_is_saved("other words", book_ids=[BOOK_ID], limit=5)
+    with pytest.raises(QafError, match="could not be reached"):
+        offline.search("other words", book_ids=[BOOK_ID], limit=5)
+    with pytest.raises(QafError, match="could not be reached"):
+        offline.get_passage("a-passage-that-was-never-read")
+    assert events == [] and len(session.calls) == 3

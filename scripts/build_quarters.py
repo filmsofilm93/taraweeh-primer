@@ -17,7 +17,8 @@ Usage:
     python scripts/build_quarters.py --compare /path/to/other/info.json
 
 ``--compare`` prints where a second published file (the "info.json" of the
-open dataset fawazahmed0/quran-api) disagrees. It changes nothing.
+open dataset fawazahmed0/quran-api) disagrees with what the QUL files give.
+It changes nothing: data/quarters.json is not written.
 """
 
 from __future__ import annotations
@@ -85,13 +86,15 @@ def compare(data: dict, info_path: Path) -> None:
 
 def main() -> None:
     args = sys.argv[1:]
+    if args and not (len(args) == 2 and args[0] == "--compare"):
+        raise SystemExit(__doc__)
     data = build()
+    if args:
+        # --compare only reads: data/quarters.json is left as it is.
+        compare(data, Path(args[1]))
+        return
     OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {OUT}: {len(data['quarters'])} quarters, {sum(data['verse_counts'])} verses")
-    if len(args) == 2 and args[0] == "--compare":
-        compare(data, Path(args[1]))
-    elif args:
-        raise SystemExit(__doc__)
 
 
 if __name__ == "__main__":

@@ -33,6 +33,7 @@ __all__ = [
     "ProviderNotConfigured",
     "get_quran_provider",
     "get_qaf",
+    "get_qaf_offline",
     "get_llm",
     "set_providers",
     "reset_providers",
@@ -100,6 +101,13 @@ def get_qaf() -> QafClient:
                 raise ProviderNotConfigured("Qaf is not set up: QAF_API_KEY is missing.")
             _instances["qaf"] = QafApiClient(api_key=settings.qaf_api_key, cache=_disk_cache())
         return _instances["qaf"]  # type: ignore[return-value]
+
+
+def get_qaf_offline() -> QafClient:
+    """A Qaf client for dry runs: saved answers only, nothing sent, and no key needed."""
+    from .qaf import offline_client
+
+    return offline_client(_disk_cache())
 
 
 def get_llm() -> LLM:
