@@ -75,6 +75,10 @@ _UPSERTS = {"sqlite": sqlite.insert, "postgresql": postgresql.insert}
 
 Range = tuple[str, str]  # (from_key, to_key)
 
+#: How often one call may bring the record up to date. Once is the rule; a
+#: second pass is needed only when another request wrote in the same moment.
+_PASSES = 3
+
 
 @dataclass(frozen=True)
 class Schedule:
@@ -305,6 +309,28 @@ def _forget_loaded(session: Session, mosque: Mosque, *names: str) -> None:
             session.expire(mosque, stale)
 
 
+def _commit_record(session: Session, mosque: Mosque, plan: _Plan, *, saving: bool) -> bool:
+    """Write the plan's changes and commit. False when a page view could not write."""
+    if saving:
+        _write_record(session, mosque.id, plan)
+        session.commit()
+        return True
+    try:
+        # A savepoint, so a failure here leaves the caller's own unsaved work alone.
+        with session.begin_nested():
+            _write_record(session, mosque.id, plan)
+    except SQLAlchemyError:
+        log.exception("could not update the frozen nights of mosque %r", mosque.slug)
+        return False
+    try:
+        session.commit()
+    except SQLAlchemyError:
+        log.exception("could not save the frozen nights of mosque %r", mosque.slug)
+        session.rollback()
+        return False
+    return True
+
+
 def _sync(session: Session, mosque: Mosque, now: datetime, *, saving: bool) -> Schedule:
     """Compute the schedule and keep the frozen record current.
 
@@ -318,32 +344,23 @@ def _sync(session: Session, mosque: Mosque, now: datetime, *, saving: bool) -> S
     plan = _current_plan(session, mosque, now)
     if mosque.id is None:
         return plan.schedule  # not in the database: nothing to keep a record for
-    if not plan.changes and not saving:
-        return plan.schedule  # the usual page view: no write at all
 
-    if saving:
-        if plan.changes:
-            _write_record(session, mosque.id, plan)
-        session.commit()
-    else:
-        try:
-            # A savepoint, so a failure here leaves the caller's own unsaved
-            # work alone.
-            with session.begin_nested():
-                _write_record(session, mosque.id, plan)
-        except SQLAlchemyError:
-            log.exception("could not update the frozen nights of mosque %r", mosque.slug)
+    committed = False
+    for _ in range(_PASSES):
+        if not plan.changes:
+            break  # the usual page view: no write at all
+        if not _commit_record(session, mosque, plan, saving=saving):
             return plan.schedule
-        try:
-            session.commit()
-        except SQLAlchemyError:
-            log.exception("could not save the frozen nights of mosque %r", mosque.slug)
-            session.rollback()
-            return plan.schedule
-
-    _forget_loaded(session, mosque, "snapshots", "overrides")
-    # Read back: if another page view wrote first, its record is the one kept.
-    return _current_plan(session, mosque, now).schedule
+        committed = True
+        _forget_loaded(session, mosque, "snapshots", "overrides")
+        # Read back. If another request wrote at the same moment, its record
+        # of a past night stands, and tonight's is brought up to date on the
+        # next pass.
+        plan = _current_plan(session, mosque, now)
+    if saving and not committed:
+        session.commit()  # the lead's change, when the record itself is already right
+        _forget_loaded(session, mosque, "overrides")
+    return plan.schedule
 
 
 def get_schedule(session: Session, mosque: Mosque, now_utc: datetime | None = None) -> Schedule:
@@ -450,6 +467,13 @@ def _saved_mosque_id(session: Session, mosque: Mosque) -> int:
     return mosque.id
 
 
+def _stamp(session: Session, mosque: Mosque, now: datetime) -> None:
+    """Note when the mosque last set its range ("Range set by the mosque today, ...")."""
+    mosque.range_set_at = now
+    if mosque not in session:  # loaded elsewhere: the session would not save it by itself
+        session.execute(update(Mosque).where(Mosque.id == mosque.id).values(range_set_at=now))
+
+
 def set_tonight_end(
     session: Session, mosque: Mosque, end_key: str, now_utc: datetime | None = None
 ) -> Schedule:
@@ -466,7 +490,7 @@ def set_tonight_end(
     if mosque.is_demo:
         return preview_schedule(session, mosque, tonight_end=end, now_utc=now)
     _save_override(session, mosque_id, current.tonight, end)
-    mosque.range_set_at = now
+    _stamp(session, mosque, now)
     return _sync(session, mosque, now, saving=True)
 
 
@@ -487,5 +511,5 @@ def clear_tonight_override(
     session.execute(
         delete(Override).where(Override.mosque_id == mosque_id, Override.night == tonight.number)
     )
-    mosque.range_set_at = now
+    _stamp(session, mosque, now)
     return _sync(session, mosque, now, saving=True)

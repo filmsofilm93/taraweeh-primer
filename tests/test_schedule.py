@@ -584,6 +584,38 @@ def test_two_page_views_at_the_same_moment_record_a_night_once(session, monkeypa
     assert count == 3
 
 
+def test_a_save_and_a_page_view_at_the_same_moment_leave_the_right_record(session, monkeypatch):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    write_record = schedule_module._write_record
+    passes = []
+
+    def a_page_view_gets_there_first(sess, mosque_id, plan):
+        if not passes:
+            # A page view that had not yet seen the new end records the preset's nights.
+            sess.execute(
+                insert(NightSnapshot),
+                [
+                    {"mosque_id": mosque_id, "night": n.number, "from_key": n.from_key, "to_key": n.to_key}
+                    for n in PLAIN["juz"][:3]
+                ],
+            )
+        passes.append(plan)
+        write_record(sess, mosque_id, plan)
+
+    monkeypatch.setattr(schedule_module, "_write_record", a_page_view_gets_there_first)
+    schedule = set_tonight_end(session, mosque, "3:50", now)
+    assert schedule.tonight_night == Night(3, "2:253", "3:50", "override")
+    # Tonight's record was brought up to date in a second pass; nothing was duplicated.
+    assert len(passes) == 2
+    assert snapshots(session, mosque) == {
+        1: ("1:1", "2:141"),
+        2: ("2:142", "2:252"),
+        3: ("2:253", "3:50"),
+    }
+    assert session.scalar(select(func.count()).select_from(NightSnapshot)) == 3
+
+
 def test_a_failed_record_write_does_not_break_the_page_view(session, monkeypatch):
     mosque = make_mosque(session)
     now = night_at(mosque, 2)
@@ -987,11 +1019,27 @@ def test_set_tonight_end_stamps_the_time_in_utc(session):
     assert mosque.range_set_at == now
     assert mosque.range_set_at.utcoffset() == timedelta(0)
     stored = session.scalar(select(Mosque.range_set_at).where(Mosque.id == mosque.id))
-    assert stored.replace(tzinfo=None) == now.replace(tzinfo=None)
+    if stored.tzinfo is None:  # SQLite hands a stored time back without its zone
+        stored = stored.replace(tzinfo=UTC)
+    assert stored == now
 
     later = now + timedelta(hours=2)
     clear_tonight_override(session, mosque, later)
     assert mosque.range_set_at == later
+
+
+def test_the_change_is_saved_for_a_mosque_the_session_did_not_load(session):
+    mosque = make_mosque(session)
+    now = night_at(mosque, 3)
+    session.expunge(mosque)  # as if another session had loaded it
+    schedule = set_tonight_end(session, mosque, "3:50", now)
+    assert schedule.tonight_night.to_key == "3:50"
+    assert mosque.range_set_at == now
+    session.rollback()
+    stored = session.scalar(select(Mosque.range_set_at).where(Mosque.id == mosque.id))
+    assert stored is not None
+    assert overrides(session, mosque) == {3: "3:50"}
+    assert snapshots(session, mosque)[3] == ("2:253", "3:50")
 
 
 def test_setting_the_end_again_replaces_it(session):
@@ -1142,7 +1190,8 @@ def test_the_inserts_cope_with_a_row_that_is_already_there(name, dialect):
 
 def test_a_second_save_of_the_same_override_wins_instead_of_failing(session):
     mosque = make_mosque(session)
+    dialect = session.get_bind().dialect.name
     for end in ("3:50", "3:60"):  # the same INSERT twice, as two saves at one moment would send
-        session.execute(schedule_module._override_insert("sqlite", mosque.id, 3, end))
+        session.execute(schedule_module._override_insert(dialect, mosque.id, 3, end))
     session.commit()
     assert overrides(session, mosque) == {3: "3:60"}
