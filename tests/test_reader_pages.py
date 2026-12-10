@@ -1,0 +1,608 @@
+"""The pages a reader opens: tonight's cards, past nights, the print sheet, both languages.
+
+Every verse, translation and model string here is a placeholder in square
+brackets (see ``helpers_reader``); nothing is scripture typed from memory.
+"""
+
+from __future__ import annotations
+
+import html as html_lib
+import re
+from datetime import date, timedelta
+from html.parser import HTMLParser
+
+import pytest
+
+import helpers_reader as h
+from app import db, schedule, security
+from app.i18n import t
+from app.models import Mosque, Primer
+from app.routes import reader as reader_routes
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+@pytest.fixture(autouse=True)
+def _simple_find(monkeypatch):
+    """These tests are about pages, not about how the generation queue finds a primer."""
+    h.use_simple_find(monkeypatch)
+
+
+# -- small tools ---------------------------------------------------------------
+
+
+def get(client, path: str, **kwargs):
+    """Fetch a page; return the response and its text with entities decoded."""
+    response = client.get(path, **kwargs)
+    return response, html_lib.unescape(response.get_data(as_text=True))
+
+
+class _Outline(HTMLParser):
+    """Records, for every piece of text, the attributes of the elements around it."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, dict]] = []
+        self.texts: list[tuple[str, list[tuple[str, dict]]]] = []
+        self.root: dict = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "html":
+            self.root = dict(attrs)
+        if tag not in VOID:
+            self.stack.append((tag, dict(attrs)))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        if data.strip():
+            self.texts.append((data, list(self.stack)))
+
+
+def outline(response) -> _Outline:
+    parser = _Outline()
+    parser.feed(response.get_data(as_text=True))
+    return parser
+
+
+def quran_marked(stack) -> bool:
+    """True when an element around the text carries all three attributes rule 4 asks for."""
+    return any(
+        attrs.get("lang") == "ar" and attrs.get("dir") == "rtl" and attrs.get("translate") == "no"
+        for _, attrs in stack
+    )
+
+
+def on_paper(stack) -> bool:
+    return any("paper" in (attrs.get("class") or "").split() for _, attrs in stack) or any(
+        cls.endswith("-paper") for _, attrs in stack for cls in (attrs.get("class") or "").split()
+    )
+
+
+def card_ids(text: str) -> list[str]:
+    return re.findall(r'<section class="card card--(\w+)"', text)
+
+
+def ordinary_mosque(session, slug: str, *, days_ago: int, **fields) -> Mosque:
+    """A real (not demo) mosque whose first night was ``days_ago`` days ago."""
+    return h.make_mosque(
+        session, slug, fixed_night=None, first_night=date.today() - timedelta(days=days_ago), **fields
+    )
+
+
+def tonight_of(mosque: Mosque) -> tuple[int, tuple[str, str]]:
+    """Tonight's number and range for a real mosque, as the app itself works them out."""
+    now = schedule.get_schedule(db.session, mosque)
+    db.session.commit()
+    assert now.state == schedule.ACTIVE
+    night = now.night(now.tonight)
+    return now.tonight, (night.from_key, night.to_key)
+
+
+def failed_tonight(session, slug: str = "real") -> int:
+    """A real mosque, a few nights in, whose primer for tonight failed. Returns tonight's number."""
+    mosque = ordinary_mosque(session, slug, days_ago=3)
+    h.add_chapters(session)
+    number, span = tonight_of(mosque)
+    h.add_primer(session, None, status=Primer.FAILED, span=span)
+    return number
+
+
+# -- every route answers -------------------------------------------------------
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/night/1", "/m/test/nights", "/m/test/tonight/print"])
+def test_every_reader_route_answers(client, session, path, language):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    response, text = get(client, f"{path}?lang={language}")
+    assert response.status_code == 200
+    assert response.mimetype == "text/html"
+    assert "Test Masjid" in text
+    assert f'<html lang="{language}"' in text
+
+
+def test_tonight_shows_the_six_cards_in_the_briefs_order(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    response, text = get(client, "/m/test/tonight")
+    assert card_ids(text) == ["cover", "summary", "themes", "listen", "lesson", "share"]
+    assert [f'id="card-{n}"' in text for n in range(1, 7)] == [True] * 6
+    assert "Night 1" in text
+    assert "[en summary paragraph one]" in text and "[en summary paragraph two]" in text
+    assert "[en theme one]" in text and "[en gist one]" in text
+    assert "[en why 2:2]" in text
+    assert "[en translation of quote lesson-1]" in text
+    assert t("en", "reader_not_a_ruling") in text
+    assert t("en", "reader_two_minutes") in text
+    # The trust line and the AI label both open "How this was made".
+    assert text.count('href="#sheet-how"') >= 3
+    assert 'id="sheet-how"' in text
+
+
+def test_a_page_is_never_stored_by_the_browser_for_later(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    response = client.get("/m/test/tonight")
+    assert response.headers["Cache-Control"] == "no-cache"
+
+
+def test_opening_a_page_changes_nothing_and_starts_no_generation(client, session):
+    h.make_mosque(session)  # no primer at all
+    before = session.query(Primer).count()
+    for path in ("/m/test/tonight", "/m/test/night/1", "/m/test/nights", "/m/test/tonight/print"):
+        assert client.get(path).status_code == 200
+    session.expire_all()
+    assert session.query(Primer).count() == before == 0
+
+
+# -- Quran text and direction ----------------------------------------------------
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/tonight/print"])
+def test_quran_text_always_carries_lang_dir_and_translate(client, session, monkeypatch, path, language):
+    h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session)
+    h.approve(monkeypatch, "word-1", "occasion-1")
+    page = outline(client.get(f"{path}?lang={language}"))
+    verse_texts = [(data, stack) for data, stack in page.texts if re.search(r"\[w\d-\d+:\d+\]", data)]
+    assert len(verse_texts) >= 3  # the listen-for verses at least
+    for data, stack in verse_texts:
+        assert quran_marked(stack), f"verse text without lang/dir/translate: {data!r}"
+
+
+def test_quran_text_and_book_quotes_sit_on_paper_panels(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    page = outline(client.get("/m/test/tonight"))
+    verses = [stack for data, stack in page.texts if re.search(r"\[w\d-\d+:\d+\]", data)]
+    quotes = [stack for data, stack in page.texts if "of the placeholder passage" in data]
+    assert verses and quotes
+    assert all(on_paper(stack) for stack in verses)
+    # Book text is Arabic too: marked the same way wherever it appears.
+    assert all(quran_marked(stack) for stack in quotes)
+
+
+def test_the_translation_beside_a_verse_is_named_and_keeps_its_footnotes(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    assert "[en translation of 2:2]," in text
+    assert "translator's note on 2:2" in text
+    assert "Saheeh International" in text
+
+
+@pytest.mark.parametrize("path", ["/m/test/tonight", "/m/test/nights", "/m/test/tonight/print", "/m/nobody/tonight"])
+def test_urdu_pages_are_right_to_left_and_english_left_to_right(client, session, path):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    urdu = outline(client.get(f"{path}?lang=ur"))
+    english = outline(client.get(f"{path}?lang=en"))
+    assert (urdu.root.get("lang"), urdu.root.get("dir")) == ("ur", "rtl")
+    assert (english.root.get("lang"), english.root.get("dir")) == ("en", "ltr")
+
+
+def test_urdu_page_reads_in_urdu_and_says_how_it_was_made(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight?lang=ur")
+    assert "[ur summary paragraph one]" in text
+    assert "[ur translation of 2:2]" in text
+    assert t("ur", "reader_listen_heading") in text
+    assert "[en summary paragraph one]" not in text
+
+
+# -- thin primers ----------------------------------------------------------------
+
+
+def test_a_primer_with_no_lesson_no_word_and_no_occasions_still_renders(client, session):
+    h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session, languages=())
+    content = h.full_content("en")
+    content["lesson"] = None
+    content["word"] = None
+    content["occasions"] = []
+    h.add_primer(session, content)
+    response, text = get(client, "/m/test/tonight")
+    assert response.status_code == 200
+    assert card_ids(text) == ["cover", "summary", "themes", "listen", "share"]
+    assert t("en", "reader_word_heading") not in text
+    assert 'class="occasion"' not in text
+    assert t("en", "reader_not_a_ruling") not in text
+    assert client.get("/m/test/tonight/print").status_code == 200
+
+
+def test_a_primer_with_only_a_summary_still_renders(client, session):
+    h.make_mosque(session)
+    h.add_chapters(session)
+    h.add_primer(session, {"range": {"from": "1:1", "to": "2:141"}, "summary": "[only a summary]"})
+    response, text = get(client, "/m/test/tonight")
+    assert response.status_code == 200
+    assert card_ids(text) == ["cover", "summary", "share"]
+    assert "[only a summary]" in text
+    assert client.get("/m/test/tonight/print").status_code == 200
+
+
+def test_a_verse_that_is_not_stored_is_left_out_rather_than_breaking_the_page(client, session):
+    h.make_mosque(session)
+    h.add_chapters(session)
+    h.add_primer(session, h.full_content("en"))  # no verses, no passage in the database
+    response, text = get(client, "/m/test/tonight")
+    assert response.status_code == 200
+    assert "[en summary paragraph one]" in text
+
+
+def test_model_written_text_is_shown_as_text_never_as_markup(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content("en")
+    content["summary"] = '<script>alert("x")</script> [summary] <img src=x onerror=1>'
+    content["themes"][0]["title"] = "<b>[bold title]</b>"
+    h.add_primer(session, content)
+    raw = client.get("/m/test/tonight").get_data(as_text=True)
+    assert '<script>alert("x")' not in raw and "<img src=x" not in raw and "<b>[bold title]" not in raw
+    assert "&lt;script&gt;" in raw and "&lt;b&gt;[bold title]" in raw
+
+
+# -- states ----------------------------------------------------------------------
+
+
+def test_before_the_first_night_the_page_says_when_it_starts(client, session):
+    mosque = ordinary_mosque(session, "soon", days_ago=-9)
+    response, text = get(client, "/m/soon/tonight")
+    assert response.status_code == 200
+    assert 'data-state="before"' in text
+    assert t("en", "reader_before_heading") in text
+    assert str(mosque.first_night.year) in text
+    assert card_ids(text) == []
+    # No night can be opened yet, and the print sheet says so plainly.
+    assert client.get("/m/soon/night/1").status_code == 404
+    print_response, print_text = get(client, "/m/soon/tonight/print")
+    assert print_response.status_code == 200
+    assert t("en", "reader_print_unavailable") in print_text
+
+
+def test_after_the_khatm_tonight_shows_khatm_complete_and_the_nights(client, session):
+    ordinary_mosque(session, "done", days_ago=45)
+    h.add_chapters(session)
+    response, text = get(client, "/m/done/tonight")
+    assert response.status_code == 200
+    assert t("en", "reader_complete_heading") in text
+    assert 'href="/m/done/night/1"' in text and 'href="/m/done/night/30"' in text
+    assert card_ids(text) == []
+    assert client.get("/m/done/night/30").status_code == 200
+    assert client.get("/m/done/night/31").status_code == 404
+
+
+@pytest.mark.parametrize("status", [Primer.QUEUED, Primer.GENERATING])
+def test_a_queued_or_generating_primer_shows_preparing(client, session, status):
+    h.make_mosque(session)
+    h.add_chapters(session)
+    h.add_primer(session, None, status=status)
+    response, text = get(client, "/m/test/tonight")
+    assert response.status_code == 200
+    assert 'data-state="preparing"' in text
+    assert 'data-refresh="15"' in text  # the page looks again by itself
+    assert t("en", "reader_preparing_heading") in text
+    assert "<form" not in text
+
+
+def test_a_failed_primer_says_not_ready_and_readers_get_no_retry_button(client, session):
+    failed_tonight(session)
+    response, text = get(client, "/m/real/tonight")
+    assert response.status_code == 200
+    assert 'data-state="failed"' in text
+    assert t("en", "reader_failed_heading") in text
+    assert "<form" not in text and t("en", "reader_retry") not in text
+
+
+def test_the_lead_gets_a_retry_button_on_a_failed_primer(client, session, monkeypatch):
+    number = failed_tonight(session)
+    monkeypatch.setattr(security, "is_lead", lambda slug: slug == "real")
+    _, text = get(client, "/m/real/tonight")
+    assert 'action="/m/real/retry"' in text and 'method="post"' in text
+    assert 'name="csrf_token"' in text and f'name="night" value="{number}"' in text
+    assert t("en", "reader_retry") in text
+
+
+def test_no_retry_button_on_the_demo_or_when_nothing_was_ever_queued(client, session, monkeypatch):
+    monkeypatch.setattr(security, "is_lead", lambda slug: True)
+    h.make_mosque(session, "demo")  # fixed night: the demo starts no generation
+    h.add_primer(session, None, status=Primer.FAILED)
+    ordinary_mosque(session, "empty", days_ago=3, preset="finish27")  # no primer row at all
+    for slug in ("demo", "empty"):
+        response, text = get(client, f"/m/{slug}/tonight")
+        assert response.status_code == 200
+        assert 'data-state="failed"' in text
+        assert "<form" not in text
+
+
+def test_a_lead_check_that_breaks_never_breaks_the_readers_page(client, session, monkeypatch):
+    def broken(slug):
+        raise RuntimeError("session store is down")
+
+    monkeypatch.setattr(security, "is_lead", broken)
+    failed_tonight(session)
+    response, text = get(client, "/m/real/tonight")
+    assert response.status_code == 200
+    assert 'data-state="failed"' in text and "<form" not in text
+
+
+def test_urdu_not_ready_offers_the_english_primer(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=("en",))
+    response, text = get(client, "/m/test/tonight?lang=ur")
+    assert response.status_code == 200
+    assert t("ur", "reader_offer_heading") in text
+    assert 'href="/m/test/tonight?lang=en"' in text
+    assert "data-refresh" not in text
+    assert card_ids(text) == []
+
+
+# -- occasions and the word quote ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "switched_on, approved, shown",
+    [(False, False, False), (True, False, False), (False, True, False), (True, True, True)],
+)
+def test_occasions_show_only_when_switched_on_and_approved(
+    client, session, monkeypatch, switched_on, approved, shown
+):
+    h.make_mosque(session, show_occasions=switched_on)
+    h.seed_night_one(session)
+    h.approve(monkeypatch, *(["occasion-1"] if approved else []))
+    for language in ("en", "ur"):
+        _, text = get(client, f"/m/test/tonight?lang={language}")
+        assert ('class="occasion"' in text) is shown
+        assert (t(language, "reader_occasion") in text) is shown
+        assert (f"[{language} translation of quote occasion-1]" in text) is shown
+        assert (t(language, "reader_occasion_caution") in text) is shown
+
+
+def test_the_word_quote_is_hidden_until_approved(client, session, monkeypatch):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    h.approve(monkeypatch)
+    _, text = get(client, "/m/test/tonight")
+    assert t("en", "reader_word_heading") in text  # the word itself still shows
+    assert "[w2-2:2]" in text and "[en why this word]" in text
+    assert "[en translation of quote word-1]" not in text
+
+    h.approve(monkeypatch, "word-1")
+    _, text = get(client, "/m/test/tonight")
+    assert "[en translation of quote word-1]" in text
+
+
+def test_the_word_of_the_night_is_marked_inside_its_verse(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    assert "<mark>[w2-2:2]</mark>" in text
+    assert "[sound 2]" in text and "[meaning 2]" in text
+
+
+# -- the feature panels ----------------------------------------------------------
+
+
+def test_duas_new_surahs_and_scholar_quotes_open_from_their_cards(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    for sheet in ("sheet-how", "sheet-surahs", "sheet-duas", "sheet-theme-1"):
+        assert f'id="{sheet}"' in text and f'href="#{sheet}"' in text
+    assert 'id="sheet-theme-2"' not in text  # that theme has no quotes
+    assert "[en translation of quote deeper-1a]" in text
+    assert "[w1-2:127]" in text  # a du'a verse, in the du'as sheet
+    # Every quote has a "read on" sheet and its two ways out.
+    assert len(re.findall(r'id="sheet-readon-q\d+"', text)) == text.count('<figure class="quote"') == 3
+    assert "https://qaf.ai/passages/placeholder-passage" in text
+    assert "[passage 1 before]" in text and "[passage 1 after]" in text
+
+
+def test_verse_audio_has_a_play_control_only_where_a_recording_exists(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    assert text.count("data-audio") >= 3
+    assert 'href="https://audio.example/002002.mp3"' in text
+    assert t("en", "reader_reciter", name="").strip() in text
+
+    h.add_verses(session, [*h.LISTEN_KEYS, "1:6", "2:127", "2:128"], audio=False)  # no recordings now
+    _, text = get(client, "/m/test/tonight")
+    listen = text.split('card card--listen"')[1].split("</section>")[0]
+    assert "data-audio" not in listen
+    assert t("en", "reader_reciter", name="").strip() not in listen
+
+
+def test_how_this_was_made_has_four_steps_and_a_report_link_when_an_address_is_set(
+    client, session, monkeypatch
+):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    how = text.split('id="sheet-how"')[1].split("</section>")[0]
+    assert how.count("<li") == 4
+    assert "mailto:" not in how
+
+    monkeypatch.setattr(reader_routes, "_report_link", lambda mosque, night: "mailto:someone@example.org?subject=x")
+    _, text = get(client, "/m/test/tonight")
+    how = text.split('id="sheet-how"')[1].split("</section>")[0]
+    assert 'href="mailto:someone@example.org?subject=x"' in how
+    assert t("en", "reader_report") in how
+
+
+def test_the_last_ten_marker_shows_on_odd_nights_only(client, session):
+    h.make_mosque(session, "odd", fixed_night=23)
+    h.make_mosque(session, "even", fixed_night=22)
+    h.add_chapters(session)
+    for slug, night in (("odd", 23), ("even", 22)):
+        mosque_nights = h.make_schedule(session.query(Mosque).filter_by(slug=slug).one(), night).nights
+        this = mosque_nights[night - 1]
+        h.add_primer(
+            session,
+            {"range": {"from": this.from_key, "to": this.to_key}, "summary": f"[night {night}]"},
+            span=(this.from_key, this.to_key),
+        )
+    _, odd = get(client, "/m/odd/tonight")
+    _, even = get(client, "/m/even/tonight")
+    assert t("en", "reader_last_ten") in odd
+    assert t("en", "reader_last_ten") not in even
+    assert "Qadr" not in odd and "Qadr" not in even
+
+
+# -- sharing and link previews ---------------------------------------------------
+
+
+def test_share_button_and_link_preview_tags(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, text = get(client, "/m/test/tonight")
+    assert "data-share" in text
+    assert 'data-url="http://localhost/m/test/tonight"' in text
+    assert f'<meta property="og:title" content="{t("en", "reader_title")}">' in text
+    assert '<meta property="og:url" content="http://localhost/m/test/tonight">' in text
+    assert '<meta property="og:image" content="http://localhost/og/test/1.png">' in text
+    assert '<meta name="twitter:card" content="summary_large_image">' in text
+    description = re.search(r'<meta property="og:description" content="([^"]*)"', text).group(1)
+    assert "Test Masjid" in description and "Night 1" in description
+    assert "[w" not in description  # never verse text in a preview
+
+
+def test_past_nights_are_listed_and_open_as_past_nights(client, session):
+    mosque = ordinary_mosque(session, "real", days_ago=3)
+    h.add_chapters(session)
+    tonight, _ = tonight_of(mosque)
+    _, text = get(client, "/m/real/nights")
+    links = [int(n) for n in re.findall(r'href="/m/real/night/(\d+)"', text)]
+    assert sorted(links) == list(range(1, tonight))  # every night before tonight, and no other
+    assert 'href="/m/real/tonight"' in text
+    # Nights not reached yet cannot be opened; a reached one can (here: no primer yet).
+    assert client.get(f"/m/real/night/{tonight + 1}").status_code == 404
+    response, past = get(client, "/m/real/night/1")
+    assert response.status_code == 200
+    assert t("en", "reader_failed_heading_past") in past
+
+
+def test_a_past_night_reads_as_a_past_night_and_points_back_to_tonight(client, session):
+    ordinary_mosque(session, "real", days_ago=3)
+    h.seed_night_one(session)
+    response, text = get(client, "/m/real/night/1")
+    assert response.status_code == 200
+    assert card_ids(text) == ["cover", "summary", "themes", "listen", "lesson", "share"]
+    assert t("en", "reader_past_night_tag") in text
+    assert 'href="/m/real/tonight"' in text
+    assert 'data-url="http://localhost/m/real/night/1"' in text
+    assert 'href="/m/real/tonight/print"' not in text  # the print sheet is tonight's
+
+
+# -- language --------------------------------------------------------------------
+
+
+def test_a_chosen_language_is_remembered(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    first = client.get("/m/test/tonight?lang=ur")
+    cookie = first.headers.get("Set-Cookie", "")
+    assert "lang=ur" in cookie and "HttpOnly" in cookie and "SameSite=Lax" in cookie
+    again = outline(client.get("/m/test/tonight"))  # no ?lang this time
+    assert again.root.get("lang") == "ur"
+    assert outline(client.get("/m/test/nights")).root.get("lang") == "ur"
+    back = outline(client.get("/m/test/tonight?lang=en"))
+    assert back.root.get("lang") == "en"
+    assert outline(client.get("/m/test/tonight")).root.get("lang") == "en"
+
+
+def test_language_falls_back_to_the_browser_then_english(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    urdu_browser = outline(client.get("/m/test/tonight", headers={"Accept-Language": "ur-PK,ur;q=0.9,en;q=0.5"}))
+    assert urdu_browser.root.get("lang") == "ur"
+    french_browser = outline(client.get("/m/test/tonight", headers={"Accept-Language": "fr-FR,fr;q=0.9"}))
+    assert french_browser.root.get("lang") == "en"
+    unknown = client.get("/m/test/tonight?lang=xx")
+    assert outline(unknown).root.get("lang") == "en"
+    assert "Set-Cookie" not in unknown.headers
+
+
+def test_each_page_offers_the_other_language(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    _, english = get(client, "/m/test/tonight?lang=en")
+    _, urdu = get(client, "/m/test/tonight?lang=ur")
+    assert 'href="/m/test/tonight?lang=ur"' in english
+    assert 'href="/m/test/tonight?lang=en"' in urdu
+
+
+# -- not found -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_an_unknown_mosque_gets_a_plain_page_not_an_error(client, session, language):
+    response, text = get(client, f"/m/no-such-mosque/tonight?lang={language}")
+    assert response.status_code == 404
+    assert t(language, "reader_not_found_heading") in text
+    assert "Traceback" not in text
+
+
+def test_a_night_outside_the_plan_is_not_found(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    for path in ("/m/test/night/0", "/m/test/night/31", "/m/test/night/abc"):
+        assert client.get(path).status_code == 404
+    response, text = get(client, "/m/test/night/31")
+    assert "Test Masjid" in text  # the page still knows the mosque and links back to it
+    assert 'href="/m/test/tonight"' in text
+
+
+def test_the_demo_opens_any_night_of_the_plan(client, session):
+    h.make_mosque(session)  # fixed night 1
+    h.add_chapters(session)
+    assert client.get("/m/test/night/25").status_code == 200
+
+
+# -- the large-print sheet -------------------------------------------------------
+
+
+@pytest.mark.parametrize("language", ["en", "ur"])
+def test_the_print_sheet_has_the_whole_night_on_it(client, session, language):
+    h.make_mosque(session)
+    h.seed_night_one(session)
+    response, text = get(client, f"/m/test/tonight/print?lang={language}")
+    assert response.status_code == 200
+    assert "css/print.css" in text and "css/reader.css" not in text
+    assert f"[{language} summary paragraph one]" in text
+    assert f"[{language} theme one]" in text
+    assert f"[{language} why 2:2]" in text
+    assert "[w1-2:2]" in text and f"[{language} translation of 2:2]" in text
+    assert f"[{language} translation of quote lesson-1]" in text
+    assert t(language, "reader_not_a_ruling") in text
+    assert "http://localhost/m/test/tonight" in text
+    # No play buttons, sheets or scripts that need a network on paper.
+    assert "data-audio" not in text and "data-sheet" not in text

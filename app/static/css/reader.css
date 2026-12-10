@@ -130,6 +130,8 @@ body.reader {
   font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--text-2);
 }
+/* The cover already carries the mosque's name as its heading. */
+.js[data-card="1"] .reader--night .top-name { visibility: hidden; }
 
 .tools { display: flex; flex: none; gap: 8px; }
 .tool {

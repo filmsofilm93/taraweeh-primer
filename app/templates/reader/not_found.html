@@ -7,7 +7,7 @@
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
-      <p class="top-name">{{ t(lang, 'app_name') }}</p>
+      <p class="top-name">{{ mosque.name if mosque else t(lang, 'app_name') }}</p>
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, request.path) }}
     </div>
   </header>
