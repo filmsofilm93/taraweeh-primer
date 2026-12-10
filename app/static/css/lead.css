@@ -958,7 +958,11 @@ body.lead {
   }
 
   .lead .pair__narrow {
-    flex-basis: 5.4rem;
+    flex-basis: 4.7rem;   /* three digits and the box's own edges; the surah's name gets the rest */
+  }
+
+  .lead .pair select {
+    padding-inline: 10px 4px;
   }
 
   .lead .leg {

@@ -551,6 +551,14 @@ def test_creating_is_paused_after_many_mosques_in_a_day(client, session, setup_c
 # -- the edit page -------------------------------------------------------------------
 
 
+def test_the_pin_form_sits_on_a_raised_card_like_the_page_it_opens(client, session):
+    make_mosque(session)
+    page = text(client.get("/m/test-masjid/pin"))
+    form = page.split("<form", 1)[1].split("</form>", 1)[0]
+    assert form.lstrip().startswith('class="lead-form card"')
+    assert 'name="pin"' in form and 'type="submit"' in form
+
+
 def test_the_edit_page_is_behind_the_pin(client, session):
     make_mosque(session)
     asked = client.get("/m/test-masjid/edit")

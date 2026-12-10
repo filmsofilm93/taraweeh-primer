@@ -11,7 +11,7 @@
   <h1>{{ t(lang, 'lead_pin_title') }}</h1>
   <p class="lead-lede">{{ t(lang, 'lead_pin_intro', name=mosque.name) }}</p>
 
-  <form class="lead-form" method="post" action="{{ url_for('lead.pin', slug=mosque.slug) }}">
+  <form class="lead-form card" method="post" action="{{ url_for('lead.pin', slug=mosque.slug) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     <div class="field">
