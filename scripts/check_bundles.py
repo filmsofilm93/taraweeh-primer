@@ -25,6 +25,9 @@ Then, for all of them together:
 
 - which quotes are hidden until Qasim approves them (their ids are not in
   data/approved.txt), and which ids in data/approved.txt match no quote;
+- which quiz questions data/hidden.txt keeps from readers, which nights that
+  leaves without a quiz (fewer than three questions left: app/hidden.py), and
+  which ids in data/hidden.txt match no question;
 - which nights of the one-juz preset have no bundle yet, in each language;
 - whether data/review.md still says what the bundles hold.
 
@@ -51,7 +54,7 @@ from sqlalchemy import create_engine, func, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from app import db, nights, versions  # noqa: E402
+from app import db, hidden, nights, versions  # noqa: E402
 from app.approvals import approved_ids  # noqa: E402
 from app.config import DATA_DIR  # noqa: E402
 from app.models import Primer  # noqa: E402
@@ -129,11 +132,22 @@ def part_lines(result: Checked) -> list[str]:
         options = question.get("options") or []
         answer = question.get("answer")
         right = options[answer - 1] if isinstance(answer, int) and 1 <= answer <= len(options) else "?"
+        mark = "  (HIDDEN by data/hidden.txt)" if hidden.is_hidden(question.get("id")) else ""
         lines.append(
-            f"quiz     {question.get('from_key')} to {question.get('to_key')} [{question.get('id')}]: "
+            f"quiz     {question.get('from_key')} to {question.get('to_key')} [{question.get('id')}]{mark}: "
             f"{question.get('question')}  ->  {answer}. {right}"
         )
     return lines
+
+
+def hidden_count(result: Checked) -> int:
+    """How many of a bundle's quiz questions data/hidden.txt keeps from readers."""
+    return sum(1 for question in result.quiz or [] if hidden.is_hidden(question.get("id")))
+
+
+def quiz_shown(result: Checked) -> int:
+    """How many questions of a bundle's quiz a reader is offered (0: the quiz is not offered)."""
+    return len(hidden.shown_questions(result.quiz) or [])
 
 
 def parts_summary(result: Checked) -> str:
@@ -146,6 +160,13 @@ def parts_summary(result: Checked) -> str:
     else:
         summary = "none"
     quiz = f"{len(result.quiz)} questions" if result.quiz else "none"
+    gone = hidden_count(result)
+    if gone:
+        shown = quiz_shown(result)
+        quiz += f" ({gone} hidden; " + (
+            f"{shown} shown)" if shown
+            else f"fewer than {hidden.QUIZ_LEAST} left, so readers are offered NO quiz)"
+        )
     return f"in-depth summary: {summary}; quiz: {quiz}"
 
 
@@ -371,6 +392,30 @@ def main(argv: list[str] | None = None) -> int:
     if not orphans:
         print("  none")
 
+    # -- the hide list -------------------------------------------------------------
+    listed = hidden.hidden_ids()
+    question_ids = {q.get("id") for r in readable for q in r.quiz or []}
+    hidden_here = sorted(listed & question_ids)
+    hidden_orphans = sorted(listed - question_ids)
+    quizless = sorted(
+        (r for r in readable if r.quiz and not quiz_shown(r)), key=order
+    )
+    print("\nKept from readers by data/hidden.txt (to show one again, take its line out):")
+    for question_id in hidden_here:
+        print(f"  {question_id}")
+    if not hidden_here:
+        print("  none")
+    for r in quizless:
+        number = number_of.get((r.from_key, r.to_key))
+        where = f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
+        print(f"  note: {where} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
+              f"{hidden.QUIZ_LEAST} questions, so its quiz is not offered")
+    print("Ids in data/hidden.txt that match no quiz question in any bundle:")
+    for question_id in hidden_orphans:
+        print(f"  {question_id}")
+    if not hidden_orphans:
+        print("  none")
+
     # -- nights not made yet -----------------------------------------------------
     have = {(r.from_key, r.to_key, r.language) for r in readable}
     missing = {
@@ -426,6 +471,10 @@ def main(argv: list[str] | None = None) -> int:
           f"({sum(len(r.quiz or []) for r in readable)} questions).")
     print(f"  Quote ids hidden until approved: {len(hidden_ids)}; approved and showing: {len(shown_ids)}; "
           f"ids in data/approved.txt that match nothing: {len(orphans)}.")
+    print(f"  Quiz questions kept from readers by data/hidden.txt: {len(hidden_here)} id(s) "
+          f"({sum(hidden_count(r) for r in readable)} question(s) across the bundles); "
+          f"shown: {sum(quiz_shown(r) for r in readable)}; bundles left without a quiz by it: {len(quizless)}; "
+          f"ids in data/hidden.txt that match nothing: {len(hidden_orphans)}.")
     print("  Nights with no bundle yet: "
           + "; ".join(f"{LANGUAGE_NAMES.get(k, k)} {len(v)}" for k, v in missing.items()) + ".")
     if not results:

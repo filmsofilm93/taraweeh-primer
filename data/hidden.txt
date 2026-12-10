@@ -1,0 +1,13 @@
+# Things that must not be shown, one ID per line. Everything after a "#" is a note.
+# Today these are quiz questions. A question's ID is the same in English and Urdu,
+# so one line hides it in both. To see every question with its ID:
+#     python scripts/check_bundles.py --parts
+# A hidden question is left out of the quiz and of its count. If hiding leaves a
+# night with fewer than three questions, that night has no quiz (app/hidden.py).
+# The app reads this file when it starts.
+
+# Night 6, on 5:75. Two of its three options say of the Messiah and his mother that
+# they were struck by a thunderbolt, or made to wander for years. A wrong answer
+# must never lay a harm on a revered person. Hidden on 10 Dec 2026, before any
+# reader saw it.
+quiz-5-75-51d5a2ff

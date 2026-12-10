@@ -30,6 +30,9 @@ Rules from the build brief that live here:
   shown whole or not at all: a part that is not exactly the agreed shape is
   left out. A quiz question is asked only when the verses behind its answer
   can be shown with the named translation, copied from the stored text.
+- A quiz question whose id is in data/hidden.txt is never shown, and neither
+  the count on the last card nor the quiz's key knows of it. When hiding
+  leaves fewer than three questions, the night has no quiz (``app/hidden.py``).
 
 There is no request handling in this module.
 """
@@ -47,7 +50,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import approvals, generation, moon, quotes
+from . import approvals, generation, hidden, moon, quotes
 from . import schedule as schedule_rules
 from .i18n import pick_language, t, text_dir
 from .models import Chapter, Mosque, Passage, Primer, Verse, VerseTranslation
@@ -1352,7 +1355,9 @@ def _fill_from_primer(
     listed_duas = dua_keys if max_duas is None else dua_keys[: max(max_duas, 0)]
 
     detail_shape = _detail_shape(content.get("detail"), meta, night)
-    quiz_shape = _quiz_shape(content.get("quiz"), meta, night)
+    # Questions marked in data/hidden.txt are taken out here, before anything is
+    # built from them: no page, count or key downstream ever sees one.
+    quiz_shape = hidden.shown_questions(_quiz_shape(content.get("quiz"), meta, night))
 
     verse_keys = {x.get("verse_key") for x in listen_raw} | set(listed_duas)
     verse_keys.add(word_raw.get("verse_key"))
