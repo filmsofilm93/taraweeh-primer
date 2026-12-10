@@ -1,0 +1,30 @@
+{% from "reader/_macros.html" import icon, key_span %}
+{% from "reader/cards/_nav.html" import card_nav, eyebrow, ai_label %}
+<section class="card card--themes" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
+  <div class="card-body">
+    {{ eyebrow(n, total, card.title) }}
+    <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_themes_heading') }}</h2>
+    <ol class="themes">
+      {% for theme in view.themes %}
+      <li class="theme">
+        <span class="theme-number" aria-hidden="true">{{ theme.number }}</span>
+        <div class="theme-text">
+          <h3 class="theme-title">{{ theme.title }}</h3>
+          {% if theme.start %}
+          <p class="theme-span">{{ key_span(theme.start, theme.end, lang) }}</p>
+          {% endif %}
+          {% if theme.gist %}<p class="theme-gist">{{ theme.gist }}</p>{% endif %}
+          {% if theme.quotes %}
+          <p class="theme-more">
+            <a class="quiet-button" href="#sheet-theme-{{ theme.number }}" data-sheet
+               aria-label="{{ t(lang, 'reader_scholars_for', n=theme.number, title=theme.title) }}">{{ icon('book') }}<span>{{ t(lang, 'reader_scholars') }}</span></a>
+          </p>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {{ ai_label(view, lang) }}
+  </div>
+  {{ card_nav(n, total, lang) }}
+</section>

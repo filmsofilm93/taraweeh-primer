@@ -1,0 +1,14 @@
+{% from "reader/_macros.html" import ref, quote_block %}
+{% from "reader/cards/_nav.html" import card_nav, eyebrow %}
+<section class="card card--lesson" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
+  <div class="card-body">
+    {{ eyebrow(n, total, card.title) }}
+    <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_lesson_heading') }}</h2>
+    {% if view.lesson.ref %}
+    <p class="card-range">{{ ref(view.lesson.ref) }}</p>
+    {% endif %}
+    {{ quote_block(view.lesson.quote, lang, dir) }}
+    <p class="not-a-ruling">{{ t(lang, 'reader_not_a_ruling') }}</p>
+  </div>
+  {{ card_nav(n, total, lang) }}
+</section>

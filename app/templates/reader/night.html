@@ -1,0 +1,28 @@
+{#- One night's story cards (tonight or a past night), then the sheets they open.
+    With scripts off, the cards are simply stacked and every sheet is a section
+    further down the page. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools %}
+{% block page_class %}reader--night{% endblock %}
+{% block page %}
+<a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
+<div class="app" id="app">
+  <header class="top">
+    <div class="progress" aria-hidden="true">
+      {% for card in cards %}<span class="progress-seg"></span>{% endfor %}
+    </div>
+    <div class="top-row">
+      <p class="top-name">{{ mosque.name }}</p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here) }}
+    </div>
+  </header>
+  <main class="cards" id="cards" data-total="{{ cards|length }}">
+    {% for card in cards %}
+      {% with n=loop.index, total=cards|length %}
+        {% include "reader/cards/" ~ card.name ~ ".html" %}
+      {% endwith %}
+    {% endfor %}
+  </main>
+</div>
+{% include "reader/_sheets.html" %}
+{% endblock %}

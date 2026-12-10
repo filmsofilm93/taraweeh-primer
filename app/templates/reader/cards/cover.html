@@ -1,0 +1,52 @@
+{% from "reader/_macros.html" import icon, ref %}
+{% from "reader/_moon.html" import moon_ring %}
+{% from "reader/cards/_nav.html" import card_nav %}
+{% set past = not view.is_tonight %}
+<section class="card card--cover" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
+  <div class="card-body cover">
+    <h1 class="cover-mosque">{{ mosque.name }}</h1>
+    {% if mosque.city %}<p class="cover-city">{{ mosque.city }}</p>{% endif %}
+    <div class="cover-moon">
+      {{ moon_ring(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent)) }}
+    </div>
+    <p class="cover-night" id="card-{{ n }}-title">{{ view.night_label }}</p>
+    {% if past %}<p class="pill pill--quiet">{{ t(lang, 'reader_past_night_tag') }}</p>{% endif %}
+    {% if view.last_ten_odd %}<p class="pill pill--gold">{{ t(lang, 'reader_last_ten') }}</p>{% endif %}
+    <p class="cover-juz">{{ view.progress.label }}</p>
+
+    <dl class="range">
+      {% for label, r in [(t(lang, 'reader_from'), view.range.start), (t(lang, 'reader_to'), view.range.end)] %}
+      <div class="range-end">
+        <dt>{{ label }}</dt>
+        <dd>
+          <span class="range-surah"{% if r.surah_name_lang == 'ar' and r.surah_name %} lang="ar"{% endif %}>{{ r.surah_name or t(lang, 'reader_surah_number', n=r.chapter) }}</span>
+          <bdi class="range-key">{{ r.key }}</bdi>
+        </dd>
+      </div>
+      {% endfor %}
+    </dl>
+    <p class="cover-meta">
+      <span>{{ t(lang, 'reader_verses_one') if view.range.verse_count == 1 else t(lang, 'reader_verses_many', n=view.range.verse_count) }}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span>{{ t(lang, 'reader_two_minutes') }}</span>
+    </p>
+
+    {% if view.new_surahs %}
+    {% set first = view.new_surahs[0] %}
+    {% set first_name = first.name or t(lang, 'reader_surah_number', n=first.number) %}
+    {% set key = 'reader_new_surah_' ~ ('one' if view.new_surahs|length == 1 else 'more') ~ ('_past' if past else '') %}
+    <p class="cover-chip">
+      <a class="chip" href="#sheet-surahs" data-sheet>
+        {{ icon('star') }}
+        <span>{{ t(lang, key, name=first_name, n=view.new_surahs|length - 1) }}</span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    {% endif %}
+
+    <p class="trust">
+      <a href="#sheet-how" data-sheet>{{ icon('shield') }}<span>{{ view.trust_line }}</span></a>
+    </p>
+  </div>
+  {{ card_nav(n, total, lang) }}
+</section>

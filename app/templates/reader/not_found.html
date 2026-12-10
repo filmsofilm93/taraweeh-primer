@@ -1,0 +1,30 @@
+{#- A friendly page for a mosque link that does not exist, or a night that is not open. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools %}
+{% block title %}{{ t(lang, 'app_name') }}{% endblock %}
+{% block page_class %}reader--single{% endblock %}
+{% block page %}
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name">{{ t(lang, 'app_name') }}</p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, request.path) }}
+    </div>
+  </header>
+  <main class="single" id="cards">
+    <div class="card-body cover">
+      <div class="notice notice--alone">
+        {% if mosque %}
+        <h1 class="notice-title">{{ t(lang, 'reader_no_night_heading') }}</h1>
+        <p>{{ t(lang, 'reader_no_night_note') }}</p>
+        <p class="notice-actions"><a class="button button--gold" href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a></p>
+        {% else %}
+        <h1 class="notice-title">{{ t(lang, 'reader_not_found_heading') }}</h1>
+        <p>{{ t(lang, 'reader_not_found_note') }}</p>
+        <p class="notice-actions"><a class="button button--ghost" href="{{ paths.home }}">{{ t(lang, 'reader_home') }}</a></p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

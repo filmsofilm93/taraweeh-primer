@@ -1,0 +1,46 @@
+{% from "reader/_macros.html" import icon, ref, play, verse_paper, quote_block %}
+{% from "reader/cards/_nav.html" import card_nav, eyebrow %}
+{% set past = not view.is_tonight %}
+<section class="card card--listen" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
+  <div class="card-body">
+    {{ eyebrow(n, total, card.title) }}
+    <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_listen_heading') }}</h2>
+
+    {% for verse in view.listen_for %}
+    <article class="listen">
+      <header class="listen-head">
+        <div class="listen-what">
+          <h3 class="listen-ref">{{ ref(verse.ref) }}</h3>
+          {% if verse.why %}<p class="listen-why">{{ verse.why }}</p>{% endif %}
+        </div>
+        {{ play(verse, lang) }}
+      </header>
+      {{ verse_paper(verse, lang, dir) }}
+      {% if verse.occasion %}
+      <details class="occasion">
+        <summary><span>{{ t(lang, 'reader_occasion') }}</span>{{ icon('down') }}</summary>
+        <div class="occasion-body">
+          {{ quote_block(verse.occasion, lang, dir, heading=verse.occasion.reported_by, caution=t(lang, 'reader_occasion_caution')) }}
+        </div>
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+
+    {% if view.has_audio and view.reciter_name %}
+    <p class="credit">{{ t(lang, 'reader_reciter', name=view.reciter_name) }}</p>
+    {% endif %}
+
+    {% if view.duas %}
+    {% set key = 'reader_duas_' ~ ('one' if view.duas.total == 1 else 'many') ~ ('_past' if past else '') %}
+    <p class="row-link">
+      <a href="#sheet-duas" data-sheet>
+        {{ icon('star') }}
+        <span>{{ t(lang, key, n=view.duas.total) }}</span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    {% endif %}
+  </div>
+  {{ card_nav(n, total, lang) }}
+</section>

@@ -1,0 +1,31 @@
+{#- Back and Next under a card. They are plain links to the neighbouring card,
+    so they work without scripts; the script turns them into card changes. -#}
+{% from "reader/_macros.html" import icon %}
+{% macro card_nav(n, total, lang) -%}
+<nav class="card-nav" aria-label="{{ t(lang, 'reader_progress', n=n, total=total) }}">
+  {% if n > 1 %}
+  <a class="button button--ghost button--back" href="#card-{{ n - 1 }}" rel="prev">{{ icon('back', flip=true) }}<span>{{ t(lang, 'reader_back') }}</span></a>
+  {% endif %}
+  {% if n < total %}
+  <a class="button button--gold button--next" href="#card-{{ n + 1 }}" rel="next"><span>{{ t(lang, 'reader_begin' if n == 1 else 'reader_next') }}</span>{{ icon('forward', flip=true) }}</a>
+  {% else %}
+  <a class="button button--ghost button--next" href="#card-1">{{ icon('again') }}<span>{{ t(lang, 'reader_read_again') }}</span></a>
+  {% endif %}
+</nav>
+{%- endmacro %}
+
+{#- The small line over a card's heading: its number and name. -#}
+{% macro eyebrow(n, total, title) -%}
+<p class="eyebrow"><span class="eyebrow-count" dir="ltr">{{ n }} / {{ total }}</span><span class="eyebrow-title">{{ title }}</span></p>
+{%- endmacro %}
+
+{#- "Written by AI from the [translation name]": opens "How this was made". -#}
+{% macro ai_label(view, lang) -%}
+<p class="ai-label">
+  <a href="#sheet-how" data-sheet>
+    <span class="ai-badge" aria-hidden="true" lang="en" dir="ltr">AI</span>
+    <span class="ai-text">{{ view.ai_label }}</span>
+    <span class="ai-how">{{ t(lang, 'reader_how_made') }}{{ icon('forward', flip=true) }}</span>
+  </a>
+</p>
+{%- endmacro %}

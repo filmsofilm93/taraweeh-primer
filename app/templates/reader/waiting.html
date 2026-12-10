@@ -1,0 +1,83 @@
+{#- A night with no primer to read yet: before the first night, a primer still
+    being prepared, one that failed, or one that is not in this language. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import icon, tools %}
+{% from "reader/_moon.html" import moon_ring %}
+{% block page_class %}reader--single{% endblock %}
+{% block page %}
+{% set past = not view.is_tonight %}
+<a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name">{{ mosque.name }}</p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here) }}
+    </div>
+  </header>
+  <main class="single" id="cards" data-state="{{ view.state }}"{% if view.state == 'preparing' and not view.offer_language %} data-refresh="15"{% endif %}>
+    <div class="card-body cover">
+      <h1 class="cover-mosque">{{ mosque.name }}</h1>
+      {% if mosque.city %}<p class="cover-city">{{ mosque.city }}</p>{% endif %}
+      {% if view.moon %}
+      <div class="cover-moon cover-moon--small">
+        {% if view.night %}
+        {{ moon_ring(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent), animate=false) }}
+        {% else %}
+        <div aria-hidden="true">{{ moon_ring(view.moon, '', animate=false) }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if view.night %}
+      <p class="cover-night cover-night--small">{{ view.night_label }}</p>
+      <p class="cover-juz">{{ view.progress.label }}</p>
+      {% if view.range %}
+      <p class="cover-span"><bdi>{{ view.range.start.label }}</bdi> <span>{{ t(lang, 'reader_range_to') }}</span> <bdi>{{ view.range.end.label }}</bdi></p>
+      {% endif %}
+      {% endif %}
+
+      <div class="notice" role="status">
+        {% if view.state == 'before' %}
+          <h2 class="notice-title">{{ t(lang, 'reader_before_heading') }}</h2>
+          <p class="notice-strong">{{ t(lang, 'reader_before_date', date=view.first_night_date) }}</p>
+          <p>{{ t(lang, 'reader_before_note') }}</p>
+        {% elif view.offer_language %}
+          <h2 class="notice-title">{{ t(lang, 'reader_offer_heading') }}</h2>
+          <p>{{ t(lang, 'reader_offer_note') }}</p>
+          <p class="notice-actions">
+            <a class="button button--gold" href="{{ here }}?lang={{ view.offer_language }}" hreflang="{{ view.offer_language }}">{{ t(lang, 'reader_offer_button', language=language_names[view.offer_language]) }}</a>
+          </p>
+        {% elif view.state == 'preparing' %}
+          <h2 class="notice-title">{{ t(lang, 'reader_preparing_heading_past' if past else 'reader_preparing_heading') }}</h2>
+          <p class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></p>
+          <p>{{ t(lang, 'reader_preparing_note') }}</p>
+          <p class="notice-actions">
+            <a class="button button--ghost" href="{{ here }}">{{ t(lang, 'reader_check_again') }}</a>
+          </p>
+        {% else %}
+          <h2 class="notice-title">{{ t(lang, 'reader_failed_heading_past' if past else 'reader_failed_heading') }}</h2>
+          <p>{{ t(lang, 'reader_failed_note') }}</p>
+          {% if can_retry %}
+          <form class="notice-actions" method="post" action="{{ url_for('lead.retry_primer', slug=mosque.slug) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="night" value="{{ view.night }}">
+            <button type="submit" class="button button--gold">{{ t(lang, 'reader_retry') }}</button>
+          </form>
+          <p class="notice-small">{{ t(lang, 'reader_retry_note') }}</p>
+          {% else %}
+          <p class="notice-actions">
+            <a class="button button--ghost" href="{{ here }}">{{ t(lang, 'reader_check_again') }}</a>
+          </p>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% if view.state != 'before' %}
+      <p class="single-links">
+        {% if past %}<a class="quiet-button" href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a>{% endif %}
+        <a class="quiet-button" href="{{ paths.nights }}">{{ t(lang, 'reader_past_nights') }}</a>
+      </p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

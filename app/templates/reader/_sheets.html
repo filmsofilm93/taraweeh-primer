@@ -1,0 +1,123 @@
+{#- The sheets a night's cards open: how this was made, the surahs that begin,
+    the du'as, the scholars' quotes under each theme, and "Read on in Arabic"
+    for every quote. Everything here was stored when the primer was generated:
+    opening a sheet makes no call to any outside service. -#}
+{% from "reader/_macros.html" import icon, ref, span, key_span, play, verse_paper, quote_block, sheet %}
+{% set past = not view.is_tonight %}
+<div class="sheets" id="sheets">
+
+  {#- How this was made: four steps, the trust line, and a way to report a problem. -#}
+  {% call sheet('sheet-how', t(lang, 'reader_how_made'), lang) %}
+    <p class="sheet-intro">{{ t(lang, 'reader_how_intro') }}</p>
+    <ol class="steps">
+      <li>
+        <h3>{{ t(lang, 'reader_how_1_title') }}</h3>
+        <p>{{ t(lang, 'reader_how_1_body') }}</p>
+      </li>
+      <li>
+        <h3>{{ t(lang, 'reader_how_2_title') }}</h3>
+        <p>{{ t(lang, 'reader_how_2_body', translation=view.translation_name) }}</p>
+      </li>
+      <li>
+        <h3>{{ t(lang, 'reader_how_3_title') }}</h3>
+        <p>{{ t(lang, 'reader_how_3_body') }}</p>
+      </li>
+      <li>
+        <h3>{{ t(lang, 'reader_how_4_title') }}</h3>
+        <p>{{ t(lang, 'reader_how_4_body' if lang == 'en' else 'reader_how_4_body_translated', translation=view.ai_source_name) }}</p>
+      </li>
+    </ol>
+    <p class="trust trust--sheet">{{ icon('shield') }}<span>{{ view.trust_line }}</span></p>
+    {% if report_link %}
+    <p class="report"><a class="quiet-button" href="{{ report_link }}">{{ t(lang, 'reader_report') }}</a></p>
+    {% endif %}
+  {% endcall %}
+
+  {#- Surahs that begin on this night: chapter data only, nothing written by the model. -#}
+  {% if view.new_surahs %}
+  {% set key = 'reader_surah_sheet_' ~ ('one' if view.new_surahs|length == 1 else 'many') ~ ('_past' if past else '') %}
+  {% call sheet('sheet-surahs', t(lang, key), lang) %}
+    {% for surah in view.new_surahs %}
+    <article class="surah">
+      {% if surah.name_arabic %}<p class="surah-arabic" lang="ar" dir="rtl">{{ surah.name_arabic }}</p>{% endif %}
+      <h3 class="surah-name"{% if surah.name_simple %} lang="en" dir="ltr"{% endif %}>{{ surah.name_simple or t(lang, 'reader_surah_number', n=surah.number) }}</h3>
+      <dl class="facts">
+        {% if surah.meaning %}
+        <div><dt>{{ t(lang, 'reader_surah_meaning') }}</dt><dd lang="{{ surah.meaning_lang }}">{{ surah.meaning }}</dd></div>
+        {% endif %}
+        {% if surah.place in ('makkah', 'madinah') %}
+        <div><dt>{{ t(lang, 'reader_surah_place') }}</dt><dd>{{ t(lang, 'reader_place_' ~ surah.place) }}</dd></div>
+        {% endif %}
+        <div><dt>{{ t(lang, 'reader_surah_verses') }}</dt><dd>{{ surah.verses_count }}</dd></div>
+        <div><dt>{{ t(lang, 'reader_surah_order') }}</dt><dd>{{ t(lang, 'reader_surah_of_114', n=surah.number) }}</dd></div>
+      </dl>
+    </article>
+    {% endfor %}
+  {% endcall %}
+  {% endif %}
+
+  {#- Du'as in the range: at most seven, then "and N more". Never called recommended. -#}
+  {% if view.duas %}
+  {% set key = 'reader_duas_' ~ ('one' if view.duas.total == 1 else 'many') ~ ('_past' if past else '') %}
+  {% call sheet('sheet-duas', t(lang, key, n=view.duas.total), lang) %}
+    {% for verse in view.duas.verses %}
+    <article class="listen listen--dua">
+      <header class="listen-head">
+        <div class="listen-what"><h3 class="listen-ref">{{ ref(verse.ref) }}</h3></div>
+        {{ play(verse, lang) }}
+      </header>
+      {{ verse_paper(verse, lang, dir) }}
+    </article>
+    {% endfor %}
+    {% if view.duas.more %}<p class="more-count">{{ t(lang, 'reader_duas_more', n=view.duas.more) }}</p>{% endif %}
+    {% if view.reciter_name and view.duas.verses|selectattr('audio_url')|list %}
+    <p class="credit">{{ t(lang, 'reader_reciter', name=view.reciter_name) }}</p>
+    {% endif %}
+  {% endcall %}
+  {% endif %}
+
+  {#- From the scholars: up to two quotes on each theme. -#}
+  {% for theme in view.themes if theme.quotes %}
+  {% call sheet('sheet-theme-' ~ theme.number, t(lang, 'reader_on_theme'), lang) %}
+    <p class="sheet-topic">
+      <span class="sheet-topic-title">{{ theme.title }}</span>
+      {% if theme.start %}<span class="theme-span">{{ key_span(theme.start, theme.end, lang) }}</span>{% endif %}
+    </p>
+    {% for q in theme.quotes %}
+    {{ quote_block(q, lang, dir) }}
+    {% endfor %}
+  {% endcall %}
+  {% endfor %}
+
+  {#- Read on in Arabic: the quoted passage and its neighbours, exactly as the book has them. -#}
+  {% for q in view.quotes %}
+  {% call sheet('sheet-readon-' ~ q.dom_id, t(lang, 'reader_read_on'), lang, kind='readon') %}
+    <p class="sheet-intro">{{ t(lang, 'reader_read_on_intro') }}</p>
+    {% if q.citation.line %}<p class="citation citation--sheet"><cite>{{ q.citation.line }}</cite></p>{% endif %}
+    <div class="paper readon" lang="ar" dir="rtl" translate="no">
+      {% for neighbour in q.read_on.before -%}
+      <div class="readon-part{% if neighbour.extra %} is-extra{% endif %}">{{ neighbour.text }}</div>
+      {% endfor -%}
+      <div class="readon-part readon-main" data-readon-main>
+        {%- for sentence in q.read_on.sentences -%}
+          {%- if sentence.quoted -%}<mark>{{ sentence.text }}</mark>{%- else -%}{{ sentence.text }}{%- endif -%}
+        {%- endfor -%}
+      </div>
+      {% for neighbour in q.read_on.after -%}
+      <div class="readon-part{% if neighbour.extra %} is-extra{% endif %}">{{ neighbour.text }}</div>
+      {% endfor -%}
+    </div>
+    {% if q.read_on.has_more %}
+    <p class="readon-more"><button type="button" class="quiet-button" data-readon-more>{{ icon('down') }}<span>{{ t(lang, 'reader_read_on_more') }}</span></button></p>
+    {% endif %}
+    <p class="quote-actions">
+      {% if q.citation.qaf_url %}
+      <a class="quiet-button" href="{{ q.citation.qaf_url }}" target="_blank" rel="noopener">{{ icon('external') }}<span>{{ t(lang, 'reader_open_qaf') }}</span><span class="visually-hidden"> ({{ t(lang, 'reader_opens_new') }})</span></a>
+      {% endif %}
+      {% if q.citation.print_url %}
+      <a class="quiet-button" href="{{ q.citation.print_url }}" target="_blank" rel="noopener">{{ icon('external') }}<span>{{ t(lang, 'reader_printed_page') }}</span><span class="visually-hidden"> ({{ t(lang, 'reader_opens_new') }})</span></a>
+      {% endif %}
+    </p>
+  {% endcall %}
+  {% endfor %}
+</div>

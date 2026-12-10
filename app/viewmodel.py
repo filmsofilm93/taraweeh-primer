@@ -256,6 +256,7 @@ class NightView:
     #: another language whose primer is ready when this one's is not
     offer_language: str | None = None
     primer_id: int | None = None
+    primer_status: str | None = None  # the primer row's own status; None when there is no row
 
     summary: tuple[str, ...] = ()
     themes: tuple[ThemeView, ...] = ()
@@ -786,6 +787,7 @@ def build_night(
         if schedule.state == schedule_rules.BEFORE:
             view.state = BEFORE
             view.first_night_date = format_date(mosque.first_night, language)
+            view.moon = moon.moon_ring(1, 0.0, 0.0)  # a new moon in an empty ring
             return view
         if schedule.state == schedule_rules.COMPLETE:
             view.state = COMPLETE
@@ -813,6 +815,7 @@ def build_night(
 
     primer = find_primer(session, night.from_key, night.to_key, language)
     status = _primer_state(primer)
+    view.primer_status = primer.status if primer is not None else None
     if status != "ready":
         view.state = status
         for other in (SOURCE_LANGUAGE,):

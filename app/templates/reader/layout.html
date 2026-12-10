@@ -1,0 +1,49 @@
+{#- The frame every reader page shares: the stylesheet, the link-preview tags,
+    and a first script that runs before anything is drawn (it marks the page
+    as scripted, restores the text size and opens on the card in the address). -#}
+{% extends "base.html" %}
+{% block title %}{{ t(lang, 'reader_title') }}{% if mosque %} · {{ mosque.name }}{% endif %}{% endblock %}
+{% block head %}
+  {% if og %}
+  <meta name="description" content="{{ og.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ t(lang, 'app_name') }}">
+  <meta property="og:title" content="{{ og.title }}">
+  <meta property="og:description" content="{{ og.description }}">
+  <meta property="og:url" content="{{ og.url }}">
+  <meta property="og:locale" content="{{ 'ur_PK' if lang == 'ur' else 'en' }}">
+  {% if og.image %}
+  <meta property="og:image" content="{{ og.image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}
+  <meta name="twitter:card" content="summary">
+  {% endif %}
+  <link rel="canonical" href="{{ og.url }}">
+  {% endif %}
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="{{ url_for('static', filename='fonts/' ~ ('noto-nastaliq-urdu-arabic-400-normal.woff2' if lang == 'ur' else 'instrument-sans-latin-400-normal.woff2')) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
+  <script>
+    (function (d) {
+      var e = d.documentElement;
+      e.classList.add('js');
+      try {
+        var size = localStorage.getItem('tp-size');
+        if (size === '2' || size === '3') e.setAttribute('data-size', size);
+      } catch (err) {}
+      var card = /^#card-(\d+)$/.exec(location.hash);
+      e.setAttribute('data-card', card ? card[1] : '1');
+    })(document);
+  </script>
+  {% block page_head %}{% endblock %}
+{% endblock %}
+{% block body_class %}reader {% block page_class %}{% endblock %}{% endblock %}
+{% block content %}
+  <div class="sky" aria-hidden="true"></div>
+  {% block page %}{% endblock %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/story.js') }}" defer></script>
+{% endblock %}

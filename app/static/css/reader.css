@@ -1,0 +1,651 @@
+/* Reader pages: a night sky, story cards, paper panels and sheets.
+
+   The brief's rules this stylesheet keeps:
+   - a deep indigo ground with gold accents; Quran and book text only on warm
+     paper panels with a thin inner rule, never on the dark ground;
+   - Marcellus for headings and numerals, Instrument Sans for text, Amiri Quran
+     for verses (21px or more, line height near 1.9), Amiri for book quotes,
+     Noto Nastaliq Urdu (line height 2.1 or more) on fully right-to-left pages;
+   - body text 16.5px or more, three text sizes, touch targets 44px or more,
+     a visible focus ring, pages that work at 320px wide;
+   - with scripts off the cards are stacked and every sheet is a plain section.
+
+   Everything is laid out with logical properties (inline-start, inline-end),
+   so the Urdu pages mirror without a second stylesheet. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  /* 16.5px at the browser's usual 16px, and it follows the reader's own setting. */
+  font-size: calc(103.125% * var(--scale));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ground);
+  color-scheme: dark;
+}
+
+body.reader {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+/* A reset that weighs nothing (:where), so any class below can override it. */
+:where(.reader h1, .reader h2, .reader h3, .reader p, .reader ol, .reader ul, .reader dl, .reader dd,
+       .reader figure, .reader blockquote) { margin: 0; padding: 0; }
+:where(.reader ol, .reader ul) { list-style: none; }
+:where(.reader a) { color: inherit; }
+:where(.reader button) { font: inherit; color: inherit; }
+.reader bdi { unicode-bidi: isolate; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* A visible focus ring everywhere; on paper it is drawn in ink so it still shows. */
+.reader :focus { outline: none; }
+.reader :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.reader .paper :focus-visible { outline-color: var(--ink); }
+.reader .button:focus-visible, .reader .tool:focus-visible, .reader .quiet-button:focus-visible,
+.reader .chip:focus-visible, .reader .play:focus-visible, .reader .sheet-close:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 999px;
+}
+.reader section:focus-visible, .reader .sheet:focus-visible { outline: none; }
+
+.skip {
+  position: absolute; inset-inline-start: 12px; top: -80px; z-index: 100;
+  padding: 12px 18px; border-radius: 999px; background: var(--gold); color: var(--on-gold);
+  font-weight: 600; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+.icon { flex: none; width: 1.25em; height: 1.25em; }
+[dir="rtl"] .icon--flip { transform: scaleX(-1); }
+
+/* -- The sky -------------------------------------------------------------- */
+
+.sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% -12%, #1B2555 0%, rgba(27, 37, 85, 0) 62%),
+    radial-gradient(70% 45% at 100% 105%, rgba(230, 190, 122, 0.07) 0%, rgba(230, 190, 122, 0) 70%),
+    var(--ground);
+}
+.sky::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.75;
+  background-image:
+    radial-gradient(1.2px 1.2px at 9% 14%, #F2ECDD 50%, transparent 52%),
+    radial-gradient(1px 1px at 22% 31%, #C9CEE3 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 37% 9%, #F2ECDD 50%, transparent 52%),
+    radial-gradient(1px 1px at 58% 22%, #C9CEE3 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 71% 7%, #F2ECDD 50%, transparent 52%),
+    radial-gradient(1px 1px at 84% 27%, #C9CEE3 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 93% 12%, #F2ECDD 50%, transparent 52%),
+    radial-gradient(1px 1px at 14% 52%, #AAB1CF 50%, transparent 52%),
+    radial-gradient(1px 1px at 88% 49%, #AAB1CF 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 6% 78%, #AAB1CF 50%, transparent 52%),
+    radial-gradient(1px 1px at 95% 71%, #AAB1CF 50%, transparent 52%),
+    radial-gradient(1px 1px at 47% 41%, #7C84A8 50%, transparent 52%),
+    radial-gradient(1px 1px at 66% 60%, #7C84A8 50%, transparent 52%),
+    radial-gradient(1px 1px at 29% 68%, #7C84A8 50%, transparent 52%);
+}
+
+/* -- The page frame --------------------------------------------------------- */
+
+.app {
+  max-width: var(--page);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  position: sticky; top: 0; z-index: 10;
+  padding: max(10px, env(safe-area-inset-top)) 16px 4px;
+  background: linear-gradient(var(--ground) 0%, var(--ground) 72%, rgba(11, 16, 38, 0) 100%);
+}
+
+.progress { display: none; gap: 5px; padding-block: 2px 8px; }
+.js .progress { display: flex; }
+.progress-seg {
+  flex: 1; height: 3px; border-radius: 3px; background: var(--hairline);
+  transition: background-color 0.25s ease;
+}
+.progress-seg.is-done { background: rgba(230, 190, 122, 0.5); }
+.progress-seg.is-current { background: var(--gold); }
+
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.top-name {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.tools { display: flex; flex: none; gap: 8px; }
+.tool {
+  min-width: 44px; height: 44px; padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  background: rgba(22, 29, 63, 0.72); color: var(--text);
+  font-family: var(--font-text); font-size: 0.86rem; font-weight: 600; line-height: 1;
+  text-decoration: none; cursor: pointer;
+}
+.tool:hover { border-color: var(--gold); }
+.tool--lang[lang="ur"] { font-family: var(--font-urdu); font-size: 0.95rem; font-weight: 400; padding-bottom: 6px; }
+.tool--lang[lang="en"] { font-family: var(--font-text); letter-spacing: 0; }
+.tool--size { display: none; flex-direction: column; gap: 4px; padding: 0 12px; }
+.js .tool--size { display: inline-flex; }
+.size-glyph { font-family: var(--font-heading); font-size: 13px; line-height: 1; letter-spacing: 0.02em; }
+.size-glyph-big { font-size: 19px; }
+.size-steps { display: flex; gap: 3px; }
+.size-steps i { width: 5px; height: 3px; border-radius: 2px; background: var(--hairline); }
+.size-steps i:first-child,
+html[data-size="2"] .size-steps i:nth-child(2),
+html[data-size="3"] .size-steps i { background: var(--gold); }
+
+/* -- Cards ------------------------------------------------------------------ */
+
+.cards, .single { flex: 1; display: flex; flex-direction: column; }
+.card { display: flex; flex-direction: column; padding: 0 20px; }
+/* A link to #card-3 or #sheet-how must not land under the sticky header. */
+.card, .sheet { scroll-margin-top: 6rem; }
+.single { padding: 0 20px 28px; }
+.card-body { flex: 1; padding-top: 6px; }
+
+/* With scripts: one card at a time, filling the screen. The first script in
+   the page sets data-card before anything is drawn, so there is no flash. */
+.js .cards > .card { display: none; flex: 1; }
+.js[data-card="1"] #card-1, .js[data-card="2"] #card-2, .js[data-card="3"] #card-3,
+.js[data-card="4"] #card-4, .js[data-card="5"] #card-5, .js[data-card="6"] #card-6 { display: flex; }
+
+/* Without scripts: the cards are stacked, each under a hairline. */
+html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--hairline); }
+
+.card-nav {
+  display: flex; gap: 10px; align-items: center;
+  margin-top: 28px; padding: 14px 0 max(16px, env(safe-area-inset-bottom));
+}
+.js .card-nav {
+  position: sticky; bottom: 0; z-index: 5;
+  background: linear-gradient(rgba(11, 16, 38, 0) 0%, var(--ground) 34%);
+}
+
+.button {
+  min-height: 52px; padding: 0 22px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent; border-radius: 999px;
+  font-family: var(--font-text); font-size: 1rem; font-weight: 600; line-height: 1.2;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.button--gold { background: var(--gold); color: var(--on-gold); box-shadow: 0 8px 24px rgba(230, 190, 122, 0.16); }
+.button--gold:hover { background: #EFCB8C; }
+.button--ghost { background: rgba(22, 29, 63, 0.72); border-color: var(--hairline); color: var(--text); }
+.button--ghost:hover { border-color: var(--gold); }
+.button--next { flex: 1; }
+.button--wide { width: 100%; }
+
+.quiet-button {
+  min-height: 44px; padding: 0 16px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--hairline); border-radius: 999px; background: transparent;
+  color: var(--text); font-size: 0.9rem; font-weight: 500; line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+}
+.quiet-button:hover { border-color: var(--gold); }
+.quiet-button .icon { color: var(--gold); }
+
+.eyebrow {
+  display: flex; align-items: baseline; gap: 10px; margin-top: 10px;
+  font-size: 0.76rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold);
+}
+.eyebrow-count { color: var(--text-muted); letter-spacing: 0.06em; }
+.card-title { margin-top: 6px; font-family: var(--font-heading); font-size: 1.85rem; font-weight: 400; line-height: 1.2; }
+.card-title--list { margin-bottom: 14px; }
+.card-range { margin-top: 6px; color: var(--text-2); font-size: 0.95rem; }
+.span-to { color: var(--text-muted); }
+.ref-key { font-variant-numeric: tabular-nums; }
+.dot { color: var(--text-muted); padding-inline: 2px; }
+
+/* -- Card 1: the cover ----------------------------------------------------- */
+
+.cover { text-align: center; }
+.cover-mosque { margin-top: 4px; font-family: var(--font-heading); font-size: 1.3rem; font-weight: 400; line-height: 1.3; letter-spacing: 0.02em; }
+.cover-city { color: var(--text-muted); font-size: 0.86rem; }
+.cover-moon { width: min(56vw, 13.5rem); margin: 10px auto 2px; }
+.cover-moon--small { width: min(46vw, 10.5rem); }
+.cover-night { font-family: var(--font-heading); font-size: 2.9rem; line-height: 1.12; }
+.cover-night--small { font-size: 2.1rem; }
+.cover-juz { margin-top: 8px; color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.cover-span { margin-top: 6px; color: var(--text-2); font-size: 0.95rem; }
+
+.pill {
+  display: inline-flex; align-items: center; margin-top: 10px; padding: 5px 14px;
+  border-radius: 999px; font-size: 0.8rem; font-weight: 600; line-height: 1.4;
+}
+.pill--gold { border: 1px solid var(--gold); color: var(--gold); background: rgba(230, 190, 122, 0.08); }
+.pill--quiet { border: 1px solid var(--hairline); color: var(--text-2); }
+.pill + .pill { margin-inline-start: 6px; }
+
+.range {
+  display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px;
+  background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius);
+  text-align: start;
+}
+.range-end { padding: 12px 16px 14px; min-width: 0; }
+.range-end + .range-end { border-inline-start: 1px solid var(--hairline); }
+.range dt { color: var(--text-muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.range dd { display: flex; flex-direction: column; align-items: flex-start; margin-top: 2px; }
+.range-surah { font-family: var(--font-heading); font-size: 1.14rem; line-height: 1.3; }
+.range-surah[lang="ar"] { font-family: var(--font-arabic); font-size: 1.3rem; line-height: 1.5; }
+.range-key { color: var(--gold); font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.cover-meta { margin-top: 10px; color: var(--text-2); font-size: 0.9rem; }
+
+.cover-chip { margin-top: 12px; }
+.chip {
+  min-height: 44px; max-width: 100%; padding: 6px 16px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(230, 190, 122, 0.55); border-radius: 999px; background: rgba(230, 190, 122, 0.08);
+  color: var(--gold); font-size: 0.92rem; font-weight: 600; line-height: 1.3; text-decoration: none; text-align: start;
+}
+.chip:hover { background: rgba(230, 190, 122, 0.14); }
+
+.trust { margin-top: 6px; color: var(--text-muted); font-size: 0.84rem; line-height: 1.4; }
+.trust a, .trust--sheet {
+  min-height: 44px; padding: 6px 4px;
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 4px;
+}
+.trust a:hover { color: var(--text-2); text-decoration-color: var(--gold); }
+.trust .icon { color: var(--gold); }
+.trust--sheet { text-decoration: none; color: var(--text-2); margin-top: 18px; }
+
+/* The moon in its ring. */
+.moonring { display: block; width: 100%; height: auto; overflow: visible; }
+.seg { fill: var(--hairline); }
+.seg-fill { fill: #B99A63; }
+.seg-fill--tonight { fill: #F5D69B; filter: drop-shadow(0 0 3px rgba(245, 214, 155, 0.7)); }
+.seg-dot { fill: var(--gold); }
+.moon-dark { fill: #121938; stroke: var(--hairline); stroke-width: 1; }
+.moonring--fill .seg-fill { animation: seg-in 0.5s ease-out both; animation-delay: calc(var(--i) * 32ms + 150ms); }
+@keyframes seg-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* -- Card 2: summary -------------------------------------------------------- */
+
+.prose { margin-top: 18px; }
+.prose p { font-size: 1.06rem; line-height: 1.68; }
+.prose p + p { margin-top: 1em; }
+
+.ai-label { margin-top: 22px; }
+.ai-label a {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start;
+  padding: 12px 14px; border: 1px dashed #3D4675; border-radius: 12px;
+  color: var(--text-2); font-size: 0.86rem; line-height: 1.45; text-decoration: none;
+}
+.ai-label a:hover { border-color: var(--gold); }
+.ai-badge {
+  grid-row: span 2; align-self: center; padding: 3px 7px; border: 1px solid var(--gold); border-radius: 6px;
+  color: var(--gold); font-family: var(--font-text); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.3;
+}
+.ai-how { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 600; }
+.ai-how .icon { width: 1em; height: 1em; }
+
+/* -- Card 3: themes --------------------------------------------------------- */
+
+.themes { margin-top: 14px; }
+.theme { display: grid; grid-template-columns: 2.3rem 1fr; gap: 0 10px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+.theme:first-child { border-top: 0; padding-top: 8px; }
+.theme-number { color: var(--gold); font-family: var(--font-heading); font-size: 1.9rem; line-height: 1.1; }
+.theme-title { font-family: var(--font-text); font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+.theme-span { margin-top: 2px; color: var(--text-muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.theme-gist { margin-top: 6px; color: var(--text-2); }
+.theme-more { margin-top: 12px; }
+
+/* -- Paper: where Quran and book text live --------------------------------- */
+
+.paper {
+  position: relative; padding: 24px 22px 20px;
+  background: var(--paper); color: var(--ink); border-radius: var(--radius);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+}
+.paper::before {
+  content: ""; position: absolute; inset: 6px; pointer-events: none;
+  border: 1px solid var(--paper-rule); border-radius: calc(var(--radius) - 5px);
+}
+.paper > * { position: relative; }
+
+.quran {
+  font-family: var(--font-quran);
+  font-size: max(var(--size-quran), 1.4rem);  /* 21px or more, whatever the text size */
+  line-height: var(--line-quran);
+  text-align: start;
+}
+.book-arabic {
+  font-family: var(--font-arabic);
+  font-size: max(var(--size-arabic), 1.22rem);
+  line-height: 1.9;
+  text-align: start;
+}
+
+.translation { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--paper-rule); text-align: start; }
+.translation-text { font-size: 1rem; line-height: 1.6; }
+.translation-name { margin-top: 8px; color: var(--ink-muted); font-size: 0.8rem; }
+.note-mark { color: var(--ink-muted); font-size: 0.68em; font-weight: 700; padding-inline: 1px; line-height: 0; }
+.notes { margin-top: 2px; }
+.notes summary {
+  display: inline-flex; align-items: center; min-height: 44px; cursor: pointer;
+  color: var(--ink-muted); font-size: 0.84rem; font-weight: 600;
+  text-decoration: underline; text-decoration-color: var(--paper-rule); text-underline-offset: 4px;
+}
+.notes-list { padding-inline-start: 1.4em; list-style: decimal; color: var(--ink); font-size: 0.88rem; line-height: 1.55; }
+.notes-list li + li { margin-top: 8px; }
+
+/* -- Card 4: listen for ----------------------------------------------------- */
+
+.listen { margin-top: 22px; }
+.listen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.listen-what { min-width: 0; }
+.listen-ref { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 400; line-height: 1.3; }
+.listen-why { color: var(--text-2); font-size: 0.96rem; line-height: 1.45; }
+
+.play {
+  flex: none; min-height: 44px; min-width: 44px; padding: 0 16px 0 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid rgba(230, 190, 122, 0.6); border-radius: 999px; background: rgba(230, 190, 122, 0.08);
+  color: var(--gold); font-size: 0.9rem; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer;
+}
+[dir="rtl"] .play { padding: 0 12px 0 16px; }
+.play:hover { background: rgba(230, 190, 122, 0.16); }
+.play-icon { display: inline-flex; }
+.play-icon--pause, .play.is-playing .play-icon--play { display: none; }
+.play.is-playing .play-icon--pause { display: inline-flex; }
+.play.is-playing { background: var(--gold); color: var(--on-gold); }
+.play.is-broken { border-color: var(--hairline); color: var(--text-muted); background: transparent; }
+
+.credit { margin-top: 14px; color: var(--text-muted); font-size: 0.84rem; }
+.more-count { margin-top: 16px; color: var(--text-2); font-weight: 600; }
+
+.occasion { margin-top: 10px; }
+.occasion summary {
+  min-height: 44px; padding: 0 16px; cursor: pointer; list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  color: var(--text); font-size: 0.9rem; font-weight: 500;
+}
+.occasion summary::-webkit-details-marker { display: none; }
+.occasion summary .icon { color: var(--gold); transition: transform 0.2s ease; }
+.occasion[open] summary .icon { transform: rotate(180deg); }
+.occasion-body { margin-top: 14px; }
+
+.row-link { margin-top: 22px; }
+.row-link a {
+  min-height: 56px; padding: 8px 16px;
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius);
+  color: var(--text); font-weight: 600; line-height: 1.35; text-decoration: none;
+}
+.row-link a:hover { border-color: var(--gold); }
+.row-link a span { flex: 1; }
+.row-link .icon { color: var(--gold); }
+
+/* -- Card 5: the lesson, and every book quote -------------------------------- */
+
+.quote { margin-top: 18px; }
+.lead-in { margin-bottom: 10px; color: var(--text); font-size: 1rem; font-weight: 500; line-height: 1.5; }
+.app-translation { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--paper-rule); text-align: start; }
+.app-translation-label { color: var(--ink-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.app-translation-text { margin-top: 4px; font-size: 1rem; line-height: 1.6; }
+.citation { margin-top: 12px; color: var(--ink-muted); font-size: 0.84rem; line-height: 1.5; text-align: start; }
+.citation cite { font-style: normal; }
+.citation--sheet { margin: 8px 0 14px; color: var(--text-2); }
+.quote-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.caution { margin-top: 12px; color: var(--text-2); font-size: 0.9rem; }
+.not-a-ruling {
+  margin-top: 20px; padding-inline-start: 12px; border-inline-start: 2px solid var(--gold);
+  color: var(--text-2); font-size: 0.92rem; line-height: 1.5;
+}
+
+/* -- Card 6: share ------------------------------------------------------------ */
+
+.closing { margin-top: 16px; padding: 14px 16px; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); }
+.closing-label { color: var(--gold); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.closing-range { margin-top: 2px; font-family: var(--font-heading); font-size: 1.14rem; line-height: 1.45; }
+.closing-range .span-to { color: var(--text-muted); font-family: var(--font-text); font-size: 0.9rem; }
+.closing-range [lang="ar"] { font-family: var(--font-arabic); font-size: 1.2em; }
+
+.share { margin-top: 16px; }
+.js .share-link { margin-top: 10px; }
+.share-link { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; text-align: center; }
+.share-link-label { display: block; }
+.share-url { color: var(--text-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; overflow-wrap: anywhere; user-select: all; }
+.share-status { min-height: 1.5em; margin-top: 4px; color: var(--gold); font-size: 0.9rem; font-weight: 600; text-align: center; }
+html:not(.js) [data-share] { display: none; }
+
+.word { margin-top: 18px; }
+.word-heading { color: var(--gold); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; }
+.word-paper { text-align: center; }
+.word-arabic { font-family: var(--font-quran); font-size: 3.1rem; line-height: 1.75; }
+.word-gloss { font-size: 1.02rem; line-height: 1.5; }
+.word-sound { font-style: italic; }
+.word-gloss .dot { color: var(--ink-muted); }
+.word-verse { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--paper-rule); text-align: center; }
+.word-verse mark, .readon mark { background: var(--mark); color: inherit; border-radius: 4px; }
+.word-ref { margin-top: 4px; color: var(--ink-muted); font-size: 0.84rem; }
+.word-why { margin-top: 12px; color: var(--text-2); }
+
+.links { margin-top: 22px; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
+.links li + li { border-top: 1px solid var(--hairline); }
+.links a { min-height: 54px; padding: 8px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 500; }
+.links a:hover { background: rgba(230, 190, 122, 0.06); }
+.links a span { flex: 1; }
+.links .icon { color: var(--gold); }
+.links .icon:last-child { color: var(--text-muted); width: 1em; height: 1em; }
+
+/* -- Sheets --------------------------------------------------------------------- */
+
+/* Without scripts a sheet is a plain section under the cards. */
+.sheet { max-width: var(--page); margin: 0 auto; padding: 28px 20px 8px; border-top: 1px solid var(--hairline); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-title { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 400; line-height: 1.25; }
+.sheet-close, .sheet-grip { display: none; }
+.sheet-body { padding-top: 6px; }
+.sheet-return { margin-top: 22px; }
+.sheet-intro { color: var(--text-2); font-size: 0.96rem; }
+.sheet-topic { display: flex; flex-direction: column; margin-bottom: 4px; }
+.sheet-topic-title { font-size: 1.08rem; font-weight: 600; }
+
+/* With scripts it slides up over the cards and closes by button, swipe or Escape. */
+.js .sheet {
+  position: fixed; inset: 0; z-index: 40; max-width: none; margin: 0; padding: 0; border: 0;
+  display: none; align-items: flex-end; justify-content: center;
+  background: rgba(4, 7, 20, 0.68);
+}
+.js .sheet.is-open { display: flex; }
+.js .sheet-panel {
+  width: 100%; max-width: var(--page); max-height: calc(100vh - 44px); max-height: calc(100dvh - 44px);
+  display: flex; flex-direction: column;
+  background: var(--sheet); border: 1px solid var(--hairline); border-bottom: 0; border-radius: 22px 22px 0 0;
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.5);
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.js .sheet-head { position: relative; flex: none; padding: 22px 20px 8px; touch-action: none; }
+.js .sheet-grip { display: block; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #3D4675; }
+.js .sheet-close {
+  flex: none; width: 44px; height: 44px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--hairline); border-radius: 999px; background: rgba(22, 29, 63, 0.9); cursor: pointer;
+}
+.js .sheet-close:hover { border-color: var(--gold); }
+.js .sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 20px max(28px, env(safe-area-inset-bottom)); }
+.js .sheet-return { display: none; }
+body.has-sheet { overflow: hidden; }
+
+.steps { margin-top: 16px; counter-reset: step; }
+.steps li { position: relative; padding: 14px 0 14px 3.1rem; border-top: 1px solid var(--hairline); counter-increment: step; }
+[dir="rtl"] .steps li { padding: 14px 3.1rem 14px 0; }
+.steps li::before {
+  content: counter(step); position: absolute; inset-inline-start: 0; top: 14px;
+  width: 2.2rem; height: 2.2rem; display: grid; place-items: center;
+  border: 1px solid rgba(230, 190, 122, 0.6); border-radius: 50%;
+  color: var(--gold); font-family: var(--font-heading); font-size: 1.1rem; line-height: 1;
+}
+.steps h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.4; }
+.steps p { margin-top: 2px; color: var(--text-2); font-size: 0.96rem; }
+.report { margin-top: 6px; }
+
+.surah { padding: 16px 0 6px; }
+.surah + .surah { border-top: 1px solid var(--hairline); margin-top: 12px; }
+.surah-arabic { color: var(--gold); font-family: var(--font-arabic); font-size: 2.3rem; line-height: 1.5; text-align: start; }
+[dir="ltr"] .surah-arabic { text-align: left; }
+.surah-name { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 400; line-height: 1.3; }
+[dir="rtl"] .surah-name[lang="en"] { text-align: right; }
+.facts { margin-top: 12px; border: 1px solid var(--hairline); border-radius: var(--radius); background: rgba(22, 29, 63, 0.6); }
+.facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 16px; }
+.facts > div + div { border-top: 1px solid var(--hairline); }
+.facts dt { color: var(--text-muted); font-size: 0.9rem; }
+.facts dd { font-weight: 600; text-align: end; }
+
+.readon { padding: 14px 20px; }
+.readon-part {
+  padding: 16px 0; border-top: 1px solid var(--paper-rule);
+  color: var(--ink-soft); font-family: var(--font-arabic);
+  font-size: max(var(--size-arabic), 1.22rem); line-height: 1.95; white-space: pre-line; text-align: start;
+}
+.readon-part:first-child { border-top: 0; }
+.js .readon:not(.is-expanded) .readon-part.is-extra { display: none; }
+.js .readon:not(.is-expanded) .readon-part.is-extra + .readon-part:not(.is-extra) { border-top: 0; }
+.readon-main { color: var(--ink); scroll-margin-top: 8px; }
+.readon-more { margin-top: 12px; }
+html:not(.js) .readon-more { display: none; }
+
+/* -- Single pages: waiting, past nights, not found --------------------------------- */
+
+.notice { margin: 22px auto 0; padding: 20px 18px; max-width: 26rem; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); }
+.notice--alone { margin-top: 18vh; }
+.notice-title { font-family: var(--font-heading); font-size: 1.45rem; font-weight: 400; line-height: 1.3; }
+.notice p { margin-top: 8px; color: var(--text-2); }
+.notice .notice-strong { color: var(--text); font-size: 1.08rem; font-weight: 600; }
+.notice .notice-small { color: var(--text-muted); font-size: 0.84rem; }
+.notice-actions { margin-top: 16px; display: flex; justify-content: center; }
+.single-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.single-links--start { margin-top: 24px; }
+.waiting-dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 4px; }
+.waiting-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: wait 1.4s ease-in-out infinite both; }
+.waiting-dots i:nth-child(2) { animation-delay: 0.2s; }
+.waiting-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes wait { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+.complete { text-align: center; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--hairline); }
+.complete-title { margin-top: 8px; font-family: var(--font-heading); font-size: 2.3rem; font-weight: 400; line-height: 1.2; color: var(--gold); }
+.complete-mosque { font-family: var(--font-heading); font-size: 1.15rem; }
+.complete-note { margin-top: 8px; color: var(--text-2); }
+
+.nights { background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
+.nights li + li { border-top: 1px solid var(--hairline); }
+.nights a { min-height: 64px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.nights a:hover { background: rgba(230, 190, 122, 0.06); }
+.nights-number { flex: none; width: 2.2rem; color: var(--gold); font-family: var(--font-heading); font-size: 1.7rem; line-height: 1; text-align: center; }
+.nights-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nights-label { font-weight: 600; line-height: 1.35; }
+.nights-range { color: var(--text-2); font-size: 0.92rem; line-height: 1.45; }
+.nights-juz { color: var(--text-muted); font-size: 0.8rem; }
+.nights .icon { color: var(--text-muted); width: 1em; height: 1em; }
+.nights a.is-thin .nights-number { color: var(--text-muted); }
+.empty { margin-top: 8px; padding: 18px; border: 1px dashed #3D4675; border-radius: var(--radius); color: var(--text-2); }
+
+/* -- Urdu: Nastaliq, fully right-to-left --------------------------------------------- */
+
+html[lang="ur"] { font-size: calc(109.375% * var(--scale)); }  /* Nastaliq reads small: 17.5px */
+html[lang="ur"] body.reader { font-family: var(--font-urdu); line-height: 2.2; }
+
+/* Nastaliq must never be letter-spaced or upper-cased: both break the script. */
+html[lang="ur"] .top-name, html[lang="ur"] .eyebrow, html[lang="ur"] .cover-juz, html[lang="ur"] .range dt,
+html[lang="ur"] .closing-label, html[lang="ur"] .word-heading, html[lang="ur"] .app-translation-label,
+html[lang="ur"] .cover-mosque, html[lang="ur"] .ai-badge {
+  letter-spacing: 0; text-transform: none;
+}
+html[lang="ur"] .top-name, html[lang="ur"] .eyebrow, html[lang="ur"] .cover-juz, html[lang="ur"] .range dt,
+html[lang="ur"] .closing-label, html[lang="ur"] .word-heading, html[lang="ur"] .app-translation-label { font-size: 0.86rem; font-weight: 400; }
+html[lang="ur"] .top-name { line-height: 2.2; }
+
+html[lang="ur"] .card-title, html[lang="ur"] .cover-night, html[lang="ur"] .cover-mosque, html[lang="ur"] .sheet-title,
+html[lang="ur"] .notice-title, html[lang="ur"] .complete-title, html[lang="ur"] .listen-ref, html[lang="ur"] .closing-range,
+html[lang="ur"] .range-key, html[lang="ur"] .theme-number, html[lang="ur"] .nights-number, html[lang="ur"] .complete-mosque {
+  font-family: var(--font-urdu-heading);
+}
+html[lang="ur"] .card-title { font-size: 1.6rem; line-height: 2; margin-top: 0; }
+html[lang="ur"] .cover-night { font-size: 2.3rem; line-height: 1.9; }
+html[lang="ur"] .cover-night--small { font-size: 1.8rem; }
+html[lang="ur"] .cover-mosque { line-height: 1.9; }
+html[lang="ur"] .sheet-title { font-size: 1.35rem; line-height: 2; }
+html[lang="ur"] .notice-title { font-size: 1.3rem; line-height: 2; }
+html[lang="ur"] .complete-title { font-size: 1.9rem; line-height: 2; }
+html[lang="ur"] .theme-title, html[lang="ur"] .steps h3 { font-family: var(--font-urdu); font-weight: 700; line-height: 2.1; }
+html[lang="ur"] .prose p { font-size: 1.04rem; line-height: 2.3; }
+html[lang="ur"] .translation-text, html[lang="ur"] .app-translation-text { font-size: 1.02rem; line-height: 2.3; }
+html[lang="ur"] .listen-why, html[lang="ur"] .theme-gist, html[lang="ur"] .steps p, html[lang="ur"] .sheet-intro,
+html[lang="ur"] .not-a-ruling, html[lang="ur"] .caution, html[lang="ur"] .notice p, html[lang="ur"] .word-why { line-height: 2.2; }
+html[lang="ur"] .button, html[lang="ur"] .quiet-button, html[lang="ur"] .chip, html[lang="ur"] .play,
+html[lang="ur"] .occasion summary, html[lang="ur"] .pill {
+  font-family: var(--font-urdu); font-weight: 400; line-height: 1.9; padding-bottom: 6px;
+}
+html[lang="ur"] .button--gold { font-weight: 700; }
+html[lang="ur"] .row-link a, html[lang="ur"] .links a, html[lang="ur"] .nights-label { font-weight: 400; line-height: 2; }
+html[lang="ur"] .notes summary, html[lang="ur"] .ai-how { font-weight: 400; }
+html[lang="ur"] .ai-label a { line-height: 2; }
+html[lang="ur"] .word-sound, html[lang="ur"] .caution { font-style: normal; }
+
+/* Latin and Arabic inside an Urdu page keep their own faces and rhythm. */
+html[lang="ur"] [lang="en"] { font-family: var(--font-text); line-height: 1.5; }
+html[lang="ur"] .tool--lang[lang="en"] { line-height: 1; padding-bottom: 0; }
+html[lang="ur"] .ref-name[lang="ar"], html[lang="ur"] .nights-range [lang="ar"] { font-family: var(--font-urdu); }
+html[lang="ur"] .surah-name[lang="en"] { font-family: var(--font-heading); }
+html[lang="ur"] .quran { font-family: var(--font-quran); line-height: var(--line-quran); }
+html[lang="ur"] .book-arabic, html[lang="ur"] .readon-part { font-family: var(--font-arabic); line-height: 1.95; }
+html[lang="ur"] .word-arabic { font-family: var(--font-quran); line-height: 1.75; }
+html[lang="ur"] .share-url { line-height: 1.5; }
+
+/* -- Small screens, large screens, calm motion ----------------------------------------- */
+
+@media (max-width: 359px) {
+  .top { padding-inline: 12px; }
+  .card, .single { padding-inline: 14px; }
+  .paper { padding: 20px 18px 18px; }
+  .cover-night { font-size: 2.5rem; }
+  .card-title { font-size: 1.65rem; }
+  .range-end { padding-inline: 12px; }
+  .button { padding-inline: 16px; }
+  .js .sheet-body { padding-inline: 14px; }
+  .js .sheet-head { padding-inline: 14px; }
+  .tool { padding-inline: 12px; }
+}
+
+@media (min-width: 40rem) {
+  .cover-moon { width: 13.5rem; }
+  .cover-moon--small { width: 10.5rem; }
+  .js .sheet { align-items: center; }
+  .js .sheet-panel { border-radius: 22px; border-bottom: 1px solid var(--hairline); max-height: min(46rem, calc(100vh - 60px)); }
+  .js .sheet-grip { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader *, .reader *::before, .reader *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .progress-seg.is-current, .progress-seg.is-done { background: Highlight; }
+  .paper::before { border-color: CanvasText; }
+}

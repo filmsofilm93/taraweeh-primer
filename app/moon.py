@@ -167,7 +167,7 @@ def moon_ring(
     """
     c = size / 2
     r_outer, r_inner = size * 0.455, size * 0.405
-    r_dot = size * 0.49
+    r_dot = size * 0.486
     moon_r = size * 0.27
     shapes = []
     for seg in ring_segments(quarters_before, quarters_after):

@@ -1,0 +1,120 @@
+{#- The large-print sheet (feature 13): one sheet, two sides at most, black on
+    white. Night and range, the summary, the themes, the listen-for verses in
+    Arabic with the named translation, the lesson quote with its citation, and
+    one line on how it was made. It follows the page's language. -#}
+{% extends "base.html" %}
+{% from "reader/_macros.html" import ref, key_span %}
+{% block title %}{{ t(lang, 'reader_print_title') }} · {{ mosque.name }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+{% endblock %}
+{% block body_class %}printable{% endblock %}
+{% block content %}
+<nav class="print-bar" aria-label="{{ t(lang, 'reader_print_title') }}">
+  <a class="print-bar-link" href="{{ paths.tonight }}">{{ t(lang, 'reader_print_back') }}</a>
+  <span class="print-bar-tools">
+    <a class="print-bar-link" href="{{ here }}?lang={{ other_lang }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}">{{ other_lang_name }}</a>
+    <button type="button" class="print-bar-button" data-print hidden>{{ t(lang, 'reader_print_button') }}</button>
+  </span>
+</nav>
+
+<main class="page">
+  {% if view.is_ready %}
+  <header class="page-head">
+    <p class="page-mosque">{{ mosque.name }}{% if mosque.city %} · {{ mosque.city }}{% endif %}</p>
+    <h1 class="page-title">{{ view.night_label }} <span class="page-juz">· {{ view.progress.label }}</span></h1>
+    <p class="page-range">
+      {{ ref(view.range.start) }} {{ t(lang, 'reader_range_to') }} {{ ref(view.range.end) }}
+      · {{ t(lang, 'reader_verses_one') if view.range.verse_count == 1 else t(lang, 'reader_verses_many', n=view.range.verse_count) }}
+    </p>
+  </header>
+
+  {% if view.summary %}
+  <section class="block">
+    <h2>{{ t(lang, 'reader_print_summary') }}</h2>
+    {% for paragraph in view.summary %}<p>{{ paragraph }}</p>{% endfor %}
+  </section>
+  {% endif %}
+
+  {% if view.themes %}
+  <section class="block">
+    <h2>{{ t(lang, 'reader_print_themes') }}</h2>
+    <ol class="p-themes">
+      {% for theme in view.themes %}
+      <li>
+        <strong>{{ theme.title }}</strong>
+        {%- if theme.start %} <span class="p-span">({{ key_span(theme.start, theme.end, lang) }})</span>{% endif %}
+        {%- if theme.gist %}<br>{{ theme.gist }}{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if view.listen_for %}
+  <section class="block">
+    <h2>{{ t(lang, 'reader_print_listen') }}</h2>
+    {% for verse in view.listen_for %}
+    <div class="p-verse">
+      <p class="p-verse-head"><strong>{{ ref(verse.ref) }}</strong>{% if verse.why %} — {{ verse.why }}{% endif %}</p>
+      <p class="p-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
+      {% if verse.translation %}
+      <p class="p-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
+        {%- for kind, value in verse.translation.parts -%}
+          {%- if kind == 'note' -%}<sup>{{ value }}</sup>{%- else -%}{{ value }}{%- endif -%}
+        {%- endfor -%}
+      </p>
+      {% if verse.translation.footnotes %}
+      <ol class="p-notes" lang="{{ verse.translation.language }}" dir="{{ dir }}">
+        {% for note in verse.translation.footnotes %}<li>{{ note }}</li>{% endfor %}
+      </ol>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if view.translation_name %}<p class="p-source">{{ t(lang, 'reader_translation_by', name=view.translation_name) }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if view.lesson %}
+  {% set q = view.lesson.quote %}
+  <section class="block">
+    <h2>{{ t(lang, 'reader_print_lesson') }}{% if view.lesson.ref %} <span class="p-span">(<bdi>{{ view.lesson.ref.key }}</bdi>)</span>{% endif %}</h2>
+    {% if q.lead_in %}<p>{{ q.lead_in }}</p>{% endif %}
+    <blockquote class="p-book" lang="ar" dir="rtl" translate="no">{{ q.arabic }}</blockquote>
+    <p class="p-translation"><span class="p-label">{{ t(lang, 'reader_app_translation') }}:</span> {{ q.translation }}</p>
+    {% if q.citation.line %}<p class="p-source"><cite>{{ q.citation.line }}</cite></p>{% endif %}
+    <p class="p-source">{{ t(lang, 'reader_not_a_ruling') }}</p>
+  </section>
+  {% endif %}
+
+  <footer class="page-foot">
+    <p>
+      {%- if lang == 'en' -%}
+      {{ t(lang, 'reader_print_made', translation=view.translation_name) }}
+      {%- else -%}
+      {{ t(lang, 'reader_print_made_translated', translation=view.translation_name, source=view.ai_source_name) }}
+      {%- endif -%}
+    </p>
+    <p class="page-link"><bdi>{{ link }}</bdi></p>
+  </footer>
+  {% else %}
+  <header class="page-head">
+    <p class="page-mosque">{{ mosque.name }}</p>
+    <h1 class="page-title">{{ t(lang, 'reader_print_title') }}</h1>
+  </header>
+  <p>{{ t(lang, 'reader_print_unavailable') }}</p>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var button = document.querySelector('[data-print]');
+    if (!button || !window.print) return;
+    button.hidden = false;
+    button.addEventListener('click', function () { window.print(); });
+  })();
+</script>
+{% endblock %}

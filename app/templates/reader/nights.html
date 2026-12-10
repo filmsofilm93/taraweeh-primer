@@ -1,0 +1,59 @@
+{#- Past nights, newest first, each opening its cards. Once the mosque has
+    finished the Quran, "Khatm complete" sits above the list. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import icon, tools %}
+{% from "reader/_moon.html" import moon_ring %}
+{% block page_class %}reader--single{% endblock %}
+{% block page %}
+<a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name">{{ mosque.name }}</p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here) }}
+    </div>
+  </header>
+  <main class="single" id="cards">
+    <div class="card-body">
+      {% if view.complete %}
+      <div class="complete">
+        {% if view.moon %}<div class="cover-moon cover-moon--small" aria-hidden="true">{{ moon_ring(view.moon, '', animate=true) }}</div>{% endif %}
+        <h1 class="complete-title">{{ t(lang, 'reader_complete_heading') }}</h1>
+        <p class="complete-mosque">{{ mosque.name }}</p>
+        <p class="complete-note">{{ t(lang, 'reader_complete_note') }}</p>
+      </div>
+      <h2 class="card-title card-title--list">{{ t(lang, 'reader_nights_heading') }}</h2>
+      {% else %}
+      <p class="eyebrow"><span class="eyebrow-title">{{ mosque.name }}</span></p>
+      <h1 class="card-title card-title--list">{{ t(lang, 'reader_nights_heading') }}</h1>
+      {% endif %}
+
+      {% if view.rows %}
+      <ol class="nights" reversed>
+        {% for row in view.rows %}
+        <li>
+          <a href="{{ paths.night }}{{ row.number }}"{% if not row.ready %} class="is-thin"{% endif %}>
+            <span class="nights-number" aria-hidden="true"><bdi>{{ row.number }}</bdi></span>
+            <span class="nights-text">
+              <span class="nights-label">{{ row.label }}</span>
+              <span class="nights-range"><bdi>{{ row.range.start.label }}</bdi> <span>{{ t(lang, 'reader_range_to') }}</span> <bdi>{{ row.range.end.label }}</bdi></span>
+              <span class="nights-juz">{{ row.progress.label }}{% if not row.ready %} · {{ t(lang, 'reader_nights_not_ready') }}{% endif %}</span>
+            </span>
+            {{ icon('forward', flip=true) }}
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="empty">{{ t(lang, 'reader_nights_empty') }}</p>
+      {% endif %}
+
+      {% if view.tonight or view.before %}
+      <p class="single-links single-links--start">
+        <a class="button button--gold" href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a>
+      </p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

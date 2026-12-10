@@ -15,13 +15,18 @@
   --ink: #2B2317;           /* ink on paper */
   --ink-muted: #6A5A42;
   --paper-rule: #C9B588;
+  --sheet: #10173A;         /* a sheet over the cards: between ground and surface */
+  --ink-soft: #4A3F2C;      /* neighbouring passages on paper: quieter than ink */
+  --mark: rgba(230, 190, 122, 0.55);  /* highlighted words on paper */
 
   /* Type */
   --font-heading: 'Marcellus', Georgia, 'Times New Roman', serif;
   --font-text: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
   --font-arabic: 'Amiri', 'Traditional Arabic', serif;      /* book quotes */
-  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  /* Latin letters and digits inside Urdu text fall through to the text face. */
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Instrument Sans', system-ui, sans-serif;
+  --font-urdu-heading: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Marcellus', Georgia, serif;
 
   /* Sizes. --scale is changed by the text-size button (three steps). */
   --scale: 1;
@@ -35,4 +40,9 @@
   --radius: 14px;
   --tap: 44px;              /* smallest touch target */
   --focus: 0 0 0 3px rgba(230, 190, 122, 0.65);
+  --page: 30rem;            /* the widest a reader's column gets */
 }
+
+/* The text-size button: three steps, remembered on the device. */
+html[data-size="2"] { --scale: 1.15; }
+html[data-size="3"] { --scale: 1.3; }
