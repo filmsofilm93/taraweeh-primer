@@ -309,9 +309,12 @@ for everyone" and "The link for you". The PIN is shown this one time only: if
 you refresh the page or come back to it, the page says "Your PIN was shown
 once" in its place. Open the link for everyone. You should see Night 1 (or
 Night 2 if it is past noon): a summary, the themes and verses to listen for.
-On the Summary card, **Read the longer summary** opens the night in more
-depth. On the last card, **Test yourself** opens a short quiz. Both are
-described in [What a reader gets](#what-a-reader-gets).
+Where the night has one, the last card offers **Test yourself**, a short
+quiz, and the Summary card offers **Read the longer summary**, the night in
+more depth. Not every night has both: the table under
+[The demo mosque](#the-demo-mosque) says which had which when this guide was
+last brought up to date. Both are described in
+[What a reader gets](#what-a-reader-gets).
 
 "Tonight" changes at noon in the mosque's time zone, not at midnight. If the
 page says "Taraweeh has not started at this mosque yet", the first night you
@@ -646,10 +649,13 @@ Three things to know about a republish:
 When a lead saves a mosque or a range, the app queues tonight's primer and
 tomorrow's if they are not written yet, and writes them in the background.
 Each night is written in English and in Urdu. That uses the Qaf and Anthropic
-keys and costs money: about 69 US cents a night for the two languages
-together, the average measured over nights 1 to 8 on 10 Dec 2026. The
-measured figures are kept in `data/cost_report.md`; where that file and this
-line differ, the file is right.
+keys and costs money. Measured over nights 1 to 8 on 10 Dec 2026, one build
+of a night in the two languages together came to about 67 US cents; the cost
+report's own average is higher, about 83 cents, because it counts every
+stage of a night at its dearest real run. Both figures are in
+`data/cost_report.md`: the first in the note near its top, the second under
+"Average for one build of a night". Where that file and this line differ,
+the file is right.
 Three limits in the code keep this
 bounded: 3 such runs per mosque per day, 40 across the whole app per day, and
 a stop at 2,000 Qaf searches in a week. Once 2,000 searches have been sent
@@ -782,18 +788,27 @@ What is true of both:
   English is written from the Saheeh International translation; the Urdu is a
   translation of that English, also by AI. Each part carries a line saying
   this, with a link to "How this was made".
-- **Code checks them before a reader sees them.** The parts of the longer
-  summary must cover the night's verses in order with none left out, and may
-  call a verse, a people or a religion only what the translation calls it. A
-  quiz question is kept only when a second AI pass, given the verse alone and
+- **They are checked twice before a reader sees them, by code and by a
+  second AI pass.** The parts of the longer summary must cover the night's
+  verses in order with none left out, and may call a verse, a people or a
+  religion only what the translation calls it. A second AI pass then reads
+  the summary beside its verses and copies out anything it says that they do
+  not; a part at fault is written again once, and a summary still at fault
+  is left out, so a night can have no longer summary at all. A quiz question
+  is kept only when a second AI pass, shown the question and its verses but
   not the answer, arrives at the same answer and finds the other two answers
-  plainly wrong. Code also refuses, by word lists of its own, a question
-  about a ruling, a question that names another faith's people, one that
-  rests on a word the translator added in brackets, and a wrong answer that
-  would put harm or fault beside Allah, a prophet or anyone revered. The
-  lists are blunt on purpose: they refuse some sound questions sooner than
-  let one such through. The verse shown with an answer is copied by code from
-  the stored Quran and the published translation; the AI does not write it.
+  plainly wrong. That pass is also given the whole night, and a question is
+  dropped when one of its wrong answers is something the night itself says
+  or could fairly be defended. Neither part may repeat the stored
+  translation word for word: the words are the AI's own, and a quotation is
+  something only code copies. Code also refuses, by word lists of its own, a
+  question about a ruling, a question that names another faith's people, one
+  that rests on a word the translator added in brackets, and a wrong answer
+  that would put harm or fault beside Allah, a prophet or anyone revered.
+  The lists are blunt on purpose: they refuse some sound questions sooner
+  than let one such through. The verse shown with an answer is copied by
+  code from the stored Quran and the published translation; the AI does not
+  write it.
 - **A person can still take one away.** A quiz question or a night's longer
   summary whose ID is on a line of `data/hidden.txt` is not shown, in either
   language. Nothing is deleted: take the line out and it shows again the next
@@ -828,26 +843,37 @@ select **Republish**. If the PIN is not 6 to 12 digits, the Logs say
 On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, so the
 demo's tonight page opens on night 8 and "Past nights" lists nights 1 to 7.
 
-The two newer parts were written for all eight nights and then read, one by
-one, beside the translation, by the AI agent that built them. You have not
-read them yet. What that reading would not show is listed in
-`data/hidden.txt`, each line with its reason, for you to decide. As that file
-stands on 10 Dec 2026:
+The two newer parts were written again for all eight nights late on 10 Dec
+2026, under the final rules described in
+[What a reader gets](#what-a-reader-gets), and then read, one by one, beside
+the translation, by the AI agent that built them. You have not read them
+yet. Under those rules a night can end with no longer summary at all: one
+that was still at fault after being mended once was left out. What the
+agent's reading would still not show is listed in `data/hidden.txt`, each
+line with its reason, for you to decide. As the primers and that file stood
+at the end of 10 Dec 2026:
 
 | Night | Longer summary | Quiz |
 | --- | --- | --- |
-| 1, 2, 3, 5, 7 | shown | shown |
-| 4 | shown | not shown (too few questions left) |
-| 6 | not shown | none was kept by the checks |
-| 8, the demo's tonight | not shown | shown |
+| 1, 3, 5 | none: the checks kept none | shown |
+| 2, 4, 6 | written, but not shown (listed in `data/hidden.txt`) | shown |
+| 7 | none: the checks kept none | not shown (too few questions left) |
+| 8, the demo's tonight | shown | shown |
 
-So on the demo's tonight page a judge finds the quiz, and finds the longer
-summary by opening "Past nights" and choosing night 1, 2, 3, 5 or 7.
-`python scripts/check_bundles.py` prints the same picture, night by night,
-and is the one to trust if this table and it ever differ.
+So on the demo's tonight page a judge finds both the quiz and the longer
+summary, and on that date night 8 was the only night that showed a longer
+summary.
 
-Nights 9 to 30 are not written yet (see
-[Generate more nights](#generate-more-nights)).
+This table goes out of date whenever a night is built again or a line of
+`data/hidden.txt` changes. `python scripts/check_bundles.py` prints the
+picture as it is today (the lines under "Kept from readers by
+data/hidden.txt" and the summary at the end), and with `--parts` it lists
+every summary and every question night by night. Trust it over this table.
+
+At the end of 10 Dec 2026 nights 9 to 30 were not in `data/primers/` (see
+[Generate more nights](#generate-more-nights)). The same command names the
+nights that have no primer yet, under "Nights of the one-juz preset with no
+bundle yet".
 
 Nights 4 to 8, the demo's tonight among them, look plainer than nights 1 to 3.
 Their verses are in the simple script from QUL, which has no vowel marks, and
@@ -992,7 +1018,8 @@ whenever a run builds something.
 
 `scripts/generate.py` writes the primers for the one-juz-a-night plan and
 saves them in `data/primers/`, so that the app can show them without writing
-them again. Nights 1 to 8 are there already; nights 9 to 30 are not.
+them again. At the end of 10 Dec 2026 nights 1 to 8 were there and nights 9
+to 30 were not; `python scripts/check_bundles.py` says which are there today.
 
 Always look at the plan first. This prints what would be built and the
 projected cost. It spends nothing, writes nothing and needs no key:

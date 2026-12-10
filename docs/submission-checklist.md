@@ -16,16 +16,23 @@ Cross each one off as it changes.
 
 - Nights 1 to 8 of the one-juz-a-night plan are written, in English and in
   Urdu. The demo mosque is fixed on night 8, and its tonight page opens.
-  Nights 9 to 30 are not written. The brief asks for all 30.
-- A longer summary and a quiz were written for those eight nights, in both
-  languages, by AI from the named translation, and checked by code. They were
-  then read beside the translation by the AI agent that built them, and what
-  that reading would not show is in `data/hidden.txt`, each line with its
-  reason: nine questions and the longer summaries of nights 6 and 8. So
-  nights 1, 2, 3, 5 and 7 show both parts; night 4 shows the longer summary
-  and no quiz; night 6 shows neither; night 8, the demo's tonight, shows the
-  quiz and no longer summary. None of this is your approval or your refusal:
-  you have not read them yet, and that is in part 4.
+  At the end of 10 Dec 2026 nights 9 to 30 were not in `data/primers/`. The
+  brief asks for all 30. `python scripts/check_bundles.py` names the nights
+  that have no primer today.
+- A longer summary and a quiz were written again for those eight nights late
+  on 10 Dec 2026, in both languages, by AI from the named translation, under
+  the final rules: checked by code and by a second AI pass (README, "What a
+  reader gets"). Nights 1, 3, 5 and 7 came out with no longer summary: the
+  checks kept none. What was kept was then read beside the translation by the
+  AI agent that built it, and what that reading would not show is in
+  `data/hidden.txt`, each line with its reason: four questions and the longer
+  summaries of nights 2, 4 and 6. So night 8, the demo's tonight, shows both
+  parts and is the only night with a longer summary; nights 1 to 6 show the
+  quiz; night 7 shows neither. None of this is your approval or your
+  refusal: you have not read them yet, and that is in part 4. This line is a
+  record of that evening. If a night has been built again since, or the file
+  has changed, `python scripts/check_bundles.py` has today's picture (README,
+  "The demo mosque").
 - The lead can now set where tonight starts as well as where it ends (README,
   "What the lead can change"). Moving the start also moves the end unless the
   end is then set, so the lead should read "If you save this" before saving.
@@ -101,12 +108,14 @@ Replit.
 - [ ] On the last card, open **Test yourself** and answer every question.
       After each choice the page shows the verse the answer comes from. At the
       end it gives a number and no grade.
-- [ ] Open "Past nights", then night 1. On its Summary card, open **Read the
+- [ ] Go back to the Summary card of tonight (night 8) and open **Read the
       longer summary**. Read to its end, close it, and open it again: it
       opens where you left it. Its first lines say it was written by AI from
-      the Saheeh International translation. (The demo's tonight, night 8, has
-      no such button while its longer summary is listed in `data/hidden.txt`.
-      That is expected: see "Where things stood".)
+      the Saheeh International translation. (At the end of 10 Dec 2026 night
+      8 was the only night with this button, and nights 1 to 6 had the quiz:
+      see "Where things stood". A past night with neither is expected. If
+      night 8 itself has no such button, run `python scripts/check_bundles.py`
+      and read its lines about `data/hidden.txt` before you record.)
 - [ ] Do both again on your Mac with the keyboard alone, no mouse. Tab moves
       to the next link or button and Enter presses it. In an open sheet the
       arrow keys and Page Down scroll it, and Escape closes it and puts you
@@ -159,11 +168,13 @@ Replit.
       question or a longer summary from readers, put its ID on a line of its
       own in `data/hidden.txt`; the first lines of that file say how.
 - [ ] Read `data/hidden.txt` itself. Each line there was put in by an AI
-      agent, with its reason above it. Most hide one quiz question; two hide
-      a whole longer summary (nights 6 and 8). For each line decide: leave it
-      hidden, or take the line out so that it shows again when the app next
-      starts. Night 8 is the demo's tonight, so its line decides whether a
-      judge finds the longer summary there.
+      agent, with its reason above it. At the end of 10 Dec 2026 four lines
+      hid one quiz question each and three hid a whole longer summary (nights
+      2, 4 and 6). For each line decide: leave it hidden, or take the line out
+      so that it shows again when the app next starts. Two lines matter more
+      than the rest: night 7 has no quiz only because one of its three
+      questions is hidden, and the line for a question of night 8 is on the
+      demo's tonight.
 - [ ] Read every quote on nights 1, 2, 15 and 30, in English and in Urdu.
 - [ ] Read everything in the flag report that `scripts/generate.py` printed.
       The same report for the nights already written is at the end of
@@ -211,9 +222,8 @@ that shipped). The brief's outline:
 
 The longer summary and the quiz shipped after the brief's outline was written.
 If you show them, they fit after step 2; say that AI wrote them from the named
-translation, as the page itself does. As things stand the quiz is on the
-demo's tonight and the longer summary is on night 1, opened from "Past
-nights" (see "Where things stood").
+translation, as the page itself does. As things stood at the end of 10 Dec
+2026 both are on the demo's tonight, night 8 (see "Where things stood").
 
 - [ ] The video is 4 minutes or less.
 - [ ] It shows the problem first.
