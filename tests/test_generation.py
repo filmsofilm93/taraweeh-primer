@@ -1100,3 +1100,76 @@ def test_the_cost_report_creates_no_database_and_records_no_empty_log(script_env
     assert not out_file.exists() and not missing.exists()
     assert cost_report.main(["--db", str(tmp_path / "not-there.db")]) == 2
     assert "there is no database file" in capsys.readouterr().out
+
+
+# -- the bundle check ------------------------------------------------------------
+
+
+def test_the_bundle_check_finds_every_shipped_bundle_sound_and_changes_nothing(capsys):
+    """Over the real files in data/: what Qasim runs before submitting."""
+    from app.config import DATA_DIR
+    from scripts import check_bundles
+
+    before = _files(DATA_DIR / "primers"), _digest(DATA_DIR / "review.md"), _digest(DATA_DIR / "approved.txt")
+    assert check_bundles.main([]) == 0
+    said = capsys.readouterr().out
+    shipped = len(list((DATA_DIR / "primers").glob("*.json")))
+    assert shipped >= 16
+    assert f"Sound: {shipped}. With a fault: 0." in said and "FAULT" not in said
+    assert f"Key current: {shipped} of {shipped}." in said
+    assert f"as a first start does: {shipped} of {shipped}" in said
+    assert "RESULT: every shipped bundle is sound." in said
+    after = _files(DATA_DIR / "primers"), _digest(DATA_DIR / "review.md"), _digest(DATA_DIR / "approved.txt")
+    assert after == before
+
+
+def test_the_bundle_check_names_each_fault_and_what_waits_for_approval(seed_files, tmp_path, monkeypatch, capsys):
+    from app import approvals
+    from scripts import check_bundles
+
+    paths, contents = seed_files
+    english = contents["en"]
+    hidden = sorted([english["word"]["id"], *(o["id"] for o in english["occasions"])])
+    monkeypatch.setattr(approvals, "APPROVED_FILE", tmp_path / "approved.txt")
+    monkeypatch.setattr(check_bundles, "REVIEW_FILE", tmp_path / "review.md")
+    approvals.reset_approvals()
+    try:
+        # 1. Two sound bundles of a range that is not a night of the one-juz preset.
+        assert check_bundles.main(["--quotes"]) == 0
+        said = capsys.readouterr().out
+        assert "Bundles: 2 (English 1, Urdu 1). Sound: 2. With a fault: 0." in said
+        assert "ready primers there: English 1, Urdu 1." in said
+        assert "Not a night of the one-juz preset: 1:1 to 2:5" in said
+        assert f"Quote ids hidden until approved: {len(hidden)}; approved and showing: 0" in said
+        assert all(f"    {quote_id}  (" in said for quote_id in hidden)
+        assert said.count("hidden until approved") >= 2 * len(hidden)  # --quotes lists each quote
+        assert "English: 1 to 30 (30 of 30 nights)" in said and "data/review.md is missing" in said
+        assert "RESULT: every shipped bundle is sound." in said
+
+        # 2. One id approved, and one id in the file that matches nothing.
+        (tmp_path / "approved.txt").write_text(f"{hidden[0]}\nword-9-9-9-00000000\n", encoding="utf-8")
+        approvals.reset_approvals()
+        assert check_bundles.main([]) == 0
+        said = capsys.readouterr().out
+        assert f"Quote ids hidden until approved: {len(hidden) - 1}; approved and showing: 1; " in said
+        assert "ids in data/approved.txt that match nothing: 1." in said and "  word-9-9-9-00000000" in said
+
+        # 3. Faults: a quote from a book that is not pinned, an old key, a file that is not a bundle.
+        bundle, _ = _with_book(json.loads(paths[0].read_text(encoding="utf-8")), "lesson", "[another book]")
+        paths[0].write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+        urdu = json.loads(paths[1].read_text(encoding="utf-8"))
+        urdu["primer"]["primer_key"] = "[a key made under older prompts]"
+        paths[1].write_text(json.dumps(urdu, ensure_ascii=False), encoding="utf-8")
+        (tmp_path / "broken.json").write_text("{not json", encoding="utf-8")
+        before = _files(tmp_path)
+        assert check_bundles.main([]) == 1
+        said = capsys.readouterr().out
+        assert "Bundles: 3 (English 1, Urdu 1). Sound: 0. With a fault: 3." in said
+        assert "FAULT: lesson " in said and "which is not a pinned book for a lesson" in said
+        assert "FAULT: the app would skip it at start-up: the primer quotes a book that is not pinned" in said
+        assert "FAULT: its key is not current" in said
+        assert "FAULT: the file could not be read as a bundle" in said
+        assert "Key current: 1 of 3." in said and "RESULT: 3 bundle(s) are NOT sound." in said
+        assert _files(tmp_path) == before  # it reads; it never repairs
+    finally:
+        approvals.reset_approvals()

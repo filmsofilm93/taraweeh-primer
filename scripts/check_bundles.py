@@ -1,0 +1,372 @@
+"""A second look at the shipped primers, with code and no money.
+
+Run it from the project folder, with the virtual environment on, before
+submitting or after anything in data/ or a prompt has changed:
+
+    python scripts/check_bundles.py
+    python scripts/check_bundles.py --quotes     # also list every quote, one per line
+
+It reads every bundle in data/primers/ (the pre-generated primers the app
+loads when it starts) and says, for each one:
+
+- whether its key is current: made under today's sources (data/sources.json)
+  and today's prompts (app/versions.py). A bundle that is not current still
+  shows, but a mosque that saves that range would start a new, paid build;
+- whether it passes the same checks a primer must pass before it is saved;
+- whether every quote comes from a book pinned for that kind of quote;
+- how long each quote's Arabic is against the limit for its kind;
+- whether the app would load it: every bundle is loaded into an empty
+  database held in memory, the way a first start does it.
+
+Then, for all of them together:
+
+- which quotes are hidden until Qasim approves them (their ids are not in
+  data/approved.txt), and which ids in data/approved.txt match no quote;
+- which nights of the one-juz preset have no bundle yet, in each language;
+- whether data/review.md still says what the bundles hold.
+
+It only reads. It calls no outside service, needs no key and no database,
+and changes no file.
+
+Exit code: 0 when every shipped bundle is sound, 1 when one is not (or there
+are none). Notes that are not faults (a hidden quote, a night not made yet)
+do not change the exit code.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from sqlalchemy import create_engine, func, select  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
+from sqlalchemy.pool import StaticPool  # noqa: E402
+
+from app import db, nights, versions  # noqa: E402
+from app.approvals import approved_ids  # noqa: E402
+from app.config import DATA_DIR  # noqa: E402
+from app.models import Primer  # noqa: E402
+from app.pipeline import bundles, checks, review  # noqa: E402
+from app.pipeline.build import approval_ids  # noqa: E402
+from app.pipeline.keys import current_primer_key  # noqa: E402
+from app.sources import get_sources  # noqa: E402
+
+REVIEW_FILE = DATA_DIR / "review.md"
+LANGUAGE_NAMES = {"en": "English", "ur": "Urdu"}
+
+#: The limits of each kind of quote, as ``checks.iter_quotes`` names the kinds.
+PURPOSES = {
+    "lesson": checks.LESSON,
+    "deeper": checks.THEME,
+    "word": checks.DICTIONARY,
+    "occasion": checks.OCCASION,
+}
+
+
+@dataclass
+class QuoteLine:
+    kind: str
+    id: str
+    book: str  # the book's name when it is a pinned one, else its id
+    pinned: bool
+    chars: int | None  # None: its sentences could not be read
+    limit: int | None
+    hidden: bool | None  # None: this kind needs no approval
+
+    @property
+    def over(self) -> bool:
+        return self.chars is not None and self.limit is not None and self.chars > self.limit
+
+
+@dataclass
+class Checked:
+    """What was found out about one bundle file."""
+
+    name: str
+    from_key: str = ""
+    to_key: str = ""
+    language: str = ""
+    faults: list[str] = field(default_factory=list)  # each one makes the bundle unsound
+    notes: list[str] = field(default_factory=list)  # worth knowing, not a fault
+    quotes: list[QuoteLine] = field(default_factory=list)
+    key_current: bool = False
+    loads: bool = False
+    bundle: dict | None = None
+
+    @property
+    def sound(self) -> bool:
+        return not self.faults
+
+
+def book_names() -> dict[str, str]:
+    """The pinned Qaf books by id, with a name a person can read."""
+    sources = get_sources()
+    authors = [*sources.tafsir_authors, sources.dictionary_author, sources.occasions_author]
+    return {
+        author.book_id: f"{author.book_name or 'book ' + author.book_id} ({author.name})"
+        for author in authors
+        if author is not None and author.book_id
+    }
+
+
+def check_file(path: Path, session: Session) -> Checked:
+    """Everything this script says about one bundle. ``session`` is an empty database of its own."""
+    result = Checked(name=path.name)
+    try:
+        bundle = json.loads(path.read_text(encoding="utf-8"))
+        raw = bundle["primer"]
+        content = raw["content"]
+        result.from_key, result.to_key, result.language = raw["from_key"], raw["to_key"], raw["language"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        result.faults.append(f"the file could not be read as a bundle ({type(exc).__name__})")
+        return result
+    result.bundle = bundle
+
+    if bundle.get("format") != bundles.BUNDLE_FORMAT:
+        result.faults.append(f"unknown bundle format {bundle.get('format')!r}")
+    expected = bundles.bundle_name(result.from_key, result.to_key, result.language)
+    if path.name != expected:
+        result.faults.append(f"the file should be named {expected}")
+
+    # -- the key ---------------------------------------------------------------
+    try:
+        result.key_current = raw.get("primer_key") == current_primer_key(
+            result.from_key, result.to_key, result.language
+        )
+    except ValueError as exc:
+        result.faults.append(f"no key can be made for it: {exc}")
+    else:
+        if not result.key_current:
+            made_under = raw.get("stage_versions") or "(not recorded)"
+            result.faults.append(
+                "its key is not current: it was made under other sources or prompts "
+                f"(stage versions then: {made_under}; now: {versions.stage_versions_string()})"
+            )
+
+    # -- the content checks, against the passages the bundle itself carries ----
+    passages = {p.get("passage_id"): p for p in bundle.get("passages") or []}
+    sentences = {pid: list(p.get("sentences") or []) for pid, p in passages.items()}
+    books = {pid: str(p.get("book_id") or "") for pid, p in passages.items()}
+    for pid, passage in passages.items():
+        if "".join(passage.get("sentences") or []) != passage.get("text"):
+            result.faults.append(f"passage {pid}: its sentences do not add up to its text")
+    try:
+        result.faults += checks.content_problems(content, sentences, language=result.language)
+        pinned = checks.pinned_books()
+        result.faults += checks.book_problems(content, books, pinned)
+    except Exception as exc:  # noqa: BLE001 - a broken bundle must not stop the others being checked
+        result.faults.append(f"its content could not be checked ({type(exc).__name__}: {exc})")
+        return result
+
+    # -- each quote: its book and its length -----------------------------------
+    names = book_names()
+    approved = approved_ids()
+    needs_approval = set(approval_ids(content))
+    for kind, quote, _ in checks.iter_quotes(content):
+        purpose = PURPOSES[kind]
+        book = books.get(quote["passage_id"], "")
+        try:
+            chars = checks.quote_chars(sentences[quote["passage_id"]], quote["sentences"])
+        except (KeyError, ValueError):
+            chars = None
+        line = QuoteLine(
+            kind=kind, id=str(quote.get("id")), book=names.get(book, book or "(no book)"),
+            pinned=bool(book) and book in pinned.get(kind, frozenset()),
+            chars=chars, limit=purpose.max_chars,
+            hidden=(quote.get("id") not in approved) if quote.get("id") in needs_approval else None,
+        )
+        result.quotes.append(line)
+        if line.over:
+            said = f"{kind} {line.id}: {line.chars} characters of Arabic, over the limit of {line.limit}"
+            if purpose.hard_limit:
+                result.faults.append(f"{said} (a {purpose.name} quote over its limit is never kept)")
+            else:
+                result.notes.append(f"{said} (allowed for a {purpose.name} when nothing shorter served)")
+
+    # -- would the app load it? ------------------------------------------------
+    try:
+        with session.begin_nested():
+            bundles.import_bundle(session, bundle)
+        row = session.scalar(select(Primer).where(Primer.primer_key == raw.get("primer_key")))
+        result.loads = row is not None and row.status == Primer.READY
+        if not result.loads:
+            result.faults.append("it was read but no ready primer came of it")
+    except Exception as exc:  # noqa: BLE001 - whatever stops a load is the finding
+        result.faults.append(f"the app would skip it at start-up: {exc}")
+    return result
+
+
+def _runs(numbers: list[int]) -> str:
+    """ "1 to 3, 7, 9 to 30" for a list of night numbers."""
+    parts: list[str] = []
+    numbers = sorted(numbers)
+    start = 0
+    for place in range(1, len(numbers) + 1):
+        if place == len(numbers) or numbers[place] != numbers[place - 1] + 1:
+            first, last = numbers[start], numbers[place - 1]
+            parts.append(str(first) if first == last else f"{first} to {last}")
+            start = place
+    return ", ".join(parts)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check the shipped primers in data/primers/. Changes nothing.")
+    parser.add_argument("--quotes", action="store_true", help="also list every quote with its book and length")
+    args = parser.parse_args(argv)
+
+    files = sorted(bundles.PRIMERS_DIR.glob("*.json"))
+    juz = nights.compute_nights("juz", {}, {})
+    number_of = {(n.from_key, n.to_key): n.number for n in juz}
+    print(f"Checking {len(files)} bundle(s) in {bundles.PRIMERS_DIR.name}/ against today's sources and prompts.")
+    print("Nothing is changed: no file, no database, no outside service.")
+
+    # An empty database in memory, loaded the way a first start loads the bundles.
+    from app import models  # noqa: F401  (registers the tables)
+
+    engine = create_engine(
+        "sqlite:///:memory:", future=True, poolclass=StaticPool, connect_args={"check_same_thread": False}
+    )
+    db.Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        results = [check_file(path, session) for path in files]
+        loaded = {
+            language: count
+            for language, count in session.execute(
+                select(Primer.language, func.count()).where(Primer.status == Primer.READY).group_by(Primer.language)
+            )
+        }
+    engine.dispose()
+
+    def order(result: Checked):
+        number = number_of.get((result.from_key, result.to_key), 999)
+        return (number, result.from_key, result.to_key, result.language != versions.SOURCE_LANGUAGE, result.name)
+
+    # -- each bundle -------------------------------------------------------------
+    last_range = None
+    for result in sorted(results, key=order):
+        if (result.from_key, result.to_key) != last_range:
+            last_range = (result.from_key, result.to_key)
+            number = number_of.get(last_range)
+            where = f"{result.from_key} to {result.to_key}" if result.from_key else "(unreadable)"
+            print(f"\n{'Night ' + str(number) if number else 'Not a night of the one-juz preset'}: {where}")
+        over = [q for q in result.quotes if q.over]
+        unpinned = [q for q in result.quotes if not q.pinned]
+        print(f"  {LANGUAGE_NAMES.get(result.language, result.language or '?'):<8}{result.name}: "
+              f"{'sound' if result.sound else 'NOT SOUND'}")
+        print(f"      key current: {'yes' if result.key_current else 'NO'}; "
+              f"loads at start-up: {'yes' if result.loads else 'NO'}; "
+              f"quotes: {len(result.quotes)}, from a pinned book: {len(result.quotes) - len(unpinned)}, "
+              f"over a length limit: {len(over)}")
+        for fault in result.faults:
+            print(f"      FAULT: {fault}")
+        for note in result.notes:
+            print(f"      note: {note}")
+        if args.quotes:
+            for quote in result.quotes:
+                length = "length unknown" if quote.chars is None else f"{quote.chars} of {quote.limit} characters"
+                state = "" if quote.hidden is None else ("; hidden until approved" if quote.hidden else "; approved")
+                print(f"        {quote.kind:<9}{quote.id}: {quote.book}{'' if quote.pinned else ' (NOT PINNED)'}; "
+                      f"{length}{state}")
+
+    # -- approvals ---------------------------------------------------------------
+    readable = [r for r in results if r.bundle is not None]
+    approved = approved_ids()
+    waiting: dict[tuple[str, str], dict[str, str]] = {}
+    approvable: set[str] = set()
+    for result in readable:
+        for quote in result.quotes:
+            if quote.hidden is None:
+                continue
+            approvable.add(quote.id)
+            if quote.hidden:
+                waiting.setdefault((result.from_key, result.to_key), {})[quote.id] = quote.kind
+    hidden_ids = {quote_id for ids in waiting.values() for quote_id in ids}
+    shown_ids = approvable & approved
+    orphans = sorted(approved - approvable)
+    print("\nHidden until Qasim approves them (to show one, add its id to data/approved.txt):")
+    if not waiting:
+        print("  none")
+    for key in sorted(waiting, key=lambda k: (number_of.get(k, 999), k)):
+        number = number_of.get(key)
+        print(f"  {'Night ' + str(number) if number else key[0] + ' to ' + key[1]}:")
+        for quote_id, kind in sorted(waiting[key].items()):
+            kind_name = "word of the night" if kind == "word" else "why it was revealed"
+            print(f"    {quote_id}  ({kind_name})")
+    print("Ids in data/approved.txt that match no quote in any bundle:")
+    for quote_id in orphans:
+        print(f"  {quote_id}")
+    if not orphans:
+        print("  none")
+
+    # -- nights not made yet -----------------------------------------------------
+    have = {(r.from_key, r.to_key, r.language) for r in readable}
+    missing = {
+        language: [n.number for n in juz if (n.from_key, n.to_key, language) not in have]
+        for language in versions.LANGUAGES
+    }
+    print("\nNights of the one-juz preset with no bundle yet:")
+    for language in versions.LANGUAGES:
+        gone = missing[language]
+        print(f"  {LANGUAGE_NAMES.get(language, language)}: "
+              f"{_runs(gone) + f' ({len(gone)} of {len(juz)} nights)' if gone else 'none: all are made'}")
+    lonely = sorted(
+        r.name for r in readable
+        if r.language != versions.SOURCE_LANGUAGE and (r.from_key, r.to_key, versions.SOURCE_LANGUAGE) not in have
+    )
+    for name in lonely:
+        print(f"  note: {name} is a translation with no English bundle beside it")
+
+    # -- the review list -----------------------------------------------------------
+    try:
+        current = REVIEW_FILE.read_text(encoding="utf-8")
+    except OSError:
+        current = None
+    fresh = review.review_markdown([r.bundle for r in sorted(readable, key=lambda r: r.name)], number_of)
+    if current is None:
+        review_state = "is missing (scripts/generate.py writes it)"
+    elif review.without_date(current) == review.without_date(fresh):
+        review_state = "says what the bundles hold"
+    else:
+        review_state = "is OUT OF DATE: it no longer says what the bundles and data/approved.txt hold"
+    print(f"\nThe review list data/review.md {review_state}.")
+
+    # -- summary -----------------------------------------------------------------
+    sound = [r for r in results if r.sound]
+    all_quotes = [q for r in results for q in r.quotes]
+    by_language = {
+        language: sum(1 for r in readable if r.language == language) for language in versions.LANGUAGES
+    }
+
+    def per_language(counts: dict) -> str:
+        return ", ".join(f"{LANGUAGE_NAMES.get(k, k)} {counts.get(k, 0)}" for k in versions.LANGUAGES)
+
+    print("\nSummary")
+    print(f"  Bundles: {len(results)} ({per_language(by_language)}). Sound: {len(sound)}. "
+          f"With a fault: {len(results) - len(sound)}.")
+    print(f"  Key current: {sum(r.key_current for r in results)} of {len(results)}.")
+    print(f"  Loaded into an empty database as a first start does: {sum(r.loads for r in results)} of "
+          f"{len(results)}; ready primers there: {per_language(loaded)}.")
+    print(f"  Quotes: {len(all_quotes)}; from a pinned book: {sum(q.pinned for q in all_quotes)}; "
+          f"over a length limit: {sum(q.over for q in all_quotes)}.")
+    print(f"  Quote ids hidden until approved: {len(hidden_ids)}; approved and showing: {len(shown_ids)}; "
+          f"ids in data/approved.txt that match nothing: {len(orphans)}.")
+    print("  Nights with no bundle yet: "
+          + "; ".join(f"{LANGUAGE_NAMES.get(k, k)} {len(v)}" for k, v in missing.items()) + ".")
+    if not results:
+        print("RESULT: there are no bundles in data/primers/, so the app would start with no primers.")
+        return 1
+    if len(sound) == len(results):
+        print("RESULT: every shipped bundle is sound.")
+        return 0
+    print(f"RESULT: {len(results) - len(sound)} bundle(s) are NOT sound. See FAULT above.")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
