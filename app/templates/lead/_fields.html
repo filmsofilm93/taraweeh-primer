@@ -1,5 +1,6 @@
-{# Small helpers for form fields: the error beside a field, and the
-   aria attributes that tie a field to its hint and its error. #}
+{# Small helpers for form fields: the error beside a field, the aria
+   attributes that tie a field to its hint and its error, and the surah and
+   ayah boxes that pick one verse. #}
 {% macro field_error(name, errors) -%}
   {% if errors.get(name) %}
     <p class="field-error" id="{{ name }}-error"><span aria-hidden="true">!</span> {{ errors[name] }}</p>
@@ -12,4 +13,30 @@
   {% if errors.get(name) %}{% set _ = ids.append(name ~ '-error') %}{% endif %}
   {% if ids %}aria-describedby="{{ ids | join(' ') }}"{% endif %}
   {% if errors.get(name) %}aria-invalid="true"{% endif %}
+{%- endmacro %}
+
+{# A surah and an ayah side by side, named <name>_surah and <name>_ayah.
+   ``picked`` is the (surah, ayah) to show. Each surah carries how many ayahs
+   it has (from the quarters file), so lead.js can keep the ayah box inside
+   it; ``first_ayah`` makes a newly chosen surah begin at its first ayah. #}
+{% macro verse_picker(name, surahs, picked, lang, first_ayah=false) -%}
+  <div class="pair" data-verse-picker="{{ name }}"{% if first_ayah %} data-first-ayah{% endif %}>
+    <div class="pair__wide">
+      <label for="{{ name }}_surah">{{ t(lang, 'lead_edit_surah') }}</label>
+      <select id="{{ name }}_surah" name="{{ name }}_surah" data-surah-select>
+        {% for choice in surahs %}
+          <option value="{{ choice.number }}" data-min="{{ choice.min_ayah }}" data-max="{{ choice.max_ayah }}"
+                  {{ 'selected' if picked[0] == choice.number }}>
+            {% if choice.name %}{{ choice.number }}. {{ choice.name }}{% else %}{{ t(lang, 'lead_edit_surah_n', n=choice.number) }}{% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="pair__narrow">
+      <label for="{{ name }}_ayah">{{ t(lang, 'lead_edit_ayah') }}</label>
+      <input id="{{ name }}_ayah" name="{{ name }}_ayah" type="number" inputmode="numeric" required
+             min="1" max="{{ surahs | map(attribute='max_ayah') | max }}" step="1"
+             value="{{ picked[1] if picked[1] is not none else '' }}" data-ayah-input>
+    </div>
+  </div>
 {%- endmacro %}

@@ -3,7 +3,9 @@
 The lead is a volunteer at a mosque, not a programmer, so every line here is
 plain. The pages are in English, with two exceptions: the door poster is
 bilingual, and the imam's prep sheet follows the reader's language, so their
-lines also exist in Urdu.
+lines also exist in Urdu. The lines added on 10 Dec 2026 for setting tonight's
+range (from and to) exist in Urdu as well, ready for the day the edit page
+follows the reader's language; today that page is shown in English.
 
 One line is fixed by the build brief and must keep its meaning: "Passages for
 tonight's short talk. Check each against its source before quoting."
@@ -161,8 +163,17 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_edit_from": "From",
         "lead_edit_to": "to",
         "lead_edit_ayahs": "{count} ayahs",
-        "lead_edit_usual": "This is the usual end under “{preset}”.",
+        "lead_edit_ayahs_one": "1 ayah",
+        # A range's length the way mosques count it. A quarter of a hizb is an
+        # eighth of a juz, so {juz} is a number such as 1, 1/2 or 1 1/8.
+        "lead_size": "about {quarters} quarters of a hizb ({juz} juz)",
+        "lead_size_one": "about 1 quarter of a hizb (1/8 juz)",
+        "lead_size_small": "less than half a quarter of a hizb",
+        "lead_edit_usual": "This is the plan under “{preset}”.",
         "lead_edit_overridden": "You set this end yourself. The usual end is {usual}.",
+        "lead_edit_overridden_range": (
+            "You set this range yourself. The plan is {from_key} to {to_key}."
+        ),
         "lead_edit_before": (
             "Taraweeh has not started at this mosque. The first night is {date}."
         ),
@@ -174,22 +185,44 @@ STRINGS: dict[str, dict[str, str]] = {
             "The Quran is complete at this mosque: night {n} was the last. "
             "There is no range to set."
         ),
-        "lead_edit_end_legend": "Where does tonight's recitation end?",
+        "lead_edit_range_help": (
+            "Choose where tonight's recitation starts and where it ends. "
+            "Nothing changes until you press Save."
+        ),
+        "lead_edit_from_legend": "From: where tonight starts",
+        "lead_edit_from_hint": (
+            "By the plan, tonight starts at {planned}. Change this only if your "
+            "mosque starts somewhere else tonight."
+        ),
+        "lead_edit_end_legend": "To: where tonight ends",
         "lead_edit_surah": "Surah",
         "lead_edit_surah_n": "Surah {n}",
         "lead_edit_ayah": "Ayah",
         "lead_edit_end_hint": (
-            "Tonight starts at {start}. It can end anywhere up to {max}, "
-            "which is a juz and a half."
+            "Tonight can end anywhere from its start up to a juz and a half after "
+            "it. If you move the start and leave this alone, the end moves with it."
         ),
+        # Quick choices beside the pickers, filled in from the quarters file.
+        "lead_edit_quick_juz": "Or start at the beginning of a juz",
+        "lead_edit_quick_juz_none": "Choose a juz",
+        "lead_edit_quick_juz_n": "Juz {n} (starts at {start})",
+        "lead_edit_quick_use": "Use",
+        "lead_edit_quick_use_juz": "Use this juz",
+        "lead_edit_quick_end": "Or choose a length from the start",
+        "lead_edit_quick_end_none": "Choose a length",
+        "lead_edit_quick_end_quarter": "To the end of the quarter",
+        "lead_edit_quick_end_juz": "8 quarters (one juz)",
+        "lead_edit_quick_end_most": "12 quarters (the most for one night)",
+        "lead_edit_quick_use_end": "Use this length",
         "lead_edit_preview_btn": "See what changes",
-        "lead_edit_save_range": "Save tonight's end",
-        "lead_edit_reset": "Go back to the usual end ({usual})",
+        "lead_edit_save_range": "Save tonight's range",
+        "lead_edit_reset": "Go back to the plan ({from_key} to {to_key})",
         "lead_edit_cap_hint": (
             "A range nobody has used before needs a new primer, which takes a few "
             "minutes to write. A mosque can ask for {n} of these a day."
         ),
-        "lead_err_end_before": "Tonight starts at {start}, so it cannot end before that.",
+        "lead_err_start_invalid": "Choose a surah and an ayah to start from.",
+        "lead_err_end_before": "Tonight would start at {start}, so it cannot end before that.",
         "lead_err_end_too_long": (
             "That is too far for one night. The furthest tonight can end is {max}, "
             "a juz and a half from where it starts."
@@ -197,12 +230,14 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_err_end_no_ayah": "Surah {surah} has {count} ayahs. Choose an ayah from 1 to {count}.",
         "lead_err_end_invalid": "Choose a surah and an ayah.",
         "lead_err_no_tonight": "There is no night to change right now.",
-        "lead_saved_range": (
-            "Saved. Tonight now ends at {end}. If this range is new, its primer "
-            "takes a few minutes to write."
+        "lead_err_confirm_last": (
+            "Nothing was saved yet. Tick the box below to confirm that tonight is "
+            "the last night, then save again."
         ),
-        # The same without its second sentence, for when the primer was not queued.
-        "lead_saved_range_only": "Saved. Tonight now ends at {end}.",
+        "lead_saved_range": "Saved. Tonight now runs from {start} to {end}.",
+        "lead_saved_reset": "Saved. Tonight is back on the plan: {start} to {end}.",
+        # Added to either of the two above, but only when the primer was queued.
+        "lead_saved_primer": "If this range is new, its primer takes a few minutes to write.",
         "lead_saved_settings": "Saved.",
         "lead_cap_mosque_day": (
             "But this mosque has reached today's limit of {mosque_cap} new primers, "
@@ -237,8 +272,35 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_preview_title": "If you save this",
         "lead_preview_title_demo": "What this would do",
         "lead_preview_same": "No night's range would change.",
-        "lead_preview_tonight": "Tonight (night {n}) would cover {from_key} to {to_key}: {count} ayahs.",
-        "lead_preview_tonight_was": "It is {count} ayahs now.",
+        "lead_preview_same_range": "That is tonight's range as it stands, so nothing would change.",
+        "lead_preview_tonight": "Tonight (night {n}) would cover {from_key} to {to_key}: {ayahs}.",
+        "lead_preview_tonight_was": "It is {ayahs} now.",
+        # Tonight's would-be range beside the plan.
+        "lead_preview_size": "That is {size}.",
+        "lead_preview_on_plan": "This is the plan for tonight.",
+        "lead_preview_vs_more": (
+            "That is {ayahs} more than the plan ({from_key} to {to_key})."
+        ),
+        "lead_preview_vs_less": (
+            "That is {ayahs} fewer than the plan ({from_key} to {to_key})."
+        ),
+        "lead_preview_vs_same": (
+            "That is as many ayahs as the plan ({from_key} to {to_key})."
+        ),
+        "lead_preview_skipped": (
+            "It starts {ayahs} after the plan's start, so {from_key} to {to_key} "
+            "would not be in tonight or any later night."
+        ),
+        "lead_preview_again": (
+            "It starts {ayahs} before the plan's start ({plan_from}), so the nights "
+            "from tonight on would go over {from_key} to {to_key} as well."
+        ),
+        "lead_preview_last_tonight": (
+            "Tonight would be the last night: this range ends on the last verse of "
+            "the Quran. From tomorrow the page would say “Khatm complete”, and there "
+            "would be no range left to set."
+        ),
+        "lead_preview_confirm_last": "Yes, tonight is the last night at this mosque",
         "lead_preview_number": "Tonight would be night {then}. It is night {now} now.",
         "lead_preview_before": "Taraweeh would not have started yet: night 1 would be on {date}.",
         "lead_preview_complete": "The Quran would already be complete.",
@@ -376,6 +438,77 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_prep_open_language": "{language} میں کھولیں",
         "lead_prep_open_night": "{night} کا صفحہ کھولیں",
         "lead_prep_look_again": "دوبارہ دیکھیں",
+        # Setting tonight's range, from and to (added 10 Dec 2026). The edit page
+        # is shown in English today; these are ready for when it is not.
+        "lead_edit_ayahs_one": "1 آیت",
+        "lead_size": "تقریباً {quarters} ربع ({juz} پارہ)",
+        "lead_size_one": "تقریباً 1 ربع (1/8 پارہ)",
+        "lead_size_small": "آدھے ربع سے کم",
+        "lead_edit_usual": "یہ ”{preset}“ کے منصوبے کے مطابق ہے۔",
+        "lead_edit_overridden_range": (
+            "یہ حصہ آپ نے خود مقرر کیا ہے۔ منصوبے کے مطابق {from_key} سے {to_key} تک ہے۔"
+        ),
+        "lead_edit_range_help": (
+            "منتخب کریں کہ آج رات کی تلاوت کہاں سے شروع اور کہاں ختم ہوگی۔ "
+            "جب تک آپ محفوظ نہ کریں، کچھ نہیں بدلتا۔"
+        ),
+        "lead_edit_from_legend": "آغاز: آج رات کہاں سے شروع ہوگی",
+        "lead_edit_from_hint": (
+            "منصوبے کے مطابق آج رات {planned} سے شروع ہوتی ہے۔ اسے صرف تب بدلیں "
+            "جب آپ کی مسجد آج کہیں اور سے شروع کرے۔"
+        ),
+        "lead_edit_end_legend": "اختتام: آج رات کہاں ختم ہوگی",
+        "lead_edit_end_hint": (
+            "آج رات اپنے آغاز سے لے کر ڈیڑھ پارے بعد تک کہیں بھی ختم ہو سکتی ہے۔ "
+            "اگر آپ آغاز بدلیں اور اسے نہ چھیڑیں تو اختتام بھی اسی حساب سے آگے پیچھے ہو جاتا ہے۔"
+        ),
+        "lead_edit_quick_juz": "یا کسی پارے کے شروع سے آغاز کریں",
+        "lead_edit_quick_juz_none": "پارہ منتخب کریں",
+        "lead_edit_quick_juz_n": "پارہ {n} ({start} سے شروع)",
+        "lead_edit_quick_use": "لگائیں",
+        "lead_edit_quick_use_juz": "یہ پارہ لگائیں",
+        "lead_edit_quick_end": "یا آغاز سے مقدار منتخب کریں",
+        "lead_edit_quick_end_none": "مقدار منتخب کریں",
+        "lead_edit_quick_end_quarter": "اسی ربع کے آخر تک",
+        "lead_edit_quick_end_juz": "8 ربع (ایک پارہ)",
+        "lead_edit_quick_end_most": "12 ربع (ایک رات کی زیادہ سے زیادہ مقدار)",
+        "lead_edit_quick_use_end": "یہ مقدار لگائیں",
+        "lead_edit_save_range": "آج رات کا حصہ محفوظ کریں",
+        "lead_edit_reset": "منصوبے پر واپس جائیں ({from_key} سے {to_key} تک)",
+        "lead_err_start_invalid": "آغاز کے لیے سورت اور آیت منتخب کریں۔",
+        "lead_err_end_before": (
+            "آج رات {start} سے شروع ہوگی، اس لیے اس سے پہلے ختم نہیں ہو سکتی۔"
+        ),
+        "lead_err_confirm_last": (
+            "ابھی کچھ محفوظ نہیں ہوا۔ اگر آج واقعی آخری رات ہے تو تصدیق کے لیے نیچے کے "
+            "خانے پر نشان لگائیں، پھر دوبارہ محفوظ کریں۔"
+        ),
+        "lead_saved_range": "محفوظ ہو گیا۔ آج رات اب {start} سے {end} تک ہے۔",
+        "lead_saved_reset": "محفوظ ہو گیا۔ آج رات دوبارہ منصوبے کے مطابق ہے: {start} سے {end} تک۔",
+        "lead_saved_primer": "اگر یہ حصہ نیا ہے تو اس کا پرائمر لکھنے میں چند منٹ لگتے ہیں۔",
+        "lead_preview_same_range": "آج رات کا حصہ پہلے ہی یہی ہے، اس لیے کچھ نہیں بدلے گا۔",
+        "lead_preview_tonight": (
+            "آج رات (رات {n}) {from_key} سے {to_key} تک ہوگی: {ayahs}۔"
+        ),
+        "lead_preview_tonight_was": "ابھی یہ {ayahs} ہے۔",
+        "lead_preview_size": "یہ {size} ہے۔",
+        "lead_preview_on_plan": "آج رات کا منصوبہ یہی ہے۔",
+        "lead_preview_vs_more": "یہ منصوبے ({from_key} سے {to_key} تک) سے {ayahs} زیادہ ہے۔",
+        "lead_preview_vs_less": "یہ منصوبے ({from_key} سے {to_key} تک) سے {ayahs} کم ہے۔",
+        "lead_preview_vs_same": "اس میں اتنی ہی آیات ہیں جتنی منصوبے ({from_key} سے {to_key} تک) میں۔",
+        "lead_preview_skipped": (
+            "یہ منصوبے کے آغاز سے {ayahs} بعد شروع ہوتا ہے، اس لیے {from_key} سے {to_key} تک "
+            "کا حصہ نہ آج رات میں آئے گا نہ بعد کی کسی رات میں۔"
+        ),
+        "lead_preview_again": (
+            "یہ منصوبے کے آغاز ({plan_from}) سے {ayahs} پہلے شروع ہوتا ہے، اس لیے آج سے آگے کی "
+            "راتوں میں {from_key} سے {to_key} تک کا حصہ بھی شامل ہوگا۔"
+        ),
+        "lead_preview_last_tonight": (
+            "آج آخری رات ہوگی: یہ حصہ قرآن کی آخری آیت پر ختم ہوتا ہے۔ کل سے صفحے پر "
+            "”ختمِ قرآن مکمل“ لکھا آئے گا، اور مقرر کرنے کو کوئی حصہ باقی نہیں رہے گا۔"
+        ),
+        "lead_preview_confirm_last": "جی ہاں، اس مسجد میں آج آخری رات ہے",
         # The door poster is bilingual.
         "lead_poster_scan": "اپنے فون کے کیمرے سے اسکین کریں",
         "lead_poster_free": "نہ کوئی ایپ، نہ لاگ اِن۔",

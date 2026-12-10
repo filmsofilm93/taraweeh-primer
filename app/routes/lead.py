@@ -7,7 +7,7 @@ Routes (build brief, "Screens and design"):
                            to the form is the one page that shows the new PIN
 - ``/m/<slug>/created``    the new mosque's links again, without the PIN
 - ``/m/<slug>/pin``        the PIN form in front of every lead page
-- ``/m/<slug>/edit``       preset, tonight's end ayah, first night, the occasions switch
+- ``/m/<slug>/edit``       tonight's range (from and to), preset, first night, the occasions switch
 - ``/m/<slug>/retry``      the lead's retry button for a failed primer (POST)
 - ``/m/<slug>/prep``       the imam's prep sheet: tonight's cited passages, to print
 - ``/m/<slug>/poster``     the door poster with its QR code
@@ -52,7 +52,7 @@ from ..config import get_settings
 from ..i18n import LANGUAGES as LANGUAGE_NAMES
 from ..i18n import t, text_dir
 from ..models import Chapter, EventLog, Mosque, Primer
-from ..quran_meta import get_meta
+from ..quran_meta import QUARTER_COUNT, QUARTERS_PER_JUZ, get_meta
 from ..versions import LANGUAGES
 from .language import other_language, page_language, remember_language
 
@@ -600,9 +600,22 @@ def signout(slug: str):
 # -- the edit page ----------------------------------------------------------------------
 
 
+#: How many juz the quarters file holds (30).
+JUZ_COUNT = QUARTER_COUNT // QUARTERS_PER_JUZ
+
+#: The quick choices for tonight's end: how many quarters of a hizb from the
+#: start, the part-quarter the start sits in counting as the first.
+QUICK_ENDS = {"quarter": 1, "juz": QUARTERS_PER_JUZ, "most": nights.MAX_QUARTERS_PER_NIGHT}
+
+#: A share of a juz in eighths (one quarter of a hizb is an eighth of a juz).
+_EIGHTHS = {1: "1/8", 2: "1/4", 3: "3/8", 4: "1/2", 5: "5/8", 6: "3/4", 7: "7/8"}
+
+Picked = tuple[int | None, int | None]  # a surah and an ayah as a picker shows them
+
+
 @dataclass(frozen=True)
 class SurahChoice:
-    """One surah tonight may end in, with the ayahs of it that are allowed."""
+    """One surah in a picker, with the ayahs of it that may be chosen."""
 
     number: int
     name: str
@@ -610,36 +623,47 @@ class SurahChoice:
     max_ayah: int
 
 
-def end_choices(start_key: str, chapters: dict[int, Chapter]) -> list[SurahChoice]:
-    """Where tonight may end: from its first ayah to ``nights.max_end`` (12 quarters)."""
+def surah_choices(chapters: dict[int, Chapter]) -> list[SurahChoice]:
+    """Every surah, for the From and To pickers. Ayah counts come from the quarters file."""
+    return [
+        SurahChoice(number=number, name=_surah_name(number, chapters), min_ayah=1, max_ayah=count)
+        for number, count in enumerate(get_meta().verse_counts, start=1)
+    ]
+
+
+def size_words(from_key: str, to_key: str) -> str:
+    """A range's length the way mosques count it: "about 9 quarters of a hizb (1 1/8 juz)"."""
+    quarters = round(nights.quarters_covered(from_key, to_key))
+    if quarters < 1:
+        return t(LANG, "lead_size_small")
+    whole, eighths = divmod(quarters, QUARTERS_PER_JUZ)
+    juz = " ".join(part for part in (str(whole) if whole else "", _EIGHTHS.get(eighths, "")) if part)
+    return t(LANG, "lead_size_one" if quarters == 1 else "lead_size", quarters=quarters, juz=juz)
+
+
+def _no_such_verse(surah: int | None, otherwise: str) -> str:
+    """The sentence for a surah and ayah that are not a verse."""
     meta = get_meta()
-    (first_surah, first_ayah) = meta.parse(start_key)
-    (last_surah, last_ayah) = meta.parse(nights.max_end(start_key, meta))
-    choices = []
-    for number in range(first_surah, last_surah + 1):
-        choices.append(
-            SurahChoice(
-                number=number,
-                name=_surah_name(number, chapters),
-                min_ayah=first_ayah if number == first_surah else 1,
-                max_ayah=last_ayah if number == last_surah else meta.verse_counts[number - 1],
-            )
-        )
-    return choices
+    if surah is not None and 1 <= surah <= len(meta.verse_counts):
+        return t(LANG, "lead_err_end_no_ayah", surah=surah, count=meta.verse_counts[surah - 1])
+    return t(LANG, otherwise)
 
 
 def _range_problem(reason: str, start_key: str, surah: int | None) -> str:
-    """The sentence shown when an end ayah is refused (see ``nights.override_problem``)."""
+    """The sentence shown when a start or an end is refused (see ``nights.range_problem``).
+
+    ``surah`` is the surah chosen in the picker the problem is about.
+    """
     meta = get_meta()
     if reason == schedule.NOT_ACTIVE:
         return t(LANG, "lead_err_no_tonight")
+    if reason == "invalid_start":
+        return _no_such_verse(surah, "lead_err_start_invalid")
     if reason == "before_start":
         return t(LANG, "lead_err_end_before", start=start_key)
     if reason == "too_long":
         return t(LANG, "lead_err_end_too_long", max=nights.max_end(start_key, meta))
-    if surah is not None and 1 <= surah <= len(meta.verse_counts):
-        return t(LANG, "lead_err_end_no_ayah", surah=surah, count=meta.verse_counts[surah - 1])
-    return t(LANG, "lead_err_end_invalid")
+    return _no_such_verse(surah, "lead_err_end_invalid")
 
 
 def _int(raw: str | None) -> int | None:
@@ -649,6 +673,67 @@ def _int(raw: str | None) -> int | None:
         return None
 
 
+def _same_verse(a: str | None, b: str | None) -> bool:
+    """True when both are real verses and the same one, however they are spelled."""
+    meta = get_meta()
+    return bool(a and b) and meta.is_valid(a) and meta.is_valid(b) and meta.normalize(a) == meta.normalize(b)
+
+
+def _picked(key: str) -> Picked:
+    return get_meta().parse(key)
+
+
+@dataclass(frozen=True)
+class RangeChoice:
+    """What the range form asks for, read from its pickers and quick choices."""
+
+    action: str  # "preview", "save" or "reset"
+    start_key: str  # as chosen; it may not be a real verse
+    end_key: str | None  # None: the usual end for a night starting at ``start_key``
+    from_picked: Picked  # what the pickers held when the form was sent
+    end_picked: Picked
+
+
+def read_range_form(form, tonight: nights.Night, planned: nights.Night) -> RangeChoice:
+    """Read the range form.
+
+    The end is "left alone" (None) when the start was moved and the To
+    pickers still hold what the page last put in them: tonight then gets the
+    usual length from its new start. A quick choice fills a picker in from
+    the quarters file and only ever previews.
+    """
+    meta = get_meta()
+    action = form.get("action", "preview")
+    quick = form.get("quick", "")
+    if action not in ("save", "reset") or quick:
+        action = "preview"
+    if action == "reset":
+        return RangeChoice(
+            action, planned.from_key, planned.to_key, _picked(planned.from_key), _picked(planned.to_key)
+        )
+
+    if "from_surah" in form or "from_ayah" in form:
+        from_picked = (_int(form.get("from_surah")), _int(form.get("from_ayah")))
+    else:  # a form with no From pickers moves the end only
+        from_picked = _picked(tonight.from_key)
+    end_picked = (_int(form.get("end_surah")), _int(form.get("end_ayah")))
+    start_key = "{}:{}".format(*from_picked)
+    end_key: str | None = "{}:{}".format(*end_picked)
+
+    juz = _int(form.get("juz"))
+    if quick == "from_juz" and juz is not None and 1 <= juz <= JUZ_COUNT:
+        start_key, end_key = nights.juz_start(juz, meta), None
+    elif quick == "end" and form.get("end_quick") in QUICK_ENDS and meta.is_valid(start_key):
+        end_key = nights.preset_end(start_key, QUICK_ENDS[form["end_quick"]], meta)
+    elif not quick:
+        start_moved = meta.is_valid(start_key) and not _same_verse(
+            start_key, form.get("was_from") or tonight.from_key
+        )
+        if start_moved and _same_verse(end_key, form.get("was_end")):
+            end_key = None
+    return RangeChoice(action, start_key, end_key, from_picked, end_picked)
+
+
 @dataclass(frozen=True)
 class PreviewRow:
     number: int
@@ -656,6 +741,24 @@ class PreviewRow:
     then: nights.Night | None
     changed: bool
     tonight: bool
+
+
+@dataclass(frozen=True)
+class RangeFacts:
+    """Tonight's would-be range beside the plan, for the preview to put into words."""
+
+    size: str  # "about 9 quarters of a hizb (1 1/8 juz)"
+    plan: nights.Night  # tonight with nothing set by the lead
+    plan_count: int
+    on_plan: bool
+    #: Verses between the plan's start and a later start: tonight would pass over them.
+    skipped: tuple[str, str] | None
+    skipped_count: int
+    #: Verses from an earlier start up to the plan's start: recited once more.
+    again: tuple[str, str] | None
+    again_count: int
+    #: Tonight would end on the last verse although more nights are planned now.
+    ends_early: bool
 
 
 @dataclass(frozen=True)
@@ -673,9 +776,43 @@ class Preview:
     last_now: int
     last_then: int
     first_rows: int = 5  # the rest sit behind "Show all nights"
+    facts: RangeFacts | None = None  # only for a preview of tonight's range
 
 
-def build_preview(now: schedule.Schedule, then: schedule.Schedule, first_night: date) -> Preview:
+def range_facts(
+    now: schedule.Schedule, then: schedule.Schedule, planned: nights.Night
+) -> RangeFacts | None:
+    """How tonight's would-be range compares with the plan. None when there is no tonight."""
+    meta = get_meta()
+    tonight = then.tonight_night
+    if tonight is None:
+        return None
+    start, plan_start = meta.index(tonight.from_key), meta.index(planned.from_key)
+    skipped = again = None
+    if start > plan_start:
+        skipped = (planned.from_key, meta.key(start - 1))
+    elif start < plan_start:
+        again = (tonight.from_key, meta.key(plan_start - 1))
+    return RangeFacts(
+        size=size_words(tonight.from_key, tonight.to_key),
+        plan=planned,
+        plan_count=meta.count(planned.from_key, planned.to_key),
+        on_plan=(tonight.from_key, tonight.to_key) == (planned.from_key, planned.to_key),
+        skipped=skipped,
+        skipped_count=max(start - plan_start, 0),
+        again=again,
+        again_count=max(plan_start - start, 0),
+        ends_early=tonight.to_key == meta.last_key and now.last_night > now.tonight,
+    )
+
+
+def build_preview(
+    now: schedule.Schedule,
+    then: schedule.Schedule,
+    first_night: date,
+    planned: nights.Night | None = None,
+) -> Preview:
+    """Set ``now`` beside ``then``. ``planned`` (tonight by the plan) adds the range's own facts."""
     meta = get_meta()
     first = max(1, min(now.tonight, then.tonight))
     rows = []
@@ -702,6 +839,7 @@ def build_preview(now: schedule.Schedule, then: schedule.Schedule, first_night: 
         changed=any(row.changed for row in rows) or now.tonight != then.tonight,
         last_now=now.last_night,
         last_then=then.last_night,
+        facts=range_facts(now, then, planned) if planned is not None else None,
     )
 
 
@@ -713,28 +851,34 @@ def _edit_page(
     preview: Preview | None = None,
     preview_for: str = "",
     errors: dict[str, str] | None = None,
-    end_value: tuple[int | None, int | None] | None = None,
+    from_value: Picked | None = None,
+    end_value: Picked | None = None,
+    planned: nights.Night | None = None,
+    confirm_last: bool = False,
     settings_values: dict | None = None,
 ):
     meta = get_meta()
     tonight = now.tonight_night
     first = now.night(1)
-    shown = [n for n in (tonight, first) if n is not None]
-    choices: list[SurahChoice] = []
-    usual_end = max_key = None
+    surahs: list[SurahChoice] = []
+    max_key = None
+    was_from = was_end = ""
     if tonight is not None:
-        max_key = nights.max_end(tonight.from_key, meta)
-        usual_end = nights.preset_end(
-            tonight.from_key, nights.quarters_for_night(mosque.preset, tonight.number), meta
-        )
-    surahs = {int(key.split(":")[0]) for n in shown for key in (n.from_key, n.to_key)}
-    if tonight is not None:
-        surahs |= set(range(meta.parse(tonight.from_key)[0], meta.parse(max_key)[0] + 1))
-    chapters = _chapters(sorted(surahs))
-    if tonight is not None:
-        choices = end_choices(tonight.from_key, chapters)
-        if end_value is None:
-            end_value = meta.parse(tonight.to_key)
+        planned = planned or schedule.planned_tonight(db.session, mosque) or tonight
+        chapters = _chapters(list(range(1, len(meta.verse_counts) + 1)))
+        surahs = surah_choices(chapters)
+        from_value = from_value or _picked(tonight.from_key)
+        end_value = end_value or _picked(tonight.to_key)
+        # What the pickers hold as the page leaves: the next form says whether they were touched.
+        was_from, was_end = ("{}:{}".format(*value) for value in (from_value, end_value))
+        was_from = meta.normalize(was_from) if meta.is_valid(was_from) else ""
+        was_end = meta.normalize(was_end) if meta.is_valid(was_end) else ""
+        if was_from:
+            max_key = nights.max_end(was_from, meta)
+    else:
+        planned = None
+        shown = sorted({int(key.split(":")[0]) for key in ((first.from_key, first.to_key) if first else ())})
+        chapters = _chapters(shown)
 
     context = dict(
         mosque=mosque,
@@ -742,14 +886,23 @@ def _edit_page(
         state=now.state,
         tonight=tonight,
         tonight_count=meta.count(tonight.from_key, tonight.to_key) if tonight else 0,
+        tonight_size=size_words(tonight.from_key, tonight.to_key) if tonight else "",
         first=first,
         first_night_long=long_date(mosque.first_night),
         label=lambda key: verse_label(key, chapters),
-        choices=choices,
+        surahs=surahs,
+        from_value=from_value or (None, None),
         end_value=end_value or (None, None),
-        usual_end=usual_end,
+        was_from=was_from,
+        was_end=was_end,
+        planned=planned,
+        on_plan=tonight is not None
+        and (tonight.from_key, tonight.to_key) == (planned.from_key, planned.to_key),
+        start_moved=tonight is not None and tonight.from_key != planned.from_key,
         max_key=max_key,
-        is_usual=tonight is not None and tonight.source != "override",
+        juz_starts=[(juz, nights.juz_start(juz, meta)) for juz in range(1, JUZ_COUNT + 1)],
+        quick_ends=list(QUICK_ENDS),
+        confirm_last=confirm_last,
         preview=preview,
         preview_for=preview_for,
         errors=errors or {},
@@ -779,7 +932,7 @@ def _edit_page(
 @bp.route("/m/<slug>/edit", methods=["GET", "POST"])
 @security.require_lead
 def edit(slug: str):
-    """The lead's page: tonight's end ayah, the preset, the first night, the occasions switch.
+    """The lead's page: tonight's range, the preset, the first night, the occasions switch.
 
     Every change can be previewed before it is saved. Past nights never
     change (``schedule`` keeps them frozen). The demo mosque previews only:
@@ -795,72 +948,98 @@ def edit(slug: str):
     return _edit_range(mosque, now)
 
 
+def _edit_top(mosque: Mosque) -> str:
+    """The edit page, opened at its top, where the "Saved" notice is.
+
+    The forms post to "...#range-preview" and "...#settings-preview" so that a
+    preview without the page's script opens at the preview. A browser carries
+    that mark over to the page it is sent to next unless the new address has
+    one of its own, and the notice would be off the screen.
+    """
+    return url_for("lead.edit", slug=mosque.slug) + "#main"
+
+
 def _edit_range(mosque: Mosque, now: schedule.Schedule):
-    """Tonight's end ayah: preview it, save it, or go back to the preset's end."""
+    """Tonight's range, from and to: preview it, save it, or put tonight back on the plan.
+
+    The start may be any verse; the end any verse from the start up to the
+    12th quarter after it. A lead who only moves the end leaves the start
+    alone, as before. Saving a range that would make tonight the last night,
+    while more nights are planned, needs a tick first: after the khatm there
+    is no range to set, so that save cannot be undone the next day.
+    """
     form = request.form
-    action = form.get("action", "preview")
     tonight = now.tonight_night
     if tonight is None:  # before the first night, or after the khatm
         return _edit_page(mosque, now, status=400, errors={"form": t(LANG, "lead_err_no_tonight")})
     meta = get_meta()
-    usual_end = nights.preset_end(
-        tonight.from_key, nights.quarters_for_night(mosque.preset, tonight.number), meta
-    )
+    planned = schedule.planned_tonight(db.session, mosque) or tonight
+    choice = read_range_form(form, tonight, planned)
 
-    surah, ayah = _int(form.get("end_surah")), _int(form.get("end_ayah"))
-    if action == "reset":
-        end_key = usual_end
-        surah, ayah = meta.parse(end_key)
-    else:
-        end_key = f"{surah}:{ayah}"
-    reason = nights.override_problem(tonight.from_key, end_key, meta)
-    if reason is None:
-        try:
-            then = schedule.preview_schedule(db.session, mosque, tonight_end=end_key)
-        except schedule.RangeError as refused:
-            reason = refused.reason
-    if reason is not None:
+    def refused(reason: str):
+        """The page again, with the pickers as they were sent and the reason beside them."""
+        if reason == "invalid_start":
+            errors = {"from": _range_problem(reason, choice.start_key, choice.from_picked[0])}
+        else:
+            start = meta.normalize(choice.start_key) if meta.is_valid(choice.start_key) else ""
+            errors = {"end": _range_problem(reason, start, choice.end_picked[0])}
         return _edit_page(
             mosque,
             now,
             status=400,
             preview_for="range",
-            errors={"end": _range_problem(reason, tonight.from_key, surah)},
-            end_value=(surah, ayah),
-        )
-
-    if action not in ("save", "reset") or mosque.is_demo:
-        return _edit_page(
-            mosque,
-            now,
-            preview=build_preview(now, then, mosque.first_night),
-            preview_for="range",
-            end_value=(surah, ayah),
+            errors=errors,
+            from_value=choice.from_picked,
+            end_value=choice.end_picked,
+            planned=planned,
         )
 
     try:
-        if meta.normalize(end_key) == usual_end:
+        if choice.action == "reset":
+            then = schedule.preview_schedule(db.session, mosque, tonight_as_planned=True)
+        else:
+            then = schedule.preview_schedule(
+                db.session, mosque, tonight_start=choice.start_key, tonight_end=choice.end_key
+            )
+    except schedule.RangeError as problem:
+        return refused(problem.reason)
+    chosen = then.tonight_night
+    preview = build_preview(now, then, mosque.first_night, planned)
+    shown = dict(
+        preview=preview,
+        preview_for="range",
+        from_value=_picked(chosen.from_key),
+        end_value=_picked(chosen.to_key),
+        planned=planned,
+    )
+
+    if choice.action == "preview" or mosque.is_demo:
+        return _edit_page(mosque, now, **shown)
+    confirmed = form.get("confirm_last") == "yes"
+    if choice.action == "save" and preview.facts.ends_early and not confirmed:
+        return _edit_page(
+            mosque, now, status=400, errors={"confirm": t(LANG, "lead_err_confirm_last")}, **shown
+        )
+
+    try:
+        if choice.action == "reset":
             schedule.clear_tonight_override(db.session, mosque)
         else:
-            schedule.set_tonight_end(db.session, mosque, end_key)
+            schedule.set_tonight_range(db.session, mosque, chosen.from_key, chosen.to_key)
         db.session.commit()
-    except schedule.RangeError as refused:
+    except schedule.RangeError as problem:
         db.session.rollback()
-        return _edit_page(
-            mosque,
-            now,
-            status=400,
-            preview_for="range",
-            errors={"end": _range_problem(refused.reason, tonight.from_key, surah)},
-            end_value=(surah, ayah),
-        )
+        return refused(problem.reason)
     notice = _queue_primers(mosque)
-    # "Its primer takes a few minutes to write" is said only when that is so.
-    saved = "lead_saved_range" if notice is None else "lead_saved_range_only"
-    flash(t(LANG, saved, end=meta.normalize(end_key)), "ok")
+    saved = "lead_saved_reset" if choice.action == "reset" else "lead_saved_range"
+    message = t(LANG, saved, start=chosen.from_key, end=chosen.to_key)
+    if notice is None:
+        # "Its primer takes a few minutes to write" is said only when that is so.
+        message = f"{message} {t(LANG, 'lead_saved_primer')}"
+    flash(message, "ok")
     if notice:
         flash(notice, "warn")
-    return redirect(url_for("lead.edit", slug=mosque.slug), 303)
+    return redirect(_edit_top(mosque), 303)
 
 
 def _edit_settings(mosque: Mosque, now: schedule.Schedule):
@@ -908,7 +1087,7 @@ def _edit_settings(mosque: Mosque, now: schedule.Schedule):
     notice = _queue_primers(mosque)
     if notice:
         flash(notice, "warn")
-    return redirect(url_for("lead.edit", slug=mosque.slug), 303)
+    return redirect(_edit_top(mosque), 303)
 
 
 # -- retry ---------------------------------------------------------------------------------

@@ -1,8 +1,8 @@
-{# The lead's page, behind the PIN: tonight's end ayah with a preview of how
-   later nights shift, the preset, the first night's date, the occasions
-   switch, and the links to share and print. #}
+{# The lead's page, behind the PIN: tonight's range (from and to) with a
+   preview of how later nights shift, the preset, the first night's date,
+   the occasions switch, and the links to share and print. #}
 {% extends "lead/layout.html" %}
-{% from "lead/_fields.html" import field_error, describe %}
+{% from "lead/_fields.html" import field_error, describe, verse_picker %}
 {% block page_title %}{{ t(lang, 'lead_edit_title', name=mosque.name) }}{% endblock %}
 {% block main %}
   <p class="eyebrow">{{ mosque.name }}{% if mosque.city %} · {{ mosque.city }}{% endif %}</p>
@@ -25,40 +25,71 @@
         <strong translate="no">{{ label(tonight.to_key) }}</strong>
       </p>
       <p class="muted">
-        {{ t(lang, 'lead_edit_ayahs', count=tonight_count) }}.
-        {% if is_usual %}
+        {{ t(lang, 'lead_edit_ayahs_one' if tonight_count == 1 else 'lead_edit_ayahs', count=tonight_count) }}, {{ tonight_size }}.
+        {% if on_plan %}
           {{ t(lang, 'lead_edit_usual', preset=t(lang, 'lead_preset_' ~ mosque.preset)) }}
+        {% elif start_moved %}
+          {{ t(lang, 'lead_edit_overridden_range', from_key=planned.from_key, to_key=planned.to_key) }}
         {% else %}
-          {{ t(lang, 'lead_edit_overridden', usual=usual_end) }}
+          {{ t(lang, 'lead_edit_overridden', usual=planned.to_key) }}
         {% endif %}
       </p>
 
       <form class="lead-form" method="post" action="{{ url_for('lead.edit', slug=mosque.slug) }}#range-preview"
-            data-preview-form data-preview-target="range-preview" novalidate>
+            data-preview-form data-preview-target="range-preview" data-range-form novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="form" value="range">
-        <fieldset class="field" {% if errors.get('end') %}aria-describedby="end-hint end-error"{% else %}aria-describedby="end-hint"{% endif %}>
-          <legend>{{ t(lang, 'lead_edit_end_legend') }}</legend>
+        {# What the pickers hold as the page leaves the server: the next form
+           tells from these whether the lead touched the start or the end. #}
+        <input type="hidden" name="was_from" value="{{ was_from }}" data-was="from">
+        <input type="hidden" name="was_end" value="{{ was_end }}" data-was="end">
+        <p class="hint">{{ t(lang, 'lead_edit_range_help') }}</p>
+
+        <fieldset class="field" aria-describedby="from-hint{% if errors.get('from') %} from-error{% endif %}">
+          <legend>{{ t(lang, 'lead_edit_from_legend') }}</legend>
+          {# The hint closes its own block, so it sits under the boxes it explains. #}
+          <div class="field">
+            {{ verse_picker('from', surahs, from_value, lang, first_ayah=true) }}
+            <p class="hint" id="from-hint">{{ t(lang, 'lead_edit_from_hint', planned=planned.from_key) }}</p>
+          </div>
+          <label for="juz">{{ t(lang, 'lead_edit_quick_juz') }}</label>
           <div class="pair">
             <div class="pair__wide">
-              <label for="end_surah">{{ t(lang, 'lead_edit_surah') }}</label>
-              <select id="end_surah" name="end_surah" data-surah-select>
-                {% for choice in choices %}
-                  <option value="{{ choice.number }}" data-min="{{ choice.min_ayah }}" data-max="{{ choice.max_ayah }}"
-                          {{ 'selected' if end_value[0] == choice.number }}>
-                    {% if choice.name %}{{ choice.number }}. {{ choice.name }}{% else %}{{ t(lang, 'lead_edit_surah_n', n=choice.number) }}{% endif %}
-                  </option>
+              <select id="juz" name="juz" data-quick="from_juz">
+                <option value="">{{ t(lang, 'lead_edit_quick_juz_none') }}</option>
+                {% for number, key in juz_starts %}
+                  <option value="{{ number }}">{{ t(lang, 'lead_edit_quick_juz_n', n=number, start=key) }}</option>
                 {% endfor %}
               </select>
             </div>
             <div class="pair__narrow">
-              <label for="end_ayah">{{ t(lang, 'lead_edit_ayah') }}</label>
-              <input id="end_ayah" name="end_ayah" type="number" inputmode="numeric" required
-                     min="1" max="{{ choices | map(attribute='max_ayah') | max }}" step="1"
-                     value="{{ end_value[1] if end_value[1] is not none else '' }}" data-ayah-input>
+              <button class="btn btn--wide" type="submit" name="quick" value="from_juz"
+                      aria-label="{{ t(lang, 'lead_edit_quick_use_juz') }}">{{ t(lang, 'lead_edit_quick_use') }}</button>
             </div>
           </div>
-          <p class="hint" id="end-hint">{{ t(lang, 'lead_edit_end_hint', start=tonight.from_key, max=max_key) }}</p>
+        </fieldset>
+
+        <fieldset class="field" aria-describedby="end-hint{% if errors.get('end') %} end-error{% endif %}">
+          <legend>{{ t(lang, 'lead_edit_end_legend') }}</legend>
+          <div class="field">
+            {{ verse_picker('end', surahs, end_value, lang) }}
+            <p class="hint" id="end-hint">{{ t(lang, 'lead_edit_end_hint') }}</p>
+          </div>
+          <label for="end_quick">{{ t(lang, 'lead_edit_quick_end') }}</label>
+          <div class="pair">
+            <div class="pair__wide">
+              <select id="end_quick" name="end_quick" data-quick="end">
+                <option value="">{{ t(lang, 'lead_edit_quick_end_none') }}</option>
+                {% for key in quick_ends %}
+                  <option value="{{ key }}">{{ t(lang, 'lead_edit_quick_end_' ~ key) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="pair__narrow">
+              <button class="btn btn--wide" type="submit" name="quick" value="end"
+                      aria-label="{{ t(lang, 'lead_edit_quick_use_end') }}">{{ t(lang, 'lead_edit_quick_use') }}</button>
+            </div>
+          </div>
         </fieldset>
 
         <div id="range-preview" class="preview-slot" aria-live="polite">
@@ -71,8 +102,8 @@
             <button class="btn btn--gold" type="submit" name="action" value="save">{{ t(lang, 'lead_edit_save_range') }}</button>
           {% endif %}
         </div>
-        {% if not mosque.is_demo and not is_usual %}
-          <button class="btn btn--quiet" type="submit" name="action" value="reset" formnovalidate>{{ t(lang, 'lead_edit_reset', usual=usual_end) }}</button>
+        {% if not mosque.is_demo and not on_plan %}
+          <button class="btn btn--quiet" type="submit" name="action" value="reset" formnovalidate>{{ t(lang, 'lead_edit_reset', from_key=planned.from_key, to_key=planned.to_key) }}</button>
         {% endif %}
         {% if not mosque.is_demo %}
           <p class="muted">{{ t(lang, 'lead_edit_cap_hint', n=mosque_cap) }}</p>

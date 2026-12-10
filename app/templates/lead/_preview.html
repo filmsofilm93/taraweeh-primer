@@ -1,14 +1,68 @@
 {# What a change would do, shown before it is saved: tonight's new range and
-   how the nights after it shift. Also sent on its own to lead.js. #}
-{% if errors.get('end') and not preview %}
-  <p class="field-error" id="end-error" role="alert"><span aria-hidden="true">!</span> {{ errors.end }}</p>
+   how the nights after it shift. Also sent on its own to lead.js, which
+   reads the range off the section's data attributes to fill the pickers in. #}
+{% macro ayahs(count) %}{{ t(lang, 'lead_edit_ayahs_one' if count == 1 else 'lead_edit_ayahs', count=count) }}{% endmacro %}
+{% if (errors.get('from') or errors.get('end')) and not preview %}
+  {% if errors.get('from') %}
+    <p class="field-error" id="from-error" role="alert"><span aria-hidden="true">!</span> {{ errors.from }}</p>
+  {% endif %}
+  {% if errors.get('end') %}
+    <p class="field-error" id="end-error" role="alert"><span aria-hidden="true">!</span> {{ errors.end }}</p>
+  {% endif %}
 {% elif preview %}
-  <section class="preview" aria-labelledby="preview-h" tabindex="-1">
+  {% set facts = preview.facts %}
+  <section class="preview" aria-labelledby="preview-h" tabindex="-1"
+           {% if facts and preview.tonight_then %}data-range-from="{{ preview.tonight_then.from_key }}" data-range-to="{{ preview.tonight_then.to_key }}"{% endif %}>
     <h3 id="preview-h">{{ t(lang, 'lead_preview_title_demo' if mosque.is_demo else 'lead_preview_title') }}</h3>
+    {% if facts and preview.tonight_then %}
+      {# Tonight's range in words, its size, and how it sits beside the plan. #}
+      <p>
+        <strong>{{ t(lang, 'lead_preview_tonight', n=preview.then.tonight,
+                     from_key=label(preview.tonight_then.from_key),
+                     to_key=label(preview.tonight_then.to_key),
+                     ayahs=ayahs(preview.tonight_count)) }}</strong>
+        {{ t(lang, 'lead_preview_size', size=facts.size) }}
+      </p>
+      <p>
+        {% if facts.on_plan %}
+          {{ t(lang, 'lead_preview_on_plan') }}
+        {% elif preview.tonight_count > facts.plan_count %}
+          {{ t(lang, 'lead_preview_vs_more', ayahs=ayahs(preview.tonight_count - facts.plan_count),
+               from_key=facts.plan.from_key, to_key=facts.plan.to_key) }}
+        {% elif preview.tonight_count < facts.plan_count %}
+          {{ t(lang, 'lead_preview_vs_less', ayahs=ayahs(facts.plan_count - preview.tonight_count),
+               from_key=facts.plan.from_key, to_key=facts.plan.to_key) }}
+        {% else %}
+          {{ t(lang, 'lead_preview_vs_same', from_key=facts.plan.from_key, to_key=facts.plan.to_key) }}
+        {% endif %}
+        {% if facts.skipped %}
+          {{ t(lang, 'lead_preview_skipped', ayahs=ayahs(facts.skipped_count),
+               from_key=facts.skipped[0], to_key=facts.skipped[1]) }}
+        {% elif facts.again %}
+          {{ t(lang, 'lead_preview_again', ayahs=ayahs(facts.again_count), plan_from=facts.plan.from_key,
+               from_key=facts.again[0], to_key=facts.again[1]) }}
+        {% endif %}
+      </p>
+      {% if facts.ends_early %}
+        {% if errors.get('confirm') %}
+          <p class="lead-note lead-note--bad" id="confirm-error" role="alert">{{ errors.confirm }}</p>
+        {% endif %}
+        <p class="lead-note lead-note--warn">{{ t(lang, 'lead_preview_last_tonight') }}</p>
+        {% if not mosque.is_demo %}
+          <label class="choice">
+            <input type="checkbox" name="confirm_last" value="yes" {{ 'checked' if confirm_last }}
+                   {% if errors.get('confirm') %}aria-describedby="confirm-error"{% endif %}>
+            <span class="choice__text"><span class="choice__title">{{ t(lang, 'lead_preview_confirm_last') }}</span></span>
+          </label>
+        {% endif %}
+      {% endif %}
+    {% endif %}
     {% if not preview.changed %}
-      <p>{{ t(lang, 'lead_preview_same') }}</p>
+      <p>{{ t(lang, 'lead_preview_same_range' if facts else 'lead_preview_same') }}</p>
     {% else %}
-      {% if preview.then.state == 'before' %}
+      {% if facts and preview.tonight_then %}
+        {# said above #}
+      {% elif preview.then.state == 'before' %}
         <p>{{ t(lang, 'lead_preview_before', date=preview.first_night_then) }}</p>
       {% elif preview.then.state == 'complete' %}
         <p>{{ t(lang, 'lead_preview_complete') }}</p>
@@ -20,10 +74,10 @@
           <strong>{{ t(lang, 'lead_preview_tonight', n=preview.then.tonight,
                        from_key=label(preview.tonight_then.from_key),
                        to_key=label(preview.tonight_then.to_key),
-                       count=preview.tonight_count) }}</strong>
+                       ayahs=ayahs(preview.tonight_count)) }}</strong>
           {% if preview.tonight_count_now is not none and preview.tonight_count_now != preview.tonight_count
                 and not preview.night_number_changes %}
-            {{ t(lang, 'lead_preview_tonight_was', count=preview.tonight_count_now) }}
+            {{ t(lang, 'lead_preview_tonight_was', ayahs=ayahs(preview.tonight_count_now)) }}
           {% endif %}
         </p>
       {% endif %}

@@ -17,7 +17,8 @@ from sqlalchemy import func, select
 
 from app import generation, nights, providers, schedule, security
 from app.config import reset_settings
-from app.models import EventLog, Mosque, Override, Primer
+from app.models import EventLog, Mosque, NightSnapshot, Override, Primer
+from app.quran_meta import QUARTER_COUNT, get_meta
 from app.routes import lead
 from helpers_lead import (
     OTHER_PIN,
@@ -74,7 +75,55 @@ def text(response) -> str:
 
 def words(response) -> str:
     """The page as a reader sees it: no tags, single spaces."""
-    return " ".join(re.sub(r"<[^>]+>", " ", text(response)).split())
+    return words_of(text(response))
+
+
+def words_of(page: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", page).split()).replace("&#39;", "'")
+
+
+META = get_meta()
+
+
+def picker_html(page: str, name: str) -> str:
+    """The surah list and ayah box of one picker ("from" or "end") on the edit page."""
+    found = re.search(rf'data-verse-picker="{name}".*?name="{name}_ayah"[^>]*>', page, re.S)
+    assert found, f"no {name} picker on the page"
+    return found.group(0)
+
+
+def picked(page: str, name: str) -> str:
+    """The verse a picker shows, as "surah:ayah"."""
+    picker = picker_html(page, name)
+    chosen = re.findall(r'<option value="(\d+)"[^>]*\bselected\b', picker)
+    ayah = re.search(rf'name="{name}_ayah"[^>]*\bvalue="(\d*)"', picker, re.S)
+    assert len(chosen) <= 1 and ayah
+    return f"{chosen[0] if chosen else ''}:{ayah.group(1)}"
+
+
+def hidden(page: str, name: str) -> str:
+    return re.search(rf'<input type="hidden" name="{name}" value="([^"]*)"', page).group(1)
+
+
+def range_form(start: str, end: str, action: str = "save", **more) -> dict:
+    """The range form as the page sends it: both pickers, and what they held when the page was drawn."""
+    from_surah, from_ayah = start.split(":")
+    end_surah, end_ayah = end.split(":")
+    form = {
+        "form": "range",
+        "action": action,
+        "from_surah": from_surah,
+        "from_ayah": from_ayah,
+        "end_surah": end_surah,
+        "end_ayah": end_ayah,
+    }
+    form.update(more)
+    return form
+
+
+def override_rows(session) -> list[tuple[int, str | None, str]]:
+    session.expire_all()
+    return [(o.night, o.start_key, o.end_key) for o in session.scalars(select(Override).order_by(Override.night))]
 
 
 # -- home ----------------------------------------------------------------------
@@ -374,8 +423,13 @@ def test_a_form_kept_through_a_mistake_keeps_its_id(client, session, setup_code,
     assert refused.status_code == 400
     assert f'name="form_id" value="{form_id}"' in text(refused)
     # An id that is not one of ours is replaced, never echoed into the page.
-    odd = post(client, "/new", new_mosque_form(first_night=today, form_id='"><script>', pin="123"))
-    assert "<script>" not in text(odd).replace('<script src="/static/js/lead.js" defer></script>', "")
+    planted = '"><script>'
+    odd = text(post(client, "/new", new_mosque_form(first_night=today, form_id=planted, pin="123")))
+    assert planted not in odd and "&gt;&lt;script&gt;" not in odd
+    fresh = re.search(r'name="form_id" value="([^"]+)"', odd).group(1)
+    assert re.fullmatch(r"[A-Za-z0-9_-]{16,40}", fresh)
+    # The page holds no script beyond those of the same page asked for plainly.
+    assert odd.count("<script") == text(client.get("/new")).count("<script")
     assert mosques(session) == []
 
 
@@ -515,13 +569,23 @@ def test_the_edit_page_shows_tonight_and_its_controls(client, session):
     tonight = nights.compute_nights("juz")[2]
     assert "Night 3" in page
     assert tonight.from_key in page and tonight.to_key in page
-    # Only surahs tonight may end in are offered, with the ayahs allowed in each.
-    first, last = (int(k.split(":")[0]) for k in (tonight.from_key, nights.max_end(tonight.from_key)))
-    for number in range(first, last + 1):
-        assert f'<option value="{number}"' in page
-    assert f'<option value="{first - 1}"' not in page
-    assert f'<option value="{last + 1}"' not in page
-    for name in ("end_ayah", "preset", "first_night", "show_occasions"):
+    # Two pickers, From and To, each a surah and an ayah. Each lists every surah
+    # with the number of ayahs it has, read from the quarters file.
+    for name in ("from", "end"):
+        picker = picker_html(page, name)
+        for number, count in enumerate(META.verse_counts, start=1):
+            assert f'<option value="{number}" data-min="1" data-max="{count}"' in picker
+        assert f'<option value="{len(META.verse_counts) + 1}"' not in picker
+    # They start on tonight's range as it stands, so a lead who only moves the end
+    # does not have to touch the start.
+    assert picked(page, "from") == tonight.from_key
+    assert picked(page, "end") == tonight.to_key
+    assert hidden(page, "was_from") == tonight.from_key and hidden(page, "was_end") == tonight.to_key
+    assert "This is the plan under" in words_of(page)
+    assert "Nothing changes until you press Save" in page  # the one line of help
+    assert 'value="reset"' not in page  # tonight is on the plan: nothing to go back to
+    for name in ("from_surah", "from_ayah", "end_surah", "end_ayah", "juz", "end_quick",
+                 "preset", "first_night", "show_occasions"):
         assert f'name="{name}"' in page
     assert 'href="/m/test-masjid/poster"' in page
     assert "http://localhost/m/test-masjid/tonight" in page
@@ -555,8 +619,11 @@ def test_saving_tonights_end_moves_tomorrow(client, session, queued):
     assert [(n.from_key, n.to_key) for n in now.nights[:2]] == [
         (n.from_key, n.to_key) for n in before[:2]
     ]
+    # The start was left alone, so none is stored: the override is of the end only.
+    assert override_rows(session) == [(3, None, new_end)]
     page = text(client.get("/m/test-masjid/edit"))
-    assert "Saved" in page and "You set this end yourself" in page
+    assert f"Saved. Tonight now runs from {start} to {new_end}." in page
+    assert "You set this end yourself" in page
 
 
 def test_going_back_to_the_usual_end(client, session, queued):
@@ -606,7 +673,7 @@ def test_an_end_beyond_the_twelve_quarter_cap_is_refused_with_the_reason(client,
     "surah, ayah, words",
     [
         ("1", "1", "cannot end before"),
-        ("2", "999", "has 286 ayahs"),
+        ("2", "999", f"Surah 2 has {META.verse_counts[1]} ayahs"),
         ("", "", "Choose a surah and an ayah"),
         ("abc", "5", "Choose a surah and an ayah"),
         ("115", "1", "Choose a surah and an ayah"),
@@ -774,6 +841,392 @@ def test_a_generation_cap_on_save_is_a_friendly_message(client, session, monkeyp
     assert "Saved" in page and "limit of 3 new primers" in page
 
 
+# -- tonight's range, from and to (10 Dec 2026: masjids differ) -----------------------------
+#
+# Night 3 of one juz a night is 2:253 to 3:92 by the plan.
+
+
+def test_saving_a_start_and_an_end_sets_tonights_range(app, client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    before = nights.compute_nights("juz")
+    start, end = "3:10", "3:120"  # it starts part-way through a surah
+
+    saved = post(client, "/m/test-masjid/edit", range_form(start, end))
+    assert saved.status_code == 303
+    assert override_rows(session) == [(3, start, end)]
+    assert queued == ["test-masjid"]  # tonight's primer and tomorrow's are asked for
+
+    (mosque,) = mosques(session)
+    now = schedule.get_schedule(session, mosque)
+    assert (now.night(3).from_key, now.night(3).to_key) == (start, end)
+    assert now.night(4).from_key == "3:121"  # tomorrow follows tonight's end
+    assert [(n.from_key, n.to_key) for n in now.nights[:2]] == [(n.from_key, n.to_key) for n in before[:2]]
+
+    page = text(client.get("/m/test-masjid/edit"))
+    assert f"Saved. Tonight now runs from {start} to {end}." in page
+    assert "You set this range yourself. The plan is 2:253 to 3:92." in words_of(page)
+    assert picked(page, "from") == start and picked(page, "end") == end
+    assert hidden(page, "was_from") == start and hidden(page, "was_end") == end
+    assert "Go back to the plan (2:253 to 3:92)" in page
+
+    # A reader's page for tonight shows the range the mosque set.
+    reader = words(app.test_client().get("/m/test-masjid/tonight"))
+    assert "3:10" in reader and "3:120" in reader and "2:253" not in reader
+
+
+def test_an_end_left_alone_follows_a_moved_start(client, session, queued):
+    """The To pickers still hold what the page put in them: the end is the usual one from the new start."""
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    tonight = nights.compute_nights("juz")[2]
+    page = text(client.get("/m/test-masjid/edit"))
+    was = {"was_from": hidden(page, "was_from"), "was_end": hidden(page, "was_end")}
+    assert was == {"was_from": tonight.from_key, "was_end": tonight.to_key}
+
+    start = "5:1"
+    usual = nights.default_end("juz", 3, start)
+    shown = post(client, "/m/test-masjid/edit", range_form(start, tonight.to_key, "preview", **was))
+    assert shown.status_code == 200
+    answer = text(shown)
+    assert f"Tonight (night 3) would cover {start} to {usual}" in words_of(answer)
+    # The page comes back with the pickers on the range it worked out.
+    assert picked(answer, "from") == start and picked(answer, "end") == usual
+    assert hidden(answer, "was_from") == start and hidden(answer, "was_end") == usual
+    assert override_rows(session) == []
+
+    # Saving the same form saves the same range.
+    saved = post(client, "/m/test-masjid/edit", range_form(start, tonight.to_key, "save", **was))
+    assert saved.status_code == 303
+    assert override_rows(session) == [(3, start, usual)]
+
+    # An end the lead did choose is kept, even beside a moved start.
+    page = text(client.get("/m/test-masjid/edit"))
+    was = {"was_from": hidden(page, "was_from"), "was_end": hidden(page, "was_end")}
+    post(client, "/m/test-masjid/edit", range_form("5:10", "5:40", "save", **was))
+    assert override_rows(session) == [(3, "5:10", "5:40")]
+    # And an end left alone beside a start left alone is simply kept.
+    page = text(client.get("/m/test-masjid/edit"))
+    was = {"was_from": hidden(page, "was_from"), "was_end": hidden(page, "was_end")}
+    post(client, "/m/test-masjid/edit", range_form("5:10", "5:40", "save", **was))
+    assert override_rows(session) == [(3, "5:10", "5:40")]
+
+
+def test_moving_only_the_end_keeps_a_saved_start(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    post(client, "/m/test-masjid/edit", range_form("3:10", "3:120"))
+    # A form with no From pickers at all (as the page was before) moves the end only.
+    saved = post(client, "/m/test-masjid/edit",
+                 {"form": "range", "action": "save", "end_surah": "3", "end_ayah": "60"})
+    assert saved.status_code == 303
+    assert override_rows(session) == [(3, "3:10", "3:60")]
+    # And its end is checked against the start tonight really has.
+    refused = post(client, "/m/test-masjid/edit",
+                   {"form": "range", "action": "save", "end_surah": "3", "end_ayah": "9"})
+    assert refused.status_code == 400
+    assert "Tonight would start at 3:10, so it cannot end before that." in words(refused)
+    assert override_rows(session) == [(3, "3:10", "3:60")]
+
+
+def test_the_plans_own_range_saves_no_override(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    post(client, "/m/test-masjid/edit", range_form("3:10", "3:120"))
+    assert len(override_rows(session)) == 1
+    saved = post(client, "/m/test-masjid/edit", range_form("2:253", "3:92"))
+    assert saved.status_code == 303
+    assert override_rows(session) == []
+    page = text(client.get("/m/test-masjid/edit"))
+    assert "This is the plan under" in words_of(page) and 'value="reset"' not in page
+
+
+def _cap_from(start: str) -> tuple[str, str]:
+    """The furthest end allowed from a start, and the verse after it."""
+    cap = nights.max_end(start)
+    return cap, META.next_key(cap)
+
+
+@pytest.mark.parametrize(
+    "start, end, field, says",
+    [
+        # backwards
+        ("3:50", "3:49", "end", "Tonight would start at 3:50, so it cannot end before that."),
+        ("3:50", "2:1", "end", "Tonight would start at 3:50, so it cannot end before that."),
+        # too long: one verse past the 12th quarter from the start
+        ("4:1", _cap_from("4:1")[1], "end",
+         f"That is too far for one night. The furthest tonight can end is {_cap_from('4:1')[0]}"),
+        ("1:1", "3:92", "end", f"The furthest tonight can end is {_cap_from('1:1')[0]}"),
+        # past the end of a surah, and past the end of the Quran
+        ("3:50", f"3:{META.verse_counts[2] + 1}", "end",
+         f"Surah 3 has {META.verse_counts[2]} ayahs. Choose an ayah from 1 to {META.verse_counts[2]}."),
+        ("114:1", f"114:{META.verse_counts[113] + 1}", "end",
+         f"Surah 114 has {META.verse_counts[113]} ayahs."),
+        ("114:1", "115:1", "end", "Choose a surah and an ayah."),
+        # a start that is no verse
+        (f"3:{META.verse_counts[2] + 1}", "3:100", "from", f"Surah 3 has {META.verse_counts[2]} ayahs."),
+        ("3:0", "3:100", "from", f"Surah 3 has {META.verse_counts[2]} ayahs."),
+        ("115:1", "3:100", "from", "Choose a surah and an ayah to start from."),
+        (":", "3:100", "from", "Choose a surah and an ayah to start from."),
+    ],
+)
+def test_a_range_that_is_out_of_bounds_is_refused_with_the_true_reason(
+    client, session, queued, start, end, field, says
+):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    for action in ("save", "preview"):
+        refused = post(client, "/m/test-masjid/edit", range_form(start, end, action))
+        assert refused.status_code == 400
+        page = text(refused)
+        error = re.search(rf'<p class="field-error" id="{field}-error" role="alert">(.*?)</p>', page, re.S)
+        assert error and says in words_of(error.group(1))
+        other = "end" if field == "from" else "from"
+        assert f'id="{other}-error"' not in page
+        assert f'aria-describedby="{field}-hint {field}-error"' in page
+        assert "If you save this" not in page
+        # The pickers still hold what was sent, to be corrected.
+        from_surah, from_ayah = start.split(":")
+        assert f'name="from_ayah" type="number" inputmode="numeric" required' in page
+        assert re.search(rf'name="end_ayah"[^>]*value="{end.split(":")[1]}"', page, re.S)
+        if from_ayah:
+            assert re.search(rf'name="from_ayah"[^>]*value="{from_ayah}"', page, re.S)
+    assert override_rows(session) == []
+    assert queued == []
+
+
+def test_the_cap_exactly_is_accepted_from_a_start_of_the_leads(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    cap, _ = _cap_from("4:1")
+    assert post(client, "/m/test-masjid/edit", range_form("4:1", cap)).status_code == 303
+    assert override_rows(session) == [(3, "4:1", cap)]
+    # One verse, at either end of the Quran, is a range too.
+    assert post(client, "/m/test-masjid/edit", range_form("1:1", "1:1")).status_code == 303
+    assert override_rows(session) == [(3, "1:1", "1:1")]
+    assert "1 ayah," in words(client.get("/m/test-masjid/edit"))
+
+
+def test_reset_puts_the_start_and_the_end_back_on_the_plan(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    post(client, "/m/test-masjid/edit", range_form("6:1", "6:90"))
+    assert override_rows(session) == [(3, "6:1", "6:90")]
+    assert "Go back to the plan (2:253 to 3:92)" in text(client.get("/m/test-masjid/edit"))
+
+    # The preview of the same says what would come back, and saves nothing.
+    back = post(client, "/m/test-masjid/edit", {"form": "range", "action": "reset"})
+    assert back.status_code == 303
+    assert override_rows(session) == []
+    page = text(client.get(back.headers["Location"]))
+    assert "Saved. Tonight is back on the plan: 2:253 to 3:92." in page
+    assert picked(page, "from") == "2:253" and picked(page, "end") == "3:92"
+    (mosque,) = mosques(session)
+    tonight = schedule.get_schedule(session, mosque).tonight_night
+    assert (tonight.from_key, tonight.to_key, tonight.source) == ("2:253", "3:92", "preset")
+    assert queued == ["test-masjid", "test-masjid"]
+
+
+def test_after_a_save_the_page_opens_at_its_top_where_the_notice_is(client, session, queued):
+    """The forms post to "...#range-preview"; a browser would carry that mark over and hide "Saved"."""
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/edit"))
+    assert 'action="/m/test-masjid/edit#range-preview"' in page
+    assert 'action="/m/test-masjid/edit#settings-preview"' in page
+    assert '<main id="main"' in page
+    (mosque,) = mosques(session)
+    for form in (
+        range_form("3:10", "3:120"),
+        {"form": "range", "action": "reset"},
+        {"form": "settings", "action": "save", "preset": "juz", "first_night": mosque.first_night.isoformat()},
+    ):
+        saved = post(client, "/m/test-masjid/edit", form)
+        assert saved.status_code == 303 and saved.headers["Location"] == "/m/test-masjid/edit#main"
+        landed = text(client.get(saved.headers["Location"]))
+        assert re.search(r'<main id="main"[^>]*>\s*<p class="lead-note lead-note--ok" role="status">Saved', landed)
+
+
+def test_the_range_form_needs_its_csrf_token_and_the_pin(app, client, session, queued):
+    make_mosque(session, night=3)
+    form = range_form("3:10", "3:120")
+    stranger = app.test_client()
+    assert stranger.post("/m/test-masjid/edit", data=form).status_code == 400  # no token
+    assert post(stranger, "/m/test-masjid/edit", form).status_code == 303  # a token, but not signed in
+    sign_in(client, "test-masjid")
+    assert client.post("/m/test-masjid/edit", data=form).status_code == 400
+    assert client.post("/m/test-masjid/edit", data={**form, "csrf_token": "not-the-token"}).status_code == 400
+    assert override_rows(session) == [] and queued == []
+    saved = post(client, "/m/test-masjid/edit", form)
+    assert saved.status_code == 303
+    assert override_rows(session) == [(3, "3:10", "3:120")]
+    assert client.get(saved.headers["Location"]).headers["Cache-Control"] == "no-store"
+
+
+def test_the_preview_fragment_says_the_range_in_words_and_how_the_nights_shift(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    before = nights.compute_nights("juz")
+    start, end = "3:10", "3:150"
+    part = post(client, "/m/test-masjid/edit", range_form(start, end, "preview"),
+                headers={"X-Requested-With": "fetch"})
+    assert part.status_code == 200
+    assert part.headers["X-Fragment"] == "preview" and part.headers["Cache-Control"] == "no-store"
+    page = text(part)
+    assert "<html" not in page and "<form" not in page
+    said = words_of(page)
+    # The range in words, how many verses, and roughly how many quarters and juz.
+    count = META.count(start, end)
+    assert f"Tonight (night 3) would cover {start} to {end}: {count} ayahs." in said
+    assert f"That is {lead.size_words(start, end)}." in said
+    assert "quarters of a hizb" in said and "juz)" in said
+    # More or less than the plan, and what a later start passes over.
+    plan_count = META.count("2:253", "3:92")
+    assert count > plan_count
+    assert f"That is {count - plan_count} ayahs more than the plan (2:253 to 3:92)." in said
+    assert f"It starts {META.count('2:253', '3:9')} ayahs after the plan's start, so 2:253 to 3:9 would not be" in said
+    # The next three nights as they would shift, beside what they are now.
+    after = nights.compute_nights("juz", {3: end}, starts={3: start})
+    for number in (4, 5, 6):
+        now_night, then_night = before[number - 1], after[number - 1]
+        assert then_night.from_key == META.next_key(after[number - 2].to_key)
+        assert f"{now_night.from_key} – {now_night.to_key} {then_night.from_key} – {then_night.to_key}" in said
+    assert f"completed on night {len(after)}" in said
+    # lead.js reads the range off the answer to fill the pickers in.
+    assert f'data-range-from="{start}" data-range-to="{end}"' in page
+    assert override_rows(session) == [] and queued == []
+
+    # A range that is out of bounds answers with the reason alone, and no range to fill in.
+    refused = post(client, "/m/test-masjid/edit", range_form("3:50", "3:49", "preview"),
+                   headers={"X-Requested-With": "fetch"})
+    assert refused.status_code == 400 and refused.headers["X-Fragment"] == "preview"
+    assert "cannot end before" in text(refused) and "data-range-from" not in text(refused)
+    assert "<html" not in text(refused)
+
+
+def test_the_preview_says_fewer_than_the_plan_and_a_start_before_it(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    shown = words(post(client, "/m/test-masjid/edit", range_form("2:200", "2:230", "preview")))
+    assert "Tonight (night 3) would cover 2:200 to 2:230: 31 ayahs." in shown
+    fewer = META.count("2:253", "3:92") - 31
+    assert f"That is {fewer} ayahs fewer than the plan (2:253 to 3:92)." in shown
+    assert "It starts 53 ayahs before the plan's start (2:253)" in shown and "2:200 to 2:252" in shown
+    # Going back makes the month longer, and the page says by how much.
+    after = nights.compute_nights("juz", {3: "2:230"}, starts={3: "2:200"})
+    assert len(after) > 30
+    assert f"The Quran would be completed on night {len(after)}. Now it is night 30." in shown
+
+    # The plan's own range says so, and that nothing would change.
+    same = words(post(client, "/m/test-masjid/edit", range_form("2:253", "3:92", "preview")))
+    assert "This is the plan for tonight." in same
+    assert "That is tonight's range as it stands, so nothing would change." in same
+    # One verse is "1 ayah", and as long as the plan is said so.
+    one = words(post(client, "/m/test-masjid/edit", range_form("2:255", "2:255", "preview")))
+    assert "2:255 to 2:255: 1 ayah." in one and "less than half a quarter of a hizb" in one
+
+
+def test_quick_choices_fill_the_pickers_in_from_the_quarters_file(client, session, queued):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/edit"))
+    # Every juz is offered with its first verse, read from the quarters file.
+    for juz in range(1, 31):
+        assert f'<option value="{juz}">Juz {juz} (starts at {nights.juz_start(juz)})</option>' in page
+    assert QUARTER_COUNT // 8 == 30 and '<option value="31">Juz' not in page
+
+    # "Start at the beginning of juz 5": the start moves there and the end is the usual one from it.
+    juz5 = nights.juz_start(5)
+    usual = nights.default_end("juz", 3, juz5)
+    answer = text(post(client, "/m/test-masjid/edit",
+                       range_form("2:253", "3:92", "save", quick="from_juz", juz="5")))
+    assert picked(answer, "from") == juz5 and picked(answer, "end") == usual
+    assert f"would cover {juz5} to {usual}" in words_of(answer)
+    assert META.juz_of(juz5) == META.juz_of(usual) == 5
+
+    # Lengths from a start: to the end of its quarter, 8 quarters, 12 quarters.
+    start = "3:10"
+    quarter = META.quarter_of(start)
+    for choice, last_quarter in (("quarter", quarter), ("juz", quarter + 7), ("most", quarter + 11)):
+        answer = text(post(client, "/m/test-masjid/edit",
+                           range_form(start, "3:11", "preview", quick="end", end_quick=choice)))
+        assert picked(answer, "from") == start
+        assert picked(answer, "end") == META.quarter_end(last_quarter)
+    assert META.quarter_end(quarter + 11) == nights.max_end(start)
+
+    # A quick choice only ever previews, even beside "save"; a choice that is none is ignored.
+    assert override_rows(session) == [] and queued == []
+    for odd in ({"quick": "from_juz", "juz": "31"}, {"quick": "from_juz", "juz": ""},
+                {"quick": "end", "end_quick": "everything"}, {"quick": "nonsense"}):
+        answer = post(client, "/m/test-masjid/edit", range_form("2:253", "3:92", "save", **odd))
+        assert answer.status_code == 200 and picked(text(answer), "from") == "2:253"
+    assert override_rows(session) == [] and queued == []
+
+
+def test_a_range_that_makes_tonight_the_last_night_asks_first(client, session, queued):
+    """After the khatm there is no range to set, so this save cannot be undone the next day."""
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    start = META.quarter_start(QUARTER_COUNT - 3)
+    form = range_form(start, META.last_key)
+
+    asked = post(client, "/m/test-masjid/edit", form)
+    assert asked.status_code == 400
+    page = words(asked)
+    assert "Nothing was saved yet. Tick the box below to confirm that tonight is the last night" in page
+    assert "Tonight would be the last night" in page and "no range left to set" in page
+    assert "The Quran would be completed on night 3. Now it is night 30." in page
+    assert 'name="confirm_last" value="yes"' in text(asked)
+    assert override_rows(session) == [] and queued == []
+
+    # The preview carries the same warning and box before any save is tried.
+    assert 'name="confirm_last"' in text(post(client, "/m/test-masjid/edit", {**form, "action": "preview"}))
+
+    saved = post(client, "/m/test-masjid/edit", {**form, "confirm_last": "yes"})
+    assert saved.status_code == 303
+    assert override_rows(session) == [(3, start, META.last_key)]
+    assert "Nothing was saved yet" not in text(client.get(saved.headers["Location"]))
+    (mosque,) = mosques(session)
+    assert schedule.get_schedule(session, mosque).last_night == 3
+    # The same night it can still be put back on the plan, without being asked.
+    assert post(client, "/m/test-masjid/edit", {"form": "range", "action": "reset"}).status_code == 303
+    assert schedule.get_schedule(session, mosques(session)[0]).last_night == 30
+
+
+def test_the_planned_last_night_needs_no_tick(client, session, queued):
+    make_mosque(session, night=30)
+    sign_in(client, "test-masjid")
+    tonight = nights.compute_nights("juz")[29]
+    assert tonight.to_key == META.last_key
+    page = text(client.get("/m/test-masjid/edit"))
+    assert picked(page, "end") == META.last_key
+    # Tonight is the last night already: starting a little later changes nothing about that.
+    later = META.key(META.index(tonight.from_key) + 5)
+    saved = post(client, "/m/test-masjid/edit", range_form(later, META.last_key))
+    assert saved.status_code == 303
+    assert override_rows(session) == [(30, later, META.last_key)]
+
+
+def test_the_day_after_a_start_was_saved_the_night_is_frozen_and_tonight_follows(client, session, queued):
+    """A night that was tonight keeps the range it was shown with."""
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    post(client, "/m/test-masjid/edit", range_form("3:10", "3:120"))
+    client.get("/m/test-masjid/tonight")
+    # A day passes. (Here the first night is put one day further back, which makes
+    # tonight night 4; what matters is that night 3 was shown and is now past.)
+    (mosque,) = mosques(session)
+    mosque.first_night = mosque.first_night - timedelta(days=1)
+    session.commit()
+    page = text(client.get("/m/test-masjid/edit"))
+    assert "Night 4" in page and picked(page, "from") == "3:121"
+    post(client, "/m/test-masjid/edit", range_form("2:1", "2:20"))
+    session.expire_all()
+    kept = {s.night: (s.from_key, s.to_key) for s in session.scalars(select(NightSnapshot))}
+    assert kept[3] == ("3:10", "3:120") and kept[4] == ("2:1", "2:20")
+    assert kept[1] == ("1:1", "2:141") and kept[2] == ("2:142", "2:252")
+
+
 # -- a copy of the app with no service keys ---------------------------------------------
 #
 # Here the pages run the real ``app.generation``, with the settings really
@@ -836,7 +1289,7 @@ def test_saving_without_service_keys_saves_the_range_and_says_no_primer_can_be_w
         assert saved.status_code == 303
         notices = _notices(_plain(client.get(saved.headers["Location"])))
         # The range itself is saved, and the page says so, without promising a primer ...
-        assert notices["ok"] == f"Saved. Tonight now ends at {surah}:{int(ayah) + step}."
+        assert notices["ok"] == f"Saved. Tonight now runs from {surah}:{ayah} to {surah}:{int(ayah) + step}."
         assert session.scalars(select(Override.end_key)).all() == [f"{surah}:{int(ayah) + step}"]
         # ... and says plainly why none will come. It is never the daily limit's message.
         assert NOT_SET_UP in notices["warn"] and "Nothing was counted against today's limit" in notices["warn"]
@@ -870,7 +1323,7 @@ def test_saving_without_service_keys_saves_the_range_and_says_no_primer_can_be_w
     )
     notices = _notices(_plain(client.get(saved.headers["Location"])))
     assert notices == {
-        "ok": f"Saved. Tonight now ends at {surah}:{int(ayah) + 1}. "
+        "ok": f"Saved. Tonight now runs from {surah}:{ayah} to {surah}:{int(ayah) + 1}. "
         "If this range is new, its primer takes a few minutes to write."
     }
     assert _generation_rows(session) == (4, 1)  # tonight and tomorrow, in two languages
@@ -976,6 +1429,17 @@ def test_the_demo_mosques_edit_page_saves_nothing(client, session, queued):
         )
         assert answer.status_code == 200
         assert "What this would do" in text(answer)
+    # Both pickers are there, and a start of the lead's previews like any other range.
+    assert 'name="from_surah"' in page and 'name="end_surah"' in page
+    for action in ("save", "preview"):
+        answer = post(client, "/m/demo/edit", range_form("20:1", "20:135", action))
+        assert answer.status_code == 200
+        assert "Tonight (night 8) would cover 20:1 to 20:135" in words(answer)
+        assert picked(text(answer), "from") == "20:1" and 'value="save"' not in text(answer)
+    # A range to the last verse shows the warning, with no box to tick: nothing can be saved here.
+    last = post(client, "/m/demo/edit", range_form("110:1", META.last_key, "save", confirm_last="yes"))
+    assert last.status_code == 200 and "Tonight would be the last night" in words(last)
+    assert 'name="confirm_last"' not in text(last)
     answer = post(
         client,
         "/m/demo/edit",
@@ -1060,6 +1524,13 @@ def test_the_poster_is_behind_the_pin(client, session):
     assert client.get("/m/test-masjid/poster").status_code == 303
 
 
+def poster_qr(page: str) -> str:
+    """The poster's one QR code, whatever other drawings the page carries."""
+    codes = re.findall(r'<svg[^>]*class="poster-qr".*?</svg>', page, re.S)
+    assert len(codes) == 1 and page.count('class="poster__qr"') == 1
+    return codes[0]
+
+
 def test_the_poster_has_an_svg_qr_code_for_the_mosques_link(client, session):
     make_mosque(session, name="Masjid An-Noor")
     sign_in(client, "test-masjid")
@@ -1070,7 +1541,7 @@ def test_the_poster_has_an_svg_qr_code_for_the_mosques_link(client, session):
     expected = segno.make(link, error="m", micro=False).svg_inline(
         border=4, dark="#000", light="#fff", omitsize=True, svgclass="poster-qr", lineclass=None
     )
-    drawn = page[page.index("<svg") : page.index("</svg>") + len("</svg>")]
+    drawn = poster_qr(page)
     assert drawn.count("<path") == 2 and 'class="poster-qr"' in drawn
     assert drawn[drawn.index("<path") :] == expected[expected.index("<path") :]
     # Read back square by square, the code says the link and nothing else.
@@ -1088,9 +1559,14 @@ def test_a_mosques_name_cannot_put_markup_into_the_poster(client, session):
     sign_in(client, "test-masjid")
     page = text(client.get("/m/test-masjid/poster"))
     assert "<script>alert" not in page
-    assert page.count("<script") == 1  # only the page's own lead.js
     edit = text(client.get("/m/test-masjid/edit"))
     assert "<script>alert" not in edit
+    # Only the pages' own scripts: as many as the same pages of a mosque with a plain name.
+    make_mosque(session, "plain-masjid", name="Plain Masjid")
+    sign_in(client, "plain-masjid")
+    assert page.count("<script") == text(client.get("/m/plain-masjid/poster")).count("<script")
+    assert edit.count("<script") == text(client.get("/m/plain-masjid/edit")).count("<script")
+    assert 'src="/static/js/lead.js"' in page
 
 
 def test_the_poster_uses_the_public_address_in_production(client, session, monkeypatch):
@@ -1106,8 +1582,7 @@ def test_the_poster_uses_the_public_address_in_production(client, session, monke
     # BASE_URL, not the address the request happened to arrive at.
     assert "primer.example.org/m/test-masjid/tonight" in page
     assert "localhost" not in page
-    drawn = page[page.index("<svg") : page.index("</svg>") + len("</svg>")]
-    assert qr_decode(qr_matrix_from_svg(drawn)) == "https://primer.example.org/m/test-masjid/tonight"
+    assert qr_decode(qr_matrix_from_svg(poster_qr(page))) == "https://primer.example.org/m/test-masjid/tonight"
 
 
 # -- every route answers ---------------------------------------------------------------------
