@@ -6,6 +6,7 @@ passage comes from the saved Qaf response in tests/fixtures.
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timezone
 
 import pytest
@@ -151,6 +152,49 @@ def shown(text: str, start: int = 0, end: int | None = None) -> str:
 )
 def test_a_footnote_reference_is_left_out_with_the_space_beside_it(stored, expected):
     assert viewmodel.edition_pieces(stored) == ((expected, False),)
+
+
+@pytest.mark.parametrize(
+    "stored, expected",
+    [
+        ("alpha [¬3]beta", "alpha beta"),  # the space was all that kept the two words apart
+        ("alpha [¬٣]beta", "alpha beta"),
+        ("قلم [¬٣]كتاب", "قلم كتاب"),  # ("pen", "book"): Arabic letters are a word too
+        ("alpha ¬3beta", "alpha beta"),  # a bare reference
+        ("alpha [¬3]7 beta", "alpha 7 beta"),  # a number follows
+        ("alpha [¬3](beta)", "alpha (beta)"),  # an opening bracket follows
+        ("alpha [¬3]«beta»", "alpha «beta»"),
+        ("alpha [¬3]﴿٧﴾", "alpha ﴿٧﴾"),  # a number in ornate brackets follows
+        ("alpha [¬3][¬4]beta", "alpha beta"),  # two references in a row
+        ("alpha [¬3] [¬4]beta", "alpha beta"),
+        ("alpha [¬3][¬4] beta", "alpha beta"),
+        ("alpha [¬3]\tbeta", "alpha\tbeta"),  # any white space after it keeps them apart
+        ("[¬3]beta", "beta"),
+        ("alpha[¬3]beta", "alphabeta"),  # no space in the stored text: none is ever added
+    ],
+)
+def test_a_footnote_reference_never_runs_two_words_together(stored, expected):
+    assert viewmodel.edition_pieces(stored) == ((expected, False),)
+
+
+def test_words_a_stored_passage_keeps_apart_stay_apart_whatever_stands_round_a_reference():
+    befores = ("alpha", "alpha ", "alpha  ", "alpha\t")
+    references = ("[¬3]", "¬3", "[¬٣][¬٤]", "[¬3] [¬4]", "[¬3]  ¬4")
+    afters = ("beta", " beta", "  beta", "(beta)", "«beta»", ": beta", ". beta", "» beta", "", "\nbeta")
+    for before in befores:
+        for reference in references:
+            for after in afters:
+                stored = before + reference + after
+                text = shown(stored)
+                letters = iter(stored)
+                assert all(c in letters for c in text), stored  # only ever characters taken out
+                assert "¬" not in text and _letters(text) == _letters(stored), stored
+                # White space on either side of the reference in the stored
+                # text means two words; they are still two.
+                parted = before != before.rstrip() or after != after.lstrip() or " " in reference
+                if parted and "beta" in after:
+                    assert len(text.split()) >= 2, stored
+                    assert not re.search(r"alpha[(«]?beta", text), stored
 
 
 @pytest.mark.parametrize(

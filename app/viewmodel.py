@@ -429,9 +429,19 @@ HIDE_EDITION_MARKS = True
 
 _DIGITS = "0-9٠-٩۰-۹"  # Western, Arabic-Indic and Urdu digits
 _FOOTNOTE_REF = rf"(?:\[¬[{_DIGITS}]+\]|¬[{_DIGITS}]+)"  # "[¬٣]", or bare "¬٣"
+#: Marks that belong to the word before them: a stop, a comma, a closing bracket.
+_CLOSING_MARKS = re.escape(".,:;!?،؛؟۔…)]}»”’\ufd3e\u2998")
+#: What must come after a reference (and any reference right behind it) for the
+#: space before it to go as well: white space, a closing mark, or the line's end.
+_WORD_STILL_ENDS = rf"(?={_FOOTNOTE_REF}*(?:\s|[{_CLOSING_MARKS}]|$))"
 #: A reference goes together with the space before it ("word [¬٣]:" becomes
-#: "word:"); one that opens a line goes with the space after it instead.
-_FOOTNOTE_REF_AND_SPACE = re.compile(rf"^{_FOOTNOTE_REF}[ \t]*|[ \t]*{_FOOTNOTE_REF}")
+#: "word:"); one that opens a line goes with the space after it instead. But
+#: when a word, a number or an opening bracket follows the reference directly
+#: ("word [¬٣]next"), that space is all that keeps two words apart: the
+#: reference then goes alone and the space stays ("word next").
+_FOOTNOTE_REF_AND_SPACE = re.compile(
+    rf"^{_FOOTNOTE_REF}[ \t]*|[ \t]*{_FOOTNOTE_REF}{_WORD_STILL_ENDS}|{_FOOTNOTE_REF}"
+)
 _HEADING_MARK = "# "  # at the very start of a line: the rest of that line is a heading
 
 
@@ -444,11 +454,12 @@ def edition_pieces(text: str, start: int = 0, end: int | None = None) -> tuple[t
     itself, wherever the stretch begins and ends.
 
     Two things change, and nothing else: a footnote reference ("¬" with a
-    number, in square brackets or bare) is left out with the space beside it,
-    and a line that begins with "# " loses that mark and comes back with
+    number, in square brackets or bare) is left out with the space beside it
+    (the space stays when it is the only thing between two words), and a
+    line that begins with "# " loses that mark and comes back with
     ``is_heading`` True. Every other character, line breaks included, is
-    returned as stored and in order. With ``HIDE_EDITION_MARKS`` off the
-    stretch comes back whole, as one piece.
+    returned as stored and in order; nothing is ever added. With
+    ``HIDE_EDITION_MARKS`` off the stretch comes back whole, as one piece.
     """
     text = text or ""
     end = len(text) if end is None else min(end, len(text))
