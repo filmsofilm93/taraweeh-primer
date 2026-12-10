@@ -347,13 +347,13 @@ def new_mosque():
         "first_night": _clean(form.get("first_night"), 10),
     }
 
-    address = security.client_address()
-    until = security.locked_until(db.session, security.SETUP_FAIL, address)
-    if until is not None:
-        message = _wait_message("lead_err_setup_locked", until)
+    tried = security.try_setup_code(
+        db.session, form.get("setup_code", ""), security.client_address()
+    )
+    if not tried.ok and tried.tries_left is None:  # locked: the code was not looked at
+        message = _wait_message("lead_err_setup_locked", tried.locked_until)
         return _new_form(values, {"setup_code": message}, 429)
-    if not security.setup_code_matches(form.get("setup_code", "")):
-        security.record_failure(db.session, security.SETUP_FAIL, address)
+    if not tried.ok:
         return _new_form(values, {"setup_code": t(LANG, "lead_err_setup_code")}, 403)
 
     errors: dict[str, str] = {}
@@ -400,7 +400,6 @@ def new_mosque():
         first_night=first_night,
         pin=pin,
     )
-    security.clear_failures(db.session, security.SETUP_FAIL, address)
     notice = _queue_primers(mosque)
     if notice:
         flash(notice, "warn")

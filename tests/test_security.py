@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import logging
+import os
+import threading
+import time
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
-from app import security
-from app.config import reset_settings
+from app import create_app, db, security
+from app.config import get_settings, reset_settings
 from app.models import EventLog, Mosque
 from helpers_lead import OTHER_PIN, PIN, csrf, make_mosque, post, sign_in
 
@@ -153,6 +158,208 @@ def test_wrong_pins_over_http_lock_the_form(client, session):
     assert b"wrong PINs" not in client.get("/m/test-masjid/pin").data
     assert sign_in(client, "test-masjid", PIN).status_code == 303
     assert client.get("/m/test-masjid/edit").status_code == 200
+
+
+# -- many guesses at the same moment ------------------------------------------------
+#
+# These tests really run the guesses in parallel threads, each with its own
+# database connection, against a database in a file (an in-memory SQLite
+# database is one shared connection, which would hide the race). The same
+# test runs against PostgreSQL when PRIMER_TEST_POSTGRES_URL names a database
+# that may be emptied; without it that case is skipped.
+
+BURST = 24
+
+
+def _burst_databases(tmp_path) -> dict[str, str]:
+    urls = {"sqlite": f"sqlite:///{tmp_path / 'burst.db'}"}
+    postgres = os.environ.get("PRIMER_TEST_POSTGRES_URL", "").strip()
+    if postgres:
+        urls["postgresql"] = postgres
+    return urls
+
+
+@pytest.fixture(params=["sqlite", "postgresql"])
+def burst_app(request, tmp_path):
+    """The real app on a database that several connections can use at once."""
+    urls = _burst_databases(tmp_path)
+    if request.param not in urls:
+        pytest.skip("PRIMER_TEST_POSTGRES_URL is not set")
+    app = create_app({"TESTING": True, "DATABASE_URL": urls[request.param], "SECRET_KEY": "test"})
+    assert db.get_engine().dialect.name == request.param
+    with app.app_context():
+        # A Postgres used for this keeps its rows between runs: start clean.
+        db.session.execute(delete(EventLog))
+        db.session.execute(delete(Mosque).where(Mosque.slug == "test-masjid"))
+        db.session.commit()
+        make_mosque(db.session)
+        db.session.remove()
+    yield app
+    with app.app_context():
+        db.session.execute(delete(EventLog))
+        db.session.execute(delete(Mosque).where(Mosque.slug == "test-masjid"))
+        db.session.commit()
+    db.session.remove()
+    db.get_engine().dispose()
+
+
+@pytest.fixture()
+def compared(monkeypatch):
+    """Counts how many PINs are really compared with the stored hash."""
+    seen: list[str] = []
+    lock = threading.Lock()
+    real = security.check_password_hash
+
+    def counting(pin_hash, pin):
+        with lock:
+            seen.append(pin)
+        return real(pin_hash, pin)
+
+    monkeypatch.setattr(security, "check_password_hash", counting)
+    return seen
+
+
+def _guess_at_once(app, pins: list[str]) -> list:
+    """Send one PIN per thread, all released at the same moment. Returns the answers' statuses."""
+    barrier = threading.Barrier(len(pins))
+    answers: list = []
+    lock = threading.Lock()
+
+    def guess(pin: str) -> None:
+        client = app.test_client()
+        token = csrf(client)
+        barrier.wait(timeout=30)
+        try:
+            status = client.post(
+                "/m/test-masjid/pin", data={"pin": pin, "csrf_token": token}
+            ).status_code
+        except Exception as error:  # noqa: BLE001  (a failed request must fail the test, not hang it)
+            status = repr(error)
+        with lock:
+            answers.append(status)
+
+    threads = [threading.Thread(target=guess, args=(pin,)) for pin in pins]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+    return answers
+
+
+def test_a_burst_of_wrong_pins_gets_no_more_than_five_looked_at(burst_app, compared):
+    answers = _guess_at_once(burst_app, [OTHER_PIN] * BURST)
+    assert len(answers) == BURST
+    assert set(answers) <= {403, 429}, Counter(answers)
+    # The limit is five, however many arrive together. (Before each try was
+    # recorded first, about 18 of 24 were compared.)
+    assert len(compared) <= security.MAX_PIN_FAILS
+
+    # And the burst ends in a lock: even the right PIN now has to wait.
+    client = burst_app.test_client()
+    locked = sign_in(client, "test-masjid", PIN)
+    assert locked.status_code == 429
+    assert len(compared) <= security.MAX_PIN_FAILS  # it was refused without being looked at
+    assert client.get("/m/test-masjid/edit").status_code == 303
+
+
+def test_a_right_pin_in_a_burst_does_not_widen_the_limit_before_it(burst_app, compared):
+    pins = [OTHER_PIN] * (BURST - 1) + [PIN]
+    answers = _guess_at_once(burst_app, pins)
+    assert len(answers) == BURST
+    assert set(answers) <= {303, 403, 429}, Counter(answers)
+    assert answers.count(303) <= 1
+    # A right PIN clears the count, as it always did, so guesses after it start
+    # afresh. Up to that point the limit held: the right PIN was one of at
+    # most five looked at.
+    if PIN in compared:
+        assert compared.index(PIN) < security.MAX_PIN_FAILS
+
+
+def test_two_right_pins_at_the_same_moment_both_open(burst_app, compared):
+    # A double tap on the button must not lock the lead out.
+    assert _guess_at_once(burst_app, [PIN, PIN]) == [303, 303]
+    with burst_app.app_context():
+        assert db.session.scalar(select(func.count()).select_from(EventLog)) == 0
+
+
+def test_guarded_try_holds_for_any_secret_under_a_burst(burst_app):
+    """The same guard stands in front of the setup code: five looks, whatever is being guessed."""
+    looked: list[int] = []
+    lock = threading.Lock()
+    barrier = threading.Barrier(BURST)
+    results: list = []
+
+    def is_right() -> bool:
+        with lock:
+            looked.append(1)
+        time.sleep(0.05)  # a slow check, so the tries overlap
+        return False
+
+    def one_try() -> None:
+        barrier.wait(timeout=30)
+        try:
+            with db.session_scope() as s:
+                result = security.guarded_try(s, security.SETUP_FAIL, "203.0.113.7", is_right)
+        except Exception as error:  # noqa: BLE001
+            result = repr(error)
+        with lock:
+            results.append(result)
+
+    threads = [threading.Thread(target=one_try) for _ in range(BURST)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+
+    assert len(results) == BURST and all(isinstance(r, security.PinResult) for r in results), results
+    assert not any(r.ok for r in results)
+    assert len(looked) <= security.MAX_PIN_FAILS
+    with db.session_scope() as s:
+        assert security.locked_until(s, security.SETUP_FAIL, "203.0.113.7") is not None
+        again = security.guarded_try(s, security.SETUP_FAIL, "203.0.113.7", lambda: True)
+        assert not again.ok and again.tries_left is None  # locked: not looked at
+
+
+def test_every_try_is_written_down_before_the_pin_is_looked_at(burst_app, monkeypatch):
+    """The order that makes the limit hold: record, commit, count, and only then compare."""
+    seen_by_another_connection: list[int] = []
+
+    def looking(pin_hash, pin):
+        # Another connection already sees this try's row: it was committed first.
+        with db.session_scope() as other:
+            seen_by_another_connection.append(
+                other.scalar(select(func.count()).select_from(EventLog))
+            )
+        return False
+
+    monkeypatch.setattr(security, "check_password_hash", looking)
+    with burst_app.app_context():
+        mosque = db.session.scalars(select(Mosque).where(Mosque.slug == "test-masjid")).one()
+        result = security.try_pin(db.session, mosque, OTHER_PIN, ADDRESS, now=T0)
+        assert not result.ok and result.tries_left == 4
+    assert seen_by_another_connection == [1]
+
+
+def test_the_setup_code_is_guarded_the_same_way(session, monkeypatch):
+    try:
+        monkeypatch.setenv("SETUP_CODE", "the-code")
+        reset_settings()
+        for i in range(4):
+            wrong = security.try_setup_code(session, "not-it", ADDRESS, now=minutes(i))
+            assert not wrong.ok and wrong.locked_until is None and wrong.tries_left == 4 - i
+        fifth = security.try_setup_code(session, "not-it", ADDRESS, now=minutes(4))
+        assert fifth.locked_until == minutes(19) and fifth.tries_left == 0
+        # Locked: even the right code is refused, unlooked at and uncounted.
+        during = security.try_setup_code(session, "the-code", ADDRESS, now=minutes(10))
+        assert not during.ok and during.tries_left is None and during.locked_until == minutes(19)
+        assert session.scalar(select(func.count()).select_from(EventLog)) == 5
+        assert security.try_setup_code(session, "the-code", "198.51.100.9", now=minutes(10)).ok
+        after = security.try_setup_code(session, "the-code", ADDRESS, now=minutes(19))
+        assert after.ok
+        assert session.scalar(select(func.count()).select_from(EventLog)) == 0
+    finally:
+        monkeypatch.undo()
+        reset_settings()
 
 
 # -- the lead's session -----------------------------------------------------------

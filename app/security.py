@@ -12,6 +12,9 @@ Rules (build brief):
 Also here: the setup code that opens "create a mosque", compared in constant
 time and guarded by the same five-wrong-tries lockout per address.
 
+The lockout holds when many guesses arrive at the same moment: every try is
+written down first, and only then counted and checked (``guarded_try``).
+
 Nothing in this module ever logs or returns a PIN, a PIN hash or the setup
 code.
 """
@@ -172,14 +175,40 @@ def pin_scope(slug: str, address: str) -> str:
     return f"{slug}|{address}"
 
 
-def _recent_failures(s: Session, kind: str, scope: str) -> list[datetime]:
-    rows = s.scalars(
-        select(EventLog.created_at)
-        .where(EventLog.kind == kind, EventLog.scope == scope)
-        .order_by(EventLog.created_at.desc())
-        .limit(MAX_PIN_FAILS)
+#: One try on record: when it was made, and its row's id (which settles the
+#: order of two tries made in the same instant).
+Try = tuple[datetime, int]
+
+
+def _recent_tries(
+    s: Session, kind: str, scope: str, leave_out: int | None = None
+) -> list[Try]:
+    """The last five tries on record for ``scope``, newest first."""
+    query = select(EventLog.created_at, EventLog.id).where(
+        EventLog.kind == kind, EventLog.scope == scope
+    )
+    if leave_out is not None:
+        query = query.where(EventLog.id != leave_out)
+    rows = s.execute(
+        query.order_by(EventLog.created_at.desc(), EventLog.id.desc()).limit(MAX_PIN_FAILS)
     ).all()
-    return [_aware(row) for row in rows]
+    return [(_aware(made), row_id) for made, row_id in rows]
+
+
+def _lock_end(recent: list[Try], now: datetime) -> datetime | None:
+    """When the lock that ``recent`` (newest first) amounts to ends, or None for no lock.
+
+    Locked means: five tries on record that fell within 15 minutes of each
+    other, the newest of them less than 15 minutes old.
+    """
+    if len(recent) < MAX_PIN_FAILS:
+        return None
+    window = timedelta(minutes=LOCKOUT_MINUTES)
+    newest, oldest = recent[0][0], recent[MAX_PIN_FAILS - 1][0]
+    if newest - oldest > window:
+        return None
+    until = newest + window
+    return until if now < until else None
 
 
 def locked_until(s: Session, kind: str, scope: str, now: datetime | None = None) -> datetime | None:
@@ -190,30 +219,25 @@ def locked_until(s: Session, kind: str, scope: str, now: datetime | None = None)
     refused without being checked or counted, so the lock always ends 15
     minutes after the fifth failure.
     """
-    recent = _recent_failures(s, kind, scope)
-    if len(recent) < MAX_PIN_FAILS:
-        return None
-    window = timedelta(minutes=LOCKOUT_MINUTES)
-    newest, oldest = recent[0], recent[-1]
-    if newest - oldest > window:
-        return None
-    until = newest + window
-    return until if _now(now) < until else None
+    return _lock_end(_recent_tries(s, kind, scope), _now(now))
 
 
 def tries_left(s: Session, kind: str, scope: str, now: datetime | None = None) -> int:
     """How many more wrong tries fit before the lockout starts."""
     window = timedelta(minutes=LOCKOUT_MINUTES)
-    recent = _recent_failures(s, kind, scope)
-    if not recent or _now(now) - recent[0] >= window:
+    recent = _recent_tries(s, kind, scope)
+    if not recent or _now(now) - recent[0][0] >= window:
         return MAX_PIN_FAILS
-    counted = [moment for moment in recent if recent[0] - moment <= window]
+    counted = [made for made, _ in recent if recent[0][0] - made <= window]
     return max(MAX_PIN_FAILS - len(counted), 0)
 
 
-def record_failure(s: Session, kind: str, scope: str, now: datetime | None = None) -> None:
-    """Count one failure in ``event_log``, so the lockout holds across processes and restarts."""
-    moment = _now(now)
+def _record_try(s: Session, kind: str, scope: str, moment: datetime) -> int:
+    """Write one try into ``event_log`` and commit. Returns the row's id.
+
+    The table is shared by every process, so the count holds across
+    processes and restarts.
+    """
     # Old rows are of no use to the lockout and they hold an address: drop them.
     s.execute(
         delete(EventLog).where(
@@ -221,8 +245,10 @@ def record_failure(s: Session, kind: str, scope: str, now: datetime | None = Non
             EventLog.created_at < moment - _KEEP_FAILURES,
         )
     )
-    s.add(EventLog(kind=kind, scope=scope, created_at=moment))
+    row = EventLog(kind=kind, scope=scope, created_at=moment)
+    s.add(row)
     s.commit()
+    return row.id
 
 
 def clear_failures(s: Session, kind: str, scope: str) -> None:
@@ -234,7 +260,57 @@ def clear_failures(s: Session, kind: str, scope: str) -> None:
 class PinResult:
     ok: bool
     locked_until: datetime | None = None  # set when this address is locked out
-    tries_left: int | None = None  # after a wrong PIN
+    tries_left: int | None = None  # after a wrong try that was looked at; None when it was not
+
+
+def guarded_try(
+    s: Session,
+    kind: str,
+    scope: str,
+    is_right: Callable[[], bool],
+    now: datetime | None = None,
+) -> PinResult:
+    """One try at a secret (a PIN, the setup code) under the five-tries lockout.
+
+    The order matters. The try is written down and committed first; only then
+    are the other tries on record counted, and only if they do not amount to
+    a lock is ``is_right`` called. So when many guesses arrive at the same
+    moment, each one sees every try committed before it, and no more than
+    five can get as far as being checked. (Reading the count first and
+    writing the failure afterwards let a whole burst through: all of them
+    read "no failures yet".)
+
+    - Right: every row for ``scope`` is cleared.
+    - Wrong: the row stays. It is the record of the failure.
+    - Locked: the try is not looked at, so even the right secret is refused.
+      If the lock was already complete before this try (all five tries it
+      was refused for are older than it), its row is taken out again and
+      does not count: a lock ends 15 minutes after the fifth failure however
+      often someone tries meanwhile. If it was crowded out by tries that
+      arrived with it in a burst, its row stays as one of the failures, so
+      a burst of wrong guesses always ends in a lock.
+
+    In a burst some of the first five may be refused as well (each sees the
+    others' rows), which errs on the safe side: fewer than five are checked,
+    never more.
+    """
+    moment = _now(now)
+    mine = _record_try(s, kind, scope, moment)
+    others = _recent_tries(s, kind, scope, leave_out=mine)
+    until = _lock_end(others, moment)
+    if until is not None:
+        if all(other < (moment, mine) for other in others):
+            s.execute(delete(EventLog).where(EventLog.id == mine))
+            s.commit()
+        return PinResult(False, locked_until=until)
+    if is_right():
+        clear_failures(s, kind, scope)
+        return PinResult(True)
+    return PinResult(
+        False,
+        locked_until=locked_until(s, kind, scope, moment),
+        tries_left=tries_left(s, kind, scope, moment),
+    )
 
 
 def try_pin(
@@ -246,17 +322,8 @@ def try_pin(
     PIN is refused until the 15 minutes are over.
     """
     scope = pin_scope(mosque.slug, address)
-    until = locked_until(s, EventLog.PIN_FAIL, scope, now)
-    if until is not None:
-        return PinResult(False, locked_until=until)
-    if check_pin(mosque.pin_hash, pin):
-        clear_failures(s, EventLog.PIN_FAIL, scope)
-        return PinResult(True)
-    record_failure(s, EventLog.PIN_FAIL, scope, now)
-    return PinResult(
-        False,
-        locked_until=locked_until(s, EventLog.PIN_FAIL, scope, now),
-        tries_left=tries_left(s, EventLog.PIN_FAIL, scope, now),
+    return guarded_try(
+        s, EventLog.PIN_FAIL, scope, lambda: check_pin(mosque.pin_hash, pin), now
     )
 
 
@@ -277,6 +344,13 @@ def setup_code_matches(given: str) -> bool:
     left = hashlib.sha256((given or "").strip().encode("utf-8")).digest()
     right = hashlib.sha256(expected.encode("utf-8")).digest()
     return hmac.compare_digest(left, right)
+
+
+def try_setup_code(
+    s: Session, given: str, address: str, now: datetime | None = None
+) -> PinResult:
+    """Check the setup code from one address, under the same five-tries lockout as a PIN."""
+    return guarded_try(s, SETUP_FAIL, address, lambda: setup_code_matches(given), now)
 
 
 # -- the lead's session ---------------------------------------------------------
