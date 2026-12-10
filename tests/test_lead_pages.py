@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 
 from app import generation, nights, providers, schedule, security
 from app.config import reset_settings
+from app.i18n import t
 from app.models import EventLog, Mosque, NightSnapshot, Override, Primer
 from app.quran_meta import QUARTER_COUNT, get_meta
 from app.routes import lead
@@ -593,6 +594,27 @@ def test_the_edit_page_shows_tonight_and_its_controls(client, session):
     assert 'action="/m/test-masjid/signout"' in page
 
 
+def test_tonights_range_reads_at_a_glance_from_to_and_how_long(client, session):
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/edit"))
+    tonight = nights.compute_nights("juz")[2]
+    # Where it starts and where it ends, side by side, each a surah (its name when stored,
+    # its number when not) over its verse key; then the length, the count first.
+    strip = page.split('<dl class="range-strip">')[1].split("</dl>")[0]
+    assert re.findall(r"<dt>([^<]+)</dt>", strip) == [t("en", "lead_edit_from"), t("en", "lead_edit_to")]
+    assert re.findall(r'<strong class="range-strip__key">([\d:]+)</strong>', strip) == [tonight.from_key, tonight.to_key]
+    surahs = re.findall(r'<span class="range-strip__surah">([^<]+)</span>', strip)
+    assert len(surahs) == 2 and all(name.strip() for name in surahs)
+    count = META.count(tonight.from_key, tonight.to_key)
+    assert f'<p class="range-length">\n        <strong>{count} ayahs</strong>, {lead.size_words(tonight.from_key, tonight.to_key)}.' in page
+    # The two pickers stand one under the other on a rail: the start, then the end.
+    assert page.index('<div class="leg leg--from">') < page.index('name="from_surah"') < page.index('<div class="leg leg--to">')
+    assert page.index('<div class="leg leg--to">') < page.index('name="end_surah"') < page.index('id="range-preview"')
+    # Each quick choice is a list with a button level with its foot.
+    assert page.count('<div class="pair pair--end">') == 2
+
+
 def test_saving_tonights_end_moves_tomorrow(client, session, queued):
     make_mosque(session, night=3)
     sign_in(client, "test-masjid")
@@ -1004,7 +1026,9 @@ def test_the_cap_exactly_is_accepted_from_a_start_of_the_leads(client, session, 
     # One verse, at either end of the Quran, is a range too.
     assert post(client, "/m/test-masjid/edit", range_form("1:1", "1:1")).status_code == 303
     assert override_rows(session) == [(3, "1:1", "1:1")]
-    assert "1 ayah," in words(client.get("/m/test-masjid/edit"))
+    # "1 ayah", never "1 ayahs": the count is set in bold, so the comma stands after its tag.
+    said = words(client.get("/m/test-masjid/edit"))
+    assert re.search(r"\b1 ayah ?,", said) and "1 ayahs" not in said
 
 
 def test_reset_puts_the_start_and_the_end_back_on_the_plan(client, session, queued):

@@ -18,14 +18,25 @@
   {# ---- Tonight's range ---- #}
   <section class="card" aria-label="{{ t(lang, 'lead_edit_tonight') }}">
     {% if state == 'active' and tonight %}
-      <p class="range-now">
-        <span class="range-now__word">{{ t(lang, 'lead_edit_from') }}</span>
-        <strong translate="no">{{ label(tonight.from_key) }}</strong>
-        <span class="range-now__word">{{ t(lang, 'lead_edit_to') }}</span>
-        <strong translate="no">{{ label(tonight.to_key) }}</strong>
+      {# Tonight as it stands, at a glance: where it starts, where it ends (the
+         same two-part block the reader's cover shows), and how long that is. #}
+      <dl class="range-strip">
+        {% for word, key in ((t(lang, 'lead_edit_from'), tonight.from_key), (t(lang, 'lead_edit_to'), tonight.to_key)) %}
+          {# label() gives "Al-Baqarah 2:142", or the key alone when the surah's name is not stored. #}
+          {% set name = label(key)[:-(key | length)] | trim %}
+          <div class="range-strip__end">
+            <dt>{{ word }}</dt>
+            <dd translate="no">
+              <span class="range-strip__surah">{{ name or t(lang, 'lead_edit_surah_n', n=key.split(':')[0]) }}</span>
+              <strong class="range-strip__key">{{ key }}</strong>
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+      <p class="range-length">
+        <strong>{{ t(lang, 'lead_edit_ayahs_one' if tonight_count == 1 else 'lead_edit_ayahs', count=tonight_count) }}</strong>, {{ tonight_size }}.
       </p>
       <p class="muted">
-        {{ t(lang, 'lead_edit_ayahs_one' if tonight_count == 1 else 'lead_edit_ayahs', count=tonight_count) }}, {{ tonight_size }}.
         {% if on_plan %}
           {{ t(lang, 'lead_edit_usual', preset=t(lang, 'lead_preset_' ~ mosque.preset)) }}
         {% elif start_moved %}
@@ -45,6 +56,9 @@
         <input type="hidden" name="was_end" value="{{ was_end }}" data-was="end">
         <p class="hint">{{ t(lang, 'lead_edit_range_help') }}</p>
 
+        {# The two ends of tonight, one under the other on a thin rail: a ring
+           where the recitation starts, a full dot where it ends. #}
+        <div class="leg leg--from">
         <fieldset class="field" aria-describedby="from-hint{% if errors.get('from') %} from-error{% endif %}">
           <legend>{{ t(lang, 'lead_edit_from_legend') }}</legend>
           {# The hint closes its own block, so it sits under the boxes it explains. #}
@@ -52,8 +66,9 @@
             {{ verse_picker('from', surahs, from_value, lang, first_ayah=true) }}
             <p class="hint" id="from-hint">{{ t(lang, 'lead_edit_from_hint', planned=planned.from_key) }}</p>
           </div>
+          {# A quick choice: its label over the row, the button level with the list's foot. #}
           <label for="juz">{{ t(lang, 'lead_edit_quick_juz') }}</label>
-          <div class="pair">
+          <div class="pair pair--end">
             <div class="pair__wide">
               <select id="juz" name="juz" data-quick="from_juz">
                 <option value="">{{ t(lang, 'lead_edit_quick_juz_none') }}</option>
@@ -68,7 +83,9 @@
             </div>
           </div>
         </fieldset>
+        </div>
 
+        <div class="leg leg--to">
         <fieldset class="field" aria-describedby="end-hint{% if errors.get('end') %} end-error{% endif %}">
           <legend>{{ t(lang, 'lead_edit_end_legend') }}</legend>
           <div class="field">
@@ -76,7 +93,7 @@
             <p class="hint" id="end-hint">{{ t(lang, 'lead_edit_end_hint') }}</p>
           </div>
           <label for="end_quick">{{ t(lang, 'lead_edit_quick_end') }}</label>
-          <div class="pair">
+          <div class="pair pair--end">
             <div class="pair__wide">
               <select id="end_quick" name="end_quick" data-quick="end">
                 <option value="">{{ t(lang, 'lead_edit_quick_end_none') }}</option>
@@ -91,6 +108,7 @@
             </div>
           </div>
         </fieldset>
+        </div>
 
         <div id="range-preview" class="preview-slot" aria-live="polite">
           {% if preview_for == 'range' %}{% include "lead/_preview.html" %}{% endif %}
