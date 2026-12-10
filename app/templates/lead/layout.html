@@ -1,6 +1,8 @@
-{# The frame of the lead's pages: the night-sky ground, the app's name on top,
-   notices, and a way to report a problem. Extends base.html through its blocks. #}
+{# The frame of the lead's pages: the same night sky as the reader's pages, the
+   app's name on top, notices, and a way to report a problem. Extends base.html
+   through its blocks. #}
 {% extends "base.html" %}
+{% from "reader/_moon.html" import night_sky %}
 {% block title %}{% block page_title %}{% endblock %} · {{ t(lang, 'app_name') }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -8,6 +10,7 @@
 {% endblock %}
 {% block body_class %}lead{% endblock %}
 {% block content %}
+  {{ night_sky() }}
   <a class="lead-skip" href="#main">{{ t(lang, 'lead_skip') }}</a>
   <header class="lead-top">
     <a class="lead-brand" href="{{ url_for('lead.home') }}" aria-label="{{ t(lang, 'lead_home_link') }}">

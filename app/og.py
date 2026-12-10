@@ -95,6 +95,10 @@ def cover_art(night: int = 8, size: int = 200) -> dict:
 
     Drawn for a one-juz-a-night mosque on ``night``: that many of the ring's
     30 segments are filled and the last of them is tonight's.
+
+    ``ring`` is the same night as a ``moon.MoonRing``, which is what the page's
+    own moon (``reader/_moon.html``) is drawn from, so the home page shows the
+    very moon a reader sees on that night's cover.
     """
     c = size / 2
     segments = []
@@ -110,6 +114,7 @@ def cover_art(night: int = 8, size: int = 200) -> dict:
         "moon_r": size * 0.27,
         "moon_d": "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in lit) + " Z",
         "segments": segments,
+        "ring": moon.moon_ring(night, (night - 1) * 8.0, night * 8.0),
     }
 
 

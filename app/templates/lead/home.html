@@ -1,5 +1,8 @@
-{# "/": what the app is, a button to set up a mosque, and the demo. #}
+{# "/": what the app is, a button to set up a mosque, and the demo. The moon
+   over the words is the reader's own (reader/_moon.html), drawn for the demo's
+   night; it is decoration here, so it is hidden from a screen reader. #}
 {% extends "lead/layout.html" %}
+{% from "reader/_moon.html" import moon_stage %}
 {% block title %}{{ t(lang, 'app_name') }}: {{ t(lang, 'tagline') }}{% endblock %}
 {% block head %}
   {# What a chat app shows when the app's own address is pasted. The picture
@@ -26,13 +29,7 @@
 {% block main_class %}lead-main--home{% endblock %}
 {% block main %}
   <section class="home-hero">
-    <svg class="home-art" viewBox="0 0 {{ art.size }} {{ art.size }}" aria-hidden="true" focusable="false">
-      {% for seg in art.segments %}
-        <path class="home-art__seg home-art__seg--{{ seg.state }}" d="{{ seg.d }}"/>
-      {% endfor %}
-      <circle class="home-art__disc" cx="{{ art.centre }}" cy="{{ art.centre }}" r="{{ art.moon_r }}"/>
-      <path class="home-art__lit" d="{{ art.moon_d }}"/>
-    </svg>
+    {{ moon_stage(art.ring, decorative=true) }}
     <h1 class="home-title">{{ t(lang, 'lead_home_title') }}</h1>
     <p class="home-urdu" lang="ur" dir="rtl">{{ t('ur', 'tagline') }}</p>
     <p class="home-lede">{{ t(lang, 'lead_home_lede') }}</p>

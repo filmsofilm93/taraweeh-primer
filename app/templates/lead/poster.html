@@ -1,6 +1,8 @@
 {# The door poster: black on white, one page on Letter or A4, with a QR code
-   to the mosque's tonight page. The bar on top shows on screen only. #}
+   to the mosque's tonight page. The bar on top and the night sky round the
+   sheet show on screen only; the printed page is the sheet alone. #}
 {% extends "base.html" %}
+{% from "reader/_moon.html" import night_sky %}
 {% block title %}{{ t(lang, 'lead_poster_title') }} · {{ mosque.name }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -8,6 +10,7 @@
 {% endblock %}
 {% block body_class %}poster-page{% endblock %}
 {% block content %}
+  {{ night_sky() }}
   <div class="poster-bar">
     <a class="poster-bar__back" href="{{ edit_path }}">{{ t(lang, 'lead_poster_back') }}</a>
     <button class="poster-bar__print" type="button" hidden data-print>{{ t(lang, 'lead_poster_print') }}</button>
