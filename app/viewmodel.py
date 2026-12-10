@@ -1093,8 +1093,9 @@ def build_nights(
 # sides, and type cannot shrink to make room. So the sheet's length is
 # estimated before it is drawn and, when it would run to a third side, parts
 # are left out in a fixed order: the translator's footnotes, then the lesson
-# quote, then the one-line gist under each theme. The sheet says what was left
-# out and gives the page's address.
+# quote, then the one-line gist under each theme, then the text of whichever
+# listen-for verses do not fit (their references and reasons stay). The sheet
+# says what was left out and gives the page's address.
 #
 # The numbers below describe app/static/css/print.css on US Letter, the
 # shorter of the two common papers (A4 then has room to spare). They lean a
@@ -1117,7 +1118,7 @@ _SHEET_TYPE = {
     "en": _SheetType(body_chars=72, body_line=21.6, small_chars=100, small_line=16.8, head=84.0, heading=37.0),
     "ur": _SheetType(body_chars=82, body_line=33.6, small_chars=110, small_line=25.2, head=127.0, heading=52.0),
 }
-_QURAN_CHARS, _QURAN_LINE = 47, 41.8  # Amiri Quran, 22 pt
+_QURAN_CHARS, _QURAN_LINE = 51, 41.8  # Amiri Quran, 22 pt
 _BOOK_CHARS, _BOOK_LINE = 62, 38.5  # Amiri, 22 pt
 _INLINE_ARABIC_WIDTH = 1.4  # a 22 pt Arabic letter inside 16 pt text
 
@@ -1133,12 +1134,19 @@ class PrintPlan:
     show_notes: bool = True  # the translator's footnotes under each verse
     show_lesson: bool = True  # the lesson quote (when the night has one)
     show_gists: bool = True  # the one-line gist under each theme
+    #: Which listen-for verses (counted from 0) print with their Arabic and
+    #: translation; None means all of them. The others print as a reference.
+    verse_texts: frozenset[int] | None = None
     points: float = 0.0  # estimated length of the sheet as planned
     budget: float = PRINT_BUDGET
 
     @property
     def fits(self) -> bool:
         return self.points <= self.budget
+
+    def prints_text(self, index: int) -> bool:
+        """Whether the listen-for verse at this place (from 0) prints with its text."""
+        return self.verse_texts is None or index in self.verse_texts
 
 
 def _printed_width(text: str) -> int:
@@ -1155,7 +1163,12 @@ def _has_notes(view: NightView) -> bool:
 
 
 def estimate_print(
-    view: NightView, *, notes: bool = True, lesson: bool = True, gists: bool = True
+    view: NightView,
+    *,
+    notes: bool = True,
+    lesson: bool = True,
+    gists: bool = True,
+    verse_texts: frozenset[int] | None = None,
 ) -> dict[str, float]:
     """The printed length of each part of the sheet, in points (an estimate that leans long)."""
     kind = _SHEET_TYPE.get(view.language, _SHEET_TYPE["en"])
@@ -1176,8 +1189,10 @@ def estimate_print(
         )
     if view.listen_for:
         total = kind.heading + kind.small_line + 3  # the heading, and the translation's name
-        for verse in view.listen_for:
+        for index, verse in enumerate(view.listen_for):
             total += body(f"{verse.ref.label} - {verse.why}") + 14
+            if verse_texts is not None and index not in verse_texts:
+                continue
             total += _printed_lines(verse.arabic, _QURAN_CHARS) * _QURAN_LINE
             if verse.translation:
                 total += body(verse.translation.plain) + 2
@@ -1198,14 +1213,17 @@ def estimate_print(
             + kind.small_line
             + 3
         )
-    elif view.lesson:
-        ref = view.lesson.ref.label if view.lesson.ref else ""
-        parts["lesson"] = 9 + body(t(view.language, "reader_print_lesson_left_out", ref=ref))
     made_key = "reader_print_made" if view.language == SOURCE_LANGUAGE else "reader_print_made_translated"
     made = t(view.language, made_key, translation=view.translation_name, source=view.ai_source_name)
     parts["foot"] = 14 + small(made) + kind.small_line + 3
-    if (not notes and _has_notes(view)) or (not gists and any(theme.gist for theme in view.themes)):
-        parts["foot"] += kind.small_line
+    left_out = (
+        (not notes and _has_notes(view))
+        or (not lesson and view.lesson is not None)
+        or (not gists and any(theme.gist for theme in view.themes))
+        or (verse_texts is not None and len(verse_texts) < len(view.listen_for))
+    )
+    if left_out:
+        parts["foot"] += 2 * kind.small_line
     return parts
 
 
@@ -1214,25 +1232,55 @@ def plan_print(view: NightView, budget: float = PRINT_BUDGET) -> PrintPlan:
 
     Otherwise parts are left out one after another until it fits: the
     translator's footnotes, then the lesson quote, then the gist under each
-    theme. A night whose summary and verses alone are longer than two sides
-    still prints them, and runs over.
+    theme. If the night is still too long, the listen-for verses print with
+    their text only as far as there is room, taken in order; the rest keep
+    their reference and their reason (and whatever was left out earlier comes
+    back if a long verse's going has made room for it). The summary, the theme
+    titles and the verse references always print.
     """
-    steps = [{}]
+
+    def planned(**choices) -> PrintPlan:
+        plan = PrintPlan(**choices, budget=budget)
+        points = sum(
+            estimate_print(
+                view,
+                notes=plan.show_notes,
+                lesson=plan.show_lesson,
+                gists=plan.show_gists,
+                verse_texts=plan.verse_texts,
+            ).values()
+        )
+        return PrintPlan(**choices, points=round(points, 1), budget=budget)
+
+    steps: list[dict] = [{}]
     if _has_notes(view):
         steps.append({"show_notes": False})
     if view.lesson:
         steps.append({**steps[-1], "show_lesson": False})
     if any(theme.gist for theme in view.themes):
         steps.append({**steps[-1], "show_gists": False})
-    plan = PrintPlan(budget=budget)
+    plan = planned()
     for step in steps:
-        plan = PrintPlan(**step, budget=budget)
-        points = sum(
-            estimate_print(view, notes=plan.show_notes, lesson=plan.show_lesson, gists=plan.show_gists).values()
-        )
-        plan = PrintPlan(**step, points=round(points, 1), budget=budget)
+        plan = planned(**step)
         if plan.fits:
-            break
+            return plan
+    if not view.listen_for:
+        return plan
+    # Still too long: give each verse its text only while there is room.
+    choices = dict(steps[-1])
+    kept: frozenset[int] = frozenset()
+    plan = planned(**choices, verse_texts=kept)
+    for index in range(len(view.listen_for)):
+        with_this = planned(**choices, verse_texts=kept | {index})
+        if with_this.fits:
+            kept, plan = kept | {index}, with_this
+    # A long verse that had to go may leave room for what went before it: put
+    # back what fits, the most useful first.
+    for part in ("show_gists", "show_lesson", "show_notes"):
+        if choices.get(part) is False:
+            with_part = planned(**{**choices, part: True}, verse_texts=kept)
+            if with_part.fits:
+                choices[part], plan = True, with_part
     return plan
 
 

@@ -588,17 +588,36 @@ def test_a_long_night_leaves_out_footnotes_first_then_the_lesson_then_the_gists(
     assert shown(whole - 1) == (False, True, True)
     assert shown(without_notes - 1) == (False, False, True)
     assert shown(without_lesson - 1) == (False, False, False)
-    assert shown(1) == (False, False, False)  # nothing more to leave out
-    assert not viewmodel.plan_print(view, budget=1).fits
+    assert shown(1) == (False, False, False)
 
 
-def test_a_night_too_long_for_two_sides_drops_the_lesson_and_says_it_does_not_fit(session):
-    content = h.full_content("en")
-    content["summary"] = "\n\n".join(["[summary filler] " * 60] * 2)  # far longer than a real summary
-    content["themes"] = content["themes"] * 4
-    plan = viewmodel.plan_print(_night_one_view(session, content))
-    assert (plan.show_notes, plan.show_lesson, plan.show_gists) == (False, False, False)
-    assert not plan.fits  # nothing more to leave out: it prints, and runs over
+def test_when_that_is_not_enough_verses_keep_their_text_only_while_there_is_room(session):
+    view = _night_one_view(session)
+    bare = sum(
+        viewmodel.estimate_print(
+            view, notes=False, lesson=False, gists=False, verse_texts=frozenset()
+        ).values()
+    )
+    one = sum(
+        viewmodel.estimate_print(
+            view, notes=False, lesson=False, gists=False, verse_texts=frozenset({0})
+        ).values()
+    )
+    assert one > bare
+    plan = viewmodel.plan_print(view, budget=one)
+    assert plan.verse_texts == frozenset({0}) and plan.fits
+    assert plan.prints_text(0) and not plan.prints_text(1)
+    nothing = viewmodel.plan_print(view, budget=bare)
+    assert nothing.verse_texts == frozenset() and nothing.fits
+    # Even with no room at all the summary, themes and references print, and the plan says it runs over.
+    over = viewmodel.plan_print(view, budget=1)
+    assert over.verse_texts == frozenset() and not over.fits
+
+
+def test_a_plan_that_prints_everything_prints_every_verse(session):
+    plan = viewmodel.plan_print(_night_one_view(session))
+    assert plan.verse_texts is None
+    assert all(plan.prints_text(index) for index in range(5))
 
 
 def test_a_night_without_a_lesson_or_footnotes_has_nothing_to_leave_out(session):

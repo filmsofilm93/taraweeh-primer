@@ -19,7 +19,7 @@
   </span>
 </nav>
 
-<main class="page"{% if plan %} data-notes="{{ 'shown' if plan.show_notes else 'left-out' }}" data-lesson="{{ 'shown' if plan.show_lesson else 'left-out' }}" data-gists="{{ 'shown' if plan.show_gists else 'left-out' }}"{% endif %}>
+<main class="page"{% if plan %} data-notes="{{ 'shown' if plan.show_notes else 'left-out' }}" data-lesson="{{ 'shown' if plan.show_lesson else 'left-out' }}" data-gists="{{ 'shown' if plan.show_gists else 'left-out' }}" data-verses="{{ 'all' if plan.verse_texts is none else plan.verse_texts|length }}"{% endif %}>
   {% if view.is_ready %}
   <header class="page-head">
     <p class="page-mosque">{{ mosque.name }}{% if mosque.city %} · {{ mosque.city }}{% endif %}</p>
@@ -58,8 +58,10 @@
     {% for verse in view.listen_for %}
     <div class="p-verse">
       <p class="p-verse-head"><strong>{{ ref(verse.ref) }}</strong>{% if verse.why %} — {{ verse.why }}{% endif %}</p>
+      {% if plan.prints_text(loop.index0) %}
       <p class="p-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
-      {% if verse.translation %}
+      {% endif %}
+      {% if verse.translation and plan.prints_text(loop.index0) %}
       <p class="p-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
         {%- if plan.show_notes -%}
         {%- for kind, value in verse.translation.parts -%}
@@ -80,11 +82,7 @@
   </section>
   {% endif %}
 
-  {% if view.lesson and not plan.show_lesson %}
-  <section class="block">
-    <p>{{ t(lang, 'reader_print_lesson_left_out', ref=view.lesson.ref.label if view.lesson.ref else '') }}</p>
-  </section>
-  {% elif view.lesson %}
+  {% if view.lesson and plan.show_lesson %}
   {% set q = view.lesson.quote %}
   <section class="block">
     <h2>{{ t(lang, 'reader_print_lesson') }}{% if view.lesson.ref %} <span class="p-span">(<bdi>{{ view.lesson.ref.key }}</bdi>)</span>{% endif %}</h2>
@@ -105,9 +103,14 @@
       {%- endif -%}
     </p>
     {% set left_out = [] %}
+    {% if view.lesson and not plan.show_lesson %}{% set _ = left_out.append(t(lang, 'reader_print_what_lesson', ref=view.lesson.ref.label if view.lesson.ref else '')) %}{% endif %}
     {% if not plan.show_notes %}{% set _ = left_out.append(t(lang, 'reader_print_what_notes')) %}{% endif %}
     {% if not plan.show_gists %}{% set _ = left_out.append(t(lang, 'reader_print_what_gists')) %}{% endif %}
-    {% if left_out %}<p>{{ t(lang, 'reader_print_notes_left_out', what=left_out|join(t(lang, 'reader_print_what_join'))) }}</p>{% endif %}
+    {% if plan.verse_texts is not none and plan.verse_texts|length < view.listen_for|length %}{% set _ = left_out.append(t(lang, 'reader_print_what_verses')) %}{% endif %}
+    {% if left_out %}
+    {% set what = left_out[0] if left_out|length == 1 else left_out[:-1]|join(t(lang, 'reader_print_what_comma')) ~ t(lang, 'reader_print_what_join') ~ left_out[-1] %}
+    <p>{{ t(lang, 'reader_print_left_out', what=what) }}</p>
+    {% endif %}
     <p class="page-link"><bdi>{{ link }}</bdi></p>
   </footer>
   {% else %}

@@ -16,7 +16,7 @@ import pytest
 import helpers_reader as h
 from app import db, schedule, security
 from app.i18n import t
-from app.models import Mosque, Primer
+from app.models import Mosque, Primer, Verse
 from app.routes import reader as reader_routes
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -620,9 +620,10 @@ def test_a_night_too_long_for_two_sides_prints_without_its_lesson_and_says_so(cl
     assert 'data-lesson="left-out"' in text
     assert "[a very long translation]" not in text
     assert "of the placeholder passage" not in text  # the lesson's Arabic goes with its translation
-    pointer = t(language, "reader_print_lesson_left_out", ref="").split("{")[0][:20]
-    assert pointer in text
-    assert "http://localhost/m/test/tonight" in text  # where the rest is
+    left_out = t(language, "reader_print_left_out", what="").split(":")[0]
+    assert left_out in text  # the sheet says what it leaves out,
+    assert t(language, "reader_print_what_lesson", ref="").strip() in text
+    assert "http://localhost/m/test/tonight" in text  # and where the rest is
     # The cards themselves still show the whole lesson.
     _, cards = get(client, f"/m/test/tonight?lang={language}")
     assert "[a very long translation]" in cards
@@ -634,7 +635,29 @@ def test_the_print_sheet_says_what_it_shows(client, session):
     _, text = get(client, "/m/test/tonight/print")
     assert 'data-notes="shown" data-lesson="shown" data-gists="shown"' in text
     assert "[en gist one]" in text and "translator's note on 2:2" in text
+    assert 'data-verses="all"' in text
     assert t("en", "reader_print_what_notes") not in text
+    assert t("en", "reader_print_left_out", what="").split(":")[0] not in text
+
+
+def test_a_night_with_very_long_verses_prints_the_text_of_those_that_fit(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content("en")
+    content["lesson"] = None
+    h.add_primer(session, content)
+    # Make the second listen-for verse far longer than a side of paper.
+    long_text = " ".join(f"[w{i % 3 + 1}-2:2]" for i in range(900))
+    verse = session.get(Verse, "2:2")
+    verse.text_uthmani = long_text
+    session.commit()
+    response, text = get(client, "/m/test/tonight/print")
+    assert response.status_code == 200
+    assert 'data-verses="2"' in text
+    assert "[w1-1:5]" in text and "[w1-2:21]" in text  # the first and third print in full
+    assert "[w1-2:2]" not in text and "[en translation of 2:2]" not in text
+    assert "[en why 2:2]" in text  # its reference and reason stay
+    assert t("en", "reader_print_what_verses") in text
 
 
 # -- Arabic kept inside a quote's translation --------------------------------------
