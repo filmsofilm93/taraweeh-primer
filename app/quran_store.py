@@ -773,9 +773,9 @@ def _fill_from_api(session: Session, meta: QuranMeta, from_key: str, to_key: str
             if _chapter_needs(chapters.get(n)):
                 asked_chapters[str(n)] = now.isoformat(timespec="seconds")
     remembered = {"verses": sorted(spans), "chapters": asked_chapters}
-    if got_verses is not None or got_chapters is not None:
-        if remembered != mine:
-            _set_meta(session, API_META_KEY, {**memory, env: remembered})
+    known = {"verses": sorted(mine.get("verses") or []), "chapters": mine.get("chapters") or {}}
+    if (got_verses is not None or got_chapters is not None) and remembered != known:
+        _set_meta(session, API_META_KEY, {**memory, env: remembered})
     return changed
 
 

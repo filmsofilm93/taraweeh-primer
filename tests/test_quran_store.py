@@ -333,6 +333,8 @@ def test_ensure_range_fills_blanks_from_the_api_once(session):
     assert set(chapters) == {1, 2}  # every surah the API answered with is kept
     assert chapters[1].name_arabic == english["name_arabic"] and set(chapters[1].meanings) == {"en", "ur"}
 
+    assert session.get(Meta, quran_store.API_META_KEY) is None  # nothing was lacking, nothing to remember
+
     # Everything is there now: a second call asks the API for nothing.
     asked = len(api_calls(provider))
     assert asked >= 1
