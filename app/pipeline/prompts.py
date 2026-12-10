@@ -139,6 +139,13 @@ def outline_prompt(from_key: str, to_key: str, translation_name: str, verse_line
 
 # --------------------------------------------------------------------------
 # Prompt 2: choose a quotation (lesson, go deeper, dictionary entry, occasions)
+#
+# One line differs from the brief's text. The first real run (night 1, 10 Dec
+# 2026) chose two sentences for the lesson on 1:5 and translated only the
+# part that suited it, leaving out half a sentence that the Arabic beside it
+# would still show. "quote_translation" now asks for every chosen sentence in
+# full, with nothing left out. Stages lesson, deeper, word and occasions went
+# to version 2 with it.
 
 PROMPT_2 = """\
 Choose a quotation for a taraweeh primer.
@@ -162,7 +169,8 @@ Return JSON with:
   best serve the purpose for a general reader: 1 to 3, or up to 5
   for an occasion, which must hold the whole report with its
   attribution.
-- "quote_translation": a faithful English translation of them.
+- "quote_translation": a faithful English translation of them,
+  complete: every chosen sentence in full, with nothing left out.
   Leave any words of the Quran inside the quote in Arabic.
 
 Rules:

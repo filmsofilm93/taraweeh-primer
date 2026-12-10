@@ -25,8 +25,6 @@ from .quoting import Report, quote_arabic
 STAGE = "translate"
 
 _VERSE_KEY = re.compile(r"\b\d{1,3}:\d{1,3}\b")
-#: Quran words inside a book quote sit between the ornate brackets U+FD3F and U+FD3E.
-_BRACKETED = re.compile("﴿([^﴾]*)﴾")
 
 
 def collect_strings(content: dict) -> list[dict]:
@@ -138,27 +136,21 @@ def translate_strings(
     return kept
 
 
-def quote_translation_problems(text, quote_text: str, language: str) -> tuple[list[str], list[str]]:
-    """Faults in a Prompt 7 reply: ``(must_fix, may_keep)``.
+def quote_translation_problems(text, quote_text: str, language: str) -> tuple[list[str], list[str], str]:
+    """Faults in a Prompt 7 reply: ``(must_fix, may_keep, translation)``.
 
-    Quran words inside ﴿ ﴾ must be copied from the quoted Arabic exactly:
-    the model translates around them and never supplies them.
+    Words of the Quran inside the translation are never the model's to
+    supply: code copies them from the quoted Arabic (see
+    ``checks.copy_quran_words``), and ``translation`` is the reply with that
+    done. Arabic that is not in the quotation must be fixed.
     """
     if not isinstance(text, str) or not text.strip():
-        return ["quote_translation is empty"], []
-    must: list[str] = []
+        return ["quote_translation is empty"], [], ""
+    fixed, must = checks.copy_quran_words(text.strip(), quote_text, language)
     may: list[str] = []
-    source = arabic.arabic_words(quote_text)
-    for inside in _BRACKETED.findall(text):
-        if not arabic.contains_run(source, arabic.arabic_words(inside)):
-            must.append(
-                "the words of the Quran inside the ornate brackets are not copied exactly "
-                "from the Arabic quotation; copy them letter for letter and mark for mark"
-            )
-            break
     if language == "ur" and arabic.has_honorific_sign(text) and not arabic.has_honorific_sign(quote_text):
         may.append("write the honorific after a prophet's name out in words, not as a small sign")
-    return must, may
+    return must, may, fixed
 
 
 def translate_quote(
@@ -189,14 +181,14 @@ def translate_quote(
             report.drop(STAGE, item, f"the model's reply could not be used ({exc})")
             return None
         text = reply.get("quote_translation") if isinstance(reply, dict) else None
-        must, may = quote_translation_problems(text, quote_text, language)
+        must, may, fixed = quote_translation_problems(text, quote_text, language)
         problems = must + may
         if not problems:
-            return text.strip()
+            return fixed
         report.failed(STAGE, item, problems, attempt)
         if attempt == 2 and not must:
             report.note(STAGE, f"{item}: kept with this fault for review: " + "; ".join(may))
-            return text.strip()
+            return fixed
     report.drop(STAGE, item, "failed its checks twice: " + "; ".join(problems))
     return None
 

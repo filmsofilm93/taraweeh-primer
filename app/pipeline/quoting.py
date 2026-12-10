@@ -302,8 +302,11 @@ def choose_quote(
     kept only when the model marks the passage as on the subject with a
     topic that fits the purpose. A reply with a mechanical fault (sentence
     numbers that do not exist or are not consecutive, too many sentences, a
-    term-filter hit, Arabic that was not copied from the passage) is asked
-    for once more with the reasons, then dropped.
+    term-filter hit, Arabic that does not stand in the chosen sentences) is
+    asked for once more with the reasons, then dropped.
+
+    Any Arabic the model leaves inside its translation (words of the Quran)
+    is replaced by the same words cut from the stored passage.
     """
     sentences = list(passage.sentences or [])
     if not sentences:
@@ -341,16 +344,18 @@ def choose_quote(
             report.drop(purpose.stage, item, verdict, passage_id=passage.passage_id)
             return None
 
-        problems, codes = checks.quote_problems(reply, sentences, purpose)
+        problems, codes, translation = checks.quote_problems(reply, sentences, purpose)
         if codes:
             report.term_hit(
                 purpose.stage, item, passage.passage_id, reply.get("quote_sentences") or [], codes
             )
         if not problems:
+            # ``translation`` is the model's, with any Arabic in it copied by code
+            # from the stored passage: the model's own typing of it is not kept.
             return {
                 "passage_id": passage.passage_id,
                 "sentences": list(reply["quote_sentences"]),
-                "quote_translation": reply["quote_translation"].strip(),
+                "quote_translation": translation,
             }
         report.failed(purpose.stage, item, problems, attempt)
 

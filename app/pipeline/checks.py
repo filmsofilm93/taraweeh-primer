@@ -306,37 +306,78 @@ def choice_unusable(reply, purpose: Purpose) -> str | None:
     return None
 
 
-def arabic_not_copied(translation: str, quote_text: str) -> list[str]:
-    """Arabic inside the app's translation that is not, word for word, in the quote.
+#: Languages written in Arabic script, where code cannot tell the
+#: translation's own words from Quran words by their letters.
+ARABIC_SCRIPT_LANGUAGES = frozenset({"ur"})
 
-    The translation may leave words of the Quran in Arabic. The model must
-    not supply any Arabic of its own, so every stretch of Arabic in the
-    translation has to appear in the quoted sentences exactly, marks included.
-    Returns how many stretches fail, as plain problems (an empty list is a pass).
+
+def copy_quran_words(translation: str, quote_text: str, language: str = "en") -> tuple[str, list[str]]:
+    """Put the stored passage's own characters wherever the translation holds its Arabic.
+
+    The app's translation leaves words of the Quran in Arabic. The model
+    types them, and a model's typing is not the source, so code finds the
+    same words in the quoted sentences and copies them from there. Returns
+    ``(translation, problems)``: the translation with every stretch of Arabic
+    cut afresh from the quote, and a problem when some Arabic is not in the
+    quoted sentences at all (the model supplied it; the reply is refused).
+
+    In English every stretch of Arabic is treated this way. In Urdu only
+    what stands inside ornate brackets is required to be in the quote, and
+    longer stretches elsewhere are copied when they match.
     """
-    source = arabic.arabic_words(quote_text)
-    bad = [run for run in arabic.arabic_runs(translation) if not arabic.contains_run(source, run)]
+    if language in ARABIC_SCRIPT_LANGUAGES:
+        fixed, missing = arabic.copy_into_arabic_script(translation, quote_text)
+        if missing:
+            return translation, [
+                f"{missing} piece(s) of text inside ornate brackets in quote_translation are not "
+                "words of the Arabic quotation; put inside the brackets only words of the Quran "
+                "that stand in the quotation, as it writes them"
+            ]
+        return fixed, []
+    fixed, missing = arabic.copy_from_source(translation, quote_text)
+    if missing:
+        return translation, [
+            f"{missing} stretch(es) of Arabic in quote_translation do not stand in the chosen "
+            "sentences; keep in Arabic only words of the Quran that are in the sentences you "
+            "chose, written as the passage writes them, and put everything else in English"
+        ]
+    return fixed, []
+
+
+def arabic_not_copied(translation: str, quote_text: str, language: str = "en") -> list[str]:
+    """The strict check on a translation about to be saved or loaded.
+
+    After ``copy_quran_words`` every stretch of Arabic in the translation is
+    the quote's own text, mark for mark. This says so again from scratch, so
+    a primer edited by hand or a changed seed file cannot carry Arabic that
+    is not in its stored passage. An empty list is a pass.
+    """
+    bad = arabic.not_copied(
+        translation, quote_text, only_bracketed=language in ARABIC_SCRIPT_LANGUAGES
+    )
     if not bad:
         return []
     return [
-        f"{len(bad)} stretch(es) of Arabic in quote_translation are not copied exactly, "
-        "letter for letter and mark for mark, from the chosen sentences; "
-        "copy Quran words exactly as the passage writes them, or put them in English"
+        f"{bad} stretch(es) of Arabic in quote_translation are not, letter for letter and "
+        "mark for mark, in the quoted sentences of the stored passage"
     ]
 
 
-def quote_problems(reply: dict, sentences: list[str], purpose: Purpose) -> tuple[list[str], list[str]]:
+def quote_problems(
+    reply: dict, sentences: list[str], purpose: Purpose
+) -> tuple[list[str], list[str], str]:
     """Mechanical faults in a usable Prompt 2 reply, and any term-filter hits.
 
-    Returns ``(problems, term_codes)``. With no problems the quote can be
-    sliced from the stored passage.
+    Returns ``(problems, term_codes, translation)``. With no problems the
+    quote can be sliced from the stored passage, and ``translation`` is the
+    reply's translation with its Arabic copied from that passage by code.
     """
     numbers = reply.get("quote_sentences")
     if not isinstance(numbers, list):
-        return ["quote_sentences is missing"], []
+        return ["quote_sentences is missing"], [], ""
     problem = quotes.sentences_problem(sentences, numbers, max_count=purpose.max_sentences)
     if problem:
-        return [f"quote_sentences {numbers}: {problem} (the passage has {len(sentences)} sentences)"], []
+        return [f"quote_sentences {numbers}: {problem} (the passage has {len(sentences)} sentences)"], [], ""
 
     problems: list[str] = []
     quote = quotes.slice_quote(sentences, numbers)
@@ -350,9 +391,10 @@ def quote_problems(reply: dict, sentences: list[str], purpose: Purpose) -> tuple
     translation = reply.get("quote_translation")
     if not isinstance(translation, str) or not translation.strip():
         problems.append("quote_translation is empty")
-    else:
-        problems.extend(arabic_not_copied(translation, quote.text))
-    return problems, codes
+        return problems, codes, ""
+    translation, uncopied = copy_quran_words(translation.strip(), quote.text)
+    problems.extend(uncopied)
+    return problems, codes, translation
 
 
 # --------------------------------------------------------------------------
@@ -560,10 +602,9 @@ def content_problems(
         if quote["id"] in ids:
             problems.append(f"{kind} {quote['id']}: the id is used twice")
         ids.add(quote["id"])
-        if language == "en":
-            text = quotes.slice_quote(sentences, quote["sentences"]).text
-            for problem in arabic_not_copied(quote["quote_translation"], text):
-                problems.append(f"{kind} {quote['id']}: {problem}")
+        text = quotes.slice_quote(sentences, quote["sentences"]).text
+        for problem in arabic_not_copied(quote["quote_translation"], text, language):
+            problems.append(f"{kind} {quote['id']}: {problem}")
 
     if language == "en":
         strings = [("summary", content["summary"])]

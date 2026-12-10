@@ -231,6 +231,47 @@ def test_a_second_try_that_passes_is_kept(seeded):
     assert seen == {}
 
 
+def test_quran_words_in_a_translation_are_saved_as_the_passage_writes_them(seeded):
+    """The model's own typing of the Arabic is never saved: code copies it from the passage."""
+    from app.pipeline import arabic
+
+    sentences = quotes.split_sentences(main_passage().text)
+    quote = quotes.slice_quote(sentences, [4]).text
+    found = arabic.tokens(quote)
+    cut = quote[found[2].start : found[4].end]
+    typed = " ".join(arabic.letters(t.text) for t in found[2:5])  # the same words, marks dropped
+    assert typed != cut
+
+    def english(prompt):
+        return quote_reply(prompt, sentences=[4], quote_translation=f"[it says] {typed} [and more]")
+
+    llm = FakeLLM(
+        quote=english,
+        quote_translation=[{"quote_translation": f"[urdu] ﴿{typed}﴾ [urdu]"}],
+    )
+    primers, _, llm = build(seeded, llm=llm)
+    lesson = primers["en"].content["lesson"]
+    assert lesson["quote_translation"] == f"[it says] {cut} [and more]"
+    assert primers["ur"].content["lesson"]["quote_translation"] == f"[urdu] ﴿{cut}﴾ [urdu]"
+    assert primers["en"].content["report"]["failed_checks"] == []
+    assert not any("Your previous answer" in p for p in llm.prompts("quote"))
+
+
+def test_arabic_that_is_not_in_the_chosen_sentences_is_refused(seeded):
+    # Words from sentence 5 offered inside a quote of sentence 4: the model supplied them.
+    sentences = quotes.split_sentences(main_passage().text)
+    from app.pipeline import arabic
+
+    elsewhere = " ".join(t.text for t in arabic.tokens(sentences[4])[:5])
+    llm = FakeLLM(quote=lambda prompt: quote_reply(
+        prompt, sentences=[4], quote_translation=f"[it says] {elsewhere}"))
+    primers, _, llm = build(seeded, llm=llm, languages=("en",))
+    content = primers["en"].content
+    assert content["lesson"] is None and content["occasions"] == []
+    assert any("do not stand in the chosen sentences" in p for p in llm.prompts("quote"))
+    assert all("failed its checks twice" in d["reason"] for d in content["report"]["dropped"])
+
+
 def test_the_term_filter_drops_a_lesson_but_spares_an_occasion_report(seeded):
     # This saved passage's first sentence carries a chain of narrators.
     qaf = FakeQaf([chain_passage()])

@@ -299,6 +299,10 @@ def _safe_error(exc: BaseException) -> str:
     return text[:500]
 
 
+#: The same, for scripts that print an error.
+safe_error = _safe_error
+
+
 def release_stale(now: datetime | None = None) -> int:
     """Put primers left ``generating`` by a dead process back in the queue."""
     cutoff = (now or _now()) - STALE_AFTER

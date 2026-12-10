@@ -40,8 +40,18 @@ PRICES: dict[str, Price] = {
 
 
 def price_for(model: str) -> Price | None:
-    """The price of a model id, or None when it is not in the table."""
-    return PRICES.get((model or "").strip())
+    """The price of a model id, or None when it is not in the table.
+
+    The API may answer with a dated id ("<model>-20261101"); that is priced
+    as its model. Nothing else is guessed.
+    """
+    name = (model or "").strip()
+    if name in PRICES:
+        return PRICES[name]
+    base, _, stamp = name.rpartition("-")
+    if len(stamp) == 8 and stamp.isdigit():
+        return PRICES.get(base)
+    return None
 
 
 @dataclass

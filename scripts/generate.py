@@ -36,10 +36,10 @@ sys.path.insert(0, str(ROOT))
 
 from sqlalchemy import func, select  # noqa: E402
 
-from app import db, nights, versions  # noqa: E402
+from app import db, generation, nights, versions  # noqa: E402
 from app.config import DATA_DIR  # noqa: E402
 from app.models import EventLog, Primer  # noqa: E402
-from app.pipeline import PipelineError, build_range, bundles, costs, find_current, review  # noqa: E402
+from app.pipeline import build_range, bundles, costs, find_current, review  # noqa: E402
 from app.providers.types import QafBudgetReached  # noqa: E402
 
 BATCH_SIZE = 5
@@ -194,14 +194,12 @@ def main(argv: list[str] | None = None) -> int:
                         progress=lambda stage: print(f"  {stage} ...", flush=True),
                     )
             except QafBudgetReached as exc:
-                print(f"\nSTOPPED: {exc}\nTell Qasim. Nothing more was generated.")
+                print(f"\nSTOPPED: {generation.safe_error(exc)}\nTell Qasim. Nothing more was generated.")
                 stopped = True
-            except PipelineError as exc:
-                failures.append(f"night {night.number}: {exc}")
-                print(f"  FAILED: {exc}")
             except Exception as exc:  # noqa: BLE001 - one night must not end the whole run
-                failures.append(f"night {night.number}: {type(exc).__name__}: {exc}")
-                print(f"  FAILED: {type(exc).__name__}: {exc}")
+                # safe_error cuts any configured key out of the line before it is shown.
+                failures.append(f"night {night.number}: {generation.safe_error(exc)}")
+                print(f"  FAILED: {generation.safe_error(exc)}")
 
             # Whatever is ready for this night is written out, even if a later language failed.
             with db.session_scope() as session:

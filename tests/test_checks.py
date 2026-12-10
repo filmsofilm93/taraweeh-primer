@@ -152,22 +152,22 @@ def _reply(sentences, translation="[quote translation]", topic="meaning", on_sub
 def test_a_sentence_number_that_does_not_exist_is_rejected():
     sentences = quotes.split_sentences(main_passage().text)
     assert len(sentences) == 5
-    problems, _ = checks.quote_problems(_reply([6]), sentences, checks.LESSON)
+    problems, _, _ = checks.quote_problems(_reply([6]), sentences, checks.LESSON)
     assert problems and "does not exist" in problems[0]
-    problems, _ = checks.quote_problems(_reply([0, 1]), sentences, checks.LESSON)
+    problems, _, _ = checks.quote_problems(_reply([0, 1]), sentences, checks.LESSON)
     assert problems and "does not exist" in problems[0]
-    assert checks.quote_problems(_reply([5]), sentences, checks.LESSON) == ([], [])
+    assert checks.quote_problems(_reply([5]), sentences, checks.LESSON) == ([], [], "[quote translation]")
 
 
 def test_sentence_numbers_must_be_consecutive_and_few():
     sentences = quotes.split_sentences(main_passage().text)
-    problems, _ = checks.quote_problems(_reply([1, 3]), sentences, checks.LESSON)
+    problems, _, _ = checks.quote_problems(_reply([1, 3]), sentences, checks.LESSON)
     assert problems and "not consecutive" in problems[0]
-    problems, _ = checks.quote_problems(_reply([1, 2, 3, 4]), sentences, checks.LESSON)
+    problems, _, _ = checks.quote_problems(_reply([1, 2, 3, 4]), sentences, checks.LESSON)
     assert problems and "more than 3" in problems[0]
     # An occasion report may run to five sentences.
-    assert checks.quote_problems(_reply([1, 2, 3, 4, 5]), sentences, checks.OCCASION) == ([], [])
-    problems, _ = checks.quote_problems(_reply([]), sentences, checks.LESSON)
+    assert checks.quote_problems(_reply([1, 2, 3, 4, 5]), sentences, checks.OCCASION)[:2] == ([], [])
+    problems, _, _ = checks.quote_problems(_reply([]), sentences, checks.LESSON)
     assert problems
 
 
@@ -188,15 +188,15 @@ def test_quote_slicing_equals_the_stored_sentences_character_for_character():
 def test_the_term_filter_drops_a_quote_but_spares_an_occasion():
     sentences = quotes.split_sentences(chain_passage().text)
     # Sentence 1 of this saved passage opens with a chain of narrators.
-    problems, codes = checks.quote_problems(_reply([1]), sentences, checks.LESSON)
+    problems, codes, _ = checks.quote_problems(_reply([1]), sentences, checks.LESSON)
     assert codes == ["chain:1"]
     assert problems and "chain of narrators" in problems[0]
     for purpose in (checks.THEME, checks.DICTIONARY):
         assert checks.quote_problems(_reply([1]), sentences, purpose)[1] == ["chain:1"]
     # The same sentence is fine as an occasion report: narrations are exempt.
-    assert checks.quote_problems(_reply([1], topic="occasion"), sentences, checks.OCCASION) == ([], [])
+    assert checks.quote_problems(_reply([1], topic="occasion"), sentences, checks.OCCASION)[:2] == ([], [])
     # A sentence without a term passes for a lesson.
-    assert checks.quote_problems(_reply([2]), sentences, checks.LESSON) == ([], [])
+    assert checks.quote_problems(_reply([2]), sentences, checks.LESSON)[:2] == ([], [])
 
 
 def test_the_term_filter_ignores_vowel_marks_and_reports_codes_not_arabic():
@@ -238,23 +238,100 @@ def test_a_quote_is_kept_only_when_it_is_on_the_subject():
     assert "not about the subject" in checks.choice_unusable(_reply([1], on_subject=False), checks.LESSON)
 
 
-def test_arabic_in_the_apps_translation_must_be_copied_from_the_quote():
+def _marked_differently(word: str) -> str:
+    """The same letters with other marks: what a model's own typing of a word looks like."""
+    return "".join(letter + "\u0652" for letter in arabic.letters(word))
+
+
+def test_arabic_in_the_apps_translation_is_copied_from_the_quote_by_code():
     sentences = quotes.split_sentences(main_passage().text)
-    quote = quotes.slice_quote(sentences, [2]).text
-    words = arabic.arabic_words(quote)
-    copied = " ".join(words[2:5])
-    assert checks.arabic_not_copied(f"[translation] ({copied}) [more translation]", quote) == []
-    assert checks.arabic_not_copied("[translation with no Arabic at all]", quote) == []
-    # The same words in another order were not copied from the passage.
+    quote = quotes.slice_quote(sentences, [4]).text
+    words = [t.text for t in arabic.tokens(quote)]
+    cut = quote[quote.index(words[2]) : quote.index(words[4]) + len(words[4])]
+    assert arabic.letters(cut) != cut  # the passage writes these words with their marks
+
+    # Copied exactly: nothing to change, nothing to report.
+    exact = f"[translation] ({cut}) [more translation]"
+    assert checks.copy_quran_words(exact, quote) == (exact, [])
+    assert checks.copy_quran_words("[translation with no Arabic at all]", quote) == (
+        "[translation with no Arabic at all]", [],
+    )
+
+    # The model's own typing (marks dropped, or other marks) is only a pointer:
+    # the saved text is the passage's own characters.
+    for typed in (" ".join(arabic.letters(w) for w in words[2:5]),
+                  " ".join(_marked_differently(w) for w in words[2:5])):
+        assert typed != cut
+        fixed, problems = checks.copy_quran_words(f"[translation] ({typed}) [more]", quote)
+        assert problems == [] and fixed == f"[translation] ({cut}) [more]"
+        assert checks.arabic_not_copied(f"[translation] ({typed}) [more]", quote)  # strict: not the source's marks
+        assert checks.arabic_not_copied(fixed, quote) == []
+
+    # The same words in another order do not stand in the passage.
     shuffled = " ".join(reversed(words[2:5]))
-    assert checks.arabic_not_copied(f"[translation] {shuffled}", quote)
-    # A word with a letter missing was not copied either.
-    assert checks.arabic_not_copied(f"[translation] {words[2][:-1]}", quote)
+    assert checks.copy_quran_words(f"[translation] {shuffled}", quote)[1]
+    # A word with a letter missing does not either.
+    assert checks.copy_quran_words(f"[translation] {arabic.letters(words[2])[:-1]} {words[3]}", quote)[1]
     # Words from another sentence of the passage are not in this quote.
-    elsewhere = " ".join(arabic.arabic_words(sentences[4])[:6])
-    assert checks.arabic_not_copied(f"[translation] {elsewhere}", quote)
-    problems, _ = checks.quote_problems(_reply([2], f"[translation] {shuffled}"), sentences, checks.LESSON)
-    assert problems and "not copied exactly" in problems[0]
+    elsewhere = " ".join(t.text for t in arabic.tokens(sentences[4])[:6])
+    unchanged, problems = checks.copy_quran_words(f"[translation] {elsewhere}", quote)
+    assert problems and "do not stand in the chosen sentences" in problems[0]
+    assert unchanged == f"[translation] {elsewhere}"
+
+    problems, _, _ = checks.quote_problems(_reply([4], f"[translation] {shuffled}"), sentences, checks.LESSON)
+    assert problems and "do not stand in the chosen sentences" in problems[0]
+    typed = " ".join(arabic.letters(w) for w in words[2:5])
+    assert checks.quote_problems(_reply([4], f"[translation] {typed}"), sentences, checks.LESSON) == (
+        [], [], f"[translation] {cut}",
+    )
+
+
+def test_two_stretches_are_found_in_the_order_the_passage_has_them():
+    sentences = quotes.split_sentences(main_passage().text)
+    quote = quotes.slice_quote(sentences, [4]).text
+    found = arabic.tokens(quote)
+    first, second = found[1], found[10]
+    text = f"[a] {arabic.letters(first.text)} [b] {arabic.letters(second.text)} [c]"
+    fixed, missing = arabic.copy_from_source(text, quote)
+    assert missing == 0 and fixed == f"[a] {first.text} [b] {second.text} [c]"
+
+
+def test_numbers_in_arabic_digits_are_copied_like_words():
+    sentences = quotes.split_sentences(main_passage().text)
+    quote = quotes.slice_quote(sentences, [4]).text
+    numbers = [t.text for t in arabic.tokens(quote) if t.text[0] in "٠١٢٣٤٥٦٧٨٩"]
+    assert numbers
+    assert arabic.copy_from_source(f"[verse {numbers[0]}]", quote) == (f"[verse {numbers[0]}]", 0)
+    other = next(d for d in ("٧٧٧", "٨٨٨", "٩٩٩") if d not in numbers)
+    assert arabic.copy_from_source(f"[verse {other}]", quote)[1] == 1
+
+
+def test_in_urdu_only_bracketed_words_must_be_in_the_quote():
+    sentences = quotes.split_sentences(main_passage().text)
+    quote = quotes.slice_quote(sentences, [4]).text
+    found = arabic.tokens(quote)
+    words = [t.text for t in found]
+    cut = quote[found[2].start : found[4].end]
+    typed = " ".join(arabic.letters(w) for w in words[2:5])
+    long_cut = quote[found[6].start : found[9].end]
+    long_typed = " ".join(arabic.letters(w) for w in words[6:10])
+    pair = " ".join(arabic.letters(w) for w in words[12:14])
+
+    # Inside the brackets the passage's own characters replace the model's typing;
+    # outside, four words standing together are copied too, and two are left alone.
+    text = f"[urdu] ﴿{typed}﴾ [urdu] {long_typed} [urdu] {pair} [urdu]"
+    fixed, problems = checks.copy_quran_words(text, quote, "ur")
+    assert problems == []
+    assert fixed == f"[urdu] ﴿{cut}﴾ [urdu] {long_cut} [urdu] {pair} [urdu]"
+    assert checks.arabic_not_copied(fixed, quote, "ur") == []
+    assert checks.arabic_not_copied(text, quote, "ur")  # strict: the brackets held the model's typing
+
+    # Words inside brackets that are not in the quotation are refused.
+    elsewhere = " ".join(t.text for t in arabic.tokens(sentences[4])[:4])
+    _, problems = checks.copy_quran_words(f"[urdu] ﴿{elsewhere}﴾", quote, "ur")
+    assert problems and "ornate brackets" in problems[0]
+    # Urdu prose in Arabic script outside the brackets is never refused.
+    assert checks.copy_quran_words(f"[urdu] {elsewhere} [urdu]", quote, "ur")[1] == []
 
 
 # -- word of the night ------------------------------------------------------
