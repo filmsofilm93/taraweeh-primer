@@ -1,0 +1,351 @@
+"""Choosing a book quote: Prompt 2, the checks, and slicing from the stored passage.
+
+The model reads a passage as numbered sentences and answers with sentence
+numbers and its own translation. It never returns the Arabic. Code checks
+the numbers against the stored passage, runs the term filter, and the pages
+later slice the very same sentences out of the ``passage`` table
+(``quotes.slice_quote``), character for character.
+
+Also here: the run's report (what failed, what was dropped and why), the
+per-night Qaf search budget, and the store of passages a build has read.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+from sqlalchemy.orm import Session
+
+from .. import quotes
+from ..models import Passage
+from ..providers.types import LLM, LLMError, QafBudgetReached, QafClient, QafPassage
+from . import checks, prompts
+
+#: How many neighbours each side are stored with a quoted passage, so "Read
+#: on in Arabic" and its "more" button never need a live call.
+NEIGHBOUR_RADIUS = 5
+
+#: Qaf accepts queries of up to 2,000 characters.
+MAX_QUERY_CHARS = 2000
+
+#: Qaf searches per night, at most (build brief, "Qaf search budget").
+SEARCH_LIMITS = {"lesson": 3, "deeper": 5, "word": 1, "occasions": 3}
+
+_ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]+")
+
+
+def _plain(text) -> str:
+    """Report text never holds Arabic or verse text: anything Arabic is cut out."""
+    return _ARABIC_RUN.sub("[Arabic]", str(text))[:400]
+
+
+class Report:
+    """Generation notes for the flag report, saved as ``content["report"]``.
+
+    Every failed check, every dropped item and every term-filter hit is
+    written down, so Qasim can see what a primer left out and why. Pages
+    ignore it. It holds no Arabic and no verse text.
+    """
+
+    def __init__(self) -> None:
+        self.failed_checks: list[dict] = []
+        self.dropped: list[dict] = []
+        self.term_hits: list[dict] = []
+        self.notes: list[dict] = []
+        self.searches: dict[str, int] = {}
+
+    def failed(self, stage: str, item: str, problems: list[str], attempt: int = 1) -> None:
+        self.failed_checks.append(
+            {
+                "stage": stage,
+                "item": _plain(item),
+                "attempt": attempt,
+                "problems": [_plain(p) for p in problems],
+            }
+        )
+
+    def drop(self, stage: str, item: str, reason: str, **extra) -> None:
+        self.dropped.append(
+            {"stage": stage, "item": _plain(item), "reason": _plain(reason), **extra}
+        )
+
+    def term_hit(self, stage: str, item: str, passage_id: str, sentences, codes: list[str]) -> None:
+        self.term_hits.append(
+            {
+                "stage": stage,
+                "item": _plain(item),
+                "passage_id": passage_id,
+                "sentences": list(sentences),
+                "terms": list(codes),
+            }
+        )
+
+    def note(self, stage: str, text: str) -> None:
+        self.notes.append({"stage": stage, "note": _plain(text)})
+
+    def as_dict(self, **extra) -> dict:
+        return {
+            "failed_checks": self.failed_checks,
+            "dropped": self.dropped,
+            "term_hits": self.term_hits,
+            "notes": self.notes,
+            "searches": dict(self.searches),
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            **extra,
+        }
+
+
+@contextmanager
+def quietly(report: Report, stage: str, item: str):
+    """Run one optional step; if an outside service fails, note it and carry on.
+
+    Each added feature is optional and fails quietly: the primer still ships
+    without it. Only the weekly Qaf stop is passed on, because it must stop
+    all generation.
+    """
+    try:
+        yield
+    except QafBudgetReached:
+        raise
+    except Exception as exc:  # noqa: BLE001 - an optional feature must never fail the primer
+        report.note(stage, f"{item}: skipped after an error ({type(exc).__name__}: {exc})")
+
+
+# --------------------------------------------------------------------------
+# Qaf: the per-night search budget
+
+
+class SearchBudget:
+    """Qaf for one night's build: counts searches by feature and enforces the limits.
+
+    The limits are the build brief's: lesson 3, go deeper 5, word of the
+    night 1, why it was revealed 3. Fetching a passage is not a search.
+    """
+
+    def __init__(self, qaf: QafClient, report: Report, limits: dict[str, int] | None = None):
+        self._qaf = qaf
+        self._report = report
+        self.limits = dict(limits or SEARCH_LIMITS)
+
+    def left(self, feature: str) -> int:
+        return self.limits[feature] - self._report.searches.get(feature, 0)
+
+    def search(self, feature: str, query: str, **filters) -> list[QafPassage]:
+        """One search for a feature, or an empty list once its budget is spent."""
+        if self.left(feature) <= 0:
+            self._report.note(feature, "search budget for this night is spent")
+            return []
+        self._report.searches[feature] = self._report.searches.get(feature, 0) + 1
+        return list(self._qaf.search(query[:MAX_QUERY_CHARS], **filters))
+
+    def get_passage(self, passage_id: str, radius: int = 0) -> QafPassage:
+        return self._qaf.get_passage(passage_id, radius=radius)
+
+
+# --------------------------------------------------------------------------
+# Passages
+
+
+def passage_row(found: QafPassage) -> Passage:
+    """A ``passage`` row from what Qaf returned: text untouched, sentences split by code."""
+    footnotes = found.footnotes
+    if isinstance(footnotes, str):
+        footnotes = [footnotes] if footnotes else []
+    return Passage(
+        passage_id=found.id,
+        text=found.text,
+        sentences=quotes.split_sentences(found.text),
+        title_en=found.title_en or "",
+        title_ar=found.title_ar or "",
+        url=found.url or "",
+        turath_url=found.turath_url or "",
+        book_id=str(found.book_id or ""),
+        book_title=found.book_title or "",
+        book_title_ar=found.book_title_ar or "",
+        author_id=found.author_id,
+        author_name=found.author_name or "",
+        author_name_ar=found.author_name_ar or "",
+        pages=[dict(p) for p in found.pages or ()],
+        footnotes=list(footnotes) if footnotes else None,
+        neighbours={
+            "before": [{"id": n.id, "text": n.text} for n in found.before or ()],
+            "after": [{"id": n.id, "text": n.text} for n in found.after or ()],
+        },
+    )
+
+
+class PassageStore:
+    """The passages one build reads.
+
+    A passage already in the ``passage`` table is used as stored, so sentence
+    numbers always refer to the stored text. A new one is fetched from Qaf
+    once, with its neighbours, and is written to the table only if a quote
+    is taken from it.
+    """
+
+    def __init__(self, session: Session, qaf: SearchBudget | QafClient):
+        self._session = session
+        self._qaf = qaf
+        self._rows: dict[str, Passage] = {}
+        self._new: set[str] = set()
+        self._quoted: set[str] = set()
+
+    def get(self, passage_id: str) -> Passage:
+        if passage_id not in self._rows:
+            row = self._session.get(Passage, passage_id)
+            if row is None:
+                row = passage_row(self._qaf.get_passage(passage_id, radius=NEIGHBOUR_RADIUS))
+                self._new.add(passage_id)
+            self._rows[passage_id] = row
+        return self._rows[passage_id]
+
+    def keep(self, passage_id: str) -> None:
+        """Mark a passage as quoted, so ``save`` stores it."""
+        self._quoted.add(passage_id)
+
+    def quoted(self) -> dict[str, Passage]:
+        return {pid: self._rows[pid] for pid in sorted(self._quoted)}
+
+    def sentences(self) -> dict[str, list[str]]:
+        return {pid: list(row.sentences) for pid, row in self.quoted().items()}
+
+    def save(self) -> None:
+        """Add the quoted passages that are not in the table yet (the caller commits)."""
+        for passage_id in sorted(self._quoted & self._new):
+            if self._session.get(Passage, passage_id) is None:
+                self._session.add(self._rows[passage_id])
+        self._new -= self._quoted
+
+
+# --------------------------------------------------------------------------
+# Subjects for Prompt 2
+
+
+def verse_subject(verse_key: str, verse_arabic: str, translation_name: str, translation: str) -> str:
+    """The subject line for a lesson or an occasion: the verse, with its text as data."""
+    block = prompts.data_block(
+        "subject", f"Arabic: {verse_arabic}\nTranslation ({translation_name}): {translation}"
+    )
+    return f"verse {verse_key}, given here with its Arabic and its translation:\n{block}"
+
+
+def theme_subject(theme: dict) -> str:
+    return (
+        f'the theme "{theme["title"]}" (verses {theme["from_key"]} to {theme["to_key"]}): '
+        f'{theme["gist"]}'
+    )
+
+
+def word_subject(
+    word_arabic: str, meaning: str, verse_key: str, verse_arabic: str, translation: str
+) -> str:
+    """The subject line for a dictionary entry: the Arabic word with its verse."""
+    block = prompts.data_block(
+        "subject",
+        f"Word: {word_arabic}\nShort meaning: {meaning}\n"
+        f"Verse {verse_key}: {verse_arabic}\nTranslation: {translation}",
+    )
+    return f"an Arabic word from verse {verse_key}, given here with its verse:\n{block}"
+
+
+# --------------------------------------------------------------------------
+# Prompt 2
+
+
+def quote_id(kind: str, subject: str, passage_id: str, sentences: list[int]) -> str:
+    """A quote's id: readable, stable, and the same in every language.
+
+    It names the kind and the verse (or range) and ends with a short hash of
+    the passage and the sentence numbers, so an approval in
+    data/approved.txt can only ever apply to the exact text Qasim read.
+    Examples: ``occasion-2-142-1a2b3c4d``, ``word-2-2-5-9f8e7d6c``.
+    """
+    digest = hashlib.sha1(
+        f"{kind}|{subject}|{passage_id}|{','.join(str(n) for n in sentences)}".encode("utf-8")
+    ).hexdigest()[:8]
+    slug = re.sub(r"[^0-9a-z]+", "-", subject.lower()).strip("-")
+    return f"{kind}-{slug}-{digest}"
+
+
+def choose_quote(
+    llm: LLM,
+    purpose: checks.Purpose,
+    *,
+    subject: str,
+    passage: Passage,
+    label: str,
+    report: Report,
+    item: str,
+) -> dict | None:
+    """Ask Prompt 2 about one passage. Returns the quote's fields, or None.
+
+    The result is ``{"passage_id", "sentences", "quote_translation"}``. It is
+    kept only when the model marks the passage as on the subject with a
+    topic that fits the purpose. A reply with a mechanical fault (sentence
+    numbers that do not exist or are not consecutive, too many sentences, a
+    term-filter hit, Arabic that was not copied from the passage) is asked
+    for once more with the reasons, then dropped.
+    """
+    sentences = list(passage.sentences or [])
+    if not sentences:
+        report.drop(purpose.stage, item, "the passage is empty", passage_id=passage.passage_id)
+        return None
+    base = prompts.quotation_prompt(
+        purpose.text,
+        subject,
+        passage.book_title,
+        passage.author_name,
+        passage.pages,
+        quotes.numbered(sentences),
+    )
+    problems: list[str] = []
+    for attempt in (1, 2):
+        prompt = base if attempt == 1 else prompts.with_retry_note(base, problems)
+        try:
+            reply = llm.call_json(
+                stage=purpose.stage,
+                prompt=prompt,
+                schema=prompts.QUOTATION_SCHEMA,
+                system=prompts.SYSTEM,
+                max_tokens=6000,
+                label=label,
+            )
+        except LLMError as exc:
+            report.drop(
+                purpose.stage, item, f"the model's reply could not be used ({exc})",
+                passage_id=passage.passage_id,
+            )
+            return None
+
+        verdict = checks.choice_unusable(reply, purpose)
+        if verdict:
+            report.drop(purpose.stage, item, verdict, passage_id=passage.passage_id)
+            return None
+
+        problems, codes = checks.quote_problems(reply, sentences, purpose)
+        if codes:
+            report.term_hit(
+                purpose.stage, item, passage.passage_id, reply.get("quote_sentences") or [], codes
+            )
+        if not problems:
+            return {
+                "passage_id": passage.passage_id,
+                "sentences": list(reply["quote_sentences"]),
+                "quote_translation": reply["quote_translation"].strip(),
+            }
+        report.failed(purpose.stage, item, problems, attempt)
+
+    report.drop(
+        purpose.stage, item, "failed its checks twice: " + "; ".join(problems),
+        passage_id=passage.passage_id,
+    )
+    return None
+
+
+def quote_arabic(passage: Passage, sentences: list[int]) -> str:
+    """The quoted Arabic, copied from the stored passage."""
+    return quotes.slice_quote(list(passage.sentences), sentences).text
+

@@ -1,0 +1,246 @@
+"""Step 7 of the pipeline: translate a finished English primer (Prompts 3 and 7).
+
+Model-written strings (the summary, theme titles and gists, every "why") go
+to Prompt 3 as a flat list of ids and texts; a reply whose ids differ from
+the request is rejected. Each book quote goes to Prompt 7, which translates
+from the Arabic sliced out of the stored passage, with the English as a
+reference only. Verse translations are never made here: pages show that
+language's own named translation.
+
+The translated primer keeps the English one's structure, verse keys, quote
+ids and sentence numbers exactly.
+"""
+
+from __future__ import annotations
+
+import copy
+import re
+
+from ..models import Passage
+from ..providers.types import LLM, LLMError
+from . import arabic, checks, prompts
+from .errors import PipelineError
+from .quoting import Report, quote_arabic
+
+STAGE = "translate"
+
+_VERSE_KEY = re.compile(r"\b\d{1,3}:\d{1,3}\b")
+#: Quran words inside a book quote sit between the ornate brackets U+FD3F and U+FD3E.
+_BRACKETED = re.compile("﴿([^﴾]*)﴾")
+
+
+def collect_strings(content: dict) -> list[dict]:
+    """Every model-written string of a primer as ``{"id", "text"}``, in a fixed order."""
+    items = [{"id": "summary", "text": content["summary"]}]
+    for number, theme in enumerate(content["themes"], start=1):
+        items.append({"id": f"theme.{number}.title", "text": theme["title"]})
+        items.append({"id": f"theme.{number}.gist", "text": theme["gist"]})
+    for number, item in enumerate(content["listen_for"], start=1):
+        items.append({"id": f"listen.{number}.why", "text": item["why"]})
+    if content.get("word"):
+        items.append({"id": "word.why", "text": content["word"]["why"]})
+    return items
+
+
+def apply_strings(content: dict, texts: dict[str, str]) -> None:
+    """Put translated strings back where ``collect_strings`` took them from."""
+    content["summary"] = texts["summary"]
+    for number, theme in enumerate(content["themes"], start=1):
+        theme["title"] = texts[f"theme.{number}.title"]
+        theme["gist"] = texts[f"theme.{number}.gist"]
+    for number, item in enumerate(content["listen_for"], start=1):
+        item["why"] = texts[f"listen.{number}.why"]
+    if content.get("word"):
+        content["word"]["why"] = texts["word.why"]
+
+
+def _as_list(reply):
+    """Prompt 3 asks for a list; accept one wrapped in an object too."""
+    if isinstance(reply, dict):
+        lists = [v for v in reply.values() if isinstance(v, list)]
+        return lists[0] if len(lists) == 1 else None
+    return reply if isinstance(reply, list) else None
+
+
+def ids_problem(items: list[dict], reply) -> str | None:
+    """Why a Prompt 3 reply is rejected outright: its ids differ from the request."""
+    entries = _as_list(reply)
+    if entries is None or any(not isinstance(e, dict) for e in entries):
+        return "the reply is not a list of {id, text} objects"
+    wanted = [item["id"] for item in items]
+    got = [entry.get("id") for entry in entries]
+    if got != wanted:
+        return (
+            "the ids differ from the request: return exactly these ids, once each, "
+            f"in this order: {wanted}"
+        )
+    if any(not isinstance(e.get("text"), str) or not e["text"].strip() for e in entries):
+        return "a text is empty"
+    return None
+
+
+def wording_problems(items: list[dict], texts: dict[str, str], language: str) -> list[str]:
+    """Smaller faults in a translation: changed verse keys, lost paragraphs, honorific signs."""
+    problems: list[str] = []
+    for item in items:
+        source, target = item["text"], texts[item["id"]]
+        if sorted(_VERSE_KEY.findall(source)) != sorted(_VERSE_KEY.findall(target)):
+            problems.append(f'"{item["id"]}": verse keys and numbers must stay unchanged')
+        if len(checks.paragraphs(source)) != len(checks.paragraphs(target)):
+            problems.append(f'"{item["id"]}": keep the same paragraphs, with a blank line between them')
+        if language == "ur" and arabic.has_honorific_sign(target):
+            problems.append(
+                f'"{item["id"]}": write the honorific after a prophet\'s name out in words, '
+                "not as a small sign"
+            )
+    return problems
+
+
+def translate_strings(
+    llm: LLM, items: list[dict], language: str, *, label: str, report: Report
+) -> dict[str, str]:
+    """Prompt 3. Returns the translated text by id.
+
+    A reply whose ids differ is rejected and asked for once more; a second
+    mismatch fails the translation. Smaller faults are asked about once and
+    then kept and listed in the report, because a summary cannot be dropped.
+    """
+    base = prompts.strings_prompt(language, items)
+    problems: list[str] = []
+    kept: dict[str, str] | None = None
+    for attempt in (1, 2):
+        prompt = base if attempt == 1 else prompts.with_retry_note(base, problems)
+        try:
+            reply = llm.call_json(
+                stage=STAGE, prompt=prompt, schema=prompts.STRINGS_SCHEMA,
+                system=prompts.SYSTEM, max_tokens=12000, label=label,
+            )
+        except LLMError as exc:
+            if kept is not None:
+                break
+            raise PipelineError(f"the primer could not be translated: {exc}") from exc
+        rejected = ids_problem(items, reply)
+        if rejected:
+            problems = [rejected]
+            report.failed(STAGE, "strings", problems, attempt)
+            continue
+        texts = {entry["id"]: entry["text"].strip() for entry in _as_list(reply)}
+        if "summary" in texts:
+            texts["summary"] = "\n\n".join(checks.paragraphs(texts["summary"]))
+        faults = wording_problems(items, texts, language)
+        if not faults:
+            return texts
+        report.failed(STAGE, "strings", faults, attempt)
+        kept, kept_faults, problems = texts, faults, faults
+    if kept is None:
+        raise PipelineError("the translation was rejected twice: " + "; ".join(problems))
+    report.note(STAGE, "kept with these faults for review: " + "; ".join(kept_faults))
+    return kept
+
+
+def quote_translation_problems(text, quote_text: str, language: str) -> tuple[list[str], list[str]]:
+    """Faults in a Prompt 7 reply: ``(must_fix, may_keep)``.
+
+    Quran words inside ﴿ ﴾ must be copied from the quoted Arabic exactly:
+    the model translates around them and never supplies them.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return ["quote_translation is empty"], []
+    must: list[str] = []
+    may: list[str] = []
+    source = arabic.arabic_words(quote_text)
+    for inside in _BRACKETED.findall(text):
+        if not arabic.contains_run(source, arabic.arabic_words(inside)):
+            must.append(
+                "the words of the Quran inside the ornate brackets are not copied exactly "
+                "from the Arabic quotation; copy them letter for letter and mark for mark"
+            )
+            break
+    if language == "ur" and arabic.has_honorific_sign(text) and not arabic.has_honorific_sign(quote_text):
+        may.append("write the honorific after a prophet's name out in words, not as a small sign")
+    return must, may
+
+
+def translate_quote(
+    llm: LLM,
+    *,
+    language: str,
+    passage: Passage,
+    sentences: list[int],
+    english: str,
+    label: str,
+    report: Report,
+    item: str,
+) -> str | None:
+    """Prompt 7: the app's translation of one book quote, made from the Arabic. None if it fails twice."""
+    quote_text = quote_arabic(passage, sentences)
+    base = prompts.quote_translation_prompt(
+        language, passage.book_title, passage.author_name, quote_text, english
+    )
+    problems: list[str] = []
+    for attempt in (1, 2):
+        prompt = base if attempt == 1 else prompts.with_retry_note(base, problems)
+        try:
+            reply = llm.call_json(
+                stage=STAGE, prompt=prompt, schema=prompts.QUOTE_TRANSLATION_SCHEMA,
+                system=prompts.SYSTEM, max_tokens=6000, label=label,
+            )
+        except LLMError as exc:
+            report.drop(STAGE, item, f"the model's reply could not be used ({exc})")
+            return None
+        text = reply.get("quote_translation") if isinstance(reply, dict) else None
+        must, may = quote_translation_problems(text, quote_text, language)
+        problems = must + may
+        if not problems:
+            return text.strip()
+        report.failed(STAGE, item, problems, attempt)
+        if attempt == 2 and not must:
+            report.note(STAGE, f"{item}: kept with this fault for review: " + "; ".join(may))
+            return text.strip()
+    report.drop(STAGE, item, "failed its checks twice: " + "; ".join(problems))
+    return None
+
+
+def _drop_quote(content: dict, kind: str, quote: dict) -> None:
+    """Take one quote out of a translated primer (its translation failed)."""
+    if kind == "deeper":
+        for theme in content["themes"]:
+            theme["deeper"] = [q for q in theme.get("deeper") or [] if q is not quote]
+    elif kind == "lesson":
+        content["lesson"] = None
+    elif kind == "word":
+        for name in ("id", "passage_id", "sentences", "quote_translation"):
+            quote.pop(name, None)
+    elif kind == "occasion":
+        content["occasions"] = [q for q in content.get("occasions") or [] if q is not quote]
+
+
+def translate_content(
+    llm: LLM,
+    english: dict,
+    language: str,
+    *,
+    passages: dict[str, Passage],
+    label: str,
+    report: Report,
+) -> dict:
+    """The primer in another language: same keys, ids and sentence numbers, translated strings."""
+    content = copy.deepcopy({k: v for k, v in english.items() if k != "report"})
+    items = collect_strings(content)
+    apply_strings(content, translate_strings(llm, items, language, label=label, report=report))
+
+    for kind, quote, _ in list(checks.iter_quotes(content)):
+        passage = passages.get(quote["passage_id"])
+        translated = None
+        if passage is None:
+            report.drop(STAGE, quote["id"], "its passage is not stored")
+        else:
+            translated = translate_quote(
+                llm, language=language, passage=passage, sentences=quote["sentences"],
+                english=quote["quote_translation"], label=label, report=report, item=quote["id"],
+            )
+        if translated is None:
+            _drop_quote(content, kind, quote)
+        else:
+            quote["quote_translation"] = translated
+    return content

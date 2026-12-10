@@ -1,0 +1,18 @@
+{
+  "_note": "Copied by code from the build brief's 'A term filter runs in code' line (10 Dec 2026), character for character. Qasim owns this list; edit it only on his word.",
+  "chain_or_grading": [
+    "حدثنا",
+    "أخبرنا",
+    "رواه",
+    "أخرجه",
+    "إسناده",
+    "ضعيف",
+    "موضوع"
+  ],
+  "ruling": [
+    "يجوز",
+    "حرام",
+    "واجب",
+    "مكروه"
+  ]
+}
