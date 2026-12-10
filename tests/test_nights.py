@@ -258,7 +258,7 @@ def test_the_night_after_an_override_counts_its_part_quarter():
     assert META.quarter_of("2:200") == 12 and META.quarter_end(12) != "2:200"
     changed = compute_nights("juz", {2: "2:200"})
     assert changed[0] == compute_nights("juz")[0]
-    assert (changed[1].from_key, changed[1].to_key, changed[1].source) == ("2:142", "2:200", "override")
+    assert changed[1] == Night(2, "2:142", "2:200", "override")
     third = changed[2]
     assert third.from_key == "2:201"
     # The rest of quarter 12 is the first of its 8 quarters, so it ends with quarter 19.

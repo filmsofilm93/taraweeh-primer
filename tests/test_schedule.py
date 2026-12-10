@@ -367,6 +367,7 @@ def test_a_page_view_records_every_night_up_to_tonight(session):
 
 def test_a_second_page_view_writes_nothing(session, statements):
     mosque = make_mosque(session)
+    statements.clear()
     first = get_schedule(session, mosque, night_at(mosque, 3))
     assert "INSERT" in statements and "COMMIT" in statements
 
@@ -596,8 +597,8 @@ def test_a_save_and_a_page_view_at_the_same_moment_leave_the_right_record(sessio
             sess.execute(
                 insert(NightSnapshot),
                 [
-                    {"mosque_id": mosque_id, "night": n.number, "from_key": n.from_key, "to_key": n.to_key}
-                    for n in PLAIN["juz"][:3]
+                    {"mosque_id": mosque_id, "night": number, "from_key": start, "to_key": end}
+                    for number, (start, end) in enumerate(ranges(PLAIN["juz"][:3]), start=1)
                 ],
             )
         passes.append(plan)
@@ -912,6 +913,14 @@ def test_preview_of_a_new_first_night(session):
     assert a_day_earlier.tonight == 4
     assert [n.source for n in a_day_earlier.nights[:4]] == ["frozen"] * 3 + ["preset"]
 
+    # Night 4 was never shown, but two days earlier it would be a past night too.
+    two_days_earlier = preview_schedule(
+        session, mosque, first_night=FIRST_NIGHT - timedelta(days=2), now_utc=now
+    )
+    assert two_days_earlier.tonight == 5
+    assert [n.source for n in two_days_earlier.nights[:5]] == ["frozen"] * 4 + ["preset"]
+    assert [n.number for n in two_days_earlier.past_nights] == [1, 2, 3, 4]
+
     not_started = preview_schedule(
         session, mosque, first_night=FIRST_NIGHT + timedelta(days=10), now_utc=now
     )
@@ -942,17 +951,26 @@ def test_preview_matches_what_saving_gives(session):
     mosque = make_mosque(session)
     now = night_at(mosque, 3)
     get_schedule(session, mosque, now)
-    new_first = FIRST_NIGHT - timedelta(days=1)
+    # Two days earlier under another preset: night 3 was shown, night 4 never
+    # was, and tonight becomes night 5.
+    new_first = FIRST_NIGHT - timedelta(days=2)
+    planned = preview_schedule(
+        session, mosque, preset="finish27", first_night=new_first, now_utc=now
+    )
+    assert planned.tonight == 5
+    end = META.key(META.index(planned.tonight_night.from_key) + 30)
     preview = preview_schedule(
-        session, mosque, preset="finish27", first_night=new_first, tonight_end="3:150", now_utc=now
+        session, mosque, preset="finish27", first_night=new_first, tonight_end=end, now_utc=now
     )
 
     mosque.preset = "finish27"
     mosque.first_night = new_first
     session.commit()
-    saved = set_tonight_end(session, mosque, "3:150", now)
+    saved = set_tonight_end(session, mosque, end, now)
     assert preview == saved
-    assert saved.tonight_night == Night(4, "3:93", "3:150", "override")
+    assert saved.night(3) == Night(3, "2:253", "3:92", "frozen")
+    assert saved.night(4) == Night(4, "3:93", preset_end("3:93", 9), "frozen")
+    assert saved.tonight_night == Night(5, planned.tonight_night.from_key, end, "override")
 
 
 @pytest.mark.parametrize(
