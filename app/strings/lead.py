@@ -88,6 +88,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_err_setup_locked": (
             "Too many wrong setup codes from this connection. Try again in {minutes} minutes."
         ),
+        "lead_err_setup_locked_one": (
+            "Too many wrong setup codes from this connection. Try again in a minute."
+        ),
         "lead_err_retype": "For safety, type the setup code and the PIN again.",
         "lead_err_name": "Enter the mosque's name.",
         "lead_err_name_long": "Keep this to {max} letters or fewer.",
@@ -136,6 +139,9 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "lead_err_pin_locked": (
             "{tries} wrong PINs in a row. For safety, wait {minutes} minutes and try again."
+        ),
+        "lead_err_pin_locked_one": (
+            "{tries} wrong PINs in a row. For safety, wait a minute and try again."
         ),
         # The edit page
         "lead_edit_title": "Edit {name}",

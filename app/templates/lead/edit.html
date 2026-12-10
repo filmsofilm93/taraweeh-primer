@@ -79,13 +79,13 @@
         {% endif %}
       </form>
     {% elif state == 'before' %}
-      <p class="range-now">{{ t(lang, 'lead_edit_before', date=first_night_long) }}</p>
+      <p class="range-now range-now--plain">{{ t(lang, 'lead_edit_before', date=first_night_long) }}</p>
       {% if first %}
         <p>{{ t(lang, 'lead_edit_before_first', from_key=label(first.from_key), to_key=label(first.to_key)) }}</p>
       {% endif %}
       <p class="muted">{{ t(lang, 'lead_edit_before_hint') }}</p>
     {% else %}
-      <p class="range-now">{{ t(lang, 'lead_edit_complete', n=now.last_night) }}</p>
+      <p class="range-now range-now--plain">{{ t(lang, 'lead_edit_complete', n=now.last_night) }}</p>
     {% endif %}
   </section>
 

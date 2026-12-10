@@ -448,6 +448,15 @@ body.lead {
   white-space: nowrap;
 }
 
+/* The two notices that carry a date or a night number (before the first
+   night, after the khatm) use the text face for the same reason. */
+.lead .range-now--plain {
+  font-family: var(--font-text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
 .lead .range-now__word {
   color: var(--text-2);
   font-family: var(--font-text);

@@ -45,7 +45,7 @@ from sqlalchemy.orm import Session
 from .. import db, generation, nights, og, poster, schedule, security
 from ..config import get_settings
 from ..i18n import t
-from ..models import Chapter, Mosque, Primer
+from ..models import Chapter, EventLog, Mosque, Primer
 from ..quran_meta import get_meta
 from ..versions import LANGUAGES
 
@@ -319,6 +319,12 @@ def _minutes_left(until: datetime) -> int:
     return max(1, math.ceil(seconds / 60))
 
 
+def _wait_message(key: str, until: datetime, **values) -> str:
+    """The "wait N minutes" sentence for a lockout, with its own wording for one minute."""
+    minutes = _minutes_left(until)
+    return t(LANG, f"{key}_one" if minutes == 1 else key, minutes=minutes, **values)
+
+
 @bp.route("/new", methods=["GET", "POST"])
 def new_mosque():
     """Create a mosque: name, city, time zone, preset, first night's date and PIN.
@@ -344,7 +350,7 @@ def new_mosque():
     address = security.client_address()
     until = security.locked_until(db.session, security.SETUP_FAIL, address)
     if until is not None:
-        message = t(LANG, "lead_err_setup_locked", minutes=_minutes_left(until))
+        message = _wait_message("lead_err_setup_locked", until)
         return _new_form(values, {"setup_code": message}, 429)
     if not security.setup_code_matches(form.get("setup_code", "")):
         security.record_failure(db.session, security.SETUP_FAIL, address)
@@ -435,25 +441,28 @@ def pin(slug: str):
         return redirect(target, 303)
 
     error, status = None, 200
+    address = security.client_address()
     if request.method == "POST":
-        result = security.try_pin(
-            db.session, mosque, request.form.get("pin", ""), security.client_address()
-        )
+        result = security.try_pin(db.session, mosque, request.form.get("pin", ""), address)
         if result.ok:
             security.sign_in(mosque)
             return redirect(target, 303)
         if result.locked_until is not None:
             status = 429
-            error = t(
-                LANG,
-                "lead_err_pin_locked",
-                minutes=_minutes_left(result.locked_until),
-                tries=security.MAX_PIN_FAILS,
+            error = _wait_message(
+                "lead_err_pin_locked", result.locked_until, tries=security.MAX_PIN_FAILS
             )
         else:
             status = 403
             key = "lead_err_pin_wrong_one" if result.tries_left == 1 else "lead_err_pin_wrong"
             error = t(LANG, key, left=result.tries_left, minutes=security.LOCKOUT_MINUTES)
+    else:
+        # Opening the page during a lockout says so before anyone types a PIN.
+        until = security.locked_until(
+            db.session, EventLog.PIN_FAIL, security.pin_scope(mosque.slug, address)
+        )
+        if until is not None:
+            error = _wait_message("lead_err_pin_locked", until, tries=security.MAX_PIN_FAILS)
     return _page(
         "lead/pin.html",
         status,

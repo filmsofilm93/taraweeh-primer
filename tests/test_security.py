@@ -133,11 +133,24 @@ def test_wrong_pins_over_http_lock_the_form(client, session):
     assert locked.status_code == 429
     assert b"wait" in locked.data
     assert client.get("/m/test-masjid/edit").status_code == 303  # still not signed in
+    # Opening the PIN page during the lock says so before anyone types.
+    opened = client.get("/m/test-masjid/pin")
+    assert opened.status_code == 200 and b"wait 15 minutes" in opened.data
+    # Another mosque is not locked for this address.
+    make_mosque(session, "other-masjid")
+    assert b"wrong PINs" not in client.get("/m/other-masjid/pin").data
 
-    # Move the failures 16 minutes into the past: the lock is over.
+    # Move the failures 14 minutes into the past: one minute of the lock is left.
     for row in session.scalars(select(EventLog)).all():
-        row.created_at = row.created_at - timedelta(minutes=16)
+        row.created_at = row.created_at - timedelta(minutes=14)
     session.commit()
+    assert b"wait a minute" in client.get("/m/test-masjid/pin").data
+
+    # Two more minutes into the past: the lock is over.
+    for row in session.scalars(select(EventLog)).all():
+        row.created_at = row.created_at - timedelta(minutes=2)
+    session.commit()
+    assert b"wrong PINs" not in client.get("/m/test-masjid/pin").data
     assert sign_in(client, "test-masjid", PIN).status_code == 303
     assert client.get("/m/test-masjid/edit").status_code == 200
 
