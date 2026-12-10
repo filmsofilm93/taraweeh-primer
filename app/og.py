@@ -5,7 +5,10 @@ mosque and night. It shows the ground colour, the moon in its ring, "Night N",
 the range and the mosque's name. No verse text ever goes into an image: the
 range appears as verse keys and surah names only.
 
-The moon and the ring use the same geometry as the page (``app/moon.py``).
+The moon and the ring use the same geometry as the page (``app/moon.py``), and
+the same look: a soft haze round the moon, shading across its lit face, a
+faintly lit dark part, and a few stars in the empty sky round the ring. The
+corners stay the plain ground colour, and no star lies under the words.
 
 The home page has one fixed picture of the same kind, with the app's name in
 place of a night: ``static/img/home-preview.png``. It is drawn here too and
@@ -22,7 +25,7 @@ import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, features
+from PIL import Image, ImageDraw, ImageFont, ImageOps, features
 
 from . import moon
 from .nights import Night
@@ -30,7 +33,7 @@ from .quran_meta import get_meta
 
 WIDTH, HEIGHT = 1200, 630
 _SCALE = 2  # drawn at twice the size, then shrunk: smooth arcs and edges
-_VERSION = "2"  # raise when the drawing changes, so cached copies are replaced
+_VERSION = "3"  # raise when the drawing changes, so cached copies are replaced
 
 # The palette of the build brief (the same values as static/css/tokens.css).
 GROUND = (11, 16, 38)
@@ -39,7 +42,39 @@ HAIRLINE = (42, 49, 87)
 TEXT = (242, 236, 221)
 TEXT_2 = (201, 206, 227)
 GOLD = (230, 190, 122)
-GOLD_DIM = (150, 126, 90)  # nights already recited; tonight's segment is the bright one
+GOLD_DIM = (185, 154, 99)  # nights already recited (--gold-dim on the page)
+GOLD_BRIGHT = (245, 214, 155)  # tonight's segment (--gold-bright)
+HAZE = (142, 156, 224)  # the glow round the moon
+STAR = (246, 241, 228)
+STAR_COOL = (220, 227, 255)
+STAR_FAINT = (54, 62, 104)  # --star-cap
+MOON_LIGHT = ((255, 251, 238), (246, 236, 210), (220, 203, 162))  # sunlit limb, face, far edge
+MOON_DARK = ((29, 38, 84), (18, 25, 56))  # the unlit part, by earthshine
+MOON_SEA = (138, 122, 85)
+
+# Stars round the ring, as (x, y, radius, colour) on the 1200 by 630 picture.
+# All of them lie left of the words; none is near a corner.
+_STARS = (
+    (62, 118, 2.2, STAR), (96, 470, 1.6, STAR_COOL), (36, 318, 1.4, STAR), (86, 566, 1.8, STAR),
+    (548, 92, 2.0, STAR_COOL), (566, 498, 1.6, STAR), (522, 588, 1.3, STAR), (478, 44, 1.4, STAR),
+    (184, 40, 1.2, STAR_COOL), (236, 596, 1.2, STAR), (24, 204, 1.1, STAR_COOL),
+    (36, 600, 1.1, STAR_COOL),
+)
+# Faint ones anywhere but under the words' own lines; they are the page's
+# brightness cap for a star behind text.
+_FAINT_STARS = (
+    (150, 250), (412, 598), (330, 22), (602, 168), (640, 52), (742, 28), (908, 44), (1052, 30),
+    (1164, 96), (1176, 300), (1150, 548), (980, 600), (812, 592), (668, 604), (20, 420),
+    (1120, 196), (700, 96), (850, 84), (40, 520), (500, 300),
+)
+# The moon's seas as soft patches: (across, down, width), in shares of its radius
+# from its centre. The same five as on the page (reader/_moon.html).
+_SEAS = (
+    (-0.36, -0.34, 0.9), (0.26, -0.26, 0.76), (0.46, 0.12, 0.58), (-0.52, 0.14, 0.86),
+    (-0.06, 0.5, 0.7),
+)
+# Four-point glints: (x, y, half-length).
+_GLINTS = ((548, 204, 9), (60, 240, 7))
 
 _FONTS = Path(__file__).resolve().parent / "static" / "fonts"
 HEADING_FONT = _FONTS / "marcellus-latin-400-normal.woff"
@@ -223,32 +258,90 @@ def draw_image(
     return _png(image)
 
 
+#: Pillow's radial gradient runs from 0 in the middle to 255 at the corners; at
+#: the middle of a side it has reached this much. A patch that ends there is a
+#: true circle touching the square's sides, with no square edge left showing.
+_SIDE = 180
+
+
+def _soft_disc(size: int, strength: float, power: float = 2.0) -> Image.Image:
+    """A round patch of light as a mask: strongest in the middle, nothing at its edge."""
+    falloff = [round(255 * strength * (1 - min(1.0, v / _SIDE)) ** power) for v in range(256)]
+    return Image.radial_gradient("L").resize((size, size), Image.BILINEAR).point(falloff)
+
+
+def _shaded(size: int, centre: tuple[float, float], colours) -> Image.Image:
+    """A square of ``size`` shaded outward from ``centre`` (given as shares of the square)."""
+    big = int(size * 1.6)
+    spread = Image.radial_gradient("L").resize((big, big), Image.BILINEAR)
+    left = int(big / 2 - centre[0] * size)
+    top = int(big / 2 - centre[1] * size)
+    window = spread.crop((left, top, left + size, top + size))
+    if len(colours) == 3:
+        return ImageOps.colorize(window, colours[0], colours[2], mid=colours[1])
+    return ImageOps.colorize(window, colours[0], colours[1])
+
+
 def _sky(night: int, quarters_before: float, quarters_after: float):
-    """The ground with the khatm ring and the moon on the left. Returns (image, draw)."""
+    """The night sky with the khatm ring and the moon on the left. Returns (image, draw)."""
     s = _SCALE
     image = Image.new("RGB", (WIDTH * s, HEIGHT * s), GROUND)
     draw = ImageDraw.Draw(image)
+    cx, cy, ring_r, stroke = 300 * s, 315 * s, 215 * s, 18 * s
+
+    # A soft haze round the moon. It ends well inside the picture, so the
+    # corners stay the plain ground colour.
+    haze = 590 * s
+    image.paste(HAZE, (cx - haze // 2, cy - haze // 2), _soft_disc(haze, 0.26))
+    draw = ImageDraw.Draw(image)
+
+    # Stars: faint ones across the sky, brighter ones only round the ring.
+    for x, y in _FAINT_STARS:
+        draw.ellipse(((x - 1.3) * s, (y - 1.3) * s, (x + 1.3) * s, (y + 1.3) * s), fill=STAR_FAINT)
+    for x, y, r, colour in _STARS:
+        glow = int(r * 7 * s)
+        image.paste(colour, (int(x * s - glow / 2), int(y * s - glow / 2)), _soft_disc(glow, 0.3))
+        draw.ellipse(((x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s), fill=colour)
+    for x, y, arm in _GLINTS:
+        thin = 1.1
+        for ax, ay in ((arm, thin), (thin, arm)):  # the wide ray, then the tall one
+            draw.polygon(
+                [((x - ax) * s, y * s), (x * s, (y - ay) * s), ((x + ax) * s, y * s), (x * s, (y + ay) * s)],
+                fill=STAR,
+            )
 
     # The khatm ring: 30 segments, filled as far as the mosque has recited.
-    cx, cy, ring_r, stroke = 300 * s, 315 * s, 215 * s, 18 * s
     box = (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r)
     for seg in moon.ring_segments(quarters_before, quarters_after):
         start, end = seg.start_angle - 90, seg.end_angle - 90  # Pillow counts from 3 o'clock
         draw.arc(box, start, end, fill=HAIRLINE, width=stroke)
         if seg.fill > 0:
-            colour = GOLD if seg.tonight else GOLD_DIM
+            colour = GOLD_BRIGHT if seg.tonight else GOLD_DIM
             draw.arc(box, start, start + (end - start) * seg.fill, fill=colour, width=stroke)
 
-    # The moon: a dark disc with its lit part on top.
+    # The moon: its dark part faintly lit, then the lit part on top, brightest
+    # towards the sunlit limb, with soft patches where its seas lie.
     moon_r = 128 * s
+    side = 1 if moon.is_waxing(night) else -1
+    size = 2 * moon_r
+    corner = (cx - moon_r, cy - moon_r)
+    disc = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(disc).ellipse((0, 0, size - 1, size - 1), fill=255)
+    image.paste(_shaded(size, (0.5 - 0.12 * side, 0.42), MOON_DARK), corner, disc)
     draw.ellipse(
-        (cx - moon_r, cy - moon_r, cx + moon_r, cy + moon_r),
-        fill=SURFACE,
-        outline=HAIRLINE,
-        width=2 * s,
+        (cx - moon_r, cy - moon_r, cx + moon_r, cy + moon_r), outline=HAIRLINE, width=2 * s
     )
-    draw.polygon(moon_polygon(night, cx, cy, moon_r - 2 * s), fill=TEXT)
-    return image, draw
+
+    face = _shaded(size, (0.5 + 0.22 * side, 0.38), MOON_LIGHT)
+    for dx, dy, share in _SEAS:
+        patch = int(moon_r * share)
+        where = (int(moon_r * (1 + dx) - patch / 2), int(moon_r * (1 + dy) - patch / 2))
+        face.paste(MOON_SEA, where, _soft_disc(patch, 0.2, 1.4))
+    lit = Image.new("L", (size, size), 0)
+    outline = moon_polygon(night, cx, cy, moon_r - 2 * s)
+    ImageDraw.Draw(lit).polygon([(x - corner[0], y - corner[1]) for x, y in outline], fill=255)
+    image.paste(face, corner, lit)
+    return image, ImageDraw.Draw(image)
 
 
 def _png(image: Image.Image) -> bytes:

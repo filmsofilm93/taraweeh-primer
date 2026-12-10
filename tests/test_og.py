@@ -248,3 +248,54 @@ def test_the_home_picture_is_drawn_from_interface_wording_only(monkeypatch, tmp_
     image = picture(written.read_bytes())
     assert image.format == "PNG" and image.size == (og.WIDTH, og.HEIGHT)
     assert image.convert("RGB").getpixel((5, 5)) == og.GROUND
+
+
+# -- the picture's sky and moon ------------------------------------------------------
+
+
+def brightness(pixel) -> float:
+    return 0.2126 * pixel[0] + 0.7152 * pixel[1] + 0.0722 * pixel[2]
+
+
+@pytest.mark.parametrize("night, quarters", [(1, (0.0, 8.0)), (15, (112.0, 120.0)), (30, (232.0, 240.0))])
+def test_every_corner_stays_the_ground_colour_and_the_picture_stays_light(night, quarters):
+    data = og.draw_image(night, "1:1 to 2:141", "Surah A to Surah B", "Test Masjid", *quarters)
+    image = picture(data).convert("RGB")
+    for corner in ((5, 5), (og.WIDTH - 6, 5), (5, og.HEIGHT - 6), (og.WIDTH - 6, og.HEIGHT - 6)):
+        assert image.getpixel(corner) == og.GROUND
+    assert len(data) < 400_000  # chat apps skip a picture that is too heavy
+
+
+def test_no_bright_star_lies_under_the_words_or_in_a_corner():
+    for x, y, radius, _ in og._STARS:
+        assert x <= 600, "the words begin at 600"
+        assert 20 <= x <= og.WIDTH - 20 and 20 <= y <= og.HEIGHT - 20
+        # Clear of the ring and the moon inside it (centre 300, 315; the ring's outer edge is at 224).
+        assert ((x - 300) ** 2 + (y - 315) ** 2) ** 0.5 > 236
+    for x, y, arm in og._GLINTS:
+        assert x + arm <= 600
+        assert ((x - 300) ** 2 + (y - 315) ** 2) ** 0.5 > 236 + arm
+
+
+def test_the_moon_is_shaded_brightest_at_its_sunlit_edge_and_faintly_lit_on_its_dark_part():
+    cx, cy = 300, 315
+    waxing = picture(og.draw_image(8, "x", "", "A", 56.0, 64.0)).convert("RGB")
+    waning = picture(og.draw_image(22, "x", "", "A", 168.0, 176.0)).convert("RGB")
+    # Night 8 is lit on the right: brighter near the right edge than beside the terminator.
+    assert brightness(waxing.getpixel((cx + 108, cy - 44))) > brightness(waxing.getpixel((cx + 6, cy + 96)))
+    # Night 22 is its mirror image.
+    assert brightness(waning.getpixel((cx - 108, cy - 44))) > brightness(waning.getpixel((cx - 6, cy + 96)))
+    # The dark part is still a moon: lighter than the sky, far darker than the lit part.
+    dark = waxing.getpixel((cx - 80, cy))
+    assert brightness(og.GROUND) < brightness(dark) < brightness(waxing.getpixel((cx + 80, cy))) / 3
+
+
+def test_cover_art_carries_the_same_ring_the_reader_pages_draw():
+    from app import moon
+
+    art = og.cover_art(night=8)
+    ring = art["ring"]
+    assert isinstance(ring, moon.MoonRing) and ring.night == 8
+    assert ring.filled == pytest.approx(8.0)
+    assert [shape.tonight for shape in ring.shapes].index(True) == 7
+    assert all(shape.dot is None for shape in ring.shapes)  # the home page marks no night
