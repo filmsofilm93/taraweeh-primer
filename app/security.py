@@ -13,7 +13,10 @@ Also here: the setup code that opens "create a mosque", compared in constant
 time and guarded by the same five-wrong-tries lockout per address.
 
 The lockout holds when many guesses arrive at the same moment: every try is
-written down first, and only then counted and checked (``guarded_try``).
+written down first, and only then counted and checked (``guarded_try``). A
+try made during a lock, alone or together with others, is refused unlooked
+at and leaves nothing behind, so the lock ends 15 minutes after the fifth
+failure.
 
 Nothing in this module ever logs or returns a PIN, a PIN hash or the setup
 code. The one log line it writes (``note_forwarded_chain``) holds two small
@@ -232,56 +235,73 @@ def pin_scope(slug: str, address: str) -> str:
 #: order of two tries made in the same instant).
 Try = tuple[datetime, int]
 
+_LOCKOUT = timedelta(minutes=LOCKOUT_MINUTES)
 
-def _recent_tries(
-    s: Session, kind: str, scope: str, leave_out: int | None = None
+
+def _tries_on_record(
+    s: Session, kind: str, scope: str, now: datetime, leave_out: int | None = None
 ) -> list[Try]:
-    """The last five tries on record for ``scope``, newest first."""
+    """The tries on record for ``scope`` that can still matter at ``now``, oldest first.
+
+    A lock lasts 15 minutes and is made of tries within 15 minutes of each
+    other, so nothing made more than 30 minutes ago can be part of a lock
+    that still stands.
+
+    They are put in order here, by moment and then by id, not by the
+    database: the two databases the app runs on keep a moment in different
+    ways, and both hand back exactly the moment that was written.
+    """
     query = select(EventLog.created_at, EventLog.id).where(
-        EventLog.kind == kind, EventLog.scope == scope
+        EventLog.kind == kind, EventLog.scope == scope, EventLog.created_at > now - 2 * _LOCKOUT
     )
     if leave_out is not None:
         query = query.where(EventLog.id != leave_out)
-    rows = s.execute(
-        query.order_by(EventLog.created_at.desc(), EventLog.id.desc()).limit(MAX_PIN_FAILS)
-    ).all()
-    return [(_aware(made), row_id) for made, row_id in rows]
+    return sorted((_aware(made), row_id) for made, row_id in s.execute(query).all())
 
 
-def _lock_end(recent: list[Try], now: datetime) -> datetime | None:
-    """When the lock that ``recent`` (newest first) amounts to ends, or None for no lock.
+def _lock_end(tries: list[Try], now: datetime) -> datetime | None:
+    """When the lock that ``tries`` (oldest first) amount to ends, or None for no lock.
 
     Locked means: five tries on record that fell within 15 minutes of each
-    other, the newest of them less than 15 minutes old.
+    other, the fifth of them less than 15 minutes old. The lock ends 15
+    minutes after that fifth try.
+
+    Any five count, not only the newest five. A try that arrives during a
+    lock is on record for a moment before it is taken out again
+    (``guarded_try``), and a try arriving with it must still find the lock
+    behind that row. (Looking at the newest five alone let such a row push
+    the oldest failure out of sight; if the five failures were spread over
+    some minutes, what was left no longer looked like a lock.) For the same
+    reason the end is counted from the earliest five that still lock, which
+    are the failures themselves, and not from a row of that kind.
     """
-    if len(recent) < MAX_PIN_FAILS:
-        return None
-    window = timedelta(minutes=LOCKOUT_MINUTES)
-    newest, oldest = recent[0][0], recent[MAX_PIN_FAILS - 1][0]
-    if newest - oldest > window:
-        return None
-    until = newest + window
-    return until if now < until else None
+    made = [moment for moment, _ in tries]
+    for fifth in range(MAX_PIN_FAILS - 1, len(made)):
+        first = fifth - (MAX_PIN_FAILS - 1)
+        if made[fifth] - made[first] <= _LOCKOUT and now < made[fifth] + _LOCKOUT:
+            return made[fifth] + _LOCKOUT
+    return None
 
 
 def locked_until(s: Session, kind: str, scope: str, now: datetime | None = None) -> datetime | None:
     """When the lockout for ``scope`` ends, or None if it is not locked out.
 
-    Locked means: the last five failures fell within 15 minutes of each other
-    and the fifth is less than 15 minutes old. Tries made during a lockout are
-    refused without being checked or counted, so the lock always ends 15
+    Locked means: five failures on record fell within 15 minutes of each
+    other and the fifth is less than 15 minutes old. Tries made during a
+    lockout are refused without being checked or counted, so the lock ends 15
     minutes after the fifth failure.
     """
-    return _lock_end(_recent_tries(s, kind, scope), _now(now))
+    moment = _now(now)
+    return _lock_end(_tries_on_record(s, kind, scope, moment), moment)
 
 
 def tries_left(s: Session, kind: str, scope: str, now: datetime | None = None) -> int:
     """How many more wrong tries fit before the lockout starts."""
-    window = timedelta(minutes=LOCKOUT_MINUTES)
-    recent = _recent_tries(s, kind, scope)
-    if not recent or _now(now) - recent[0][0] >= window:
+    moment = _now(now)
+    made = [made for made, _ in _tries_on_record(s, kind, scope, moment)]
+    if not made or moment - made[-1] >= _LOCKOUT:
         return MAX_PIN_FAILS
-    counted = [made for made, _ in recent if recent[0][0] - made <= window]
+    counted = [one for one in made[-MAX_PIN_FAILS:] if made[-1] - one <= _LOCKOUT]
     return max(MAX_PIN_FAILS - len(counted), 0)
 
 
@@ -336,25 +356,40 @@ def guarded_try(
     - Right: every row for ``scope`` is cleared.
     - Wrong: the row stays. It is the record of the failure.
     - Locked: the try is not looked at, so even the right secret is refused.
-      If the lock was already complete before this try (all five tries it
-      was refused for are older than it), its row is taken out again and
-      does not count: a lock ends 15 minutes after the fifth failure however
-      often someone tries meanwhile. If it was crowded out by tries that
-      arrived with it in a burst, its row stays as one of the failures, so
-      a burst of wrong guesses always ends in a lock.
+      Two cases, told apart by the tries that come before this one in order
+      of moment and id:
+
+      - Those already amount to a lock. Then this try was made during a
+        lock: its row is taken out again and does not count. That is so
+        whether it came alone or together with others (each of them finds
+        the same five failures before it, whatever it sees of the rest), so
+        a lock ends 15 minutes after the fifth failure however often, and
+        however simultaneously, someone tries meanwhile.
+      - Those do not, but together with tries that arrived with this one
+        there are five. Then it was crowded out in a burst: its row stays
+        as one of the failures, so a burst of wrong guesses always ends in
+        a lock.
 
     In a burst some of the first five may be refused as well (each sees the
     others' rows), which errs on the safe side: fewer than five are checked,
     never more.
+
+    What can still be off, always on the safe side: a row is taken out by
+    the try that wrote it, so a process that dies between the two leaves the
+    row behind, and a lock may then last up to 15 minutes from that row. And
+    a try made in the instant a lock runs out, together with another, can be
+    refused once more; it leaves no row, and the next try is looked at.
     """
     moment = _now(now)
     mine = _record_try(s, kind, scope, moment)
-    others = _recent_tries(s, kind, scope, leave_out=mine)
+    others = _tries_on_record(s, kind, scope, moment, leave_out=mine)
+    until = _lock_end([other for other in others if other < (moment, mine)], moment)
+    if until is not None:  # made during a lock: it is not looked at and does not count
+        s.execute(delete(EventLog).where(EventLog.id == mine))
+        s.commit()
+        return PinResult(False, locked_until=until)
     until = _lock_end(others, moment)
-    if until is not None:
-        if all(other < (moment, mine) for other in others):
-            s.execute(delete(EventLog).where(EventLog.id == mine))
-            s.commit()
+    if until is not None:  # crowded out by tries that arrived with it: its row stays
         return PinResult(False, locked_until=until)
     if is_right():
         clear_failures(s, kind, scope)

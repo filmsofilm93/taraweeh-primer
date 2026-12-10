@@ -643,7 +643,10 @@ there. Pressing it has the model asked afresh, because a night that failed
 leaves none of the model's replies behind to be served again. It counts as
 one more of the day's runs.
 
-Five wrong PINs lock the PIN page for 15 minutes for that visitor. Whether
+Five wrong PINs within 15 minutes lock the PIN page for that visitor. The
+lock ends 15 minutes after the fifth wrong PIN. Until then no PIN is looked
+at, not even the right one, and trying again, once or several times at the
+same moment, does not make the wait longer. Whether
 "that visitor" is counted correctly on Replit is something to test once:
 see [Check the wrong-PIN lock after publishing](#check-the-wrong-pin-lock-after-publishing).
 

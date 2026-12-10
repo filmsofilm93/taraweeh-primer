@@ -340,6 +340,184 @@ def test_every_try_is_written_down_before_the_pin_is_looked_at(burst_app, monkey
     assert seen_by_another_connection == [1]
 
 
+# -- tries made during a lock ----------------------------------------------------------
+#
+# A try made during a lock is written down like any other and taken out again
+# once it has found the lock. For that moment its row is on record, and a try
+# arriving with it sees the row. Such a row must neither hide the lock (so that
+# a secret is looked at after all) nor move its end (so that the wait grows).
+#
+# The first tests put the other tries' rows on record by hand, which is exactly
+# what a second connection sees between a try's commit and its delete, so they
+# fail every time the rule is wrong. The last ones really run the tries in
+# threads, on a file database and on PostgreSQL (see the burst tests above).
+
+KIND = security.SETUP_FAIL
+SCOPE = "198.51.100.7"
+#: Five failures and the minute each is made at. Either way the lock ends at minute 15.
+ALL_AT_ONCE = (0, 0, 0, 0, 0)
+SPREAD_OUT = (-14, -13, -12, -11, 0)
+ROUNDS = 5
+
+
+def _lock_out(s, failures, scope: str = SCOPE) -> None:
+    for minute in failures:
+        result = security.guarded_try(s, KIND, scope, lambda: False, now=minutes(minute))
+    assert result.locked_until == minutes(security.LOCKOUT_MINUTES)
+
+
+def _rows(s, scope: str = SCOPE) -> int:
+    return s.scalar(select(func.count()).select_from(EventLog).where(EventLog.scope == scope))
+
+
+@pytest.mark.parametrize("failures", [ALL_AT_ONCE, SPREAD_OUT], ids=["at-once", "spread-out"])
+@pytest.mark.parametrize("beside_it", [1, 2, 3, 4, 7])
+def test_a_try_during_a_lock_is_refused_whatever_arrives_with_it(session, failures, beside_it):
+    _lock_out(session, failures)
+    for _ in range(beside_it):  # other tries made during the lock, not yet taken out again
+        session.add(EventLog(kind=KIND, scope=SCOPE, created_at=minutes(10)))
+    session.commit()
+    looked: list[int] = []
+
+    def is_right() -> bool:
+        looked.append(1)
+        return True
+
+    during = security.guarded_try(session, KIND, SCOPE, is_right, now=minutes(10))
+    # Refused without a look, although it was the right secret. (With the five
+    # failures spread out, one to three rows beside it used to hide the lock.)
+    assert not during.ok and during.tries_left is None and looked == []
+    # The end is counted from the fifth failure, not from a row beside it ...
+    assert during.locked_until == minutes(15)
+    assert security.locked_until(session, KIND, SCOPE, now=minutes(10)) == minutes(15)
+    # ... and its own row is taken out again.
+    assert _rows(session) == security.MAX_PIN_FAILS + beside_it
+
+    # Once the others have taken their rows out too, the lock ends when it should.
+    session.execute(delete(EventLog).where(EventLog.created_at == minutes(10)))
+    session.commit()
+    assert _rows(session) == security.MAX_PIN_FAILS
+    assert security.locked_until(session, KIND, SCOPE, now=minutes(14.99)) == minutes(15)
+    assert security.guarded_try(session, KIND, SCOPE, is_right, now=minutes(15)).ok
+
+
+def test_two_tries_made_in_the_same_instant_are_put_in_order_by_their_ids(session):
+    """Moments can be equal to the microsecond. The row's id then says which try came first."""
+    _lock_out(session, ALL_AT_ONCE)
+    # Made in the very instant of the five failures, and written down after them:
+    # they come before it, so for this try the lock was already complete.
+    sixth = security.guarded_try(session, KIND, SCOPE, lambda: True, now=minutes(0))
+    assert not sixth.ok and sixth.locked_until == minutes(15)
+    assert _rows(session) == security.MAX_PIN_FAILS  # taken out again
+
+
+def test_a_try_crowded_out_by_one_that_arrived_with_it_stays_on_record(session):
+    """Four failures, then two tries at once: the lower one is refused for the upper one's row."""
+    for minute in range(4):
+        security.guarded_try(session, KIND, SCOPE, lambda: False, now=minutes(minute))
+    # The other try: made a moment later, written down a moment sooner.
+    session.add(EventLog(kind=KIND, scope=SCOPE, created_at=minutes(4) + timedelta(milliseconds=1)))
+    session.commit()
+    looked: list[int] = []
+    mine = security.guarded_try(session, KIND, SCOPE, lambda: bool(looked.append(1)), now=minutes(4))
+    assert not mine.ok and mine.tries_left is None and looked == []
+    # Its row stays as the fifth failure: a burst of guesses always ends in a lock.
+    assert _rows(session) == 6
+    assert security.locked_until(session, KIND, SCOPE, now=minutes(5)) == minutes(19)
+
+
+def test_a_trys_moment_comes_back_from_the_database_exactly(burst_app):
+    """Tries are put in order by moment, then id: the moment read must equal the moment written."""
+    moment = T0 + timedelta(microseconds=123457)
+    with db.session_scope() as s:
+        row_id = security._record_try(s, KIND, SCOPE, moment)
+        assert security._tries_on_record(s, KIND, SCOPE, moment) == [(moment, row_id)]
+        # Half an hour on it can no longer be part of a lock, and is not read.
+        assert security._tries_on_record(s, KIND, SCOPE, moment + timedelta(minutes=30)) == []
+
+
+def _try_at_once(scope: str, count: int, is_right, now: datetime) -> list:
+    """``count`` tries at one secret, each on its own connection, all released together."""
+    barrier = threading.Barrier(count)
+    results: list = []
+    lock = threading.Lock()
+
+    def one_try() -> None:
+        barrier.wait(timeout=30)
+        try:
+            with db.session_scope() as s:
+                result = security.guarded_try(s, KIND, scope, is_right, now=now)
+        except Exception as error:  # noqa: BLE001  (a failed try must fail the test, not hang it)
+            result = repr(error)
+        with lock:
+            results.append(result)
+
+    threads = [threading.Thread(target=one_try) for _ in range(count)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+    return results
+
+
+@pytest.mark.parametrize("failures", [ALL_AT_ONCE, SPREAD_OUT], ids=["at-once", "spread-out"])
+@pytest.mark.parametrize("minute", [10, 0], ids=["ten-minutes-in", "with-the-fifth-failure"])
+@pytest.mark.parametrize("together", [2, BURST])
+def test_tries_together_during_a_lock_leave_five_rows_and_do_not_move_its_end(
+    burst_app, failures, minute, together
+):
+    """The reviewer's case (a locked-out lead tapping twice) and a burst, at made-up times."""
+    looked: list[int] = []
+
+    def is_right() -> bool:
+        looked.append(1)
+        return True
+
+    for round_number in range(ROUNDS):
+        scope = f"{SCOPE}|round-{round_number}"
+        with db.session_scope() as s:
+            _lock_out(s, failures, scope)
+        results = _try_at_once(scope, together, is_right, minutes(minute))
+        assert len(results) == together
+        assert all(isinstance(r, security.PinResult) for r in results), results
+        # Every one refused, none looked at, each told the true end of the lock.
+        assert not any(r.ok for r in results) and looked == []
+        assert {r.locked_until for r in results} == {minutes(15)}
+        with db.session_scope() as s:
+            assert _rows(s, scope) == security.MAX_PIN_FAILS
+            assert security.locked_until(s, KIND, scope, now=minutes(minute)) == minutes(15)
+            assert security.locked_until(s, KIND, scope, now=minutes(15)) is None
+            # Fifteen minutes after the fifth failure the right secret opens, as promised.
+            assert security.guarded_try(s, KIND, scope, lambda: True, now=minutes(15)).ok
+            assert _rows(s, scope) == 0
+
+
+def test_right_pins_sent_together_during_a_lock_change_nothing(burst_app, compared):
+    """The same through the PIN page, at the real time: a burst makes the lock, a burst meets it."""
+    scope = security.pin_scope("test-masjid", "127.0.0.1")
+
+    def on_record() -> tuple[int, datetime | None]:
+        with db.session_scope() as s:
+            return _rows(s, scope), security.locked_until(s, EventLog.PIN_FAIL, scope)
+
+    assert set(_guess_at_once(burst_app, [OTHER_PIN] * BURST)) <= {403, 429}
+    rows, end = on_record()
+    looked_at = len(compared)
+    assert rows >= security.MAX_PIN_FAILS and end is not None
+    assert looked_at <= security.MAX_PIN_FAILS
+
+    for _ in range(ROUNDS):
+        assert _guess_at_once(burst_app, [PIN] * BURST) == [429] * BURST
+        assert on_record() == (rows, end)  # no row left behind, the end where it was
+        assert len(compared) == looked_at  # and not one of them was compared
+
+    # Move every row 15 minutes into the past: the lock is over, and the right PIN opens.
+    with db.session_scope() as s:
+        for row in s.scalars(select(EventLog).where(EventLog.scope == scope)).all():
+            row.created_at = row.created_at - timedelta(minutes=security.LOCKOUT_MINUTES)
+    assert sign_in(burst_app.test_client(), "test-masjid", PIN).status_code == 303
+
+
 def test_the_setup_code_is_guarded_the_same_way(session, monkeypatch):
     try:
         monkeypatch.setenv("SETUP_CODE", "the-code")
