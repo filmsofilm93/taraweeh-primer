@@ -177,6 +177,35 @@ def test_a_demo_that_drifted_is_brought_back_in_line(session):
     assert [(now.night(n).from_key, now.night(n).to_key) for n in (2, 8)] == [plan[2], plan[8]]
 
 
+def test_a_start_set_on_the_demos_tonight_is_taken_away_at_the_next_start(session):
+    """The demo never saves a range; if a row with a start got in anyway, a start-up removes it."""
+    mosque = demo.ensure_demo(session, DEMO_PIN)
+    plan = {n.number: (n.from_key, n.to_key) for n in nights.compute_nights("juz")}
+    start, end = plan[20][0], plan[20][1]  # a range far from night 8's own
+    session.add(Override(mosque_id=mosque.id, night=8, end_key=end, start_key=start))
+    session.commit()
+    moved = schedule.get_schedule(session, mosque)
+    assert (moved.night(8).from_key, moved.night(8).to_key) == (start, end)
+
+    demo.ensure_demo(session, DEMO_PIN)
+    (stored,) = demos(session)
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    now = schedule.get_schedule(session, stored)
+    assert now.tonight == 8 and (now.night(8).from_key, now.night(8).to_key) == plan[8]
+    assert (now.night(9).from_key, now.night(9).to_key) == plan[9]
+
+
+def test_the_demo_previews_a_start_and_keeps_nothing(session):
+    mosque = demo.ensure_demo(session, DEMO_PIN)
+    plan = {n.number: (n.from_key, n.to_key) for n in nights.compute_nights("juz")}
+    start = plan[20][0]
+    shown = schedule.set_tonight_range(session, mosque, start)
+    assert shown.night(8).from_key == start and shown.night(8).source == "override"
+    assert session.scalar(select(func.count()).select_from(Override)) == 0
+    now = schedule.get_schedule(session, mosque)
+    assert (now.night(8).from_key, now.night(8).to_key) == plan[8]
+
+
 def test_two_processes_making_it_at_the_same_moment_end_with_one_demo(session, monkeypatch):
     # The other process's row is already there, but this one looked a moment too early.
     demo.ensure_demo(session, DEMO_PIN)
