@@ -81,12 +81,18 @@ python main.py            # http://localhost:5000
 | `app/security.py` | Edit PIN, lead session, CSRF, lockout |
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
 | `app/routes/reader.py` | Reader pages |
-| `app/routes/lead.py` | Home, create a mosque, lead pages |
+| `app/routes/lead.py` | Home, create a mosque, lead pages, prep sheet, poster, link image |
+| `app/routes/language.py` | Which language a page is shown in |
+| `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at start-up when `DEMO_PIN` is set |
+| `app/og.py`, `app/poster.py` | The link-preview picture and the door poster |
 | `app/i18n.py` | Merges `app/strings/`; `t(lang, key)` |
 | `data/qul/` | QUL files, byte for byte as downloaded |
 | `tests/fixtures/` | Real API responses (`qf/`, `qaf/`) saved to files |
 | `data/primers/` | Pre-generated primers, upserted at start-up |
-| `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, helpers |
+| `data/review.md` | Quotes waiting for Qasim's approval (written by `generate.py`) |
+| `data/cost_report.md` | What the model and Qaf searches really cost (written by `cost_report.py --write`) |
+| `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, `check_bundles.py`, helpers |
+| `docs/` | `submission-checklist.md` |
 
 ## Conventions
 
@@ -95,5 +101,9 @@ python main.py            # http://localhost:5000
 - Night numbers start at 1. Sentence numbers and word positions start at 1.
 - Languages are `"en"` and `"ur"`. Urdu pages are fully right-to-left.
 - Raise a number in `versions.STAGE_VERSIONS` whenever a prompt changes.
+  A stored night loads only while its key matches, so a raised number orphans
+  every bundle in `data/primers/`: run `python scripts/check_bundles.py` after.
+- Before submitting or after touching the pipeline, `python scripts/check_bundles.py`
+  must end with "every shipped bundle is sound".
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.
