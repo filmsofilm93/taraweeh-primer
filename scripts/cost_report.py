@@ -8,7 +8,16 @@ Run it from the project folder, with the virtual environment on:
 It reads the call log: the ``event_log`` rows the model client writes for
 every real (uncached) call, and the rows the Qaf client writes for every
 real search. A reply served from the disk cache cost nothing and is not in
-the log, so a night's cost is the cost of its first real run.
+the log.
+
+It prints two things:
+
+1. Everything in the log, by night, language and stage. This is what was
+   really spent, including nights that were built more than once.
+2. What ONE fresh build of each night costs. When a night was built again
+   (after a prompt changed, say), each stage is counted once, from the
+   latest build that really asked the model for it. The projection for a
+   whole month is made from these.
 
 Prices are Anthropic's published API prices (see app/pipeline/costs.py for
 where and when they were read). They are not from memory.
@@ -27,8 +36,10 @@ sys.path.insert(0, str(ROOT))
 from sqlalchemy import select  # noqa: E402
 
 from app import db, nights  # noqa: E402
-from app.models import EventLog  # noqa: E402
+from app.models import EventLog, Primer  # noqa: E402
 from app.pipeline import costs  # noqa: E402
+
+HEADER = f"{'calls':>5} {'input':>10} {'output':>10} {'cache read':>10} {'cache wrt':>10} {'dollars':>9}"
 
 
 def _tokens(usage: costs.Usage) -> str:
@@ -37,9 +48,6 @@ def _tokens(usage: costs.Usage) -> str:
         f"{usage.cache_read_input_tokens:>10,} {usage.cache_creation_input_tokens:>10,} "
         f"{usage.dollars:>9.4f}"
     )
-
-
-HEADER = f"{'calls':>5} {'input':>10} {'output':>10} {'cache read':>10} {'cache wrt':>10} {'dollars':>9}"
 
 
 def searches_by_night(events) -> dict[str, dict[str, int]]:
@@ -61,10 +69,24 @@ def main(argv: list[str] | None = None) -> int:
     db.init_engine()
     db.create_all()
     with db.session_scope() as session:
-        model_calls = list(session.scalars(select(EventLog).where(EventLog.kind == EventLog.LLM_CALL)))
-        searches = list(session.scalars(select(EventLog).where(EventLog.kind == EventLog.QAF_SEARCH)))
-        usage = costs.summarise(model_calls)
-        search_counts = searches_by_night(searches)
+        def rows(*kinds):
+            query = select(EventLog).where(EventLog.kind.in_(kinds)).order_by(EventLog.created_at, EventLog.id)
+            found = list(session.scalars(query))
+            session.expunge_all()
+            return found
+
+        model_calls = rows(EventLog.LLM_CALL)
+        searches = rows(EventLog.QAF_SEARCH)
+        markers = rows(costs.BUILT_EVENT, EventLog.GENERATION)
+        asked = {}  # what the latest ready English primer of each range says it searched for
+        for primer in session.scalars(
+            select(Primer).where(Primer.language == "en", Primer.status == Primer.READY).order_by(Primer.updated_at)
+        ):
+            report = (primer.content or {}).get("report") or {}
+            asked[f"{primer.from_key}-{primer.to_key}"] = dict(report.get("searches") or {})
+
+    usage = costs.summarise(model_calls)
+    search_counts = searches_by_night(searches)
 
     print("Prices, US dollars per million tokens (input / output / cache write / cache read):")
     for model in sorted({(e.data or {}).get("model") or "" for e in model_calls} or {""}):
@@ -84,49 +106,71 @@ def main(argv: list[str] | None = None) -> int:
     def name(night: str) -> str:
         return f"night {night_numbers[night]} ({night})" if night in night_numbers else night
 
-    by_night: dict[tuple[str, str], list] = defaultdict(list)
+    def order(item):
+        (night, language), _ = item
+        return (night_numbers.get(night, 999), night, language != "en", language)
+
+    # -- 1. everything that was spent --------------------------------------
+    by_night: dict[tuple[str, str], dict[str, costs.Usage]] = defaultdict(dict)
     for (night, language, stage), stage_usage in usage.items():
-        by_night[(night, language)].append((stage, stage_usage))
+        by_night[(night, language)][stage] = stage_usage
 
-    print("\nPer night, language and stage")
+    print("\n1. Everything in the log (what was really spent, rebuilds included)")
     print(f"{'':34}{HEADER}")
-    totals_by_language: dict[str, list[costs.Usage]] = defaultdict(list)
-    for (night, language), stages in sorted(by_night.items(), key=lambda kv: (night_numbers.get(kv[0][0], 999), kv[0])):
-        night_total = costs.total(u for _, u in stages)
-        print(f"{name(night) + ' ' + language:<34}{_tokens(night_total)}")
-        for stage, stage_usage in sorted(stages):
+    for (night, language), stages in sorted(by_night.items(), key=order):
+        print(f"{name(night) + ' ' + language:<34}{_tokens(costs.total(stages.values()))}")
+        for stage, stage_usage in sorted(stages.items()):
             print(f"    {stage:<30}{_tokens(stage_usage)}")
-        # Only a whole night counts towards the average: one whose outline (English)
-        # or strings (a translation) were really asked for, not served from the cache.
-        if night in night_numbers and any(stage in ("outline", "translate") for stage, _ in stages):
-            totals_by_language[language].append(night_total)
-
     grand = costs.total(usage.values())
-    print(f"\n{'All calls in the log':<34}{_tokens(grand)}")
+    print(f"{'All calls in the log':<34}{_tokens(grand)}")
     if grand.unpriced_calls:
         print(f"  ({grand.unpriced_calls} call(s) could not be priced)")
 
-    print("\nQaf searches really sent (cached answers are free and not counted)")
+    # -- 2. one fresh build of each night ------------------------------------
+    fresh = costs.fresh_builds(model_calls, costs.build_ends(markers))
+    print("\n2. One fresh build of each night (each stage counted once, from its latest real run)")
+    print(f"{'':34}{HEADER}")
+    per_language: dict[str, list[float]] = defaultdict(list)
+    for (night, language), stages in sorted(fresh.items(), key=order):
+        night_total = costs.total(stages.values())
+        print(f"{name(night) + ' ' + language:<34}{_tokens(night_total)}")
+        for stage, stage_usage in sorted(stages.items()):
+            print(f"    {stage:<30}{_tokens(stage_usage)}")
+        # Only a whole night counts towards the average: one whose outline (English)
+        # or strings (a translation) were really asked for at some point.
+        if night in night_numbers and ("outline" in stages or "translate" in stages):
+            per_language[language].append(night_total.dollars)
+
+    # -- Qaf --------------------------------------------------------------------
+    print("\nQaf searches")
+    print("  Really sent, by night (a rebuilt night sends again only for a search phrase that changed):")
     for night, features in sorted(search_counts.items(), key=lambda kv: night_numbers.get(kv[0], 999)):
         detail = ", ".join(f"{feature} {count}" for feature, count in sorted(features.items()))
-        print(f"  {name(night)}: {sum(features.values())} ({detail})")
-    print(f"  All searches in the log: {len(searches)}")
+        print(f"    {name(night)}: {sum(features.values())} ({detail})")
+    print(f"    All searches in the log: {len(searches)}")
+    builds_asked = {night: counts for night, counts in asked.items() if night in night_numbers and counts}
+    if builds_asked:
+        print("  Asked for by one build of each night (the brief's ceiling is 12):")
+        for night, counts in sorted(builds_asked.items(), key=lambda kv: night_numbers[kv[0]]):
+            detail = ", ".join(f"{feature} {count}" for feature, count in counts.items())
+            print(f"    {name(night)}: {sum(counts.values())} ({detail})")
 
-    if totals_by_language:
-        print(f"\nAverage per night, and the projection for {args.nights} nights")
+    # -- the projection -------------------------------------------------------------
+    if per_language:
+        print(f"\nAverage for one build of a night, and the projection for {args.nights} nights")
         projected = 0.0
-        for language, items in sorted(totals_by_language.items()):
-            average = sum(u.dollars for u in items) / len(items)
+        for language, dollars in sorted(per_language.items(), key=lambda kv: kv[0] != "en"):
+            average = sum(dollars) / len(dollars)
             projected += average * args.nights
-            print(f"  {language}: ${average:.3f} a night over {len(items)} night(s) "
+            print(f"  {language}: ${average:.3f} a night over {len(dollars)} night(s) "
                   f"-> ${average * args.nights:.2f} for {args.nights} nights")
-        print(f"  All languages: about ${projected:.2f} for {args.nights} nights.")
-        juz_searches = [sum(f.values()) for night, f in search_counts.items() if night in night_numbers]
-        if juz_searches:
-            average = sum(juz_searches) / len(juz_searches)
+        print(f"  All languages: about ${projected:.2f} for {args.nights} nights, each built once.")
+        if builds_asked:
+            average = sum(sum(c.values()) for c in builds_asked.values()) / len(builds_asked)
             print(f"  Qaf: {average:.1f} searches a night -> about {average * args.nights:.0f} for "
-                  f"{args.nights} nights (the brief's ceiling is 12 a night; Qaf allows 2,500 a week).")
-        print("  A projection from so few nights is rough: later nights differ in length and content.")
+                  f"{args.nights} nights, and at most {12 * args.nights} (Qaf allows 2,500 a week).")
+        print("  A projection from so few nights is rough: later nights differ in length and content,")
+        print("  and every rebuild after a prompt change costs again.")
     return 0
 
 

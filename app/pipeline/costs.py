@@ -121,3 +121,50 @@ def total(usages) -> Usage:
         out.dollars += usage.dollars
         out.unpriced_calls += usage.unpriced_calls
     return out
+
+
+# --------------------------------------------------------------------------
+# Telling one build of a night from another
+#
+# A night that is built again (after a prompt changed, say) has more calls in
+# the log than one build needs. What one fresh build costs is each stage
+# counted once, from the latest build that really asked the model for it.
+
+#: The event-log kind the pipeline writes each time it saves a primer.
+BUILT_EVENT = "primer_built"
+
+
+def build_ends(markers) -> dict[tuple[str, str], list]:
+    """When each build of a (night, language) finished, oldest first.
+
+    ``markers`` are event-log rows: the "primer_built" row the pipeline
+    writes as it saves a primer, and the "generation" row scripts/generate.py
+    writes after each night (which splits logs made before the first kind
+    existed).
+    """
+    ends: dict[tuple[str, str], list] = defaultdict(list)
+    for event in markers:
+        data = event.data or {}
+        if event.kind == BUILT_EVENT:
+            night, language = split_label(data.get("label") or "")
+            ends[(night, language)].append(event.created_at)
+        elif data.get("range"):
+            for language in data.get("languages") or []:
+                ends[(data["range"], language)].append(event.created_at)
+    return {key: sorted(times) for key, times in ends.items()}
+
+
+def fresh_builds(model_calls, ends) -> dict[tuple[str, str], dict[str, Usage]]:
+    """For each (night, language): each stage's usage in the latest build that asked for it."""
+    by_build: dict[tuple[str, str, str], dict[int, Usage]] = defaultdict(dict)
+    for event in model_calls:
+        data = event.data or {}
+        night, language = split_label(data.get("label") or "")
+        stage = event.scope or ""
+        finished = ends.get((night, language), [])
+        build = sum(1 for moment in finished if moment < event.created_at)
+        by_build[(night, language, stage)].setdefault(build, Usage()).add(data)
+    fresh: dict[tuple[str, str], dict[str, Usage]] = defaultdict(dict)
+    for (night, language, stage), builds in by_build.items():
+        fresh[(night, language)][stage] = builds[max(builds)]
+    return fresh

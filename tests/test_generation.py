@@ -486,6 +486,27 @@ def test_a_broken_seed_file_is_skipped_and_the_rest_load(session, seed_files, tm
     assert generation.find_primer(session, FROM_KEY, TO_KEY, "ur") is None
 
 
+def test_a_seed_loaded_before_the_verses_is_read_again_later(session, seed_files):
+    # No verse rows yet (the QUL import has not run): the primers load, but the
+    # bundle's word data has nowhere to go, so the file is not marked as done.
+    from app.models import VerseTranslation
+
+    for model in (VerseTranslation, Verse):
+        for row in session.scalars(select(model)):
+            session.delete(row)
+    session.commit()
+    assert generation.load_seeds(session) == 2
+    session.commit()
+    assert session.get(Meta, generation.SEEDS_META_KEY) is None
+
+    seed_verses(session, words=False)
+    assert session.get(Verse, "1:5").words is None
+    generation.load_seeds(session)
+    session.commit()
+    assert session.get(Verse, "1:5").words
+    assert len(session.get(Meta, generation.SEEDS_META_KEY).value) == 2
+
+
 def test_load_seeds_with_no_files_does_nothing(session, tmp_path, monkeypatch):
     monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path / "none")
     assert generation.load_seeds(session) == 0

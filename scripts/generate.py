@@ -48,9 +48,12 @@ SEARCHES_PER_NIGHT_AT_MOST = 12
 REVIEW_FILE = DATA_DIR / "review.md"
 
 #: What one night is assumed to cost in each language when this database holds
-#: no real run to measure from. A cautious guess, not a measurement: once a
-#: real run is in the call log, the measured average is used instead.
-ESTIMATED_DOLLARS = {"en": 0.60, "ur": 0.25}
+#: no real run to measure from. Measured on nights 1 and 2 on 10 Dec 2026 with
+#: claude-sonnet-5-5 (one fresh build: English $0.25 and $0.26, Urdu $0.09 and
+#: $0.06; see scripts/cost_report.py), then rounded up with room to spare,
+#: because later nights were not measured. Once a real run is in this
+#: database's call log, its measured average is used instead.
+ESTIMATED_DOLLARS = {"en": 0.35, "ur": 0.12}
 
 
 def parse_nights(text: str, last: int) -> list[int]:
@@ -87,25 +90,23 @@ def search_count(session, since: datetime | None = None) -> int:
 
 
 def cost_per_night(session, juz_labels: set[str]) -> dict[str, float]:
-    """Average dollars per night by language, from the real runs this database has seen.
+    """Average dollars for one fresh build of a night, by language, from this database's real runs.
 
-    Only complete nights of the one-juz preset count, and only when they
-    were built in full (their outline or their strings were really asked for).
+    Only complete nights of the one-juz preset count (their outline or their
+    strings were really asked for), and a night built several times counts
+    once: see app/pipeline/costs.py.
     """
-    by_night: dict[tuple[str, str], float] = {}
-    whole: set[tuple[str, str]] = set()
-    for (night, language, stage), usage in costs.summarise(model_events(session)).items():
-        if night not in juz_labels:
-            continue
-        by_night[(night, language)] = by_night.get((night, language), 0.0) + usage.dollars
-        if stage in ("outline", "translate"):
-            whole.add((night, language))
-    averages: dict[str, float] = {}
-    for language in versions.LANGUAGES:
-        values = [d for (night, lang), d in by_night.items() if lang == language and (night, lang) in whole]
-        if values:
-            averages[language] = sum(values) / len(values)
-    return averages
+    markers = list(session.scalars(
+        select(EventLog)
+        .where(EventLog.kind.in_((costs.BUILT_EVENT, EventLog.GENERATION)))
+        .order_by(EventLog.created_at, EventLog.id)
+    ))
+    fresh = costs.fresh_builds(model_events(session), costs.build_ends(markers))
+    dollars: dict[str, list[float]] = {}
+    for (night, language), stages in fresh.items():
+        if night in juz_labels and ("outline" in stages or "translate" in stages):
+            dollars.setdefault(language, []).append(costs.total(stages.values()).dollars)
+    return {language: sum(values) / len(values) for language, values in dollars.items()}
 
 
 def main(argv: list[str] | None = None) -> int:

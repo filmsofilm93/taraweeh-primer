@@ -28,11 +28,12 @@ from sqlalchemy.orm import Session
 
 from .. import versions
 from ..config import get_settings
-from ..models import Chapter, Passage, Primer, Verse, VerseTranslation
+from ..models import Chapter, EventLog, Passage, Primer, Verse, VerseTranslation
 from ..providers.types import LLM, QafClient
 from ..quran_meta import get_meta
 from ..sources import Sources, get_sources
 from . import checks, deeper, duas, lesson, occasions, outline, translate, word
+from .costs import BUILT_EVENT
 from .errors import PipelineError
 from .keys import current_primer_key, normal_range, pinned_author_set
 from .quoting import PassageStore, Report, SearchBudget, quietly
@@ -353,6 +354,11 @@ def build_language(
             raise PipelineError("the English primer of this range is not ready, so it cannot be translated")
         content = build_translation(session, english.content, language, llm=llm, progress=progress)
     row = save_primer(session, from_key, to_key, language, content, model=model, sources=sources)
+    # A marker for the cost report: every call made for this primer came before it,
+    # so a range that is built again can be told from its earlier builds.
+    session.add(
+        EventLog(kind=BUILT_EVENT, scope=language, data={"label": run_label(from_key, to_key, language)})
+    )
     session.commit()
     return row
 

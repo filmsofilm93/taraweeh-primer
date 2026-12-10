@@ -509,7 +509,12 @@ def load_seeds(session: Session) -> int:
             with session.begin_nested():
                 if bundles.import_bundle(session, bundle):
                     changed += 1
-            seen[path.name] = {"sha": digest, "key": bundle["primer"]["primer_key"]}
+            if bundles.verses_present(session, bundle):
+                seen[path.name] = {"sha": digest, "key": bundle["primer"]["primer_key"]}
+            else:
+                # The verse rows are not there yet, so the bundle's word data and
+                # audio links were not stored. Not remembered: read again next start.
+                log.info("seed %s will be read again once the verses are stored", path.name)
         except IntegrityError:
             log.info("seed %s is being loaded by another instance", path.name)
         except (ValueError, KeyError, TypeError) as exc:

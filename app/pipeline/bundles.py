@@ -161,6 +161,18 @@ def _import_verses(session: Session, raw_verses: list[dict]) -> None:
             row.audio_url = raw["audio_url"]
 
 
+def verses_present(session: Session, bundle: dict) -> bool:
+    """True when every verse the bundle carries extras for has its row.
+
+    A bundle only adds to verse rows; the QUL import creates them. If that
+    import has not run yet, the bundle's word data and audio links had
+    nowhere to go, and the file should be read again at the next start.
+    """
+    return all(
+        session.get(Verse, raw["verse_key"]) is not None for raw in bundle.get("verses") or []
+    )
+
+
 def _import_chapters(session: Session, raw_chapters: list[dict]) -> None:
     for raw in raw_chapters:
         row = session.get(Chapter, raw["number"])
