@@ -26,7 +26,7 @@ from .quran_meta import get_meta
 
 WIDTH, HEIGHT = 1200, 630
 _SCALE = 2  # drawn at twice the size, then shrunk: smooth arcs and edges
-_VERSION = "1"  # raise when the drawing changes, so cached copies are replaced
+_VERSION = "2"  # raise when the drawing changes, so cached copies are replaced
 
 # The palette of the build brief (the same values as static/css/tokens.css).
 GROUND = (11, 16, 38)
@@ -211,8 +211,10 @@ def draw_image(
     heading = _fit(draw, f"Night {night}", HEADING_FONT, 136 * s, 96 * s, max_width)
     draw.text((left, 232 * s), f"Night {night}", font=heading, fill=TEXT, anchor="ls")
 
-    range_font = _fit(draw, range_text, HEADING_FONT, 64 * s, 40 * s, max_width)
-    draw.text((left, 317 * s), range_text, font=range_font, fill=GOLD, anchor="ls")
+    # The range is set in the text face: Marcellus draws 1 like a capital I and
+    # 0 like an O, so "1:1 to 2:141" would read "I:I to 2:I4I".
+    range_font = _fit(draw, range_text, TEXT_FONT_BOLD, 56 * s, 36 * s, max_width)
+    draw.text((left, 315 * s), range_text, font=range_font, fill=GOLD, anchor="ls")
 
     y = 372 * s
     surahs_text = latin_text(surahs_text)
