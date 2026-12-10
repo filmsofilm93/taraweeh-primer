@@ -1195,6 +1195,107 @@ def test_quick_choices_fill_the_pickers_in_from_the_quarters_file(client, sessio
     assert override_rows(session) == [] and queued == []
 
 
+def submit_buttons(page: str) -> list[dict[str, str]]:
+    """Every submit button of the range form, in page order, as its attributes."""
+    form = re.search(r"<form[^>]*\bdata-range-form\b.*?</form>", page, re.S)
+    assert form, "no range form on the page"
+    buttons = []
+    for tag in re.findall(r"<button\b[^>]*>", form.group(0)):
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+        attrs.update({word: "" for word in re.findall(r"\s(hidden|formnovalidate)(?=[\s>])", tag)})
+        if attrs.get("type") == "submit":
+            buttons.append(attrs)
+    return buttons
+
+
+def test_the_enter_key_in_an_ayah_box_previews_what_the_pickers_hold(client, session, queued):
+    """With the page's script off, Enter presses the form's first button.
+
+    That button must be "See what changes". When it was the first quick
+    choice ("Use" beside the juz list), a start moved in the pickers lost its
+    usual end and the page answered that tonight cannot end before it starts.
+    """
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    tonight = nights.compute_nights("juz")[2]
+    page = text(client.get("/m/test-masjid/edit"))
+
+    buttons = submit_buttons(page)
+    first = buttons[0]
+    assert (first["name"], first["value"]) == ("action", "preview")
+    # It is there for the Enter key alone: not shown, not read out, not a tab stop.
+    assert "hidden" in first and first["tabindex"] == "-1"
+    assert "class" not in first  # a class could give it a display of its own and show it
+    # The buttons a lead sees are all still there, after it.
+    seen = [(b["name"], b["value"]) for b in buttons[1:]]
+    assert seen == [("quick", "from_juz"), ("quick", "end"), ("action", "preview"), ("action", "save")]
+    assert not any("hidden" in b for b in buttons[1:])
+
+    # What a browser sends for Enter: every field of the form as the page drew
+    # it, the start changed by hand, both quick lists on "nothing chosen", and
+    # the first button's own name and value.
+    start = "5:1"  # later than tonight's end, so an end that did not follow would be refused
+    usual = nights.default_end("juz", 3, start)
+    sent = range_form(start, tonight.to_key, first["value"], was_from=hidden(page, "was_from"),
+                      was_end=hidden(page, "was_end"), juz="", end_quick="")
+    assert sent["action"] == "preview" and "quick" not in sent
+    answer = post(client, "/m/test-masjid/edit", sent)
+    assert answer.status_code == 200
+    assert f"Tonight (night 3) would cover {start} to {usual}" in words(answer)
+    assert "cannot end before" not in text(answer)
+    assert picked(text(answer), "from") == start and picked(text(answer), "end") == usual
+    # A juz left chosen in the quick list is not what Enter asks about: the pickers are.
+    answer = post(client, "/m/test-masjid/edit", {**sent, "juz": "9"})
+    assert answer.status_code == 200 and picked(text(answer), "from") == start
+    assert override_rows(session) == [] and queued == []
+
+
+@pytest.mark.parametrize(
+    "pressed",
+    [
+        {"quick": "from_juz", "juz": ""},  # "Use" beside the juz list, nothing chosen
+        {"quick": "from_juz", "juz": "31"},  # no such juz
+        {"quick": "end", "end_quick": ""},  # "Use" beside the lengths, nothing chosen
+        {"quick": "end", "end_quick": "everything"},  # no such length
+        {"quick": "nonsense"},
+    ],
+)
+def test_a_quick_button_with_nothing_chosen_is_an_ordinary_preview(client, session, queued, pressed):
+    """The end still follows a moved start, as it does under "See what changes".
+
+    A browser that takes a quick "Use" button for the form's default button
+    sends this when Enter is pressed in an ayah box.
+    """
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    tonight = nights.compute_nights("juz")[2]
+    page = text(client.get("/m/test-masjid/edit"))
+    was = {"was_from": hidden(page, "was_from"), "was_end": hidden(page, "was_end")}
+    start = "5:1"
+    usual = nights.default_end("juz", 3, start)
+
+    plain = post(client, "/m/test-masjid/edit", range_form(start, tonight.to_key, "preview", **was))
+    form = range_form(start, tonight.to_key, "preview", **was, **pressed)
+    del form["action"]  # a pressed button sends its own name only
+    answer = post(client, "/m/test-masjid/edit", form)
+    assert answer.status_code == plain.status_code == 200
+    assert f"Tonight (night 3) would cover {start} to {usual}" in words(answer)
+    assert picked(text(answer), "from") == start and picked(text(answer), "end") == usual
+    assert "cannot end before" not in text(answer)
+
+    # An end the lead did choose stands, and one that cannot be is still refused.
+    kept = post(client, "/m/test-masjid/edit", {**form, "end_surah": "5", "end_ayah": "40"})
+    assert kept.status_code == 200 and picked(text(kept), "end") == "5:40"
+    refused = post(client, "/m/test-masjid/edit", {**form, "end_surah": "4", "end_ayah": "176"})
+    assert refused.status_code == 400
+    assert "Tonight would start at 5:1, so it cannot end before that." in words(refused)
+
+    # It only ever previews, even with "save" forged beside it.
+    forged = post(client, "/m/test-masjid/edit", {**form, "action": "save"})
+    assert forged.status_code == 200
+    assert override_rows(session) == [] and queued == []
+
+
 def test_a_range_that_makes_tonight_the_last_night_asks_first(client, session, queued):
     """After the khatm there is no range to set, so this save cannot be undone the next day."""
     make_mosque(session, night=3)

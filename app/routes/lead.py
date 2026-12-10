@@ -701,6 +701,12 @@ def read_range_form(form, tonight: nights.Night, planned: nights.Night) -> Range
     pickers still hold what the page last put in them: tonight then gets the
     usual length from its new start. A quick choice fills a picker in from
     the quarters file and only ever previews.
+
+    A quick button pressed with nothing chosen in its list (or with a choice
+    that is none) is an ordinary preview of what the pickers hold: the end
+    still follows a moved start. Without the page's script a browser may send
+    exactly that when the Enter key is pressed in an ayah box, because Enter
+    presses the form's first button.
     """
     meta = get_meta()
     action = form.get("action", "preview")
@@ -725,7 +731,7 @@ def read_range_form(form, tonight: nights.Night, planned: nights.Night) -> Range
         start_key, end_key = nights.juz_start(juz, meta), None
     elif quick == "end" and form.get("end_quick") in QUICK_ENDS and meta.is_valid(start_key):
         end_key = nights.preset_end(start_key, QUICK_ENDS[form["end_quick"]], meta)
-    elif not quick:
+    else:  # no quick choice, or a quick button with nothing chosen in its list
         start_moved = meta.is_valid(start_key) and not _same_verse(
             start_key, form.get("was_from") or tonight.from_key
         )

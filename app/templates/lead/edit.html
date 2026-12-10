@@ -54,6 +54,11 @@
            tells from these whether the lead touched the start or the end. #}
         <input type="hidden" name="was_from" value="{{ was_from }}" data-was="from">
         <input type="hidden" name="was_end" value="{{ was_end }}" data-was="end">
+        {# The Enter key in an ayah box presses the form's first button. That
+           must be "See what changes", not the first quick choice further
+           down, so the same button stands here unseen: Enter previews what
+           the pickers hold, with the page's script and without it. #}
+        <button type="submit" name="action" value="preview" hidden tabindex="-1" data-enter-preview>{{ t(lang, 'lead_edit_preview_btn') }}</button>
         <p class="hint">{{ t(lang, 'lead_edit_range_help') }}</p>
 
         {# The two ends of tonight, one under the other on a thin rail: a ring
