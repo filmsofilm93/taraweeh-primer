@@ -20,6 +20,22 @@ they stay cached whatever happens to the primer.
 
 A model stand-in with no cache (the tests' fakes) has nothing to forget and
 is passed through unchanged.
+
+Optional parts keep their own note
+----------------------------------
+The in-depth summary and the quiz are optional: when one of them cannot be
+made, the primer is saved without it and the night is still ready. "This
+build failed" therefore means two different things, and each has its own
+note of replies:
+
+- The primer failed (no usable outline, a failed last check, a translation
+  that cannot be kept). The build's note is forgotten, as above. The replies
+  of an optional part are not in that note: they did not cause the failure,
+  and the quiz of a range is the same whatever happens to its outline.
+- One optional part failed (its replies did not pass their checks, or the
+  second pass refused too many questions). Only that part's own note is
+  forgotten (``own_replies``), so a later build of the range asks for that
+  part afresh, and every stage that succeeded keeps what was paid for.
 """
 
 from __future__ import annotations
@@ -69,6 +85,15 @@ class UsedReplies:
             stage=stage, prompt=prompt, schema=schema, system=system, max_tokens=max_tokens, label=label
         )
 
+    def apart(self) -> "UsedReplies":
+        """A fresh note on the same model, for one optional part of the primer.
+
+        What is asked through it is noted there and not here, so this
+        build's ``forget`` leaves those replies alone and the part's own
+        ``forget`` touches nothing else.
+        """
+        return UsedReplies(self._llm)
+
     def forget(self) -> int:
         """Have every reply this build used deleted from the cache. Returns how many were noted.
 
@@ -87,3 +112,9 @@ class UsedReplies:
             return 0
         self.keys = []
         return noted
+
+
+def own_replies(llm: LLM) -> UsedReplies:
+    """The model as one optional part sees it: a note of that part's replies and no others."""
+    apart = getattr(llm, "apart", None)
+    return apart() if callable(apart) else UsedReplies(llm)

@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "8984254bc6b0f750a221fda76ce3e5a08e00e2490d71d210be01c32c7753946a",
+  "primer_key": "d6fa849fbad458acaf0cd2e5786489563b305edb9ccc96f8f6fafe947b73ac95",
   "from_key": "3:93",
   "to_key": "4:23",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T11:09:01",
+  "created_at": "2026-12-10T17:46:51",
   "content": {
    "range": {
     "from": "3:93",
@@ -158,6 +158,131 @@
      "quote_translation": "Ahmad ibn Muhammad ibn Ahmad ibn Ja'far informed us, al-Hasan ibn Ahmad al-Makhladi informed us, al-Mu'ammal ibn al-Hasan ibn 'Isa informed us, he said: al-Hasan ibn Muhammad ibn al-Sabbah narrated to us, he said: Hajjaj narrated to us from Ibn Jurayj, he said: Ibn al-Munkadir informed me, from Jabir, who said: The Messenger of Allah ﷺ and Abu Bakr visited me among Banu Salama, walking. He found me unconscious, so he called for water and performed ablution, then sprinkled some of it over me, and I came to. I said: How should I deal with my wealth, O Messenger of Allah? Then was revealed: يُوصِيكُمُ اللَّهُ فِي أَوْلَادِكُمْ لِلذَّكَرِ مِثْلُ حَظِّ الْأُنْثَيَيْنِ, the verse."
     }
    ],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "3:93",
+      "to_key": "3:120",
+      "heading": "Unity, faith and the People of the Scripture",
+      "paragraphs": [
+       "The passage opens by asking the People of the Scripture to bring the Torah if they are truthful, and it tells the Prophet to call people to the religion of Abraham. The first House of worship for mankind is described as blessed, and pilgrimage to it is due from those able to make it.",
+       "The believers are told to fear Allah, hold firmly to His rope together, and not divide, remembering how He joined their hearts. They are warned that faces will turn white or black on the Day, and that some among the People of the Scripture are righteous while others show hatred and plot."
+      ]
+     },
+     {
+      "from_key": "3:121",
+      "to_key": "3:150",
+      "heading": "Badr, Uhud and the call to patience",
+      "paragraphs": [
+       "The believers are reminded of the battle of Uhud and of Badr, where Allah gave them victory when they were few. Forgiveness and a garden as wide as the heavens and earth are promised to those who spend in ease and hardship, restrain anger, pardon people and seek forgiveness after wrongdoing.",
+       "They are told not to weaken or grieve, since days of gain and loss alternate among people as a test. Muhammad is only a messenger, and no one dies except by Allah's permission. The believers are urged to follow earlier steadfast followers of prophets and to trust Allah as their protector."
+      ]
+     },
+     {
+      "from_key": "3:151",
+      "to_key": "3:175",
+      "heading": "Lessons of the defeat and the martyrs",
+      "paragraphs": [
+       "Allah says He will cast terror into the hearts of the disbelievers. He recalls that He fulfilled His promise until some lost courage and disputed over an order. Yet He forgave them, sent calm after distress, and tested what was in their hearts.",
+       "The Prophet is told to be lenient, consult people and rely on Allah. Those killed in Allah's cause are described as alive with their Lord, rejoicing. The passage ends with believers who answered the call despite injury, and said Allah is sufficient for them, and with the warning to fear Allah, not Satan's supporters."
+      ]
+     },
+     {
+      "from_key": "3:176",
+      "to_key": "3:200",
+      "heading": "Tests, creation's signs and perseverance",
+      "paragraphs": [
+       "The Prophet is told not to grieve over those who rush into disbelief, since they cannot harm Allah. Extra time given to them is no good for them. Withholding wealth, saying hurtful things about Allah, and killing prophets are all met with warnings of punishment, and every soul will taste death.",
+       "The believers are told they will be tested in wealth and in themselves, and that patience is worthy of resolve. Then come those who think about the heavens and earth and pray to their Lord. Allah answers that no worker's deed is lost, and the believers are told to persevere, endure and fear Allah."
+      ]
+     },
+     {
+      "from_key": "4:1",
+      "to_key": "4:14",
+      "heading": "Orphans, family and inheritance",
+      "paragraphs": [
+       "A new surah begins by addressing all mankind: fear your Lord, who created you from one soul. The passage then turns to orphans, telling guardians to return their property, not swap good for bad, not consume it, and to test the orphans' judgement before releasing it. Marriage with justice and giving women their bridal gifts are also mentioned.",
+       "Men and women both have a share of what relatives leave, and the needy present at the division are to be given something. Devouring orphans' property is called swallowing fire. Shares are set for children, parents and spouses, and these are called Allah's limits, with reward for obeying and punishment for transgressing."
+      ]
+     },
+     {
+      "from_key": "4:15",
+      "to_key": "4:23",
+      "heading": "Repentance and rules of marriage",
+      "paragraphs": [
+       "The passage first speaks of those who commit immorality, requiring four witnesses and describing the measures laid down for them, while leaving alone those who repent. Allah accepts repentance from those who do wrong carelessly and soon turn back, but not from those who delay until death arrives.",
+       "The believers are told not to inherit women by force or trouble them to take back gifts, and to live with them in kindness. A gift once given to a wife is not to be taken back. Marriage to a father's former wives is forbidden, and a list of relatives is then named as prohibited for marriage."
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-3-117-36a0a6a5",
+     "question": "What picture does the passage use for what disbelievers spend in worldly life?",
+     "options": [
+      "A necklace placed around the neck",
+      "A small price taken for hiding the Scripture",
+      "A frosty wind that destroys a people's harvest"
+     ],
+     "answer": 3,
+     "from_key": "3:117",
+     "to_key": "3:117",
+     "explain": "The verse likens their spending to a wind containing frost that strikes and destroys the harvest of a people who wronged themselves."
+    },
+    {
+     "id": "quiz-3-139-bdee1546",
+     "question": "What does the passage tell grieving believers after the setback, as a way to regain strength?",
+     "options": [
+      "Do not weaken or grieve, for believers will be superior",
+      "Go out through the land to see how others ended",
+      "Consult one another and then rely on Allah"
+     ],
+     "answer": 1,
+     "from_key": "3:139",
+     "to_key": "3:139",
+     "explain": "The verse tells the believers not to weaken or grieve, and promises they will be superior if they are true believers."
+    },
+    {
+     "id": "quiz-3-169-938b08e7",
+     "question": "How does the passage describe those killed in the cause of Allah?",
+     "options": [
+      "Alive with their Lord, receiving provision",
+      "Gathered to be fully compensated for what they earned",
+      "Separated out from the evil as a test"
+     ],
+     "answer": 1,
+     "from_key": "3:169",
+     "to_key": "3:169",
+     "explain": "The verse tells believers never to think of those killed in Allah's cause as dead, for they are alive with their Lord, receiving provision."
+    },
+    {
+     "id": "quiz-3-190-0f8a4461",
+     "question": "Who does the passage say are the people who think about the creation of the heavens and the earth?",
+     "options": [
+      "Those who rejoice in what they did and love praise",
+      "Those who remember Allah standing, sitting or on their sides",
+      "Those who hasten into disbelief"
+     ],
+     "answer": 2,
+     "from_key": "3:190",
+     "to_key": "3:191",
+     "explain": "The verses say people of understanding remember Allah standing, sitting and lying on their sides, and reflect on the creation of the heavens and the earth."
+    },
+    {
+     "id": "quiz-4-10-a92d8f6e",
+     "question": "What does the passage say those who unjustly devour an orphan's property are really consuming?",
+     "options": [
+      "A small price for the Scripture",
+      "A doubled and multiplied usury",
+      "Fire in their bellies"
+     ],
+     "answer": 3,
+     "from_key": "4:10",
+     "to_key": "4:10",
+     "explain": "The verse says those who unjustly devour orphans' property are only consuming fire into their bellies, and they will burn in a Blaze."
+    }
+   ],
    "report": {
     "failed_checks": [
      {
@@ -200,6 +325,15 @@
       "problems": [
        "63% of the chosen sentences is quoted Quran text, which the translation must leave in Arabic; choose sentences that explain in the author's own words, or answer \"on_subject\": false if there are none"
       ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 1,
+      "problems": [
+       "the question on 3:155: a wrong option, taken for the answer, would lay a fault or a punishment on Allah, a prophet, an angel, Mary or the believers",
+       "the question on 3:96, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)"
+      ]
      }
     ],
     "dropped": [
@@ -226,6 +360,16 @@
       "item": "theme 4",
       "reason": "the passage is not about the subject",
       "passage_id": "fc2dc71d-6aa9-579d-8af6-2cabaed3b600"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 3:155: a wrong option, taken for the answer, would lay a fault or a punishment on Allah, a prophet, an angel, Mary or the believers"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 3:96, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)"
      }
     ],
     "term_hits": [
@@ -275,7 +419,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T11:09:01+00:00",
+    "generated_at": "2026-12-10T18:09:47+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

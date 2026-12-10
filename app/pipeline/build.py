@@ -10,7 +10,12 @@ language, and served from the database from then on:
 5. Add the Quran-data extras: du'as (Prompt 5) and new surahs.
 6. Add the Qaf extras: go deeper, word of the night, occasions. Each one is
    optional and fails quietly.
-7. Translate (Prompts 3 and 7) into each other language.
+6b. Add the two parts written from the translation alone (10 Dec 2026): the
+   in-depth summary (Prompt 8) and the quiz (Prompts 9 and 10). Each one is
+   optional: a part that fails its checks is left out with a line in the
+   report, and never fails the night.
+7. Translate (Prompts 3 and 7, and Prompt 11 for the two parts of 6b) into
+   each other language.
 8. Check and save.
 
 The stored content holds keys, sentence numbers and model-written strings.
@@ -21,12 +26,14 @@ A primer that fails can be built again. The model's replies are cached, and
 a reply can be cached and still fail one of the checks here, so a build that
 fails has every reply it used forgotten (``replies.py``): the next attempt
 asks the model again. Qaf answers always stay cached. See ``build_language``.
+The optional parts of step 6b each keep a note of their own replies
+(``optional_part``): a part that fails forgets its own replies and no
+others, and a failed primer does not forget theirs.
 """
 
 from __future__ import annotations
 
 import logging
-import unicodedata
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -39,12 +46,13 @@ from ..models import Chapter, EventLog, Passage, Primer, Verse, VerseTranslation
 from ..providers.types import LLM, QafBudgetReached, QafClient
 from ..quran_meta import get_meta
 from ..sources import Sources, get_sources
-from . import checks, deeper, duas, lesson, occasions, outline, translate, word
+from . import checks, deeper, detail, duas, lesson, occasions, outline, quiz, translate, word
 from .costs import BUILT_EVENT
 from .errors import PipelineError
 from .keys import current_primer_key, normal_range, pinned_author_set
 from .quoting import PassageStore, Report, SearchBudget, quietly
-from .replies import UsedReplies
+from .replies import UsedReplies, own_replies
+from .spelling import plain_latin
 
 log = logging.getLogger(__name__)
 
@@ -134,6 +142,47 @@ def _query_style(sources: Sources, given: str | None) -> str:
     return style if style in lesson.QUERY_STYLES else lesson.DEFAULT_QUERY_STYLE
 
 
+def optional_part(llm: LLM, report: Report, stage: str, item: str, make: Callable[[LLM], object]):
+    """Make one optional part of a primer (the in-depth summary, the quiz), or return None.
+
+    ``make`` is given the model through a note of this part's own replies
+    (``replies.own_replies``) and returns the checked part, or None when it
+    could not be made. Whatever goes wrong inside it is written in the
+    report and the primer carries on without the part.
+
+    A part that was not made has its own replies forgotten, so that a later
+    build of the same range asks for it afresh instead of being served the
+    replies that failed. Nothing else is forgotten: the stages that
+    succeeded keep every reply that was paid for.
+    """
+    own = own_replies(llm)
+    part = None
+    try:
+        part = make(own)
+    except Exception as exc:  # noqa: BLE001 - an optional part must never fail the primer
+        report.note(stage, f"{item}: skipped after an error ({type(exc).__name__}: {exc})")
+    if part is None:
+        own.forget()
+    return part
+
+
+def keep_sound_parts(content: dict, report: Report, *, language: str, meta) -> None:
+    """Take out of ``content`` an optional part that the last check would refuse.
+
+    The stages check their own parts, so this finds nothing unless a check
+    and a stage have come to disagree. If they have, the part is left out
+    and listed, and the primer is still saved.
+    """
+    for name in checks.OPTIONAL_PARTS:
+        if content.get(name) is None:
+            content.pop(name, None)
+            continue
+        problems = checks.part_problems(content, (name,), language=language, meta=meta)
+        if problems:
+            del content[name]
+            report.drop(name, name, "left out by the last check: " + "; ".join(problems[:3]))
+
+
 def build_english(
     session: Session,
     data: RangeData,
@@ -216,6 +265,28 @@ def build_english(
             **common,
         )
 
+    # The two parts written from the translation alone. Each is optional and
+    # keeps a note of its own replies (see ``optional_part``).
+    step("detail")
+    the_detail = optional_part(
+        llm, report, detail.STAGE, "in-depth summary",
+        lambda own: detail.make_detail(
+            own, from_key=data.from_key, to_key=data.to_key,
+            translation_name=data.translation_name, lines=lines, themes=themes,
+            label=label, report=report, meta=meta,
+        ),
+    )
+    step("quiz")
+    the_quiz = optional_part(
+        llm, report, quiz.STAGE, "quiz",
+        lambda own: quiz.make_quiz(
+            own, from_key=data.from_key, to_key=data.to_key,
+            translation_name=data.translation_name, lines=lines, translations=data.translations,
+            label=label, report=report, meta=meta,
+            other_translations=other_translations(session, data, sources),
+        ),
+    )
+
     # The model's own lines are stored in plain spelling (see plain_latin).
     # This comes last, so every prompt above saw the outline as it was written.
     content = {
@@ -236,7 +307,10 @@ def build_english(
         "new_surahs": meta.surahs_starting_in(data.from_key, data.to_key),
         "word": {**the_word, "why": plain_latin(the_word["why"])} if the_word else the_word,
         "occasions": the_occasions,
+        "detail": the_detail,
+        "quiz": the_quiz,
     }
+    keep_sound_parts(content, report, language=versions.SOURCE_LANGUAGE, meta=meta)
     content["report"] = report.as_dict(
         language=versions.SOURCE_LANGUAGE,
         model=getattr(llm, "model", ""),
@@ -250,30 +324,6 @@ def build_english(
     if problems:
         raise PipelineError("the finished primer failed its checks: " + "; ".join(problems[:5]))
     return content, passages
-
-
-#: Signs a transliteration uses for the Arabic letters ayn and hamza.
-_AYN_HAMZA = dict.fromkeys(map(ord, "\u02bf\u02be\u02bb\u02bc"), "'")
-
-
-def plain_latin(text: str) -> str:
-    """The text with the marks of a transliteration taken off its Latin letters.
-
-    Seen on 10 Dec 2026: the outlines of nights 2 and 5 spelt names with
-    long-vowel marks and dots, as the Saheeh International translation they
-    read does, while the other six nights, the interface and the brief
-    spell them plainly ("Allah", "Ramadan"). So the model's own English
-    lines (summary, titles, gists, reasons) are stored in the plain
-    spelling: a letter keeps its base and loses its marks. Nothing else
-    changes, and the app's translations of quotes are left alone, because a
-    dictionary entry may spell out a word's forms.
-    """
-    letters = []
-    for char in text.translate(_AYN_HAMZA):
-        base, *marks = unicodedata.normalize("NFD", char)
-        plain = base.isascii() and base.isalpha() and marks and all(map(unicodedata.combining, marks))
-        letters.append(base if plain else char)
-    return "".join(letters)
 
 
 def approval_ids(content: dict) -> list[str]:
@@ -305,10 +355,32 @@ def build_translation(
         if row is not None:
             passages[quote["passage_id"]] = row
 
+    label = run_label(from_key, to_key, language)
     content = translate.translate_content(
-        llm, english, language, passages=passages,
-        label=run_label(from_key, to_key, language), report=report,
+        llm, english, language, passages=passages, label=label, report=report,
     )
+
+    # The in-depth summary and the quiz, each by a request of its own and
+    # each optional: one that cannot be kept is left out of this language.
+    if english.get("detail"):
+        content["detail"] = optional_part(
+            llm, report, translate.DETAIL_STAGE, "in-depth summary",
+            lambda own: translate.translate_detail(
+                own, english["detail"], language, from_key=from_key, to_key=to_key,
+                label=label, report=report,
+            ),
+        )
+    if english.get("quiz"):
+        content["quiz"] = optional_part(
+            llm, report, translate.QUIZ_STAGE, "quiz",
+            lambda own: translate.translate_quiz(
+                own, english["quiz"], language, from_key=from_key, to_key=to_key,
+                translations=cited_translations(session, english["quiz"], language, meta),
+                translation_name=get_sources().translations[language].name,
+                label=label, report=report,
+            ),
+        )
+    keep_sound_parts(content, report, language=language, meta=meta)
     content["report"] = report.as_dict(
         language=language,
         model=getattr(llm, "model", ""),
@@ -323,6 +395,44 @@ def build_translation(
     if problems:
         raise PipelineError("the translated primer failed its checks: " + "; ".join(problems[:5]))
     return content
+
+
+def other_translations(
+    session: Session, data: RangeData, sources: Sources
+) -> list[tuple[str, dict[str, str]]]:
+    """The range in each other language's named translation: (its name, text by verse key).
+
+    The English quiz is read beside these too, so that a question whose
+    answer rests on one translator's wording is not kept. They are data
+    for a check; nothing of them is stored with the English primer.
+    """
+    found = []
+    for language, translation in sorted(sources.translations.items()):
+        if language == versions.SOURCE_LANGUAGE or translation.id is None:
+            continue
+        rows = session.execute(
+            select(VerseTranslation.verse_key, VerseTranslation.text).where(
+                VerseTranslation.translation_id == translation.id,
+                VerseTranslation.verse_key.in_(data.keys),
+            )
+        ).all()
+        found.append((translation.name, {key: text for key, text in rows}))
+    return found
+
+
+def cited_translations(session: Session, quiz_part: list[dict], language: str, meta) -> dict[str, str]:
+    """The verses a quiz cites, in the language's own named translation, as stored."""
+    translation = get_sources().translations.get(language)
+    if translation is None or translation.id is None:
+        return {}
+    keys = [key for question in quiz_part for key in meta.keys(question["from_key"], question["to_key"])]
+    rows = session.execute(
+        select(VerseTranslation.verse_key, VerseTranslation.text).where(
+            VerseTranslation.translation_id == translation.id,
+            VerseTranslation.verse_key.in_(keys),
+        )
+    ).all()
+    return {key: text for key, text in rows}
 
 
 def find_current(session: Session, from_key: str, to_key: str, language: str,

@@ -39,15 +39,19 @@ from app.providers.http import DiskCache
 from app.providers.types import QafBudgetReached
 from tests.helpers_pipeline import (
     FROM_KEY,
-    TO_KEY,
     FakeLLM,
     FakeQaf,
+    TO_KEY,
+    good_detail,
     good_outline,
+    quiz_check_reply,
     quote_reply,
     seed_verses,
     strings_reply,
 )
 from tests.helpers_retry import (
+    PART_STAGES,
+    kept_stages,
     ScriptedSDK,
     cached_qaf_answers,
     cached_replies,
@@ -58,6 +62,10 @@ from tests.helpers_retry import (
 
 #: A lesson translation that the stand-in for a later, stricter check refuses.
 REFUSED = "[a translation the last check refuses]"
+
+#: The kinds of request a translation makes: the strings, each quotation,
+#: the two optional parts, and the translated quiz answered blind.
+URDU_WORK = {"strings", "quote_translation", "detail_strings", "quiz_strings", "quiz_check"}
 
 
 class Kit:
@@ -205,15 +213,20 @@ def test_replies_that_failed_a_later_check_are_not_served_again_and_no_search_is
     first = kit.sent()
     asked_first = kit.sdk.kinds()
     assert first[1] > 0 and first[2] > 0 and "outline" in asked_first and "quote" in asked_first
-    assert cached_replies(kit.cache) == 0  # every reply the failed build used is forgotten
+    # Every reply the failed build used is forgotten, apart from those of the
+    # two optional parts, which passed their own checks.
+    assert kept_stages(kit.cache) == PART_STAGES
     assert cached_qaf_answers(kit.cache) > 0  # every Qaf answer is kept
     assert kit.statuses() == {}
 
-    # The retry asks the model again for every English stage, and sends Qaf nothing.
+    # The retry asks the model again for every English stage but the two
+    # optional parts, whose saved replies are served, and sends Qaf nothing.
     primers = kit.build(languages=("en",))
     assert primers["en"].status == "ready"
     assert primers["en"].content["lesson"]["quote_translation"] != REFUSED
-    assert kit.sdk.kinds()[len(asked_first):] == asked_first  # the same questions, asked afresh
+    afresh = [kind for kind in asked_first if kind not in PART_STAGES]
+    assert kit.sdk.kinds()[len(asked_first):] == afresh  # the same questions, asked afresh
+    assert "detail" in primers["en"].content and "quiz" in primers["en"].content
     assert kit.sent()[1:] == first[1:]  # no search and no passage fetch reached Qaf again
     assert kit.logged(EventLog.QAF_SEARCH) == first[1]
 
@@ -238,7 +251,7 @@ def test_an_urdu_translation_that_failed_is_made_again_without_rebuilding_the_en
     primers = kit.build()
     assert {language: p.status for language, p in primers.items()} == {"en": "ready", "ur": "ready"}
     new = kit.sdk.kinds()[after_failure[0]:]
-    assert new[0] == "strings" and set(new) == {"strings", "quote_translation"}  # Urdu work only
+    assert new[0] == "strings" and set(new) == URDU_WORK  # Urdu work only
     assert kit.sdk.count("strings") == 3  # asked once more, afresh
     assert kit.sent()[1:] == after_failure[1:]  # Qaf heard nothing
 
@@ -415,7 +428,7 @@ def test_try_again_after_a_failed_last_check_repeats_no_search(kit, monkeypatch)
     assert generation.run_pending() == 1  # the English primer fails, and its translation with it
     assert kit.statuses() == {"en": "failed", "ur": "failed"}
     first = kit.sent()
-    assert first[1] > 0 and cached_replies(kit.cache) == 0 and cached_qaf_answers(kit.cache) > 0
+    assert first[1] > 0 and kept_stages(kit.cache) == PART_STAGES and cached_qaf_answers(kit.cache) > 0
 
     english = generation.find_primer(kit.session, FROM_KEY, TO_KEY, "en")
     generation.retry_failed(kit.session, english)
@@ -441,7 +454,7 @@ def test_try_again_for_a_failed_urdu_translation_leaves_the_english_primer_alone
     work_until_idle(monkeypatch)
     assert kit.statuses() == {"en": "ready", "ur": "ready"}
     new = kit.sdk.kinds()[after_failure[0]:]
-    assert new[0] == "strings" and set(new) == {"strings", "quote_translation"}
+    assert new[0] == "strings" and set(new) == URDU_WORK
     assert kit.sent()[1:] == after_failure[1:]  # no search, no passage fetch
 
     kit.session.expire_all()
@@ -508,3 +521,45 @@ def test_trouble_while_forgetting_never_hides_why_the_build_failed(kit, monkeypa
     kit.sdk = ScriptedSDK(outline=[overlapping_outline()])
     with pytest.raises(PipelineError, match="overlaps"):
         kit.build()
+
+
+# -- the two optional parts keep their own note of replies ----------------------
+
+
+def test_a_failed_optional_part_forgets_its_own_replies_and_no_other(kit):
+    untiled = good_detail(spans=[("1:1", "1:6"), ("2:1", "2:3"), ("2:4", "2:5")])
+    kit.sdk = ScriptedSDK(detail=[untiled, untiled, good_detail()])
+
+    primers = kit.build()
+    english = primers["en"].content
+    assert primers["en"].status == "ready" and "detail" not in english and "quiz" in english
+    asked = kit.sdk.kinds()
+    assert asked.count("detail") == 2
+    # The two summaries that failed are forgotten; every other reply is still saved.
+    assert "detail" not in kept_stages(kit.cache) and {"outline", "quiz", "quiz_check"} <= kept_stages(kit.cache)
+    assert cached_replies(kit.cache) == len(asked) - 2
+    first = kit.sent()
+
+    # Built again (as generate.py --force does): only the summary and its
+    # translation are asked for; the rest is served from what was saved.
+    for primer in primers.values():
+        kit.session.delete(primer)
+    kit.session.commit()
+    again = kit.build()
+    assert "detail" in again["en"].content and "detail" in again["ur"].content
+    assert without_date({**again["en"].content, "detail": None, "report": {}}) == without_date(
+        {**english, "detail": None, "report": {}}
+    )
+    assert kit.sdk.kinds()[first[0]:] == ["detail", "detail_strings"]
+    assert kit.sent()[1:] == first[1:]  # Qaf heard nothing
+
+
+def test_a_failed_quiz_forgets_the_quiz_and_its_second_pass_only(kit):
+    refuse = lambda prompt: quiz_check_reply(  # noqa: E731
+        prompt, {1: {"concern": "tone"}, 2: {"asks": "words"}}
+    )
+    kit.sdk = ScriptedSDK(quiz_check=refuse)
+    primers = kit.build()
+    assert "quiz" not in primers["en"].content and "detail" in primers["en"].content
+    assert kit.sdk.count("quiz") == 2
+    assert not {"quiz", "quiz_check"} & kept_stages(kit.cache) and "detail" in kept_stages(kit.cache)

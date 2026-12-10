@@ -6,6 +6,7 @@ Run it from the project folder, with the virtual environment on:
     python scripts/cost_report.py --nights 30
     python scripts/cost_report.py --db /tmp/one.db --db /tmp/two.db
     python scripts/cost_report.py --db /tmp/one.db --db /tmp/two.db --write --note "what each log is"
+    python scripts/cost_report.py --db /tmp/builds.db --tuning-db /tmp/tuning.db
 
 It reads the call log: the ``event_log`` rows the model client writes for
 every real (uncached) call, and the rows the Qaf client writes for every
@@ -16,6 +17,12 @@ Without ``--db`` it reads the database the app is set up to use. With
 ``--db`` (once for each file) it reads those SQLite files instead and adds
 them up. A call that is in more than one of them, because one database was
 started as a copy of another, is counted once.
+
+``--tuning-db`` (once for each file) names a log of prompt tuning: calls that
+tried a prompt out on a night and belong to no build of it. They are money
+spent, so they are in part 1. They are left out of part 2, because what a
+night costs to build is not what it cost to get its prompts right. A call
+that is also in a ``--db`` log counts as a build call.
 
 It only reads. Every database is opened read-only, a database that does not
 exist is not created, and nothing is written unless ``--write`` is given:
@@ -33,7 +40,7 @@ It prints:
    (after a prompt changed, say), each stage is counted once, from the
    build that asked the model the most for it (a rebuild that found its
    replies in the cache is not what a fresh build costs). The projection
-   for a whole month is made from these.
+   for a whole month is made from these. Tuning calls are not in it.
 
 Prices are Anthropic's published API prices (see app/pipeline/costs.py for
 where and when they were read). They are not from memory.
@@ -75,6 +82,8 @@ class Row:
     scope: str
     data: dict
     created_at: datetime
+    #: True for a call found only in a tuning log (``--tuning-db``).
+    tuning: bool = False
 
     @property
     def same_as(self) -> tuple:
@@ -119,11 +128,16 @@ def searches_by_night(events) -> dict[str, dict[str, int]]:
 # Reading
 
 
-def read_logs(engines: list[tuple[str, Engine]]) -> Logs:
-    """Read the call log of each database and add them up, a copied row counted once."""
+def read_logs(engines: list[tuple[str, Engine]], tuning: frozenset[str] | set[str] = frozenset()) -> Logs:
+    """Read the call log of each database and add them up, a copied row counted once.
+
+    ``tuning`` names the databases (as they are named in ``engines``) that
+    are logs of prompt tuning. A row found only in those is marked as tuning.
+    """
     logs = Logs()
     merged: Counter = Counter()
     by_key: dict[tuple, Row] = {}
+    in_a_build_log: set[tuple] = set()
     latest: dict[str, tuple] = {}
     for name, engine in engines:
         have = _readonly.tables(engine)
@@ -149,13 +163,18 @@ def read_logs(engines: list[tuple[str, Engine]]) -> Logs:
                         latest[night] = (stamp, searches)
         for key, count in found.items():
             merged[key] = max(merged[key], count)
+        if name not in tuning:
+            in_a_build_log.update(found)
         logs.sources.append((
-            name,
+            f"{name} (prompt tuning)" if name in tuning else name,
             sum(n for key, n in found.items() if key[0] == EventLog.LLM_CALL),
             sum(n for key, n in found.items() if key[0] == EventLog.QAF_SEARCH),
         ))
     for key, count in merged.items():
-        logs.rows.extend([by_key[key]] * count)
+        row = by_key[key]
+        if key not in in_a_build_log:
+            row = Row(row.kind, row.scope, row.data, row.created_at, tuning=True)
+        logs.rows.extend([row] * count)
     logs.rows.sort(key=lambda row: (row.created_at, row.kind, row.scope))
     logs.asked = {night: searches for night, (_, searches) in latest.items()}
     return logs
@@ -164,7 +183,7 @@ def read_logs(engines: list[tuple[str, Engine]]) -> Logs:
 def open_sources(paths: list[str]) -> list[tuple[str, Engine]]:
     """The databases to read, each opened so that it cannot be changed."""
     if paths:
-        return [(Path(path).name, _readonly.open_file(path)) for path in paths]
+        return [(Path(path).name, _readonly.open_file(path)) for path in dict.fromkeys(paths)]
     url = _readonly.readonly_url()
     if url is None:
         return []
@@ -231,6 +250,11 @@ def report(logs: Logs, project_nights: int = 30) -> list[str]:
         f"({grand.input_tokens:,} input and {grand.output_tokens:,} output tokens).")
     if grand.unpriced_calls:
         out(f"  ({grand.unpriced_calls} call(s) could not be priced)")
+    tuning_calls = [row for row in model_calls if row.tuning]
+    if tuning_calls:
+        tuned = costs.total(costs.summarise(tuning_calls).values())
+        out(f"  Of that, prompt tuning that belongs to no build: {tuned.calls} call(s), ${tuned.dollars:.2f}. "
+            "It is in part 1 and not in part 2.")
     out(f"  Qaf: {len(searches)} search(es) really sent. Qaf allows 2,500 a week; the app stops at 2,000.")
 
     by_stage: dict[str, list[costs.Usage]] = defaultdict(list)
@@ -256,7 +280,10 @@ def report(logs: Logs, project_nights: int = 30) -> list[str]:
     out(f"{'All calls in the log':<34}{_tokens(grand)}")
 
     # -- one fresh build of each night ---------------------------------------
-    fresh = costs.fresh_builds(model_calls, costs.build_ends(markers))
+    fresh = costs.fresh_builds(
+        [row for row in model_calls if not row.tuning],
+        costs.build_ends([row for row in markers if not row.tuning]),
+    )
     out("")
     out("2. One fresh build of each night (each stage counted once, from its fullest real run)")
     out(f"{'':34}{HEADER}")
@@ -319,7 +346,7 @@ def markdown(lines: list[str], written: datetime, note: str = "") -> str:
         "labels only, and so does this file: no prompt, no reply and no key.",
         "",
         "Do not edit this file by hand. To bring it up to date, run the script again with the same "
-        "`--db` files and `--write`.",
+        "`--db` and `--tuning-db` files and `--write`.",
         "",
     ]
     if note.strip():
@@ -332,6 +359,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--nights", type=int, default=30, help="nights to project for (default 30)")
     parser.add_argument("--db", action="append", default=[], metavar="FILE",
                         help="a SQLite database file to read instead of the app's own (may be given several times)")
+    parser.add_argument("--tuning-db", action="append", default=[], metavar="FILE",
+                        help="a log of prompt tuning: in what was spent, not in what one build costs "
+                             "(may be given several times)")
     parser.add_argument("--write", action="store_true",
                         help="also save the report as data/cost_report.md (nothing is written without this)")
     parser.add_argument("--note", default="", metavar="TEXT",
@@ -339,12 +369,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        engines = open_sources(args.db)
+        engines = open_sources(args.db + args.tuning_db)
     except FileNotFoundError as exc:
         print(f"Cannot read a call log: {exc}.")
         return 2
+    only_tuning = {Path(path).name for path in args.tuning_db} - {Path(path).name for path in args.db}
     try:
-        logs = read_logs(engines)
+        logs = read_logs(engines, only_tuning)
     finally:
         for _, engine in engines:
             engine.dispose()

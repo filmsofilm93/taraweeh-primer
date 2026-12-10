@@ -207,7 +207,27 @@ _OPENINGS = {
 }
 
 
+#: Prompts 8 to 11: the in-depth summary and the quiz. Prompt 11 opens as Prompt 3
+#: does, so it is told apart by the line that says which part its texts are.
+_NEW_OPENINGS = {
+    "You are writing the longer summary": "detail",
+    "Write a short quiz for a taraweeh primer": "quiz",
+    "Check a quiz about a passage of the Quran": "quiz_check",
+}
+_PART_STRINGS = {
+    "are the headings and paragraphs of a longer summary": "detail_strings",
+    "are the questions, answer options and explanations": "quiz_strings",
+}
+
+
 def prompt_kind(prompt: str) -> str:
+    for opening, kind in _NEW_OPENINGS.items():
+        if prompt.startswith(opening):
+            return kind
+    if prompt.startswith('Translate each "text" below'):
+        for line, kind in _PART_STRINGS.items():
+            if line in prompt[:300]:
+                return kind
     for opening, kind in _OPENINGS.items():
         if prompt.startswith(opening):
             return kind
@@ -285,6 +305,100 @@ def phrases_reply(prompt: str) -> list[dict]:
     ]
 
 
+# -- the in-depth summary and the quiz ---------------------------------------
+#
+# Placeholders only. A right option is written ``[right n]`` (in Urdu
+# ``[درست n]``, the Urdu word for "right"), so the stand-in for the blind
+# second pass can pick it out of a request that does not say which one it is.
+
+DETAIL_SPANS = [("1:1", "1:7"), ("2:1", "2:3"), ("2:4", "2:5")]
+QUIZ_SPANS = [("1:2", "1:2"), ("1:5", "1:6"), ("2:2", "2:2"), ("2:4", "2:5")]
+
+
+def good_detail(spans=None, words: int = 57) -> dict:
+    """A sound Prompt 8 answer for the test range: three sections, about 180 words."""
+    return {
+        "sections": [
+            {
+                "from_key": a, "to_key": b, "heading": f"[section {n} heading]",
+                "paragraphs": [f"[section {n} paragraph] {_words(words)}"],
+            }
+            for n, (a, b) in enumerate(spans or DETAIL_SPANS, start=1)
+        ]
+    }
+
+
+def good_quiz(spans=None, wrong_from=("1:1", "2:1")) -> dict:
+    """A sound Prompt 9 answer for the test range: four questions, each on its own verses.
+
+    The right answer and the two wrong ones come apart, as Prompt 9 asks,
+    and each wrong one names the verse of the range it is taken from.
+    """
+    questions = []
+    for n, (a, b) in enumerate(spans or QUIZ_SPANS, start=1):
+        questions.append(
+            {
+                "from_key": a, "to_key": b, "question": f"[question {n}]?", "right": f"[right {n}]",
+                "wrong": [
+                    {"option": f"[wrong {n} first]", "verse": wrong_from[0]},
+                    {"option": f"[wrong {n} second]", "verse": wrong_from[1]},
+                ],
+                "explain": f"[explanation {n}]",
+            }
+        )
+    return {"questions": questions}
+
+
+_CHECKED_QUESTION = re.compile(r"^Question (\d+): ", re.M)
+_CHECKED_OPTION = re.compile(r"^Option (\d): (.*)$", re.M)
+RIGHT_MARKS = ("[right", "[درست")
+
+
+def quiz_check_reply(prompt: str, changes: dict | None = None) -> dict:
+    """The second pass as a careful reader would answer it: the option marked right, nothing to refuse.
+
+    The English quiz is labelled option by option; a translated quiz is only
+    answered (the two forms of Prompt 10). ``changes`` maps a question
+    number to fields to change, for example ``{2: {"asks": "words"}}``, or
+    ``{2: {"answer": 0}}`` for a translated question that cannot be settled.
+    """
+    labelled = '"asks"' in prompt
+    changes = changes or {}
+    checks = []
+    blocks = _CHECKED_QUESTION.split(prompt)[1:]
+    for number, block in zip(blocks[0::2], blocks[1::2]):
+        options = _CHECKED_OPTION.findall(block)
+        right = next((int(place) for place, text in options if text.startswith(RIGHT_MARKS)), 0)
+        if labelled:
+            verdict = {
+                "question": int(number),
+                "reasons": "[reasons]",
+                "options": ["right" if int(place) == right else "told" for place, _ in options],
+                "lays": ["nothing" for _ in options],
+                "asks": "who",
+                "concern": "none",
+            }
+        else:
+            verdict = {"question": int(number), "answer": right, "note": ""}
+        verdict.update(changes.get(int(number), {}))
+        checks.append(verdict)
+    return {"checks": checks}
+
+
+def part_strings_reply(prompt: str) -> list[dict]:
+    """Fake Urdu for Prompt 11: a placeholder for each string, the right options still marked."""
+    reply = []
+    for position, item in enumerate(items_in(prompt), start=1):
+        if item["text"].startswith("[right"):
+            text = "[درست " + item["text"][len("[right "):]
+        elif item["id"].endswith(".question"):
+            text = urdu_text(position) + "؟"
+        else:
+            text = urdu_text(position)
+        reply.append({"id": item["id"], "text": text})
+    return reply
+
+
 class FakeLLM:
     """Stands in for the model. Answers by prompt kind; records every call.
 
@@ -305,6 +419,11 @@ class FakeLLM:
             "duas": [{"duas": ["2:5", "1:5"]}],
             "word": [{"verse_key": "2:2", "position": 2, "why": "[why this word]"}],
             "quote_translation": [{"quote_translation": "[urdu quote translation placeholder]"}],
+            "detail": [good_detail()],
+            "quiz": [good_quiz()],
+            "quiz_check": quiz_check_reply,
+            "detail_strings": part_strings_reply,
+            "quiz_strings": part_strings_reply,
         }
         self.script.update(script)
         self.calls: list[dict] = []

@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "c869312d7fc493db7b3991d029624b11bb51c00e1f9932d415a02b330ddd7c01",
+  "primer_key": "96ac5e1726496415276bc06c4180fdfc17592c06825d515e12099d72f3166222",
   "from_key": "2:253",
   "to_key": "3:92",
   "language": "ur",
   "translation_id": 183,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T11:07:26",
+  "created_at": "2026-12-10T17:46:23",
   "content": {
    "range": {
     "from": "2:253",
@@ -145,6 +145,127 @@
     "quote_translation": "نفق: نفق الشیء کا مطلب ہے چیز گزر گئی اور ختم ہو گئی، ینفق۔ یہ یا تو فروخت کے ذریعے ہوتا ہے، جیسے: نفق البیع نفاقا، اور اسی سے نفاق الایم ہے، اور نفق القوم جب ان کا بازار چل پڑے۔ یا موت کے ذریعے، جیسے: نفقت الدابة نفوقا۔ یا فنا کے ذریعے، جیسے: نفقت الدراهم تنفق وانفقتها۔"
    },
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "2:253",
+      "to_key": "2:260",
+      "heading": "رسول، اللہ کی قدرت اور آخرت کی زندگی",
+      "paragraphs": [
+       "اس حصے کا آغاز رسولوں کے ذکر سے ہوتا ہے، جن میں سے بعض کو بعض پر فضیلت دی گئی، اور عیسیٰ علیہ السلام کو واضح نشانیاں دی گئیں۔ پھر بھی لوگوں نے اختلاف کیا اور آپس میں لڑے، حالانکہ اللہ چاہتا تو ایسا نہ ہوتا۔ ایمان والوں سے کہا جاتا ہے کہ اس دن سے پہلے خرچ کریں جب نہ کوئی فدیہ کام آئے گا، نہ دوستی، نہ سفارش۔",
+       "پھر آیت الکرسی آتی ہے، جس میں اللہ کو ہمیشہ زندہ، کبھی نہ سونے والا اور ہر چیز کا علم رکھنے والا بتایا گیا ہے۔ دین میں کوئی زبردستی نہیں۔ اس کے بعد واقعات آتے ہیں: ایک بادشاہ کا ابراہیم علیہ السلام سے بحث کرنا، ایک شخص کا سو سال بعد زندہ کیا جانا، اور ابراہیم علیہ السلام کا یہ دیکھنے کی درخواست کرنا کہ مردوں کو کیسے زندگی دی جاتی ہے۔"
+      ]
+     },
+     {
+      "from_key": "2:261",
+      "to_key": "2:283",
+      "heading": "صدقہ، سود اور تحریری قرض",
+      "paragraphs": [
+       "جو لوگ اللہ کی راہ میں خرچ کرتے ہیں ان کی مثال اس بیج کی دی گئی ہے جس سے بہت سے دانے اگتے ہیں۔ صدقے کے بعد احسان جتانا یا تکلیف دینا نہیں چاہیے، اور نہ دکھاوے کے لیے دینا چاہیے۔ ایمان والوں سے کہا گیا ہے کہ اچھی چیزوں میں سے دیں، اور کہا گیا ہے کہ شیطان انہیں غربت سے ڈراتا ہے۔",
+       "سود حرام ہے، اور جو لوگ اسے لیتے رہتے ہیں انہیں اللہ اور اس کے رسول کی طرف سے جنگ کی خبردار کی گئی ہے۔ تنگ دست مقروض کو مہلت دی جائے۔ مقررہ مدت کے قرض لکھ لیے جائیں، گواہ رکھے جائیں، اور امانتوں اور گواہی کا حق ادا کیا جائے۔"
+      ]
+     },
+     {
+      "from_key": "2:284",
+      "to_key": "3:32",
+      "heading": "ایمان، کتاب اور لوٹنے کا دن",
+      "paragraphs": [
+       "ہر چیز اللہ کی ہے، جو لوگوں سے اس چیز کا حساب لے گا جو وہ ظاہر کریں یا چھپائیں۔ ایمان والے تمام رسولوں کو مانتے ہیں اور بخشش مانگتے ہیں، اور کہتے ہیں کہ اللہ کسی جان پر اس کی طاقت سے زیادہ بوجھ نہیں ڈالتا۔ پھر سورت اللہ کا نام لے کر شروع ہوتی ہے، جس نے کتاب، تورات اور انجیل اتاری۔",
+       "کچھ آیات واضح ہیں اور کچھ کم واضح، اور علم میں پختہ لوگ سب پر ایمان رکھتے ہیں۔ انکار کرنے والوں کو خبردار کیا گیا ہے، اور دنیاوی چیزوں کی محبت کے مقابلے میں پرہیزگاروں سے وعدہ کیے گئے باغات کا ذکر ہے۔ اللہ حکومت دیتا بھی ہے اور چھینتا بھی ہے، اور جو اس سے محبت کرتے ہیں انہیں رسول کی پیروی کرنے کو کہا گیا ہے۔"
+      ]
+     },
+     {
+      "from_key": "3:33",
+      "to_key": "3:51",
+      "heading": "مریم، زکریا علیہ السلام اور عیسیٰ علیہ السلام کی ولادت",
+      "paragraphs": [
+       "اللہ نے آدم علیہ السلام، نوح علیہ السلام اور ابراہیم علیہ السلام اور آل عمران کو چن لیا۔ عمران کی بیوی نے اپنے پیٹ کے بچے کی نذر مانی، اور مریم پیدا ہوئیں اور زکریا علیہ السلام کی کفالت میں پلیں۔ انہیں رزق ملتا رہا، اور زکریا علیہ السلام نے اولاد کی دعا کی اور بڑھاپے کے باوجود انہیں یحییٰ علیہ السلام کی خوش خبری دی گئی۔",
+       "فرشتوں نے مریم سے کہا کہ وہ چنی گئی ہیں، اور انہیں ایک بیٹے عیسیٰ علیہ السلام کی خوش خبری دی۔ وہ گہوارے میں بات کریں گے، انہیں کتاب سکھائی جائے گی، اور وہ بنی اسرائیل کی طرف اللہ کے اذن سے نشانیوں کے ساتھ بھیجے جائیں گے اور انہیں اللہ کی عبادت کی طرف بلائیں گے۔"
+      ]
+     },
+     {
+      "from_key": "3:52",
+      "to_key": "3:63",
+      "heading": "عیسیٰ علیہ السلام، ان کے پیروکار اور حق",
+      "paragraphs": [
+       "جب عیسیٰ علیہ السلام نے اپنی قوم میں انکار محسوس کیا تو حواریوں نے خود کو ان کا مددگار قرار دیا اور اللہ کے آگے سر تسلیم خم کیا۔ جنہوں نے سازش کی ان کا سامنا اللہ کی تدبیر سے ہوا۔ اللہ نے فرمایا کہ وہ عیسیٰ علیہ السلام کو اپنی طرف لے لے گا اور ان کے پیروکاروں کو قیامت کے دن تک انکار کرنے والوں سے اوپر رکھے گا۔",
+       "عیسیٰ علیہ السلام کی مثال آدم علیہ السلام جیسی دی گئی ہے، جنہیں ایک کلمے سے مٹی سے پیدا کیا گیا۔ رسول سے کہا گیا ہے کہ حق ان کے رب کی طرف سے ہے، اور جو لوگ علم آ جانے کے بعد بھی بحث کریں انہیں جھوٹوں پر باہمی لعنت کی دعا کی دعوت دی جائے۔"
+      ]
+     },
+     {
+      "from_key": "3:64",
+      "to_key": "3:80",
+      "heading": "اہل کتاب کو دعوت",
+      "paragraphs": [
+       "اہل کتاب کو ایک مشترک بات کی طرف بلایا گیا ہے: صرف اللہ کی عبادت کریں، اس کے ساتھ کسی کو شریک نہ ٹھہرائیں، اور کسی کو رب نہ بنائیں۔ ان سے پوچھا گیا ہے کہ وہ ابراہیم علیہ السلام کے بارے میں کیوں جھگڑتے ہیں، جو نہ یہودی تھے نہ عیسائی بلکہ اللہ کے فرماں بردار تھے۔",
+       "ان میں سے بعض کے بارے میں بتایا گیا ہے کہ وہ ایمان والوں کو گمراہ کرنے کی کوشش کرتے ہیں، حق کو چھپاتے ہیں اور کتاب میں تبدیلی کرتے ہیں۔ ان کی امانت داری ایک جیسی نہیں ہے۔ کہا گیا ہے کہ کوئی نبی کبھی لوگوں کو اپنی عبادت کی طرف نہیں بلائے گا۔"
+      ]
+     },
+     {
+      "from_key": "3:81",
+      "to_key": "3:92",
+      "heading": "عہد، تنبیہ اور جو چیز تمہیں محبوب ہے",
+      "paragraphs": [
+       "اللہ نے نبیوں سے عہد لیا کہ جو رسول ان کے پاس موجود چیز کی تصدیق کرنے والا آئے گا اس پر ایمان لائیں گے اور اس کی مدد کریں گے۔ جو لوگ پھر گئے وہ کھلے نافرمان تھے۔ ایمان والوں سے کہا گیا ہے کہ تمام نبیوں کو بغیر کسی فرق کے مانیں۔",
+       "جو شخص اللہ کی فرماں برداری کے سوا کوئی اور دین چاہے گا وہ خسارے میں رہے گا، اور جو ایمان لانے کے بعد انکار کریں ان کے لیے عذاب ہے، سوائے ان کے جو توبہ کر لیں۔ یہ حصہ اس بات پر ختم ہوتا ہے کہ لوگ اس وقت تک نیکی کو نہیں پہنچ سکتے جب تک اس میں سے خرچ نہ کریں جو انہیں محبوب ہے۔"
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-2-264-c887a147",
+     "question": "اس صدقے کی کیا مثال دی گئی ہے جو احسان جتانے اور اذیت دینے سے ضائع ہو جائے؟",
+     "options": [
+      "اناج کا ایک دانہ جس سے کئی بالیاں اگتی ہیں",
+      "اونچی زمین پر ایک باغ جو دگنا پھل دیتا ہے",
+      "مٹی والا ایک چکنا پتھر جسے موسلا دھار بارش صاف چھوڑ جاتی ہے"
+     ],
+     "answer": 3,
+     "from_key": "2:264",
+     "to_key": "2:264",
+     "explain": "آیت ضائع شدہ صدقے کو چکنے پتھر پر پڑی مٹی سے تشبیہ دیتی ہے جسے تیز بارش بہا لے جاتی ہے اور کچھ باقی نہیں رہتا۔"
+    },
+    {
+     "id": "quiz-2-275-ed64d734",
+     "question": "کن لوگوں کے بارے میں بتایا گیا ہے کہ وہ اس شخص کی طرح کھڑے ہوں گے جسے شیطان نے مار کر پاگل کر دیا ہو؟",
+     "options": [
+      "سود کھانے والے",
+      "گواہی چھپانے والے",
+      "صرف لوگوں کو دکھانے کے لیے خرچ کرنے والے"
+     ],
+     "answer": 1,
+     "from_key": "2:275",
+     "to_key": "2:275",
+     "explain": "آیت کہتی ہے کہ سود کھانے والے اس شخص کی طرح کھڑے ہوں گے جسے شیطان نے مار کر پاگل کر دیا ہو۔"
+    },
+    {
+     "id": "quiz-3-17-9d108862",
+     "question": "پرہیزگاروں کی صفات میں سے کون سا عمل بیان ہوا ہے جو وہ صبح سے پہلے کے اوقات میں کرتے ہیں؟",
+     "options": [
+      "رات اور دن میں خرچ کرنا",
+      "مغفرت مانگنا",
+      "نماز میں رکوع اور سجدہ کرنا"
+     ],
+     "answer": 2,
+     "from_key": "3:17",
+     "to_key": "3:17",
+     "explain": "آیت میں صبر کرنے والوں، سچوں، فرماں برداروں اور خرچ کرنے والوں کا ذکر ہے اور کہا گیا ہے کہ وہ صبح سے پہلے مغفرت بھی مانگتے ہیں۔"
+    },
+    {
+     "id": "quiz-3-59-dd4f056c",
+     "question": "اللہ نے اپنی تخلیق کی مثال دیتے ہوئے عیسیٰ علیہ السلام کو کس سے تشبیہ دی ہے؟",
+     "options": [
+      "نوح علیہ السلام",
+      "آدم علیہ السلام",
+      "ابراہیم علیہ السلام"
+     ],
+     "answer": 2,
+     "from_key": "3:59",
+     "to_key": "3:59",
+     "explain": "آیت کہتی ہے کہ اللہ کے نزدیک عیسیٰ علیہ السلام کی مثال آدم علیہ السلام جیسی ہے، جنہیں اس نے مٹی سے پیدا کیا، پھر کہا ہو جا، تو وہ ہو گیا۔"
+    }
+   ],
    "report": {
     "failed_checks": [
      {
@@ -160,7 +281,7 @@
     "term_hits": [],
     "notes": [],
     "searches": {},
-    "generated_at": "2026-12-10T11:07:26+00:00",
+    "generated_at": "2026-12-10T18:09:39+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
@@ -1491,6 +1612,615 @@
     }
    ],
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002261.mp3"
+  },
+  {
+   "verse_key": "2:264",
+   "text_uthmani": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لَا تُبْطِلُوا۟ صَدَقَـٰتِكُم بِٱلْمَنِّ وَٱلْأَذَىٰ كَٱلَّذِى يُنفِقُ مَالَهُۥ رِئَآءَ ٱلنَّاسِ وَلَا يُؤْمِنُ بِٱللَّهِ وَٱلْيَوْمِ ٱلْـَٔاخِرِ ۖ فَمَثَلُهُۥ كَمَثَلِ صَفْوَانٍ عَلَيْهِ تُرَابٌ فَأَصَابَهُۥ وَابِلٌ فَتَرَكَهُۥ صَلْدًا ۖ لَّا يَقْدِرُونَ عَلَىٰ شَىْءٍ مِّمَّا كَسَبُوا۟ ۗ وَٱللَّهُ لَا يَهْدِى ٱلْقَوْمَ ٱلْكَـٰفِرِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "يَـٰٓأَيُّهَا",
+     "char_type": "word",
+     "translation": "O you",
+     "transliteration": "yāayyuhā"
+    },
+    {
+     "position": 2,
+     "text": "ٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "those who(believe)",
+     "transliteration": "alladhīna"
+    },
+    {
+     "position": 3,
+     "text": "ءَامَنُوا۟",
+     "char_type": "word",
+     "translation": "believe",
+     "transliteration": "āmanū"
+    },
+    {
+     "position": 4,
+     "text": "لَا",
+     "char_type": "word",
+     "translation": "(Do) not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 5,
+     "text": "تُبْطِلُوا۟",
+     "char_type": "word",
+     "translation": "render in vain",
+     "transliteration": "tub'ṭilū"
+    },
+    {
+     "position": 6,
+     "text": "صَدَقَـٰتِكُم",
+     "char_type": "word",
+     "translation": "your charities",
+     "transliteration": "ṣadaqātikum"
+    },
+    {
+     "position": 7,
+     "text": "بِٱلْمَنِّ",
+     "char_type": "word",
+     "translation": "with reminders (of it)",
+     "transliteration": "bil-mani"
+    },
+    {
+     "position": 8,
+     "text": "وَٱلْأَذَىٰ",
+     "char_type": "word",
+     "translation": "or [the] hurt",
+     "transliteration": "wal-adhā"
+    },
+    {
+     "position": 9,
+     "text": "كَٱلَّذِى",
+     "char_type": "word",
+     "translation": "like the one who",
+     "transliteration": "ka-alladhī"
+    },
+    {
+     "position": 10,
+     "text": "يُنفِقُ",
+     "char_type": "word",
+     "translation": "spends",
+     "transliteration": "yunfiqu"
+    },
+    {
+     "position": 11,
+     "text": "مَالَهُۥ",
+     "char_type": "word",
+     "translation": "his wealth",
+     "transliteration": "mālahu"
+    },
+    {
+     "position": 12,
+     "text": "رِئَآءَ",
+     "char_type": "word",
+     "translation": "(to) be seen",
+     "transliteration": "riāa"
+    },
+    {
+     "position": 13,
+     "text": "ٱلنَّاسِ",
+     "char_type": "word",
+     "translation": "(by) the people",
+     "transliteration": "l-nāsi"
+    },
+    {
+     "position": 14,
+     "text": "وَلَا",
+     "char_type": "word",
+     "translation": "and (does) not",
+     "transliteration": "walā"
+    },
+    {
+     "position": 15,
+     "text": "يُؤْمِنُ",
+     "char_type": "word",
+     "translation": "believe",
+     "transliteration": "yu'minu"
+    },
+    {
+     "position": 16,
+     "text": "بِٱللَّهِ",
+     "char_type": "word",
+     "translation": "in Allah",
+     "transliteration": "bil-lahi"
+    },
+    {
+     "position": 17,
+     "text": "وَٱلْيَوْمِ",
+     "char_type": "word",
+     "translation": "and the Day",
+     "transliteration": "wal-yawmi"
+    },
+    {
+     "position": 18,
+     "text": "ٱلْـَٔاخِرِ ۖ",
+     "char_type": "word",
+     "translation": "[the] Last",
+     "transliteration": "l-ākhiri"
+    },
+    {
+     "position": 19,
+     "text": "فَمَثَلُهُۥ",
+     "char_type": "word",
+     "translation": "Then his example",
+     "transliteration": "famathaluhu"
+    },
+    {
+     "position": 20,
+     "text": "كَمَثَلِ",
+     "char_type": "word",
+     "translation": "(is) like",
+     "transliteration": "kamathali"
+    },
+    {
+     "position": 21,
+     "text": "صَفْوَانٍ",
+     "char_type": "word",
+     "translation": "(that of a) smooth rock",
+     "transliteration": "ṣafwānin"
+    },
+    {
+     "position": 22,
+     "text": "عَلَيْهِ",
+     "char_type": "word",
+     "translation": "upon it",
+     "transliteration": "ʿalayhi"
+    },
+    {
+     "position": 23,
+     "text": "تُرَابٌۭ",
+     "char_type": "word",
+     "translation": "(is) dust",
+     "transliteration": "turābun"
+    },
+    {
+     "position": 24,
+     "text": "فَأَصَابَهُۥ",
+     "char_type": "word",
+     "translation": "then fell on it",
+     "transliteration": "fa-aṣābahu"
+    },
+    {
+     "position": 25,
+     "text": "وَابِلٌۭ",
+     "char_type": "word",
+     "translation": "heavy rain",
+     "transliteration": "wābilun"
+    },
+    {
+     "position": 26,
+     "text": "فَتَرَكَهُۥ",
+     "char_type": "word",
+     "translation": "then left it",
+     "transliteration": "fatarakahu"
+    },
+    {
+     "position": 27,
+     "text": "صَلْدًۭا ۖ",
+     "char_type": "word",
+     "translation": "bare",
+     "transliteration": "ṣaldan"
+    },
+    {
+     "position": 28,
+     "text": "لَّا",
+     "char_type": "word",
+     "translation": "Not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 29,
+     "text": "يَقْدِرُونَ",
+     "char_type": "word",
+     "translation": "they have control",
+     "transliteration": "yaqdirūna"
+    },
+    {
+     "position": 30,
+     "text": "عَلَىٰ",
+     "char_type": "word",
+     "translation": "on",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 31,
+     "text": "شَىْءٍۢ",
+     "char_type": "word",
+     "translation": "anything",
+     "transliteration": "shayin"
+    },
+    {
+     "position": 32,
+     "text": "مِّمَّا",
+     "char_type": "word",
+     "translation": "of what",
+     "transliteration": "mimmā"
+    },
+    {
+     "position": 33,
+     "text": "كَسَبُوا۟ ۗ",
+     "char_type": "word",
+     "translation": "they (have) earned",
+     "transliteration": "kasabū"
+    },
+    {
+     "position": 34,
+     "text": "وَٱللَّهُ",
+     "char_type": "word",
+     "translation": "And Allah",
+     "transliteration": "wal-lahu"
+    },
+    {
+     "position": 35,
+     "text": "لَا",
+     "char_type": "word",
+     "translation": "(does) not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 36,
+     "text": "يَهْدِى",
+     "char_type": "word",
+     "translation": "guide",
+     "transliteration": "yahdī"
+    },
+    {
+     "position": 37,
+     "text": "ٱلْقَوْمَ",
+     "char_type": "word",
+     "translation": "the people",
+     "transliteration": "l-qawma"
+    },
+    {
+     "position": 38,
+     "text": "ٱلْكَـٰفِرِينَ",
+     "char_type": "word",
+     "translation": "[the] disbelieving",
+     "transliteration": "l-kāfirīna"
+    },
+    {
+     "position": 39,
+     "text": "٢٦٤",
+     "char_type": "end",
+     "translation": "(264)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002264.mp3"
+  },
+  {
+   "verse_key": "2:275",
+   "text_uthmani": "ٱلَّذِينَ يَأْكُلُونَ ٱلرِّبَوٰا۟ لَا يَقُومُونَ إِلَّا كَمَا يَقُومُ ٱلَّذِى يَتَخَبَّطُهُ ٱلشَّيْطَـٰنُ مِنَ ٱلْمَسِّ ۚ ذَٰلِكَ بِأَنَّهُمْ قَالُوٓا۟ إِنَّمَا ٱلْبَيْعُ مِثْلُ ٱلرِّبَوٰا۟ ۗ وَأَحَلَّ ٱللَّهُ ٱلْبَيْعَ وَحَرَّمَ ٱلرِّبَوٰا۟ ۚ فَمَن جَآءَهُۥ مَوْعِظَةٌ مِّن رَّبِّهِۦ فَٱنتَهَىٰ فَلَهُۥ مَا سَلَفَ وَأَمْرُهُۥٓ إِلَى ٱللَّهِ ۖ وَمَنْ عَادَ فَأُو۟لَـٰٓئِكَ أَصْحَـٰبُ ٱلنَّارِ ۖ هُمْ فِيهَا خَـٰلِدُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "Those who",
+     "transliteration": "alladhīna"
+    },
+    {
+     "position": 2,
+     "text": "يَأْكُلُونَ",
+     "char_type": "word",
+     "translation": "consume",
+     "transliteration": "yakulūna"
+    },
+    {
+     "position": 3,
+     "text": "ٱلرِّبَوٰا۟",
+     "char_type": "word",
+     "translation": "[the] usury",
+     "transliteration": "l-riba"
+    },
+    {
+     "position": 4,
+     "text": "لَا",
+     "char_type": "word",
+     "translation": "not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 5,
+     "text": "يَقُومُونَ",
+     "char_type": "word",
+     "translation": "they can stand",
+     "transliteration": "yaqūmūna"
+    },
+    {
+     "position": 6,
+     "text": "إِلَّا",
+     "char_type": "word",
+     "translation": "except",
+     "transliteration": "illā"
+    },
+    {
+     "position": 7,
+     "text": "كَمَا",
+     "char_type": "word",
+     "translation": "like",
+     "transliteration": "kamā"
+    },
+    {
+     "position": 8,
+     "text": "يَقُومُ",
+     "char_type": "word",
+     "translation": "stands",
+     "transliteration": "yaqūmu"
+    },
+    {
+     "position": 9,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "the one who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 10,
+     "text": "يَتَخَبَّطُهُ",
+     "char_type": "word",
+     "translation": "confounds him",
+     "transliteration": "yatakhabbaṭuhu"
+    },
+    {
+     "position": 11,
+     "text": "ٱلشَّيْطَـٰنُ",
+     "char_type": "word",
+     "translation": "the Shaitaan",
+     "transliteration": "l-shayṭānu"
+    },
+    {
+     "position": 12,
+     "text": "مِنَ",
+     "char_type": "word",
+     "translation": "with",
+     "transliteration": "mina"
+    },
+    {
+     "position": 13,
+     "text": "ٱلْمَسِّ ۚ",
+     "char_type": "word",
+     "translation": "(his) touch",
+     "transliteration": "l-masi"
+    },
+    {
+     "position": 14,
+     "text": "ذَٰلِكَ",
+     "char_type": "word",
+     "translation": "That",
+     "transliteration": "dhālika"
+    },
+    {
+     "position": 15,
+     "text": "بِأَنَّهُمْ",
+     "char_type": "word",
+     "translation": "(is) because they",
+     "transliteration": "bi-annahum"
+    },
+    {
+     "position": 16,
+     "text": "قَالُوٓا۟",
+     "char_type": "word",
+     "translation": "say",
+     "transliteration": "qālū"
+    },
+    {
+     "position": 17,
+     "text": "إِنَّمَا",
+     "char_type": "word",
+     "translation": "Only",
+     "transliteration": "innamā"
+    },
+    {
+     "position": 18,
+     "text": "ٱلْبَيْعُ",
+     "char_type": "word",
+     "translation": "the trade",
+     "transliteration": "l-bayʿu"
+    },
+    {
+     "position": 19,
+     "text": "مِثْلُ",
+     "char_type": "word",
+     "translation": "(is) like",
+     "transliteration": "mith'lu"
+    },
+    {
+     "position": 20,
+     "text": "ٱلرِّبَوٰا۟ ۗ",
+     "char_type": "word",
+     "translation": "[the] usury",
+     "transliteration": "l-riba"
+    },
+    {
+     "position": 21,
+     "text": "وَأَحَلَّ",
+     "char_type": "word",
+     "translation": "While has permitted",
+     "transliteration": "wa-aḥalla"
+    },
+    {
+     "position": 22,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 23,
+     "text": "ٱلْبَيْعَ",
+     "char_type": "word",
+     "translation": "[the] trade",
+     "transliteration": "l-bayʿa"
+    },
+    {
+     "position": 24,
+     "text": "وَحَرَّمَ",
+     "char_type": "word",
+     "translation": "but (has) forbidden",
+     "transliteration": "waḥarrama"
+    },
+    {
+     "position": 25,
+     "text": "ٱلرِّبَوٰا۟ ۚ",
+     "char_type": "word",
+     "translation": "[the] usury",
+     "transliteration": "l-riba"
+    },
+    {
+     "position": 26,
+     "text": "فَمَن",
+     "char_type": "word",
+     "translation": "Then whoever ",
+     "transliteration": "faman"
+    },
+    {
+     "position": 27,
+     "text": "جَآءَهُۥ",
+     "char_type": "word",
+     "translation": "comes to him",
+     "transliteration": "jāahu"
+    },
+    {
+     "position": 28,
+     "text": "مَوْعِظَةٌۭ",
+     "char_type": "word",
+     "translation": "(the) admonition",
+     "transliteration": "mawʿiẓatun"
+    },
+    {
+     "position": 29,
+     "text": "مِّن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "min"
+    },
+    {
+     "position": 30,
+     "text": "رَّبِّهِۦ",
+     "char_type": "word",
+     "translation": "His Lord",
+     "transliteration": "rabbihi"
+    },
+    {
+     "position": 31,
+     "text": "فَٱنتَهَىٰ",
+     "char_type": "word",
+     "translation": "and he refrained",
+     "transliteration": "fa-intahā"
+    },
+    {
+     "position": 32,
+     "text": "فَلَهُۥ",
+     "char_type": "word",
+     "translation": "then for him",
+     "transliteration": "falahu"
+    },
+    {
+     "position": 33,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 34,
+     "text": "سَلَفَ",
+     "char_type": "word",
+     "translation": "(has) passed",
+     "transliteration": "salafa"
+    },
+    {
+     "position": 35,
+     "text": "وَأَمْرُهُۥٓ",
+     "char_type": "word",
+     "translation": "and his case",
+     "transliteration": "wa-amruhu"
+    },
+    {
+     "position": 36,
+     "text": "إِلَى",
+     "char_type": "word",
+     "translation": "(is) with",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 37,
+     "text": "ٱللَّهِ ۖ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 38,
+     "text": "وَمَنْ",
+     "char_type": "word",
+     "translation": "and whoever",
+     "transliteration": "waman"
+    },
+    {
+     "position": 39,
+     "text": "عَادَ",
+     "char_type": "word",
+     "translation": "repeated",
+     "transliteration": "ʿāda"
+    },
+    {
+     "position": 40,
+     "text": "فَأُو۟لَـٰٓئِكَ",
+     "char_type": "word",
+     "translation": "then those",
+     "transliteration": "fa-ulāika"
+    },
+    {
+     "position": 41,
+     "text": "أَصْحَـٰبُ",
+     "char_type": "word",
+     "translation": "(are the) companions",
+     "transliteration": "aṣḥābu"
+    },
+    {
+     "position": 42,
+     "text": "ٱلنَّارِ ۖ",
+     "char_type": "word",
+     "translation": "(of) the Fire",
+     "transliteration": "l-nāri"
+    },
+    {
+     "position": 43,
+     "text": "هُمْ",
+     "char_type": "word",
+     "translation": "they",
+     "transliteration": "hum"
+    },
+    {
+     "position": 44,
+     "text": "فِيهَا",
+     "char_type": "word",
+     "translation": "in it",
+     "transliteration": "fīhā"
+    },
+    {
+     "position": 45,
+     "text": "خَـٰلِدُونَ",
+     "char_type": "word",
+     "translation": "will abide forever",
+     "transliteration": "khālidūna"
+    },
+    {
+     "position": 46,
+     "text": "٢٧٥",
+     "char_type": "end",
+     "translation": "(275)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002275.mp3"
   },
   {
    "verse_key": "2:285",

@@ -5,12 +5,15 @@ Run it from the project folder, with the virtual environment on:
     python scripts/generate.py --nights 1,2
     python scripts/generate.py --nights 1-5 --languages en
     python scripts/generate.py --nights all --qasim-approved-cost
+    python scripts/generate.py --nights 1-8 --saved-searches
 
 What it does, in batches of five nights:
 
 1. Builds each night in English, then in every other language, through the
    same pipeline the app uses. A night that is already ready is left alone
-   unless --force is given.
+   unless --force is given. Each primer has two optional parts, the in-depth
+   summary and the quiz: a night whose summary or quiz could not be made is
+   still ready, and the flag report says which part is missing.
 2. Writes each primer to data/primers/ as a bundle the app loads at start-up.
 3. After each batch, prints a flag report: failed checks, dropped items,
    term-filter hits and items waiting for approval.
@@ -27,6 +30,14 @@ It prints two figures: the one checked against the 20-dollar limit (a cautious
 estimate, until this database holds a run of its own), and beside it what the
 same nights would cost at the average measured so far, read from
 data/cost_report.md.
+
+--saved-searches builds with the Qaf answers already saved in data/cache/ and
+can send no search: it needs no Qaf key. It is for building nights again after
+a change that needs no new search (a new stage that reads only the
+translation, say). The model is still asked for whatever is not saved, so
+this costs model money but no searches. A search that is not saved counts as
+failed, and the part that needed it is left out as it would be on a night
+when Qaf cannot be reached.
 
 A night that failed can be tried again by running the same command once more:
 nights that are ready are skipped, and a failed night leaves none of its
@@ -66,11 +77,13 @@ COST_REPORT_FILE = DATA_DIR / "cost_report.md"
 #: What one night is assumed to cost in each language when this database holds
 #: no real run to measure from. It is the figure checked against the 20-dollar
 #: limit, and it is cautious on purpose: one fresh build of nights 1 to 8,
-#: measured on 10 Dec 2026 with claude-sonnet-5-5, cost $0.29 on average in
-#: English (from $0.22 to $0.36) and $0.06 in Urdu (from $0.05 to $0.09), as
-#: data/cost_report.md shows, and nights 9 to 30 were not measured. Once a real
-#: run is in this database's call log, its measured average is used instead.
-ESTIMATED_DOLLARS = {"en": 0.35, "ur": 0.12}
+#: measured on 10 Dec 2026 with claude-sonnet-5-5 and with the in-depth
+#: summary and the quiz, cost $0.44 on average in English (from $0.38 to
+#: $0.51) and $0.13 in Urdu (from $0.11 to $0.16), as data/cost_report.md
+#: shows, and nights 9 to 30 were not measured. Of that the two new parts are
+#: about $0.16 in English and $0.07 in Urdu. Once a real run is in this
+#: database's call log, its measured average is used instead.
+ESTIMATED_DOLLARS = {"en": 0.52, "ur": 0.17}
 
 #: One line of "Average for one build of a night" in data/cost_report.md, as
 #: scripts/cost_report.py writes it: "  en: $0.288 a night over 8 night(s) -> ...".
@@ -187,6 +200,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--query-style", choices=["verse", "verse+surah"], default=None,
                         help="how the lesson search is worded (default: as data/sources.json says)")
     parser.add_argument("--dry-run", action="store_true", help="show the plan and the projected cost, then stop")
+    parser.add_argument("--saved-searches", action="store_true",
+                        help="use only the Qaf answers saved in data/cache/; send no search (needs no Qaf key)")
     args = parser.parse_args(argv)
 
     all_nights = nights.compute_nights("juz", {}, {})
@@ -254,8 +269,11 @@ def main(argv: list[str] | None = None) -> int:
     second = measured_line(todo, averages)
     if second:
         print(second)
-    print(f"Qaf searches: at most {english_nights * SEARCHES_PER_NIGHT_AT_MOST} "
-          f"({SEARCHES_PER_NIGHT_AT_MOST} a night); answers already cached cost none.")
+    if args.saved_searches:
+        print("Qaf searches: none can be sent (--saved-searches); only answers saved in data/cache/ are read.")
+    else:
+        print(f"Qaf searches: at most {english_nights * SEARCHES_PER_NIGHT_AT_MOST} "
+              f"({SEARCHES_PER_NIGHT_AT_MOST} a night); answers already cached cost none.")
     if projected > COST_LIMIT_DOLLARS and not args.qasim_approved_cost:
         print(
             f"\nSTOPPED before starting: the projected cost is over ${COST_LIMIT_DOLLARS:.0f}.\n"
@@ -270,9 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         write_review(numbers)
         return 0
 
-    from app.providers import get_llm, get_qaf
+    from app.providers import get_llm, get_qaf, get_qaf_offline
 
-    qaf, llm = get_qaf(), get_llm()
+    qaf, llm = (get_qaf_offline() if args.saved_searches else get_qaf()), get_llm()
     print(f"Model: {llm.model}.  Qaf searches in the last week (this database): {qaf.searches_this_week()}")
 
     # -- the run, in batches of five nights -----------------------------------

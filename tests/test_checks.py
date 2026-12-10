@@ -10,8 +10,18 @@ import copy
 import pytest
 
 from app import quotes
-from app.pipeline import arabic, checks, prompts
-from tests.helpers_pipeline import chain_passage, good_outline, main_passage, placeholder_words
+from app.pipeline import arabic, checks, prompts, quiz
+from app.quran_meta import get_meta
+from tests.helpers_pipeline import (
+    FROM_KEY,
+    TO_KEY,
+    chain_passage,
+    good_detail,
+    good_outline,
+    good_quiz,
+    main_passage,
+    placeholder_words,
+)
 
 FROM, TO = "1:1", "2:5"
 
@@ -736,3 +746,168 @@ def test_prompt_2_rules_out_what_the_law_requires_in_a_case():
         checks.THEME.text, "[subject]", "[book]", "[author]", [], ["[sentence 1]"], checks.THEME.aim_chars
     )
     assert "recommended, disliked or forbidden, or sets out what the law\n  requires in a case" in prompt
+
+
+# -- the in-depth summary and the quiz ------------------------------------------
+#
+# Every string below is a placeholder in square brackets: these checks look
+# at shape, keys and script, never at what a passage says.
+
+
+def _questions() -> list[dict]:
+    kept, problems, _ = quiz.sound_questions(good_quiz(), FROM_KEY, TO_KEY, get_meta())
+    assert problems == [] and len(kept) == 4
+    return kept
+
+
+def test_a_sound_summary_and_quiz_pass_and_a_primer_without_them_has_nothing_to_check():
+    content = {"range": {"from": FROM_KEY, "to": TO_KEY}}
+    assert checks.part_problems(content) == []  # a bundle written before the two parts existed
+    content["detail"], content["quiz"] = good_detail(), _questions()
+    assert checks.part_problems(content) == []
+
+
+def test_sections_must_cover_the_range_exactly_and_in_order():
+    gap = good_detail(spans=[("1:1", "1:6"), ("2:1", "2:3"), ("2:4", "2:5")])
+    overlap = good_detail(spans=[("1:1", "1:7"), ("1:7", "2:3"), ("2:4", "2:5")])
+    two = good_detail(spans=[("1:1", "1:7"), ("2:1", "2:5")])
+    for wrong in (gap, overlap, two):
+        assert checks.detail_problems(wrong, FROM_KEY, TO_KEY)
+
+
+def test_a_summary_is_held_to_its_length_and_to_plain_words():
+    assert checks.detail_problems(good_detail(words=300), FROM_KEY, TO_KEY)  # far over the outer wall
+    assert checks.detail_problems(good_detail(), FROM_KEY, TO_KEY, words=(350, 650))  # under a band
+    for text in ('[a "quoted" line]', "[see 2:255]", "[\u0633\u0644\u0627\u0645]"):
+        detail = good_detail()
+        detail["sections"][0]["paragraphs"][0] = text
+        assert checks.detail_problems(detail, FROM_KEY, TO_KEY), text
+
+
+@pytest.mark.parametrize(
+    "change, said",
+    [
+        ({"to_key": "2:1"}, "at most 3"),
+        ({"from_key": "3:1", "to_key": "3:1"}, ""),
+        ({"options": ["[one]", "[ONE]!", "[two]"]}, "the same"),
+        ({"options": ["[one]", "[two]"]}, ""),
+        ({"answer": 4}, "1, 2 or 3"),
+        ({"answer": 0}, "1, 2 or 3"),
+        ({"question": "[question]"}, "question mark"),
+        ({"question": "[who], and what [then]?"}, "two things"),
+        ({"question": "[\u0633\u0644\u0627\u0645]?"}, "Arabic script"),
+        ({"explain": "[see 2:5]"}, "names a verse"),
+        ({"explain": "[one]. Two [more]."}, "one sentence"),
+    ],
+)
+def test_a_question_is_refused_for(change, said):
+    question = {**_questions()[0], **change}
+    problems = checks.question_problems(question, FROM_KEY, TO_KEY)
+    assert problems and said in " ".join(problems)
+
+
+def test_a_stored_quiz_needs_three_to_five_questions_in_order_on_different_verses():
+    questions = _questions()
+    assert checks.quiz_problems(questions[:2], FROM_KEY, TO_KEY)
+    assert checks.quiz_problems(questions + questions, FROM_KEY, TO_KEY)
+    assert checks.quiz_problems(questions[::-1], FROM_KEY, TO_KEY)
+    for wrong_id in ("quiz-9-9-00000000", "[an id]", questions[1]["id"]):
+        changed = [dict(questions[0], id=wrong_id)] + questions[1:]
+        assert checks.quiz_problems(changed, FROM_KEY, TO_KEY), wrong_id
+    assert checks.quiz_problems([dict(q, answer=1) for q in questions], FROM_KEY, TO_KEY)
+
+
+def test_a_question_id_is_built_by_code_and_stays_the_same_for_the_same_question():
+    first = quiz.quiz_id("2:30", "2:31", "[question]?")
+    assert checks.QUIZ_ID.match(first) and first.startswith("quiz-2-30-")
+    assert first == quiz.quiz_id("2:30", "2:31", "  [question]? ")
+    assert first != quiz.quiz_id("2:30", "2:31", "[another question]?")
+
+
+def test_the_right_answers_are_placed_by_code_and_not_all_in_one_place():
+    questions = _questions()
+    for question in questions:  # the worst case: every right answer first
+        right = question["options"].pop(question["answer"] - 1)
+        question["options"].insert(0, right)
+        question["answer"] = 1
+    quiz.spread_answers(questions)
+    assert len({question["answer"] for question in questions}) > 1
+    for number, question in enumerate(questions, start=1):
+        assert question["options"][question["answer"] - 1] == f"[right {number}]"
+    again = _questions()
+    quiz.place_answers(again)
+    assert [q["answer"] for q in again] == [q["answer"] for q in _questions()]  # the same every time
+
+
+def test_the_range_is_cut_into_equal_parts_and_a_long_quiz_is_thinned_evenly():
+    meta = get_meta()
+    parts = quiz.range_parts(FROM_KEY, TO_KEY, 3, meta)
+    assert parts[0][0] == FROM_KEY and parts[-1][1] == TO_KEY
+    assert [meta.index(b) - meta.index(a) + 1 for a, b in parts] == [4, 4, 4]
+    seven = [{"n": n} for n in range(7)]
+    assert [q["n"] for q in quiz.thin_out(seven, 5)] == [0, 2, 3, 4, 6] or \
+        (quiz.thin_out(seven, 5)[0], quiz.thin_out(seven, 5)[-1]) == (seven[0], seven[-1])
+    assert len(quiz.thin_out(seven, 5)) == 5 and quiz.thin_out(seven[:4], 5) == seven[:4]
+    assert (quiz.most_questions(148), quiz.most_questions(12), quiz.most_questions(6)) == (5, 4, 3)
+    assert quiz.question_count(148) == 7 and quiz.question_count(12) == 6 and quiz.question_count(6) == 3
+
+
+def _labels(**changes) -> dict:
+    verdict = {
+        "question": 1, "reasons": "[reasons]", "options": ["told", "right", "told"],
+        "lays": ["nothing", "nothing", "nothing"], "asks": "who", "concern": "none",
+    }
+    return {**verdict, **changes}
+
+
+@pytest.mark.parametrize(
+    "changes, said",
+    [
+        ({}, None),
+        ({"lays": ["nothing", "fault", "nothing"]}, None),  # what is said of the right answer is the verse's
+        ({"options": ["right", "told", "told"]}, "another option"),
+        ({"options": ["told", "right", "right"]}, "could not settle"),
+        ({"options": ["told", "told", "told"]}, "could not settle"),
+        ({"options": ["none", "right", "told"]}, "no verse of the passage"),
+        ({"asks": "words"}, "words they did not say"),
+        ({"lays": ["fault", "nothing", "nothing"]}, "a fault or a punishment"),
+        ({"lays": ["nothing", "nothing", "harm"]}, "a fault or a punishment"),
+        ({"lays": None}, "did not say"),
+        ({"concern": "ruling"}, "ruling"),
+        ({"concern": "judging"}, "judgement"),
+        ({"concern": "tone"}, "respectful"),
+    ],
+)
+def test_the_second_pass_keeps_a_question_only_when_every_label_allows_it(changes, said):
+    question = _questions()[0]
+    assert question["answer"] == 2
+    verdict = quiz._verdict(question, _labels(**changes))
+    assert verdict is None if said is None else said in verdict
+
+
+def test_a_translated_question_is_kept_only_when_its_reader_picks_the_stored_answer():
+    question = _questions()[0]
+    assert quiz._answer(question, question["answer"]) is None
+    assert "could not settle" in quiz._answer(question, 0)
+    assert "another option" in quiz._answer(question, 3)
+
+
+def test_the_second_pass_never_sees_the_right_answer_or_the_explanation():
+    questions = _questions()
+    lines = ["1:2|[translation 1:2]"] * len(questions)
+    prompt = prompts.quiz_check_prompt("[translation name]", questions, lines, ["(none)"] * len(questions))
+    assert "[explanation" not in prompt and '"answer"' not in prompt and "<quiz>" in prompt
+    translated = prompts.quiz_check_prompt("[translation name]", questions, lines)
+    assert "[explanation" not in translated and "Other verses" not in translated
+
+
+def test_the_new_prompts_fence_the_translation_as_data_and_ask_for_no_scripture():
+    parts = quiz.range_parts(FROM_KEY, TO_KEY, 3, get_meta())
+    asked = prompts.quiz_prompt(FROM_KEY, TO_KEY, "[translation name]", "1:1|[translation 1:1]", parts=parts)
+    told = prompts.detail_prompt(
+        FROM_KEY, TO_KEY, "[translation name]", "1:1|[translation 1:1]", [],
+        section_count="3 or 4", word_low=100, word_high=200, per_section=50,
+    )
+    for prompt in (asked, told):
+        assert "1:1|[translation 1:1]" in prompt and "<" in prompt
+    assert '"answer"' not in asked  # the writer never numbers the right answer: code places it

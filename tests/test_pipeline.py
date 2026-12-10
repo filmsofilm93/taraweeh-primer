@@ -11,25 +11,30 @@ from sqlalchemy import select
 
 from app import quotes, versions
 from app.models import Passage, Primer
-from app.pipeline import PipelineError, build_range, checks, current_primer_key
+from app.pipeline import PipelineError, build_range, bundles, checks, current_primer_key
 from app.pipeline.quoting import SEARCH_LIMITS, PassageStore, Report, SearchBudget, passage_row
 from app.pipeline.translate import collect_strings, ids_problem
 from app.providers.types import LLMError, QafBudgetReached
 from app.sources import get_sources
 from tests.helpers_pipeline import (
+    DETAIL_SPANS,
     FROM_KEY,
-    NEUTRAL_VERSES,
-    TO_KEY,
-    URDU_SUMMARY,
     FakeLLM,
     FakeQaf,
+    NEUTRAL_VERSES,
+    QUIZ_SPANS,
+    TO_KEY,
+    URDU_SUMMARY,
     arabic_in,
     chain_passage,
     dictionary_passage,
     entry_on,
+    good_detail,
     good_outline,
+    items_in,
     main_passage,
     other_author,
+    quiz_check_reply,
     quote_reply,
     seed_verses,
     strings_reply,
@@ -63,7 +68,7 @@ def test_a_full_run_gives_content_in_the_contract_shape(seeded):
 
     assert list(english) == [
         "range", "summary", "themes", "listen_for", "lesson", "duas", "new_surahs", "word",
-        "occasions", "report",
+        "occasions", "detail", "quiz", "report",
     ]
     assert english["range"] == {"from": "1:1", "to": "2:5"}
     assert english["summary"].count("\n\n") == 1
@@ -1299,3 +1304,124 @@ def test_the_models_own_lines_are_stored_plain_but_prompts_see_them_as_written(s
     # The translation is made from the stored English.
     (strings_prompt,) = llm.prompts("strings")
     assert "[Ramadan title]" in strings_prompt and "Rama\u1e0d" not in strings_prompt
+
+
+# -- the in-depth summary and the quiz ------------------------------------------
+
+
+def _urdu_quiz(prompt: str) -> bool:
+    """Whether a second-pass request is about the translated quiz (its options are in Urdu)."""
+    return "[درست" in prompt
+
+
+def test_both_new_parts_are_made_in_english_and_carried_into_urdu_by_code(seeded):
+    primers, _, llm = build(seeded)
+    english, urdu = primers["en"].content, primers["ur"].content
+
+    sections = english["detail"]["sections"]
+    assert [(s["from_key"], s["to_key"]) for s in sections] == DETAIL_SPANS
+    assert checks.part_problems(english) == [] and checks.part_problems(urdu, language="ur") == []
+    questions = english["quiz"]
+    assert [(q["from_key"], q["to_key"]) for q in questions] == QUIZ_SPANS
+    for number, question in enumerate(questions, start=1):
+        assert checks.QUIZ_ID.match(question["id"]) and len(question["options"]) == 3
+        assert question["options"][question["answer"] - 1] == f"[right {number}]"  # placed by code
+    assert len({q["answer"] for q in questions}) > 1
+
+    # Urdu: the keys, the ids and the answers are copied; only the strings are new.
+    copied = ("id", "answer", "from_key", "to_key")
+    assert [[q[k] for k in copied] for q in urdu["quiz"]] == [[q[k] for k in copied] for q in questions]
+    assert all(q["options"][q["answer"] - 1].startswith("[درست") for q in urdu["quiz"])
+    assert [(s["from_key"], s["to_key"]) for s in urdu["detail"]["sections"]] == DETAIL_SPANS
+    assert urdu["detail"]["sections"][0]["heading"] != sections[0]["heading"]
+    for prompt in llm.prompts("detail_strings") + llm.prompts("quiz_strings"):
+        assert "quiz-" not in prompt and '"answer"' not in prompt  # the translator never sees them
+
+    # One request each, and the quiz is read three times: labelled in English,
+    # answered beside the other translation, and answered again in Urdu.
+    assert [llm.count(kind) for kind in ("detail", "quiz", "detail_strings", "quiz_strings")] == [1, 1, 1, 1]
+    assert llm.count("quiz_check") == 3
+    checked = llm.prompts("quiz_check")
+    assert '"asks"' in checked[0] and '"asks"' not in checked[1] and not _urdu_quiz(checked[1])
+    assert _urdu_quiz(checked[2])
+    assert all("[explanation" not in prompt for prompt in checked)
+    # The verses a question cites travel with the primer, so the page can show them.
+    assert {"1:2", "1:6", "2:4"} <= set(bundles.shown_verse_keys(english))
+
+
+def test_a_summary_that_fails_twice_is_left_out_and_the_night_is_still_made(seeded):
+    untiled = good_detail(spans=[("1:1", "1:6"), ("2:1", "2:3"), ("2:4", "2:5")])
+    primers, _, llm = build(seeded, llm=FakeLLM(detail=[untiled]))
+    english, urdu = primers["en"].content, primers["ur"].content
+    assert primers["en"].status == primers["ur"].status == "ready"
+    assert "detail" not in english and "detail" not in urdu and len(english["quiz"]) == 4
+    assert llm.count("detail") == 2 and llm.count("detail_strings") == 0
+    assert [f["attempt"] for f in english["report"]["failed_checks"] if f["stage"] == "detail"] == [1, 2]
+    assert any(d["stage"] == "detail" for d in english["report"]["dropped"])
+
+
+def test_a_model_error_in_an_optional_part_never_fails_the_night(seeded):
+    primers, _, _ = build(seeded, llm=FakeLLM(detail=[LLMError("[down]")], quiz=[LLMError("[down]")]))
+    english = primers["en"].content
+    assert primers["en"].status == "ready" and "detail" not in english and "quiz" not in english
+    assert list(english)[-2:] == ["occasions", "report"]
+    assert checks.part_problems(english) == []
+
+
+def test_a_question_the_second_pass_refuses_is_dropped_and_said_so(seeded):
+    refuse = lambda prompt: quiz_check_reply(  # noqa: E731
+        prompt, {2: {"asks": "words"}} if '"asks"' in prompt else None
+    )
+    primers, _, llm = build(seeded, llm=FakeLLM(quiz_check=refuse))
+    english = primers["en"].content
+    assert [q["from_key"] for q in english["quiz"]] == ["1:2", "2:2", "2:4"]
+    assert [q["id"] for q in primers["ur"].content["quiz"]] == [q["id"] for q in english["quiz"]]
+    dropped = [d["reason"] for d in english["report"]["dropped"] if d["stage"] == "quiz"]
+    assert len(dropped) == 1 and "1:5" in dropped[0] and "words" in dropped[0]
+    assert llm.count("quiz") == 1  # three sound questions are enough: no second request
+
+
+def test_a_question_whose_answer_fails_beside_the_other_translation_is_dropped_everywhere(seeded):
+    def reader(prompt):
+        second_reading = '"asks"' not in prompt and not _urdu_quiz(prompt)
+        return quiz_check_reply(prompt, {3: {"answer": 0}} if second_reading else None)
+
+    primers, _, _ = build(seeded, llm=FakeLLM(quiz_check=reader))
+    english, urdu = primers["en"].content, primers["ur"].content
+    assert [q["from_key"] for q in english["quiz"]] == ["1:2", "1:5", "2:4"]
+    assert [q["id"] for q in urdu["quiz"]] == [q["id"] for q in english["quiz"]]
+    reason = next(d["reason"] for d in english["report"]["dropped"] if d["stage"] == "quiz")
+    assert "2:2" in reason and "read beside the" in reason
+
+
+def test_fewer_than_three_sound_questions_after_a_second_try_means_no_quiz(seeded):
+    refuse = lambda prompt: quiz_check_reply(  # noqa: E731
+        prompt, {1: {"concern": "ruling"}, 4: {"options": ["none", "none", "none"]}}
+    )
+    primers, _, llm = build(seeded, llm=FakeLLM(quiz_check=refuse))
+    english = primers["en"].content
+    assert primers["en"].status == "ready" and "quiz" not in english and "detail" in english
+    assert "quiz" not in primers["ur"].content and llm.count("quiz") == 2 and llm.count("quiz_strings") == 0
+    assert "Problems found" in llm.prompts("quiz")[1] or "ruling" in llm.prompts("quiz")[1]
+
+
+def test_an_urdu_question_its_reader_cannot_settle_is_dropped_from_the_urdu_quiz_only(seeded):
+    reader = lambda prompt: quiz_check_reply(  # noqa: E731
+        prompt, {2: {"answer": 0}} if _urdu_quiz(prompt) else None
+    )
+    primers, _, _ = build(seeded, llm=FakeLLM(quiz_check=reader))
+    english, urdu = primers["en"].content, primers["ur"].content
+    assert len(english["quiz"]) == 4 and [q["from_key"] for q in urdu["quiz"]] == ["1:2", "2:2", "2:4"]
+    assert checks.part_problems(urdu, language="ur") == []
+    assert any(d["stage"] == "quiz_check" for d in urdu["report"]["dropped"])
+
+
+def test_urdu_parts_that_break_the_urdu_rules_are_left_out_of_the_urdu_primer_only(seeded):
+    latin = lambda prompt: [  # noqa: E731
+        {"id": item["id"], "text": "[not Urdu]"} for item in items_in(prompt)
+    ]
+    primers, _, llm = build(seeded, llm=FakeLLM(detail_strings=latin, quiz_strings=latin))
+    english, urdu = primers["en"].content, primers["ur"].content
+    assert primers["ur"].status == "ready" and "detail" in english and "quiz" in english
+    assert "detail" not in urdu and "quiz" not in urdu
+    assert llm.count("detail_strings") == 2  # asked once more before it is given up

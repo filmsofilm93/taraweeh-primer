@@ -5,6 +5,7 @@ submitting or after anything in data/ or a prompt has changed:
 
     python scripts/check_bundles.py
     python scripts/check_bundles.py --quotes     # also list every quote, one per line
+    python scripts/check_bundles.py --parts      # also list every summary heading and quiz question
 
 It reads every bundle in data/primers/ (the pre-generated primers the app
 loads when it starts) and says, for each one:
@@ -12,7 +13,9 @@ loads when it starts) and says, for each one:
 - whether its key is current: made under today's sources (data/sources.json)
   and today's prompts (app/versions.py). A bundle that is not current still
   shows, but a mosque that saves that range would start a new, paid build;
-- whether it passes the same checks a primer must pass before it is saved;
+- whether it passes the same checks a primer must pass before it is saved,
+  its in-depth summary and its quiz included when it has them (both are
+  optional: a bundle without one is sound, and a note says so);
 - whether every quote comes from a book pinned for that kind of quote;
 - how long each quote's Arabic is against the limit for its kind;
 - whether the app would load it: every bundle is loaded into an empty
@@ -95,6 +98,8 @@ class Checked:
     faults: list[str] = field(default_factory=list)  # each one makes the bundle unsound
     notes: list[str] = field(default_factory=list)  # worth knowing, not a fault
     quotes: list[QuoteLine] = field(default_factory=list)
+    detail: dict | None = None  # the in-depth summary, when the bundle has one
+    quiz: list | None = None  # the quiz, when the bundle has one
     key_current: bool = False
     loads: bool = False
     bundle: dict | None = None
@@ -102,6 +107,46 @@ class Checked:
     @property
     def sound(self) -> bool:
         return not self.faults
+
+
+def parts_meta():
+    from app.quran_meta import get_meta
+
+    return get_meta()
+
+
+def part_lines(result: Checked) -> list[str]:
+    """One bundle's in-depth summary and quiz, a line for each heading and each question."""
+    lines: list[str] = []
+    if result.detail:
+        for section in result.detail.get("sections") or []:
+            words = sum(len(str(text).split()) for text in section.get("paragraphs") or [])
+            lines.append(
+                f"summary  {section.get('from_key')} to {section.get('to_key')}: {section.get('heading')} "
+                f"({len(section.get('paragraphs') or [])} paragraph(s), {words} words)"
+            )
+    for question in result.quiz or []:
+        options = question.get("options") or []
+        answer = question.get("answer")
+        right = options[answer - 1] if isinstance(answer, int) and 1 <= answer <= len(options) else "?"
+        lines.append(
+            f"quiz     {question.get('from_key')} to {question.get('to_key')} [{question.get('id')}]: "
+            f"{question.get('question')}  ->  {answer}. {right}"
+        )
+    return lines
+
+
+def parts_summary(result: Checked) -> str:
+    """ "in-depth summary: 6 sections, 555 words; quiz: 5 questions" for one bundle."""
+    if result.detail:
+        summary = (
+            f"{len(result.detail.get('sections') or [])} sections, "
+            f"{checks.detail_words(result.detail)} words"
+        )
+    else:
+        summary = "none"
+    quiz = f"{len(result.quiz)} questions" if result.quiz else "none"
+    return f"in-depth summary: {summary}; quiz: {quiz}"
 
 
 def book_names() -> dict[str, str]:
@@ -164,6 +209,21 @@ def check_file(path: Path, session: Session) -> Checked:
         result.faults.append(f"its content could not be checked ({type(exc).__name__}: {exc})")
         return result
 
+    # -- the two optional parts (content_problems has checked them whole) --------
+    result.detail = content.get("detail") or None
+    result.quiz = content.get("quiz") or None
+    for part, name in review.OPTIONAL_PART_NAMES.items():
+        if not content.get(part):
+            result.notes.append(f"it has no {name} (the part is optional)")
+    shipped = {verse.get("verse_key") for verse in bundle.get("verses") or []}
+    for question in result.quiz or []:
+        # Not a fault: the app has every verse and translation from the QUL files.
+        absent = [key for key in parts_meta().keys(question["from_key"], question["to_key"]) if key not in shipped]
+        if absent and len(absent) < parts_meta().count(question["from_key"], question["to_key"]):
+            result.notes.append(
+                f"quiz {question.get('id')}: only some of its verses carry Uthmani text and audio in the bundle"
+            )
+
     # -- each quote: its book and its length -----------------------------------
     names = book_names()
     approved = approved_ids()
@@ -218,6 +278,8 @@ def _runs(numbers: list[int]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check the shipped primers in data/primers/. Changes nothing.")
     parser.add_argument("--quotes", action="store_true", help="also list every quote with its book and length")
+    parser.add_argument("--parts", action="store_true",
+                        help="also list every heading of the in-depth summary and every quiz question")
     args = parser.parse_args(argv)
 
     files = sorted(bundles.PRIMERS_DIR.glob("*.json"))
@@ -263,6 +325,8 @@ def main(argv: list[str] | None = None) -> int:
               f"loads at start-up: {'yes' if result.loads else 'NO'}; "
               f"quotes: {len(result.quotes)}, from a pinned book: {len(result.quotes) - len(unpinned)}, "
               f"over a length limit: {len(over)}")
+        if result.bundle is not None:
+            print(f"      {parts_summary(result)}")
         for fault in result.faults:
             print(f"      FAULT: {fault}")
         for note in result.notes:
@@ -273,6 +337,9 @@ def main(argv: list[str] | None = None) -> int:
                 state = "" if quote.hidden is None else ("; hidden until approved" if quote.hidden else "; approved")
                 print(f"        {quote.kind:<9}{quote.id}: {quote.book}{'' if quote.pinned else ' (NOT PINNED)'}; "
                       f"{length}{state}")
+        if args.parts:
+            for line in part_lines(result):
+                print(f"        {line}")
 
     # -- approvals ---------------------------------------------------------------
     readable = [r for r in results if r.bundle is not None]
@@ -354,6 +421,9 @@ def main(argv: list[str] | None = None) -> int:
           f"{len(results)}; ready primers there: {per_language(loaded)}.")
     print(f"  Quotes: {len(all_quotes)}; from a pinned book: {sum(q.pinned for q in all_quotes)}; "
           f"over a length limit: {sum(q.over for q in all_quotes)}.")
+    print(f"  With an in-depth summary: {sum(1 for r in readable if r.detail)} of {len(readable)}; "
+          f"with a quiz: {sum(1 for r in readable if r.quiz)} of {len(readable)} "
+          f"({sum(len(r.quiz or []) for r in readable)} questions).")
     print(f"  Quote ids hidden until approved: {len(hidden_ids)}; approved and showing: {len(shown_ids)}; "
           f"ids in data/approved.txt that match nothing: {len(orphans)}.")
     print("  Nights with no bundle yet: "

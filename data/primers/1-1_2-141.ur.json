@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "aabc841fa7a9d7f3d706d22f27f056edf80be6cb8f2e0041b9135fd2f430415e",
+  "primer_key": "a39d5103d2dc8ade676f9206dd6cdff8cffa40eb5cbf0ff182ce0fe977e99ac2",
   "from_key": "1:1",
   "to_key": "2:141",
   "language": "ur",
   "translation_id": 183,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T11:03:16",
+  "created_at": "2026-12-10T17:43:50",
   "content": {
    "range": {
     "from": "1:1",
@@ -151,13 +151,147 @@
     "quote_translation": "اور انسان کی استقامت کا مطلب ہے سیدھے راستے کو لازم پکڑنا، جیسا کہ اللہ کے اس قول میں ہے: إِنَّ الَّذِينَ قالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقامُوا"
    },
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "1:1",
+      "to_key": "1:7",
+      "heading": "حمد اور ہدایت کی دعا",
+      "paragraphs": [
+       "پہلی سورت اللہ کے نام سے شروع ہوتی ہے جو نہایت مہربان اور خاص رحم کرنے والا ہے۔ اس میں اللہ کی حمد کی گئی ہے کہ وہ تمام جہانوں کا رب اور بدلے کے دن کا مالک ہے۔",
+       "پھر کہنے والے براہ راست اسی سے مخاطب ہوتے ہیں: وہ صرف اسی کی عبادت کرتے ہیں اور صرف اسی سے مدد مانگتے ہیں۔ وہ سیدھے راستے کی ہدایت مانگتے ہیں، ان لوگوں کے راستے کی جن پر اس نے انعام کیا، ان کے راستے کی نہیں جن پر غضب ہوا یا جو بھٹک گئے۔"
+      ]
+     },
+     {
+      "from_key": "2:1",
+      "to_key": "2:20",
+      "heading": "تین قسم کے لوگ اور کتاب",
+      "paragraphs": [
+       "دوسری سورت چند حروف سے شروع ہوتی ہے، پھر کتاب کو شک سے پاک اور اللہ سے ڈرنے والوں کے لیے ہدایت بتاتی ہے۔ یہ لوگ غیب پر ایمان رکھتے ہیں، نماز پڑھتے ہیں، خرچ کرتے ہیں اور آخرت پر یقین رکھتے ہیں۔ انھیں کامیاب کہا گیا ہے۔",
+       "اس کے بعد ان لوگوں کا ذکر ہے جو انکار کرتے ہیں اور جن کے دلوں پر مہر لگ چکی ہے، اور ان کا جو ایمان کا دعوی کرتے ہیں مگر صرف خود کو دھوکا دیتے ہیں۔ پھر دو مثالیں آتی ہیں: ایک آگ جو بجھ جاتی ہے، اور اندھیروں اور بجلی کا طوفان جو انھیں حیران و پریشان چھوڑ دیتا ہے۔"
+      ]
+     },
+     {
+      "from_key": "2:21",
+      "to_key": "2:29",
+      "heading": "خالق کی عبادت کرو؛ جنت اور تنبیہ",
+      "paragraphs": [
+       "تمام لوگوں کو اپنے رب کی عبادت کی دعوت دی گئی ہے، جس نے انھیں پیدا کیا، زمین کو بچھایا، آسمان کو بلند کیا اور رزق کے لیے بارش برسائی۔ انھیں کہا گیا ہے کہ اس کے برابر کسی کو نہ ٹھہرائیں۔",
+       "شک کرنے والوں کو چیلنج دیا گیا ہے کہ قرآن جیسی ایک سورت لے آئیں۔ جو ایمان لائے اور نیک عمل کیے ان سے ایسے باغوں کا وعدہ ہے جن میں نہریں بہتی ہیں اور پاکیزہ جوڑے ہیں، جبکہ عہد توڑنے والوں کو خسارے میں رہنے والا کہا گیا ہے۔ یہ حصہ پوچھتا ہے کہ کوئی اس ہستی کا انکار کیسے کر سکتا ہے جو زندگی دیتی ہے، پھر موت دیتی ہے، پھر دوبارہ زندگی دیتی ہے۔"
+      ]
+     },
+     {
+      "from_key": "2:30",
+      "to_key": "2:39",
+      "heading": "آدم علیہ السلام، فرشتے اور توبہ",
+      "paragraphs": [
+       "اللہ فرشتوں کو بتاتا ہے کہ وہ زمین میں ایک خلیفہ بنانے والا ہے۔ وہ اس پر سوال کرتے ہیں، مگر وہ کہتا ہے کہ وہ وہ کچھ جانتا ہے جو وہ نہیں جانتے۔ وہ آدم علیہ السلام کو ناموں کا علم سکھاتا ہے، اور جب فرشتے نام نہیں بتا سکتے تو آدم علیہ السلام انھیں بتا دیتے ہیں۔",
+       "فرشتے آدم علیہ السلام کو سجدہ کرتے ہیں، مگر ابلیس تکبر کی وجہ سے انکار کر دیتا ہے۔ آدم علیہ السلام اور ان کی بیوی سے کہا جاتا ہے کہ جنت میں رہو مگر ایک درخت کے پاس نہ جانا۔ شیطان انھیں پھسلا دیتا ہے، انھیں زمین پر اتار دیا جاتا ہے، اور آدم علیہ السلام کی توبہ قبول کر لی جاتی ہے۔ آگے ہدایت آئے گی، اور جو اس کی پیروی کریں گے انھیں کوئی خوف نہ ہوگا۔"
+      ]
+     },
+     {
+      "from_key": "2:40",
+      "to_key": "2:83",
+      "heading": "بنی اسرائیل: انعامات اور کوتاہیاں",
+      "paragraphs": [
+       "بنی اسرائیل سے کہا گیا ہے کہ اللہ کے انعامات یاد کریں، اپنا عہد پورا کریں، اس پر ایمان لائیں جو ان کی اپنی کتاب کی تصدیق کرتا ہے، اور حق کو باطل کے ساتھ نہ ملائیں۔ انھیں فرعون سے نجات، پھٹ جانے والا سمندر، بچھڑے کے بعد معافی، اور سایہ، من اور سلوی یاد دلائے گئے ہیں۔",
+       "ان کی بار بار کی خطائیں یاد دلائی گئی ہیں: اللہ کو دیکھنے کا مطالبہ، دیے گئے الفاظ کو بدل دینا، اور گائے کے حکم پر ٹال مٹول۔ اس حصے میں کہا گیا ہے کہ ان کے دل پتھروں کی طرح سخت ہو گئے، اور یہ بھی کہ کسی بھی امت کے جو مومن نیک عمل کریں گے انھیں ان کا اجر ملے گا۔"
+      ]
+     },
+     {
+      "from_key": "2:84",
+      "to_key": "2:123",
+      "heading": "ٹوٹے ہوئے عہد اور نئی کتاب",
+      "paragraphs": [
+       "ان کا عہد دوبارہ یاد دلایا گیا ہے: ایک دوسرے کا خون نہ بہانا اور ایک دوسرے کو نہ نکالنا۔ ان پر تنقید کی گئی ہے کہ وہ کتاب کا کچھ حصہ مانتے ہیں اور کچھ کا انکار کرتے ہیں۔ رسول آئے، جن میں عیسی علیہ السلام بھی تھے، مگر بہت سوں کو جھٹلایا گیا یا قتل کیا گیا۔",
+       "جب ان کی کتاب کی تصدیق کرنے والی ایک کتاب آئی تو ان میں سے کچھ نے اسے رد کر دیا۔ اس دعوے کو چیلنج کیا گیا ہے کہ جنت صرف انھی کی ہے، اور پچھلی وحی کے بارے میں شکوک اور اللہ کے فضل کے لیے انتخاب کے بارے میں اعتراضات کا جواب دیا گیا ہے۔ مومنوں سے کہا گیا ہے کہ نماز پڑھیں، زکوۃ دیں، درگزر کریں، اور یقین رکھیں کہ اللہ کی ہدایت ہی اصل ہدایت ہے۔"
+      ]
+     },
+     {
+      "from_key": "2:124",
+      "to_key": "2:141",
+      "heading": "ابراہیم علیہ السلام اور ان کا دین",
+      "paragraphs": [
+       "ابراہیم علیہ السلام کو ان کا رب کئی احکام سے آزماتا ہے، وہ انھیں پورا کرتے ہیں، اور انھیں امام بنا دیا جاتا ہے۔ اسماعیل علیہ السلام کے ساتھ مل کر وہ گھر کی بنیادیں اٹھاتے ہیں، اور اللہ سے دعا کرتے ہیں کہ اسے قبول فرمائے، انھیں اور ان کی اولاد کو اپنا فرماں بردار بنائے، اور ان ہی میں سے ایک رسول بھیجے۔",
+       "ابراہیم علیہ السلام تمام جہانوں کے رب کے آگے سر جھکا دیتے ہیں اور اپنے بیٹوں کو بھی یہی وصیت کرتے ہیں، اور یعقوب علیہ السلام بھی ایسا ہی کرتے ہیں۔ جو لوگ کہتے ہیں کہ اپنی اپنی جماعتوں کی پیروی کرو، ان سے کہا گیا ہے کہ مومن ابراہیم علیہ السلام کے طریقے پر چلتے ہیں، تمام نبیوں پر ایمان رکھتے ہیں اور ان میں کوئی فرق نہیں کرتے۔ گزری ہوئی قومیں اپنے اعمال کی خود جواب دہ ہیں۔"
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-2-3-383eb81d",
+     "question": "ان میں سے کون سی بات ان پرہیزگاروں کی علامت کے طور پر بیان کی گئی ہے جن کے لیے یہ کتاب ہدایت ہے؟",
+     "options": [
+      "وہ خود کو دھوکا دیتے ہیں",
+      "وہ کہتے ہیں کہ ہم تو صرف اصلاح کرنے والے ہیں",
+      "وہ غیب پر ایمان رکھتے ہیں"
+     ],
+     "answer": 3,
+     "from_key": "2:3",
+     "to_key": "2:3",
+     "explain": "آیت میں پرہیزگاروں کو ان لوگوں کے طور پر بیان کیا گیا ہے جو غیب پر ایمان رکھتے ہیں، نماز قائم کرتے ہیں اور اس میں سے خرچ کرتے ہیں جو اللہ نے انہیں دیا ہے۔"
+    },
+    {
+     "id": "quiz-2-17-c313e404",
+     "question": "منافقین کی پہلی مثال میں انہیں کس سے تشبیہ دی گئی ہے؟",
+     "options": [
+      "گرج اور بجلی والی بارش کے طوفان سے",
+      "مچھر سے یا اس سے بھی چھوٹی چیز سے",
+      "اس شخص سے جس نے آگ جلائی اور اندھیرے میں رہ گیا"
+     ],
+     "answer": 3,
+     "from_key": "2:17",
+     "to_key": "2:17",
+     "explain": "آیت میں انہیں ایسے شخص سے تشبیہ دی گئی ہے جس نے آگ جلائی، پھر اللہ نے ان کی روشنی لے لی اور انہیں اندھیروں میں چھوڑ دیا کہ وہ کچھ دیکھ نہیں پاتے۔"
+    },
+    {
+     "id": "quiz-2-37-b029ee39",
+     "question": "آدم علیہ السلام سے لغزش ہوئی تو انہیں اپنے رب کی طرف سے کیا ملا جس کے بعد ان کی توبہ قبول ہوئی؟",
+     "options": [
+      "بارہ چشموں کی نشانی",
+      "من اور سلوی",
+      "اپنے رب کی طرف سے کچھ کلمات"
+     ],
+     "answer": 3,
+     "from_key": "2:37",
+     "to_key": "2:37",
+     "explain": "آیت بتاتی ہے کہ آدم علیہ السلام کو اپنے رب کی طرف سے کچھ کلمات ملے اور اللہ نے ان کی توبہ قبول کی، کیونکہ وہی توبہ قبول کرنے والا ہے۔"
+    },
+    {
+     "id": "quiz-2-79-23d61416",
+     "question": "یہ حصہ کن لوگوں کو ان کے ہاتھوں کے لکھے ہوئے پر ہلاکت کی تنبیہ کرتا ہے؟",
+     "options": [
+      "جو کوئی کتاب لکھتے ہیں اور کہتے ہیں کہ یہ اللہ کی طرف سے ہے",
+      "جنہوں نے کتاب کو اپنی پیٹھ کے پیچھے پھینک دیا",
+      "جو اللہ کی مسجدوں میں اس کا نام لینے سے روکتے ہیں"
+     ],
+     "answer": 1,
+     "from_key": "2:79",
+     "to_key": "2:79",
+     "explain": "آیت ان لوگوں پر ہلاکت کا اعلان کرتی ہے جو اپنے ہاتھوں سے کتاب لکھتے ہیں، دعوی کرتے ہیں کہ وہ اللہ کی طرف سے ہے اور اسے تھوڑی قیمت پر بیچ دیتے ہیں۔"
+    },
+    {
+     "id": "quiz-2-127-195aed44",
+     "question": "کون سے دو نبی بیت اللہ کی بنیادیں اٹھاتے ہوئے دکھائے گئے ہیں؟",
+     "options": [
+      "ابراہیم علیہ السلام اور اسماعیل علیہ السلام",
+      "یعقوب علیہ السلام اور اسحاق علیہ السلام",
+      "موسی علیہ السلام اور عیسی علیہ السلام"
+     ],
+     "answer": 1,
+     "from_key": "2:127",
+     "to_key": "2:127",
+     "explain": "آیت بتاتی ہے کہ ابراہیم علیہ السلام بیت اللہ کی بنیادیں اٹھا رہے تھے اور اسماعیل علیہ السلام ان کے ساتھ تھے، اور وہ اللہ سے دعا کر رہے تھے کہ وہ اسے قبول فرمائے۔"
+    }
+   ],
    "report": {
     "failed_checks": [],
     "dropped": [],
     "term_hits": [],
     "notes": [],
     "searches": {},
-    "generated_at": "2026-12-10T11:03:16+00:00",
+    "generated_at": "2026-12-10T18:09:08+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
@@ -932,6 +1066,209 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/001007.mp3"
   },
   {
+   "verse_key": "2:3",
+   "text_uthmani": "ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "Those who",
+     "transliteration": "alladhīna"
+    },
+    {
+     "position": 2,
+     "text": "يُؤْمِنُونَ",
+     "char_type": "word",
+     "translation": "believe",
+     "transliteration": "yu'minūna"
+    },
+    {
+     "position": 3,
+     "text": "بِٱلْغَيْبِ",
+     "char_type": "word",
+     "translation": "in the unseen",
+     "transliteration": "bil-ghaybi"
+    },
+    {
+     "position": 4,
+     "text": "وَيُقِيمُونَ",
+     "char_type": "word",
+     "translation": "and establish",
+     "transliteration": "wayuqīmūna"
+    },
+    {
+     "position": 5,
+     "text": "ٱلصَّلَوٰةَ",
+     "char_type": "word",
+     "translation": "the prayer",
+     "transliteration": "l-ṣalata"
+    },
+    {
+     "position": 6,
+     "text": "وَمِمَّا",
+     "char_type": "word",
+     "translation": "and out of what",
+     "transliteration": "wamimmā"
+    },
+    {
+     "position": 7,
+     "text": "رَزَقْنَـٰهُمْ",
+     "char_type": "word",
+     "translation": "We have provided them",
+     "transliteration": "razaqnāhum"
+    },
+    {
+     "position": 8,
+     "text": "يُنفِقُونَ",
+     "char_type": "word",
+     "translation": "they spend",
+     "transliteration": "yunfiqūna"
+    },
+    {
+     "position": 9,
+     "text": "٣",
+     "char_type": "end",
+     "translation": "(3)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002003.mp3"
+  },
+  {
+   "verse_key": "2:17",
+   "text_uthmani": "مَثَلُهُمْ كَمَثَلِ ٱلَّذِى ٱسْتَوْقَدَ نَارًا فَلَمَّآ أَضَآءَتْ مَا حَوْلَهُۥ ذَهَبَ ٱللَّهُ بِنُورِهِمْ وَتَرَكَهُمْ فِى ظُلُمَـٰتٍ لَّا يُبْصِرُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "مَثَلُهُمْ",
+     "char_type": "word",
+     "translation": "Their example",
+     "transliteration": "mathaluhum"
+    },
+    {
+     "position": 2,
+     "text": "كَمَثَلِ",
+     "char_type": "word",
+     "translation": "(is) like (the) example",
+     "transliteration": "kamathali"
+    },
+    {
+     "position": 3,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "(of) the one who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 4,
+     "text": "ٱسْتَوْقَدَ",
+     "char_type": "word",
+     "translation": "kindled",
+     "transliteration": "is'tawqada"
+    },
+    {
+     "position": 5,
+     "text": "نَارًۭا",
+     "char_type": "word",
+     "translation": "a fire",
+     "transliteration": "nāran"
+    },
+    {
+     "position": 6,
+     "text": "فَلَمَّآ",
+     "char_type": "word",
+     "translation": "then, when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 7,
+     "text": "أَضَآءَتْ",
+     "char_type": "word",
+     "translation": "it illuminated",
+     "transliteration": "aḍāat"
+    },
+    {
+     "position": 8,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 9,
+     "text": "حَوْلَهُۥ",
+     "char_type": "word",
+     "translation": "(was) around him",
+     "transliteration": "ḥawlahu"
+    },
+    {
+     "position": 10,
+     "text": "ذَهَبَ",
+     "char_type": "word",
+     "translation": "took away",
+     "transliteration": "dhahaba"
+    },
+    {
+     "position": 11,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 12,
+     "text": "بِنُورِهِمْ",
+     "char_type": "word",
+     "translation": "their light",
+     "transliteration": "binūrihim"
+    },
+    {
+     "position": 13,
+     "text": "وَتَرَكَهُمْ",
+     "char_type": "word",
+     "translation": "and left them",
+     "transliteration": "watarakahum"
+    },
+    {
+     "position": 14,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 15,
+     "text": "ظُلُمَـٰتٍۢ",
+     "char_type": "word",
+     "translation": "darkness[es]",
+     "transliteration": "ẓulumātin"
+    },
+    {
+     "position": 16,
+     "text": "لَّا",
+     "char_type": "word",
+     "translation": "(so) not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 17,
+     "text": "يُبْصِرُونَ",
+     "char_type": "word",
+     "translation": "(do) they see",
+     "transliteration": "yub'ṣirūna"
+    },
+    {
+     "position": 18,
+     "text": "١٧",
+     "char_type": "end",
+     "translation": "(17)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002017.mp3"
+  },
+  {
    "verse_key": "2:30",
    "text_uthmani": "وَإِذْ قَالَ رَبُّكَ لِلْمَلَـٰٓئِكَةِ إِنِّى جَاعِلٌ فِى ٱلْأَرْضِ خَلِيفَةً ۖ قَالُوٓا۟ أَتَجْعَلُ فِيهَا مَن يُفْسِدُ فِيهَا وَيَسْفِكُ ٱلدِّمَآءَ وَنَحْنُ نُسَبِّحُ بِحَمْدِكَ وَنُقَدِّسُ لَكَ ۖ قَالَ إِنِّىٓ أَعْلَمُ مَا لَا تَعْلَمُونَ",
    "words": [
@@ -1140,6 +1477,279 @@
     }
    ],
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002030.mp3"
+  },
+  {
+   "verse_key": "2:37",
+   "text_uthmani": "فَتَلَقَّىٰٓ ءَادَمُ مِن رَّبِّهِۦ كَلِمَـٰتٍ فَتَابَ عَلَيْهِ ۚ إِنَّهُۥ هُوَ ٱلتَّوَّابُ ٱلرَّحِيمُ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَتَلَقَّىٰٓ",
+     "char_type": "word",
+     "translation": "Then received",
+     "transliteration": "fatalaqqā"
+    },
+    {
+     "position": 2,
+     "text": "ءَادَمُ",
+     "char_type": "word",
+     "translation": "Adam",
+     "transliteration": "ādamu"
+    },
+    {
+     "position": 3,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "min"
+    },
+    {
+     "position": 4,
+     "text": "رَّبِّهِۦ",
+     "char_type": "word",
+     "translation": "his Lord",
+     "transliteration": "rabbihi"
+    },
+    {
+     "position": 5,
+     "text": "كَلِمَـٰتٍۢ",
+     "char_type": "word",
+     "translation": "words",
+     "transliteration": "kalimātin"
+    },
+    {
+     "position": 6,
+     "text": "فَتَابَ",
+     "char_type": "word",
+     "translation": "So (his Lord) turned",
+     "transliteration": "fatāba"
+    },
+    {
+     "position": 7,
+     "text": "عَلَيْهِ ۚ",
+     "char_type": "word",
+     "translation": "towards him",
+     "transliteration": "ʿalayhi"
+    },
+    {
+     "position": 8,
+     "text": "إِنَّهُۥ",
+     "char_type": "word",
+     "translation": "Indeed He",
+     "transliteration": "innahu"
+    },
+    {
+     "position": 9,
+     "text": "هُوَ",
+     "char_type": "word",
+     "translation": "He",
+     "transliteration": "huwa"
+    },
+    {
+     "position": 10,
+     "text": "ٱلتَّوَّابُ",
+     "char_type": "word",
+     "translation": "(is) the Oft-returning (to mercy)",
+     "transliteration": "l-tawābu"
+    },
+    {
+     "position": 11,
+     "text": "ٱلرَّحِيمُ",
+     "char_type": "word",
+     "translation": "the Most Merciful",
+     "transliteration": "l-raḥīmu"
+    },
+    {
+     "position": 12,
+     "text": "٣٧",
+     "char_type": "end",
+     "translation": "(37)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002037.mp3"
+  },
+  {
+   "verse_key": "2:79",
+   "text_uthmani": "فَوَيْلٌ لِّلَّذِينَ يَكْتُبُونَ ٱلْكِتَـٰبَ بِأَيْدِيهِمْ ثُمَّ يَقُولُونَ هَـٰذَا مِنْ عِندِ ٱللَّهِ لِيَشْتَرُوا۟ بِهِۦ ثَمَنًا قَلِيلًا ۖ فَوَيْلٌ لَّهُم مِّمَّا كَتَبَتْ أَيْدِيهِمْ وَوَيْلٌ لَّهُم مِّمَّا يَكْسِبُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَوَيْلٌۭ",
+     "char_type": "word",
+     "translation": "So woe",
+     "transliteration": "fawaylun"
+    },
+    {
+     "position": 2,
+     "text": "لِّلَّذِينَ",
+     "char_type": "word",
+     "translation": "to those who",
+     "transliteration": "lilladhīna"
+    },
+    {
+     "position": 3,
+     "text": "يَكْتُبُونَ",
+     "char_type": "word",
+     "translation": "write",
+     "transliteration": "yaktubūna"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْكِتَـٰبَ",
+     "char_type": "word",
+     "translation": "the book",
+     "transliteration": "l-kitāba"
+    },
+    {
+     "position": 5,
+     "text": "بِأَيْدِيهِمْ",
+     "char_type": "word",
+     "translation": "with their (own) hands",
+     "transliteration": "bi-aydīhim"
+    },
+    {
+     "position": 6,
+     "text": "ثُمَّ",
+     "char_type": "word",
+     "translation": "then",
+     "transliteration": "thumma"
+    },
+    {
+     "position": 7,
+     "text": "يَقُولُونَ",
+     "char_type": "word",
+     "translation": "they say",
+     "transliteration": "yaqūlūna"
+    },
+    {
+     "position": 8,
+     "text": "هَـٰذَا",
+     "char_type": "word",
+     "translation": "This",
+     "transliteration": "hādhā"
+    },
+    {
+     "position": 9,
+     "text": "مِنْ",
+     "char_type": "word",
+     "translation": "(is)",
+     "transliteration": "min"
+    },
+    {
+     "position": 10,
+     "text": "عِندِ",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "ʿindi"
+    },
+    {
+     "position": 11,
+     "text": "ٱللَّهِ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 12,
+     "text": "لِيَشْتَرُوا۟",
+     "char_type": "word",
+     "translation": "to barter",
+     "transliteration": "liyashtarū"
+    },
+    {
+     "position": 13,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 14,
+     "text": "ثَمَنًۭا",
+     "char_type": "word",
+     "translation": "(for) a price",
+     "transliteration": "thamanan"
+    },
+    {
+     "position": 15,
+     "text": "قَلِيلًۭا ۖ",
+     "char_type": "word",
+     "translation": "little",
+     "transliteration": "qalīlan"
+    },
+    {
+     "position": 16,
+     "text": "فَوَيْلٌۭ",
+     "char_type": "word",
+     "translation": "So woe",
+     "transliteration": "fawaylun"
+    },
+    {
+     "position": 17,
+     "text": "لَّهُم",
+     "char_type": "word",
+     "translation": "to them",
+     "transliteration": "lahum"
+    },
+    {
+     "position": 18,
+     "text": "مِّمَّا",
+     "char_type": "word",
+     "translation": "for what",
+     "transliteration": "mimmā"
+    },
+    {
+     "position": 19,
+     "text": "كَتَبَتْ",
+     "char_type": "word",
+     "translation": "have written",
+     "transliteration": "katabat"
+    },
+    {
+     "position": 20,
+     "text": "أَيْدِيهِمْ",
+     "char_type": "word",
+     "translation": "their hands",
+     "transliteration": "aydīhim"
+    },
+    {
+     "position": 21,
+     "text": "وَوَيْلٌۭ",
+     "char_type": "word",
+     "translation": "and woe",
+     "transliteration": "wawaylun"
+    },
+    {
+     "position": 22,
+     "text": "لَّهُم",
+     "char_type": "word",
+     "translation": "to them",
+     "transliteration": "lahum"
+    },
+    {
+     "position": 23,
+     "text": "مِّمَّا",
+     "char_type": "word",
+     "translation": "for what",
+     "transliteration": "mimmā"
+    },
+    {
+     "position": 24,
+     "text": "يَكْسِبُونَ",
+     "char_type": "word",
+     "translation": "they earn",
+     "transliteration": "yaksibūna"
+    },
+    {
+     "position": 25,
+     "text": "٧٩",
+     "char_type": "end",
+     "translation": "(79)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002079.mp3"
   },
   {
    "verse_key": "2:126",

@@ -140,6 +140,21 @@ def cached_replies(cache: DiskCache) -> int:
     return len(list((cache.directory / "llm").glob("*.json"))) if cache.directory else 0
 
 
+def kept_stages(cache: DiskCache) -> set[str]:
+    """The stages whose model replies the cache folder still holds."""
+    if not cache.directory:
+        return set()
+    return {
+        json.loads(path.read_text(encoding="utf-8"))["stage"]
+        for path in (cache.directory / "llm").glob("*.json")
+    }
+
+
+# The two optional parts keep a note of their own replies: when a build fails
+# for another stage's reason, theirs passed their own checks and stay saved.
+PART_STAGES = {"detail", "quiz", "quiz_check"}
+
+
 def cached_qaf_answers(cache: DiskCache) -> int:
     """How many Qaf answers (searches and passages) the cache folder holds."""
     return len(list((cache.directory / "qaf").glob("*.json"))) if cache.directory else 0

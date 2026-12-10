@@ -10,6 +10,13 @@ language's own named translation.
 The translated primer keeps the English one's structure, verse keys, quote
 ids and sentence numbers exactly.
 
+The in-depth summary and the quiz are translated apart from all of that,
+each in a request of its own (Prompt 11) under a stage of its own, so that
+Prompt 3's request and every reply saved for it stay exactly as they were
+before those parts existed. Both parts are optional: one whose translation
+cannot be kept is left out of the translated primer, and never fails it.
+See ``translate_detail`` and ``translate_quiz``.
+
 Urdu is written in Arabic script, so code cannot tell an Urdu word from an
 Arabic one by its letters. It goes by the two signs that mark Quran text on
 a page: the ornate brackets, and vowel marks on a word. Inside a quote's
@@ -30,6 +37,7 @@ import re
 from ..models import Passage
 from ..providers.types import LLM, LLMError
 from . import arabic, checks, prompts
+from . import quiz as quiz_stage
 from .errors import PipelineError
 from .quoting import Report, quote_arabic
 
@@ -309,7 +317,10 @@ def translate_content(
     report: Report,
 ) -> dict:
     """The primer in another language: same keys, ids and sentence numbers, translated strings."""
-    content = copy.deepcopy({k: v for k, v in english.items() if k != "report"})
+    # The in-depth summary and the quiz are not copied across: they are
+    # translated by their own requests (``translate_detail``, ``translate_quiz``).
+    apart = ("report", *checks.OPTIONAL_PARTS)
+    content = copy.deepcopy({k: v for k, v in english.items() if k not in apart})
     items = collect_strings(content)
     apply_strings(content, translate_strings(llm, items, language, label=label, report=report))
 
@@ -328,3 +339,192 @@ def translate_content(
         else:
             quote["quote_translation"] = translated
     return content
+
+
+# --------------------------------------------------------------------------
+# The in-depth summary and the quiz (Prompt 11)
+
+DETAIL_STAGE = "translate_detail"
+QUIZ_STAGE = "translate_quiz"
+
+
+def detail_strings(detail: dict) -> list[dict]:
+    """Every string of an in-depth summary as ``{"id", "text"}``, in reading order."""
+    items = []
+    for number, section in enumerate(detail["sections"], start=1):
+        items.append({"id": f"s{number}.heading", "text": section["heading"]})
+        for place, paragraph in enumerate(section["paragraphs"], start=1):
+            items.append({"id": f"s{number}.p{place}", "text": paragraph})
+    return items
+
+
+def quiz_strings(quiz: list[dict]) -> list[dict]:
+    """Every string of a quiz as ``{"id", "text"}``: no key, no answer number, no id of a question."""
+    items = []
+    for number, question in enumerate(quiz, start=1):
+        items.append({"id": f"q{number}.question", "text": question["question"]})
+        for place, option in enumerate(question["options"], start=1):
+            items.append({"id": f"q{number}.option{place}", "text": option})
+        items.append({"id": f"q{number}.explain", "text": question["explain"]})
+    return items
+
+
+def _part_texts(
+    llm: LLM, part: str, stage: str, items: list[dict], language: str, problems: list[str], label: str
+) -> tuple[dict[str, str] | None, str | None]:
+    """One Prompt 11 request: ``(texts by id, None)``, or ``(None, why the reply cannot be used)``.
+
+    ``problems`` are the reasons the reply before this one was not accepted
+    (none on the first request).
+    """
+    base = prompts.part_strings_prompt(part, language, items)
+    prompt = prompts.with_retry_note(base, problems) if problems else base
+    reply = llm.call_json(
+        stage=stage, prompt=prompt, schema=prompts.STRINGS_SCHEMA,
+        system=prompts.SYSTEM, max_tokens=12000, label=label,
+    )
+    rejected = ids_problem(items, reply)
+    if rejected:
+        return None, rejected
+    return {entry["id"]: " ".join(entry["text"].split()) for entry in _as_list(reply)}, None
+
+
+def translate_detail(
+    llm: LLM,
+    detail: dict,
+    language: str,
+    *,
+    from_key: str,
+    to_key: str,
+    label: str,
+    report: Report,
+) -> dict | None:
+    """The in-depth summary in another language, or None when no sound translation came back.
+
+    The sections and their verse keys are copied by code from the English
+    part; the translator returns the heading and the paragraphs only. The
+    result must pass the same check a stored summary passes
+    (``checks.detail_problems``), which for Urdu means: no Latin letters,
+    no small honorific sign, no ornate bracket and no word written with its
+    vowel marks. A reply that fails is asked for once more with the
+    reasons; a second failure leaves the part out.
+    """
+    items = detail_strings(detail)
+    problems: list[str] = []
+    for attempt in (1, 2):
+        try:
+            texts, rejected = _part_texts(llm, "detail", DETAIL_STAGE, items, language, problems, label)
+        except LLMError as exc:
+            report.note(DETAIL_STAGE, f"the in-depth summary could not be translated ({exc})")
+            return None
+        if texts is None:
+            problems = [rejected]
+        else:
+            translated = {
+                "sections": [
+                    {
+                        "from_key": section["from_key"],
+                        "to_key": section["to_key"],
+                        "heading": texts[f"s{number}.heading"],
+                        "paragraphs": [
+                            texts[f"s{number}.p{place}"]
+                            for place in range(1, len(section["paragraphs"]) + 1)
+                        ],
+                    }
+                    for number, section in enumerate(detail["sections"], start=1)
+                ]
+            }
+            problems = checks.detail_problems(translated, from_key, to_key, language=language)
+            if not problems:
+                return translated
+        report.failed(DETAIL_STAGE, "in-depth summary", problems, attempt)
+    report.drop(DETAIL_STAGE, "in-depth summary", "failed its checks twice: " + "; ".join(problems[:6]))
+    return None
+
+
+def translate_quiz(
+    llm: LLM,
+    quiz: list[dict],
+    language: str,
+    *,
+    from_key: str,
+    to_key: str,
+    translations: dict[str, str],
+    translation_name: str,
+    label: str,
+    report: Report,
+) -> list[dict] | None:
+    """The quiz in another language, or None when fewer than three questions can be kept.
+
+    Each question's id, verse keys and answer number are copied by code
+    from the English quiz; the translator returns the question, the three
+    options in their stored order and the explanation, and nothing else.
+
+    A translated question must pass the code checks a stored one passes
+    (``checks.question_problems``); if one fails, the whole quiz is asked
+    for once more with the reasons and the reply with more sound questions
+    is used. The questions are then answered blind (Prompt 10) from this
+    language's own named translation of the cited verses, the text its page
+    shows beside the answer: one that this pass does not answer the same
+    way is left out of this language's quiz. The questions that remain are
+    the English ones, unchanged in order, key, answer and id.
+    """
+    items = quiz_strings(quiz)
+    tries: list[list[dict]] = []
+    problems: list[str] = []
+    for attempt in (1, 2):
+        try:
+            texts, rejected = _part_texts(llm, "quiz", QUIZ_STAGE, items, language, problems, label)
+        except LLMError as exc:
+            report.note(QUIZ_STAGE, f"the quiz could not be translated ({exc})")
+            break
+        if texts is None:
+            problems = [rejected]
+            report.failed(QUIZ_STAGE, "quiz", problems, attempt)
+            continue
+        sound, problems = [], []
+        for number, question in enumerate(quiz, start=1):
+            translated = {
+                "id": question["id"],
+                "question": texts[f"q{number}.question"],
+                "options": [texts[f"q{number}.option{place}"] for place in range(1, len(question["options"]) + 1)],
+                "answer": question["answer"],
+                "from_key": question["from_key"],
+                "to_key": question["to_key"],
+                "explain": texts[f"q{number}.explain"],
+            }
+            bad = checks.question_problems(translated, from_key, to_key, language=language)
+            if bad:
+                problems.append(f"question {number}: " + "; ".join(bad))
+            else:
+                sound.append(translated)
+        tries.append(sound)
+        if not problems:
+            break
+        report.failed(QUIZ_STAGE, "quiz", problems, attempt)
+
+    least = checks.QUIZ_QUESTIONS[0]
+    kept = max(reversed(tries), key=len) if tries else []
+    for question in quiz:
+        if tries and question["id"] not in {q["id"] for q in kept}:
+            report.drop(QUIZ_STAGE, f"the question on {question['from_key']}",
+                        "its translation failed its checks twice")
+    if len(kept) >= least:
+        passed, refused = quiz_stage.check_blind(
+            llm, kept, translations=translations, translation_name=translation_name, label=label,
+        )
+        for line in refused:
+            report.drop(quiz_stage.CHECK_STAGE, "a question", line)
+        kept = passed
+    if len(kept) < least:
+        if tries:
+            report.drop(QUIZ_STAGE, "quiz",
+                        f"{len(kept)} translated question(s) passed every check; at least {least} are needed")
+        return None
+    still = checks.quiz_problems(kept, from_key, to_key, language=language)
+    if still:
+        # Nearly always: the questions left all have their right answer in the same
+        # place, and that place is the English quiz's to decide.
+        report.drop(QUIZ_STAGE, "quiz", "; ".join(still[:3]))
+        return None
+    return kept

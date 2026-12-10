@@ -697,9 +697,10 @@ def test_bundles_are_named_by_range_and_language(seed_files):
         main_passage().id, dictionary_passage().id, entry_on("1:5").id, entry_on("2:2").id,
     }
     assert carried[main_passage().id]["neighbours"]["before"] and carried[main_passage().id]["sentences"]
-    # Only the verses the pages show are carried: listen-for verses, du'as, the word's verse.
-    assert [v["verse_key"] for v in bundle["verses"]] == ["1:5", "2:2", "2:5"]
-    assert bundle["verses"][0]["text_uthmani"] == "[uthmani 1:5]" and bundle["verses"][0]["words"]
+    # Only the verses the pages show are carried: listen-for verses, du'as, the
+    # word's verse, and the verses the quiz questions cite.
+    assert [v["verse_key"] for v in bundle["verses"]] == ["1:2", "1:5", "1:6", "2:2", "2:4", "2:5"]
+    assert bundle["verses"][1]["text_uthmani"] == "[uthmani 1:5]" and bundle["verses"][1]["words"]
     assert [c["number"] for c in bundle["chapters"]] == [1]
 
 
@@ -1387,3 +1388,81 @@ def test_the_bundle_check_names_each_fault_and_what_waits_for_approval(seed_file
         assert _files(tmp_path) == before  # it reads; it never repairs
     finally:
         approvals.reset_approvals()
+
+
+# -- the in-depth summary and the quiz in bundles --------------------------------
+
+
+def _english_bundle(paths) -> dict:
+    return json.loads(paths[0].read_text(encoding="utf-8"))
+
+
+def test_a_bundle_without_the_two_new_parts_is_still_a_sound_bundle(session, seed_files):
+    paths, _ = seed_files
+    bundle = _english_bundle(paths)
+    content = bundle["primer"]["content"]
+    assert "detail" in content and "quiz" in content
+    del content["detail"], content["quiz"]  # the shape every bundle had before the parts existed
+    assert bundles.import_bundle(session, bundle) is True
+    session.commit()
+    primer = generation.find_primer(session, FROM_KEY, TO_KEY, "en")
+    assert primer.status == Primer.READY and "quiz" not in primer.content
+
+
+@pytest.mark.parametrize(
+    "spoil",
+    [
+        lambda content: content["quiz"][0].update(answer=4),
+        lambda content: content["quiz"][0].update(to_key="2:1"),
+        lambda content: content["quiz"][0].update(id="[typed by hand]"),
+        lambda content: content["quiz"][0]["options"].pop(),
+        lambda content: content["detail"]["sections"].pop(),
+        lambda content: content["detail"]["sections"][0].update(heading="[see 2:5]"),
+    ],
+)
+def test_a_bundle_whose_summary_or_quiz_is_unsound_is_refused(session, seed_files, spoil):
+    paths, _ = seed_files
+    bundle = _english_bundle(paths)
+    spoil(bundle["primer"]["content"])
+    with pytest.raises(ValueError):
+        with session.begin_nested():
+            bundles.import_bundle(session, bundle)
+    assert session.scalars(select(Primer)).all() == []
+
+
+def test_the_flag_report_says_when_a_primer_has_no_summary_or_quiz(seed_files):
+    from app.pipeline import review
+
+    paths, _ = seed_files
+    found = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    assert "has no" not in review.flag_report(found, {(FROM_KEY, TO_KEY): 1})
+    del found[0]["primer"]["content"]["quiz"], found[1]["primer"]["content"]["detail"]
+    text = review.flag_report(found, {(FROM_KEY, TO_KEY): 1})
+    assert "- this primer has no quiz" in text and "- this primer has no in-depth summary" in text
+
+
+def test_the_bundle_check_counts_and_lists_the_two_new_parts(seed_files, tmp_path, monkeypatch, capsys):
+    from scripts import check_bundles
+
+    paths, _ = seed_files
+    monkeypatch.setattr(check_bundles, "REVIEW_FILE", tmp_path / "review.md")
+    assert check_bundles.main(["--parts"]) == 0
+    said = capsys.readouterr().out
+    assert "With an in-depth summary: 2 of 2; with a quiz: 2 of 2 (8 questions)." in said
+    assert "in-depth summary: 3 sections" in said and "quiz: 4 questions" in said
+    assert "[question 1]?" in said and "[section 1 heading]" in said
+
+    # A bundle without them is still sound, and is named.
+    bundle = _english_bundle(paths)
+    del bundle["primer"]["content"]["quiz"]
+    paths[0].write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    assert check_bundles.main([]) == 0
+    said = capsys.readouterr().out
+    assert "with a quiz: 1 of 2" in said and "RESULT: every shipped bundle is sound." in said
+
+
+def test_the_generator_can_be_held_to_saved_qaf_answers(capsys):
+    from scripts import generate
+
+    assert generate.main(["--nights", "1", "--saved-searches", "--dry-run"]) == 0
+    assert "none can be sent (--saved-searches)" in capsys.readouterr().out

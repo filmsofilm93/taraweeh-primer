@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -554,6 +555,331 @@ def word_problem(
 
 
 # --------------------------------------------------------------------------
+# The in-depth summary and the quiz (Prompts 8 and 9)
+#
+# Two optional parts of a primer, added on 10 Dec 2026. Both are written by
+# the model from the named translation and are held to the rules of the
+# short summary: no Arabic script in English, no verse key inside the text,
+# nothing presented as a quotation. The functions here judge a part as it is
+# stored; the stages (detail.py, quiz.py) and the last check before saving
+# or loading (``content_problems``) both use them.
+
+#: The contract: 3 to 8 sections of 1 to 3 paragraphs, about three minutes.
+DETAIL_SECTIONS = (3, 8)
+DETAIL_PARAGRAPHS = (1, 3)
+#: Prompt 8 asks for headings of at most 45 characters. Urdu runs longer.
+DETAIL_HEADING_CHARS = {"en": 60, "ur": 110}
+#: The most words a stored in-depth summary may hold. The stage holds a
+#: reply to a narrower band set from the size of the range (detail.py);
+#: this is the outer wall for content that is loaded from a file.
+DETAIL_WORDS_MOST = {"en": 750, "ur": 1200}
+#: A paragraph is short: Prompt 8 asks for up to three in a section.
+DETAIL_PARAGRAPH_WORDS = {"en": 170, "ur": 280}
+
+#: The contract: 3 to 5 questions, three options each, a run of at most 3 verses.
+QUIZ_QUESTIONS = (3, 5)
+QUIZ_OPTIONS = 3
+QUIZ_RUN_VERSES = 3
+#: Prompt 9 asks for 140, 70 and 200 characters. A model counts loosely, and
+#: Urdu with its written-out honorifics runs longer.
+QUIZ_CHARS = {
+    "en": {"question": 170, "option": 90, "explain": 260},
+    "ur": {"question": 320, "option": 180, "explain": 480},
+}
+QUIZ_ID = re.compile(r"^quiz-(\d{1,3})-(\d{1,3})-[0-9a-f]{8}$")
+
+#: Marks that set words off as a quotation: straight and curly double
+#: quotes and guillemets. (Single ones are left alone: they are apostrophes.)
+_QUOTATION_MARKS = re.compile("[\"“”„‟«»]")
+#: A verse key, or a verse named by its number, inside running text.
+_VERSE_REFERENCE = re.compile(
+    r"\b\d{1,3}\s*:\s*\d{1,3}\b"
+    r"|\b(?:verses?|ayahs?|ayaat|ayat|ayas?)\s+(?:number\s+)?\d"
+    "|(?:آیت|آیات)\\s*(?:نمبر\\s*)?[0-9٠-٩۰-۹]",
+    re.IGNORECASE,
+)
+#: Latin letters, plain or with the marks transliteration uses.
+_LATIN_LETTER = re.compile(r"[A-Za-zÀ-ɏḀ-ỿ]")
+#: Options that only make sense beside the other options, in a fixed order.
+_ABOUT_OTHER_OPTIONS = re.compile(
+    r"\b(?:all|none|both|neither|either|two|each) of (?:the|these|those)\b|\bof the above\b"
+    r"|\boptions?\s+(?:[abc123]\b)",
+    re.IGNORECASE,
+)
+_SECOND_SENTENCE = re.compile(r"[.!?]['\")\]]?\s+[A-Z]")
+#: An English question that asks a second thing ("... and what did they do?", "..., and for whom?").
+_SECOND_QUESTION = re.compile(
+    r"\b(?:and|then|or)\s+(?:what|how|why|where|when)\b"
+    r"|,\s*(?:and|then|or)\s+(?:\w+\s+){0,2}(?:who|whom|whose|which)\b",
+    re.IGNORECASE,
+)
+
+
+def model_text_problem(text, language: str = "en") -> str | None:
+    """Why a string of the in-depth summary or the quiz cannot be shown, or None.
+
+    These strings are the model's own words. In English they hold no Arabic
+    script. In Urdu, which shares the script, they hold no Latin letters, no
+    small honorific sign and nothing written the way Quran text is (an
+    ornate bracket, a word with its vowel marks). In both: no quotation
+    marks, so nothing is presented as a quotation, and no verse key or
+    verse number, which no code could check.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return "it is empty"
+    if _QUOTATION_MARKS.search(text):
+        return "it uses quotation marks; paraphrase, and quote nothing"
+    if _VERSE_REFERENCE.search(text):
+        return "it names a verse by key or number; the page shows the verses from the keys"
+    if language in ARABIC_SCRIPT_LANGUAGES:
+        if written_like_quran_text(text):
+            return "it holds Arabic written with vowel marks or inside ornate brackets; write plain Urdu"
+        if arabic.has_honorific_sign(text):
+            return "write the honorific after a prophet's name out in words, not as a small sign"
+        if _LATIN_LETTER.search(text):
+            return "write every word in Urdu script; leave none in Latin letters"
+    elif arabic.has_arabic(text):
+        return "it contains Arabic script; write English only"
+    return None
+
+
+def sections_problems(
+    sections, from_key: str, to_key: str, meta: QuranMeta | None = None
+) -> list[str]:
+    """Why these sections do not cover the range exactly (an empty list when they do).
+
+    The rule the themes follow, for the in-depth summary: the first section
+    starts on the range's first verse, each next one starts on the verse
+    after the previous one ends, and the last ends on the range's last verse.
+    """
+    meta = meta or get_meta()
+    if not isinstance(sections, list) or not sections:
+        return ["there are no sections"]
+    problems: list[str] = []
+    low, high = DETAIL_SECTIONS
+    if not low <= len(sections) <= high:
+        problems.append(f"there are {len(sections)} sections; there must be {low} to {high}")
+
+    expected: str | None = meta.normalize(from_key)
+    for number, section in enumerate(sections, start=1):
+        if not isinstance(section, dict):
+            return problems + [f"section {number} is not an object"]
+        start, end = section.get("from_key"), section.get("to_key")
+        bad = key_problem(start, from_key, to_key, meta) or key_problem(end, from_key, to_key, meta)
+        if bad:
+            return problems + [f"section {number}: {bad}"]
+        start, end = meta.normalize(start), meta.normalize(end)
+        if meta.index(end) < meta.index(start):
+            return problems + [f"section {number} ends at {end}, before it starts at {start}"]
+        if expected is None or meta.index(start) < meta.index(expected):
+            must = f" but must start at {expected}" if expected else ""
+            return problems + [
+                f"section {number} overlaps the section before it: it starts at {start}{must}"
+            ]
+        if start != expected:
+            return problems + [
+                f"section {number} leaves a gap: it starts at {start} but must start at {expected}"
+            ]
+        expected = meta.next_key(end)
+    last_end = meta.normalize(sections[-1]["to_key"])
+    if last_end != meta.normalize(to_key):
+        problems.append(f"the last section ends at {last_end}; it must end at {to_key}")
+    return problems
+
+
+def detail_words(detail) -> int:
+    """The words in every paragraph of an in-depth summary (headings are not counted)."""
+    sections = detail.get("sections") if isinstance(detail, dict) else None
+    count = 0
+    for section in sections if isinstance(sections, list) else []:
+        paragraphs = section.get("paragraphs") if isinstance(section, dict) else None
+        for paragraph in paragraphs if isinstance(paragraphs, list) else []:
+            if isinstance(paragraph, str):
+                count += word_count(paragraph)
+    return count
+
+
+def detail_problems(
+    detail,
+    from_key: str,
+    to_key: str,
+    *,
+    language: str = "en",
+    meta: QuranMeta | None = None,
+    words: tuple[int, int] | None = None,
+) -> list[str]:
+    """Everything wrong with an in-depth summary (an empty list means it may be shown).
+
+    ``words`` is the least and the most words it may hold. Left out, only
+    the outer wall is checked (``DETAIL_WORDS_MOST``), which is what a
+    stored summary is held to; the stage passes the band it asked for.
+    """
+    meta = meta or get_meta()
+    if not isinstance(detail, dict):
+        return ["the in-depth summary is not an object"]
+    sections = detail.get("sections")
+    problems = sections_problems(sections, from_key, to_key, meta)
+    heading_most = DETAIL_HEADING_CHARS.get(language, DETAIL_HEADING_CHARS["en"])
+    paragraph_most = DETAIL_PARAGRAPH_WORDS.get(language, DETAIL_PARAGRAPH_WORDS["en"])
+    low, high = DETAIL_PARAGRAPHS
+    for number, section in enumerate(sections if isinstance(sections, list) else [], start=1):
+        if not isinstance(section, dict):
+            continue
+        heading = section.get("heading")
+        bad = model_text_problem(heading, language)
+        if bad:
+            problems.append(f"section {number}'s heading: {bad}")
+        elif len(heading.strip()) > heading_most:
+            problems.append(
+                f"section {number}'s heading is {over_by(len(heading.strip()), heading_most)}"
+            )
+        paragraphs = section.get("paragraphs")
+        if not isinstance(paragraphs, list) or not low <= len(paragraphs) <= high:
+            count = len(paragraphs) if isinstance(paragraphs, list) else 0
+            problems.append(f"section {number} has {count} paragraphs; it must have {low} to {high}")
+            continue
+        for place, paragraph in enumerate(paragraphs, start=1):
+            bad = model_text_problem(paragraph, language)
+            if bad:
+                problems.append(f"section {number}, paragraph {place}: {bad}")
+            elif "\n" in paragraph.strip():
+                problems.append(f"section {number}, paragraph {place} holds a line break; give each paragraph as its own item")
+            elif word_count(paragraph) > paragraph_most:
+                problems.append(
+                    f"section {number}, paragraph {place} is "
+                    f"{over_by(word_count(paragraph), paragraph_most, 'words')}"
+                )
+    total = detail_words(detail)
+    least, most = words or (1, DETAIL_WORDS_MOST.get(language, DETAIL_WORDS_MOST["en"]))
+    if total > most:
+        problems.append(f"the paragraphs come to {over_by(total, most, 'words')}")
+    elif total < least:
+        problems.append(
+            f"the paragraphs come to {total} words, {least - total} under the least of {least}"
+        )
+    return problems
+
+
+def same_option(text: str) -> str:
+    """An answer option as it is compared with another: letters and digits only, in one case."""
+    return re.sub(r"[\W_]+", " ", unicodedata.normalize("NFKC", str(text)).casefold()).strip()
+
+
+def question_problems(
+    question, from_key: str, to_key: str, *, language: str = "en", meta: QuranMeta | None = None
+) -> list[str]:
+    """Everything wrong with one quiz question (an empty list means it may be asked).
+
+    Checked here, not taken on the model's word: the keys are a verse or a
+    run of at most three verses inside the range; there are exactly three
+    options, all different; ``answer`` is 1, 2 or 3; every string is the
+    model's own plain words within its length (``model_text_problem``).
+    """
+    meta = meta or get_meta()
+    if not isinstance(question, dict):
+        return ["it is not an object"]
+    problems: list[str] = []
+    start, end = question.get("from_key"), question.get("to_key")
+    bad = key_problem(start, from_key, to_key, meta) or key_problem(end, from_key, to_key, meta)
+    if bad:
+        problems.append(bad)
+    else:
+        run = meta.index(meta.normalize(end)) - meta.index(meta.normalize(start)) + 1
+        if run < 1:
+            problems.append(f"it ends at {end}, before it starts at {start}")
+        elif run > QUIZ_RUN_VERSES:
+            problems.append(
+                f"it cites {run} verses ({start} to {end}); cite one verse or a run of at most "
+                f"{QUIZ_RUN_VERSES}"
+            )
+
+    limits = QUIZ_CHARS.get(language, QUIZ_CHARS["en"])
+    for name in ("question", "explain"):
+        text = question.get(name)
+        bad = model_text_problem(text, language)
+        if bad:
+            problems.append(f"its {name}: {bad}")
+        elif len(text.strip()) > limits[name]:
+            problems.append(f"its {name} is {over_by(len(text.strip()), limits[name])}")
+    if language == "en" and isinstance(question.get("question"), str):
+        if question["question"].strip() and not question["question"].strip().endswith("?"):
+            problems.append("its question does not end with a question mark")
+        if _SECOND_QUESTION.search(question["question"]):
+            problems.append("its question asks two things; ask one")
+    if language == "en" and isinstance(question.get("explain"), str):
+        if _SECOND_SENTENCE.search(question["explain"].strip()):
+            problems.append("its explain is more than one sentence")
+
+    options = question.get("options")
+    if not isinstance(options, list) or len(options) != QUIZ_OPTIONS:
+        count = len(options) if isinstance(options, list) else 0
+        problems.append(f"it has {count} options; it must have exactly {QUIZ_OPTIONS}")
+    else:
+        for place, option in enumerate(options, start=1):
+            bad = model_text_problem(option, language)
+            if bad:
+                problems.append(f"option {place}: {bad}")
+            elif len(option.strip()) > limits["option"]:
+                problems.append(f"option {place} is {over_by(len(option.strip()), limits['option'])}")
+            elif _ABOUT_OTHER_OPTIONS.search(option):
+                problems.append(f"option {place} speaks of the other options; each must stand alone")
+        plain = [same_option(option) for option in options if isinstance(option, str)]
+        if len(set(plain)) != len(plain) or "" in plain:
+            problems.append("two of its options are the same")
+    answer = question.get("answer")
+    if isinstance(answer, bool) or answer not in (1, 2, 3):
+        problems.append(f"its answer is {answer!r}; it must be 1, 2 or 3")
+    return problems
+
+
+def quiz_problems(
+    quiz, from_key: str, to_key: str, *, language: str = "en", meta: QuranMeta | None = None
+) -> list[str]:
+    """Everything wrong with a stored quiz (an empty list means it may be shown).
+
+    Each question passes ``question_problems``. Together: 3 to 5 of them, in
+    recitation order, each on its own verse or run; every ``id`` has the
+    form code gives it, names its question's first verse and is used once;
+    and the right answers do not all sit in the same place.
+    """
+    meta = meta or get_meta()
+    if not isinstance(quiz, list):
+        return ["the quiz is not a list"]
+    problems: list[str] = []
+    low, high = QUIZ_QUESTIONS
+    if not low <= len(quiz) <= high:
+        problems.append(f"there are {len(quiz)} questions; there must be {low} to {high}")
+    ids: set[str] = set()
+    last_end = None
+    for number, question in enumerate(quiz, start=1):
+        bad = question_problems(question, from_key, to_key, language=language, meta=meta)
+        problems += [f"question {number}: {problem}" for problem in bad]
+        if not isinstance(question, dict):
+            continue
+        quiz_id = question.get("id")
+        match = QUIZ_ID.match(quiz_id) if isinstance(quiz_id, str) else None
+        if match is None:
+            problems.append(f"question {number}: its id {quiz_id!r} is not of the form quiz-<surah>-<ayah>-<8 hex>")
+        elif quiz_id in ids:
+            problems.append(f"question {number}: its id is used twice")
+        ids.add(quiz_id if isinstance(quiz_id, str) else "")
+        if bad:
+            continue
+        start, end = meta.normalize(question["from_key"]), meta.normalize(question["to_key"])
+        if match is not None and f"{match.group(1)}:{match.group(2)}" != start:
+            problems.append(f"question {number}: its id does not name its first verse, {start}")
+        if last_end is not None and meta.index(start) <= last_end:
+            problems.append(
+                f"question {number} is out of order or shares a verse with the question before it"
+            )
+        last_end = meta.index(end)
+    answers = {q.get("answer") for q in quiz if isinstance(q, dict)}
+    if len(quiz) > 1 and len(answers) == 1:
+        problems.append("the right answers are all in the same place")
+    return problems
+
+
+# --------------------------------------------------------------------------
 # The finished content
 
 _QUOTE_PROPERTIES = {
@@ -635,6 +961,44 @@ CONTENT_SCHEMA = {
                 "properties": {"verse_key": _KEY, **_QUOTE_PROPERTIES},
             },
         },
+        "detail": {
+            "type": ["object", "null"],
+            "required": ["sections"],
+            "properties": {
+                "sections": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["from_key", "to_key", "heading", "paragraphs"],
+                        "properties": {
+                            "from_key": _KEY,
+                            "to_key": _KEY,
+                            "heading": {"type": "string", "minLength": 1},
+                            "paragraphs": {
+                                "type": "array",
+                                "items": {"type": "string", "minLength": 1},
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        "quiz": {
+            "type": ["array", "null"],
+            "items": {
+                "type": "object",
+                "required": ["id", "question", "options", "answer", "from_key", "to_key", "explain"],
+                "properties": {
+                    "id": {"type": "string", "minLength": 1},
+                    "question": {"type": "string", "minLength": 1},
+                    "options": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                    "answer": {"type": "integer"},
+                    "from_key": _KEY,
+                    "to_key": _KEY,
+                    "explain": {"type": "string", "minLength": 1},
+                },
+            },
+        },
         "report": {"type": "object"},
     },
 }
@@ -676,6 +1040,8 @@ def content_problems(
     Urdu is written in the same script, so there the model's own strings
     must not carry the signs of Quran text (see ``written_like_quran_text``)
     and a quote's translation is held to ``arabic_not_copied``'s Urdu rule.
+    The in-depth summary and the quiz are optional; when a primer has one,
+    it is checked whole (``part_problems``).
     """
     import jsonschema
 
@@ -738,6 +1104,34 @@ def content_problems(
                 problems.append(f"{where}: model-written text is written the way Quran text is")
         elif arabic.has_arabic(text):
             problems.append(f"{where}: model-written text contains Arabic")
+    problems += part_problems(content, language=language, meta=meta)
+    return problems
+
+
+#: The optional parts added on 10 Dec 2026, by the name each has in the content.
+OPTIONAL_PARTS = ("detail", "quiz")
+
+
+def part_problems(
+    content: dict,
+    names: tuple[str, ...] = OPTIONAL_PARTS,
+    *,
+    language: str = "en",
+    meta: QuranMeta | None = None,
+) -> list[str]:
+    """Problems in the in-depth summary and the quiz of a primer, when it has them.
+
+    Both parts are optional: a primer without them has nothing to check
+    here. One that has them must hold them whole and sound.
+    """
+    from_key, to_key = content["range"]["from"], content["range"]["to"]
+    judges = {"detail": detail_problems, "quiz": quiz_problems}
+    problems: list[str] = []
+    for name in names:
+        if content.get(name) is None:
+            continue
+        found = judges[name](content[name], from_key, to_key, language=language, meta=meta)
+        problems += [f"{name}: {problem}" for problem in found]
     return problems
 
 

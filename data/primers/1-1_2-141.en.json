@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "ea2bd4cd28b9ad2e904569c6c415084c8814e309b691256de2967ba02b0c4af8",
+  "primer_key": "9641d59612c597adae949cc261cdfca46e4c1eb27dfb39ca909888bde1d94121",
   "from_key": "1:1",
   "to_key": "2:141",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T11:02:54",
+  "created_at": "2026-12-10T17:43:14",
   "content": {
    "range": {
     "from": "1:1",
@@ -151,6 +151,140 @@
     "quote_translation": "A person's uprightness (istiqāma) is his adherence to the straight course, as in His saying: إِنَّ الَّذِينَ قالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقامُوا"
    },
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "1:1",
+      "to_key": "1:7",
+      "heading": "Praise and a request for guidance",
+      "paragraphs": [
+       "The opening chapter begins in the name of Allah, the Entirely Merciful, the Especially Merciful. It praises Him as Lord of the worlds and Sovereign of the Day of Recompense.",
+       "Then the speakers turn to Him directly: they worship Him alone and ask Him alone for help. They ask to be guided to the straight path, the path of those He has favored, not of those who earned anger or went astray."
+      ]
+     },
+     {
+      "from_key": "2:1",
+      "to_key": "2:20",
+      "heading": "Three kinds of people and the Book",
+      "paragraphs": [
+       "The second chapter opens with letters and then describes the Book as free of doubt and a guidance for those conscious of Allah. These people believe in the unseen, pray, spend, and are sure of the Hereafter. They are called successful.",
+       "Next come those who reject, whose hearts are sealed, and those who claim belief but only deceive themselves. Two pictures follow: a fire that goes out, and a storm of darkness and lightning that leaves them confused."
+      ]
+     },
+     {
+      "from_key": "2:21",
+      "to_key": "2:29",
+      "heading": "Worship the Creator; Paradise and warning",
+      "paragraphs": [
+       "All people are called to worship their Lord, who created them, spread the earth, raised the sky, and sent rain for food. They are told not to set up equals to Him.",
+       "Doubters are challenged to produce a chapter like the Quran. Those who believe and do good are promised gardens with rivers and pure spouses, while those who break their covenant are called losers. The passage asks how anyone can disbelieve in the One who gives life, death and life again."
+      ]
+     },
+     {
+      "from_key": "2:30",
+      "to_key": "2:39",
+      "heading": "Adam, the angels and repentance",
+      "paragraphs": [
+       "Allah tells the angels He will place a successor on the earth. They question this, but He says He knows what they do not. He teaches Adam the names, and Adam names them when the angels cannot.",
+       "The angels prostrate to Adam, but Iblees refuses out of arrogance. Adam and his wife are told to live in Paradise but avoid one tree. Satan makes them slip, they are sent down to earth, and Adam's repentance is accepted. Guidance will follow, with fearlessness for those who follow it."
+      ]
+     },
+     {
+      "from_key": "2:40",
+      "to_key": "2:83",
+      "heading": "The Children of Israel: favors and lapses",
+      "paragraphs": [
+       "The Children of Israel are asked to remember Allah's favors, keep their covenant, believe in what confirms their own scripture, and not hide truth with falsehood. They are reminded of rescue from Pharaoh, the parted sea, forgiveness after the calf, and shade, manna and quails.",
+       "Their repeated faults are recalled: demanding to see Allah, changing words they were given, and delaying over the command about the cow. The passage says their hearts became hard like stones, and that believers of any community who do good will have their reward."
+      ]
+     },
+     {
+      "from_key": "2:84",
+      "to_key": "2:123",
+      "heading": "Broken covenants and the new Book",
+      "paragraphs": [
+       "Their covenant is recalled again: not to shed each other's blood or drive each other out. They are criticized for accepting part of the Scripture and rejecting part. Messengers came, including Jesus, yet many were denied or killed.",
+       "When a Book confirming theirs came, some rejected it. Claims that Paradise is theirs alone are challenged, and doubts about earlier revelation and about Allah's choice of favor are answered. The believers are told to pray, give zakah, pardon, and trust that Allah's guidance alone is guidance."
+      ]
+     },
+     {
+      "from_key": "2:124",
+      "to_key": "2:141",
+      "heading": "Abraham and his religion",
+      "paragraphs": [
+       "Abraham is tried by his Lord with commands and fulfills them, and is made a leader. With Ishmael he raises the House, asking Allah to accept it, to make them and their descendants submitted to Him, and to send a messenger from among them.",
+       "Abraham submits to the Lord of the worlds and instructs his sons, as does Jacob. Those who say to follow their own communities are told that the believers follow Abraham's way, believe in all the prophets, and make no distinction between them. Past nations are accountable for their own deeds."
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-2-3-383eb81d",
+     "question": "Which of these is named as a mark of the God-conscious for whom the Book is a guidance?",
+     "options": [
+      "They deceive themselves",
+      "They say they are only reformers",
+      "They believe in the unseen"
+     ],
+     "answer": 3,
+     "from_key": "2:3",
+     "to_key": "2:3",
+     "explain": "The verse describes the God-conscious as those who believe in the unseen, establish prayer and spend from what Allah has provided."
+    },
+    {
+     "id": "quiz-2-17-c313e404",
+     "question": "In the first example given of the hypocrites, what are they compared to?",
+     "options": [
+      "A rainstorm with thunder and lightning",
+      "A mosquito or something smaller",
+      "One who kindled a fire and was left in darkness"
+     ],
+     "answer": 3,
+     "from_key": "2:17",
+     "to_key": "2:17",
+     "explain": "The verse compares them to a person who lit a fire, after which Allah took away their light and left them in darkness unable to see."
+    },
+    {
+     "id": "quiz-2-37-b029ee39",
+     "question": "After Adam slipped, what did he receive from his Lord that led to his repentance being accepted?",
+     "options": [
+      "A sign of twelve springs",
+      "Manna and quails",
+      "Some words from his Lord"
+     ],
+     "answer": 3,
+     "from_key": "2:37",
+     "to_key": "2:37",
+     "explain": "The verse says Adam received words from his Lord, and Allah accepted his repentance as the Accepting of Repentance."
+    },
+    {
+     "id": "quiz-2-79-23d61416",
+     "question": "Whom does the passage warn with woe for what their hands have written?",
+     "options": [
+      "Those who write a scripture and say it is from Allah",
+      "Those who threw the Scripture behind their backs",
+      "Those who prevent Allah's name in His mosques"
+     ],
+     "answer": 1,
+     "from_key": "2:79",
+     "to_key": "2:79",
+     "explain": "The verse pronounces woe on those who write a scripture with their own hands, claim it is from Allah and sell it for a small price."
+    },
+    {
+     "id": "quiz-2-127-195aed44",
+     "question": "Which two prophets are shown raising the foundations of the House?",
+     "options": [
+      "Abraham and Ishmael",
+      "Jacob and Isaac",
+      "Moses and Jesus"
+     ],
+     "answer": 1,
+     "from_key": "2:127",
+     "to_key": "2:127",
+     "explain": "The verse tells that Abraham was raising the foundations of the House and Ishmael was with him as they asked Allah to accept it."
+    }
+   ],
    "report": {
     "failed_checks": [
      {
@@ -159,6 +293,15 @@
       "attempt": 1,
       "problems": [
        "listen_for item 3's why is 35 characters, 5 over the limit of 30"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 1,
+      "problems": [
+       "the question on 2:67: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
+       "the question on 2:117: a wrong option says something that no verse of the passage tells"
       ]
      }
     ],
@@ -192,6 +335,16 @@
       "item": "1:6 word 3",
       "reason": "the passage is not about the subject",
       "passage_id": "7419e0a2-bdf1-5636-b1ab-c83dbdac71f0"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 2:67: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 2:117: a wrong option says something that no verse of the passage tells"
      }
     ],
     "term_hits": [],
@@ -215,7 +368,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T11:02:54+00:00",
+    "generated_at": "2026-12-10T18:09:08+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
@@ -990,6 +1143,209 @@
    "audio_url": "https://verses.quran.com/Alafasy/mp3/001007.mp3"
   },
   {
+   "verse_key": "2:3",
+   "text_uthmani": "ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "Those who",
+     "transliteration": "alladhīna"
+    },
+    {
+     "position": 2,
+     "text": "يُؤْمِنُونَ",
+     "char_type": "word",
+     "translation": "believe",
+     "transliteration": "yu'minūna"
+    },
+    {
+     "position": 3,
+     "text": "بِٱلْغَيْبِ",
+     "char_type": "word",
+     "translation": "in the unseen",
+     "transliteration": "bil-ghaybi"
+    },
+    {
+     "position": 4,
+     "text": "وَيُقِيمُونَ",
+     "char_type": "word",
+     "translation": "and establish",
+     "transliteration": "wayuqīmūna"
+    },
+    {
+     "position": 5,
+     "text": "ٱلصَّلَوٰةَ",
+     "char_type": "word",
+     "translation": "the prayer",
+     "transliteration": "l-ṣalata"
+    },
+    {
+     "position": 6,
+     "text": "وَمِمَّا",
+     "char_type": "word",
+     "translation": "and out of what",
+     "transliteration": "wamimmā"
+    },
+    {
+     "position": 7,
+     "text": "رَزَقْنَـٰهُمْ",
+     "char_type": "word",
+     "translation": "We have provided them",
+     "transliteration": "razaqnāhum"
+    },
+    {
+     "position": 8,
+     "text": "يُنفِقُونَ",
+     "char_type": "word",
+     "translation": "they spend",
+     "transliteration": "yunfiqūna"
+    },
+    {
+     "position": 9,
+     "text": "٣",
+     "char_type": "end",
+     "translation": "(3)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002003.mp3"
+  },
+  {
+   "verse_key": "2:17",
+   "text_uthmani": "مَثَلُهُمْ كَمَثَلِ ٱلَّذِى ٱسْتَوْقَدَ نَارًا فَلَمَّآ أَضَآءَتْ مَا حَوْلَهُۥ ذَهَبَ ٱللَّهُ بِنُورِهِمْ وَتَرَكَهُمْ فِى ظُلُمَـٰتٍ لَّا يُبْصِرُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "مَثَلُهُمْ",
+     "char_type": "word",
+     "translation": "Their example",
+     "transliteration": "mathaluhum"
+    },
+    {
+     "position": 2,
+     "text": "كَمَثَلِ",
+     "char_type": "word",
+     "translation": "(is) like (the) example",
+     "transliteration": "kamathali"
+    },
+    {
+     "position": 3,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "(of) the one who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 4,
+     "text": "ٱسْتَوْقَدَ",
+     "char_type": "word",
+     "translation": "kindled",
+     "transliteration": "is'tawqada"
+    },
+    {
+     "position": 5,
+     "text": "نَارًۭا",
+     "char_type": "word",
+     "translation": "a fire",
+     "transliteration": "nāran"
+    },
+    {
+     "position": 6,
+     "text": "فَلَمَّآ",
+     "char_type": "word",
+     "translation": "then, when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 7,
+     "text": "أَضَآءَتْ",
+     "char_type": "word",
+     "translation": "it illuminated",
+     "transliteration": "aḍāat"
+    },
+    {
+     "position": 8,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 9,
+     "text": "حَوْلَهُۥ",
+     "char_type": "word",
+     "translation": "(was) around him",
+     "transliteration": "ḥawlahu"
+    },
+    {
+     "position": 10,
+     "text": "ذَهَبَ",
+     "char_type": "word",
+     "translation": "took away",
+     "transliteration": "dhahaba"
+    },
+    {
+     "position": 11,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 12,
+     "text": "بِنُورِهِمْ",
+     "char_type": "word",
+     "translation": "their light",
+     "transliteration": "binūrihim"
+    },
+    {
+     "position": 13,
+     "text": "وَتَرَكَهُمْ",
+     "char_type": "word",
+     "translation": "and left them",
+     "transliteration": "watarakahum"
+    },
+    {
+     "position": 14,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 15,
+     "text": "ظُلُمَـٰتٍۢ",
+     "char_type": "word",
+     "translation": "darkness[es]",
+     "transliteration": "ẓulumātin"
+    },
+    {
+     "position": 16,
+     "text": "لَّا",
+     "char_type": "word",
+     "translation": "(so) not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 17,
+     "text": "يُبْصِرُونَ",
+     "char_type": "word",
+     "translation": "(do) they see",
+     "transliteration": "yub'ṣirūna"
+    },
+    {
+     "position": 18,
+     "text": "١٧",
+     "char_type": "end",
+     "translation": "(17)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002017.mp3"
+  },
+  {
    "verse_key": "2:30",
    "text_uthmani": "وَإِذْ قَالَ رَبُّكَ لِلْمَلَـٰٓئِكَةِ إِنِّى جَاعِلٌ فِى ٱلْأَرْضِ خَلِيفَةً ۖ قَالُوٓا۟ أَتَجْعَلُ فِيهَا مَن يُفْسِدُ فِيهَا وَيَسْفِكُ ٱلدِّمَآءَ وَنَحْنُ نُسَبِّحُ بِحَمْدِكَ وَنُقَدِّسُ لَكَ ۖ قَالَ إِنِّىٓ أَعْلَمُ مَا لَا تَعْلَمُونَ",
    "words": [
@@ -1198,6 +1554,279 @@
     }
    ],
    "audio_url": "https://verses.quran.com/Alafasy/mp3/002030.mp3"
+  },
+  {
+   "verse_key": "2:37",
+   "text_uthmani": "فَتَلَقَّىٰٓ ءَادَمُ مِن رَّبِّهِۦ كَلِمَـٰتٍ فَتَابَ عَلَيْهِ ۚ إِنَّهُۥ هُوَ ٱلتَّوَّابُ ٱلرَّحِيمُ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَتَلَقَّىٰٓ",
+     "char_type": "word",
+     "translation": "Then received",
+     "transliteration": "fatalaqqā"
+    },
+    {
+     "position": 2,
+     "text": "ءَادَمُ",
+     "char_type": "word",
+     "translation": "Adam",
+     "transliteration": "ādamu"
+    },
+    {
+     "position": 3,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "min"
+    },
+    {
+     "position": 4,
+     "text": "رَّبِّهِۦ",
+     "char_type": "word",
+     "translation": "his Lord",
+     "transliteration": "rabbihi"
+    },
+    {
+     "position": 5,
+     "text": "كَلِمَـٰتٍۢ",
+     "char_type": "word",
+     "translation": "words",
+     "transliteration": "kalimātin"
+    },
+    {
+     "position": 6,
+     "text": "فَتَابَ",
+     "char_type": "word",
+     "translation": "So (his Lord) turned",
+     "transliteration": "fatāba"
+    },
+    {
+     "position": 7,
+     "text": "عَلَيْهِ ۚ",
+     "char_type": "word",
+     "translation": "towards him",
+     "transliteration": "ʿalayhi"
+    },
+    {
+     "position": 8,
+     "text": "إِنَّهُۥ",
+     "char_type": "word",
+     "translation": "Indeed He",
+     "transliteration": "innahu"
+    },
+    {
+     "position": 9,
+     "text": "هُوَ",
+     "char_type": "word",
+     "translation": "He",
+     "transliteration": "huwa"
+    },
+    {
+     "position": 10,
+     "text": "ٱلتَّوَّابُ",
+     "char_type": "word",
+     "translation": "(is) the Oft-returning (to mercy)",
+     "transliteration": "l-tawābu"
+    },
+    {
+     "position": 11,
+     "text": "ٱلرَّحِيمُ",
+     "char_type": "word",
+     "translation": "the Most Merciful",
+     "transliteration": "l-raḥīmu"
+    },
+    {
+     "position": 12,
+     "text": "٣٧",
+     "char_type": "end",
+     "translation": "(37)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002037.mp3"
+  },
+  {
+   "verse_key": "2:79",
+   "text_uthmani": "فَوَيْلٌ لِّلَّذِينَ يَكْتُبُونَ ٱلْكِتَـٰبَ بِأَيْدِيهِمْ ثُمَّ يَقُولُونَ هَـٰذَا مِنْ عِندِ ٱللَّهِ لِيَشْتَرُوا۟ بِهِۦ ثَمَنًا قَلِيلًا ۖ فَوَيْلٌ لَّهُم مِّمَّا كَتَبَتْ أَيْدِيهِمْ وَوَيْلٌ لَّهُم مِّمَّا يَكْسِبُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَوَيْلٌۭ",
+     "char_type": "word",
+     "translation": "So woe",
+     "transliteration": "fawaylun"
+    },
+    {
+     "position": 2,
+     "text": "لِّلَّذِينَ",
+     "char_type": "word",
+     "translation": "to those who",
+     "transliteration": "lilladhīna"
+    },
+    {
+     "position": 3,
+     "text": "يَكْتُبُونَ",
+     "char_type": "word",
+     "translation": "write",
+     "transliteration": "yaktubūna"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْكِتَـٰبَ",
+     "char_type": "word",
+     "translation": "the book",
+     "transliteration": "l-kitāba"
+    },
+    {
+     "position": 5,
+     "text": "بِأَيْدِيهِمْ",
+     "char_type": "word",
+     "translation": "with their (own) hands",
+     "transliteration": "bi-aydīhim"
+    },
+    {
+     "position": 6,
+     "text": "ثُمَّ",
+     "char_type": "word",
+     "translation": "then",
+     "transliteration": "thumma"
+    },
+    {
+     "position": 7,
+     "text": "يَقُولُونَ",
+     "char_type": "word",
+     "translation": "they say",
+     "transliteration": "yaqūlūna"
+    },
+    {
+     "position": 8,
+     "text": "هَـٰذَا",
+     "char_type": "word",
+     "translation": "This",
+     "transliteration": "hādhā"
+    },
+    {
+     "position": 9,
+     "text": "مِنْ",
+     "char_type": "word",
+     "translation": "(is)",
+     "transliteration": "min"
+    },
+    {
+     "position": 10,
+     "text": "عِندِ",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "ʿindi"
+    },
+    {
+     "position": 11,
+     "text": "ٱللَّهِ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 12,
+     "text": "لِيَشْتَرُوا۟",
+     "char_type": "word",
+     "translation": "to barter",
+     "transliteration": "liyashtarū"
+    },
+    {
+     "position": 13,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 14,
+     "text": "ثَمَنًۭا",
+     "char_type": "word",
+     "translation": "(for) a price",
+     "transliteration": "thamanan"
+    },
+    {
+     "position": 15,
+     "text": "قَلِيلًۭا ۖ",
+     "char_type": "word",
+     "translation": "little",
+     "transliteration": "qalīlan"
+    },
+    {
+     "position": 16,
+     "text": "فَوَيْلٌۭ",
+     "char_type": "word",
+     "translation": "So woe",
+     "transliteration": "fawaylun"
+    },
+    {
+     "position": 17,
+     "text": "لَّهُم",
+     "char_type": "word",
+     "translation": "to them",
+     "transliteration": "lahum"
+    },
+    {
+     "position": 18,
+     "text": "مِّمَّا",
+     "char_type": "word",
+     "translation": "for what",
+     "transliteration": "mimmā"
+    },
+    {
+     "position": 19,
+     "text": "كَتَبَتْ",
+     "char_type": "word",
+     "translation": "have written",
+     "transliteration": "katabat"
+    },
+    {
+     "position": 20,
+     "text": "أَيْدِيهِمْ",
+     "char_type": "word",
+     "translation": "their hands",
+     "transliteration": "aydīhim"
+    },
+    {
+     "position": 21,
+     "text": "وَوَيْلٌۭ",
+     "char_type": "word",
+     "translation": "and woe",
+     "transliteration": "wawaylun"
+    },
+    {
+     "position": 22,
+     "text": "لَّهُم",
+     "char_type": "word",
+     "translation": "to them",
+     "transliteration": "lahum"
+    },
+    {
+     "position": 23,
+     "text": "مِّمَّا",
+     "char_type": "word",
+     "translation": "for what",
+     "transliteration": "mimmā"
+    },
+    {
+     "position": 24,
+     "text": "يَكْسِبُونَ",
+     "char_type": "word",
+     "translation": "they earn",
+     "transliteration": "yaksibūna"
+    },
+    {
+     "position": 25,
+     "text": "٧٩",
+     "char_type": "end",
+     "translation": "(79)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/002079.mp3"
   },
   {
    "verse_key": "2:126",

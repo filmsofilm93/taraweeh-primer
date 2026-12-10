@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "14401891499030cf43f9e06636cf8f3082ffd3ca4bf02b6386f660d6cb68f02a",
+  "primer_key": "21686b91da83cca551b05635112622cb893c942666c918d4ef7ba3a535355deb",
   "from_key": "6:111",
   "to_key": "7:87",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T11:15:57",
+  "created_at": "2026-12-10T17:51:23",
   "content": {
    "range": {
     "from": "6:111",
@@ -133,6 +133,109 @@
    ],
    "word": null,
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "6:111",
+      "to_key": "6:135",
+      "heading": "Guidance, Doubt and Lawful Food",
+      "paragraphs": [
+       "The passage opens by saying that even miracles would not make most people believe unless Allah willed it. Every prophet had enemies who whispered attractive but deceptive words. The Prophet is told to rely on Allah as judge, whose Book is explained in detail, and to eat only what has Allah's name on it.",
+       "Those who believe are compared to someone given life and light. Allah opens the heart of whom He guides. On the Day of gathering, jinn and humans will admit their wrongs. They are told that no people are punished without warning, and that everyone has a rank from their deeds."
+      ]
+     },
+     {
+      "from_key": "6:136",
+      "to_key": "6:165",
+      "heading": "Invented Rules and Clear Commands",
+      "paragraphs": [
+       "The polytheists are criticised for setting aside shares of crops and animals for false partners, and for making up forbidden foods. They are asked to bring knowledge for their claims. Allah is described as the one who grows gardens and gives livestock, and people are told to eat, give due charity and avoid excess.",
+       "The Prophet then recites what Allah has truly forbidden: worship of others, mistreating parents, killing children, immorality, unjust killing, cheating and unfairness. The straight path is set out, Moses and the Qur'an are mentioned, and Abraham's way is described. Each soul carries only its own burden."
+      ]
+     },
+     {
+      "from_key": "7:1",
+      "to_key": "7:33",
+      "heading": "Warning, Scales, Iblis and Adam",
+      "paragraphs": [
+       "A new surah begins with letters and then a Book sent to warn and remind. People are told to follow what was revealed. Earlier towns were destroyed and could only admit they had done wrong. Deeds will be weighed, and those with heavy scales succeed.",
+       "Allah tells how Iblis refused to bow to Adam out of pride, was expelled, and vowed to mislead people. Adam and his wife were deceived into eating from the tree, asked forgiveness and were sent to earth. Their children are told about clothing, honesty, moderation and what Allah has forbidden."
+      ]
+     },
+     {
+      "from_key": "7:34",
+      "to_key": "7:58",
+      "heading": "Paradise, Fire and Creation",
+      "paragraphs": [
+       "Every nation has an appointed time. Messengers will come, and those who fear Allah and reform need not fear or grieve. Those who deny and are arrogant face the Fire, where followers and leaders blame one another. The believers enter Paradise with hearts cleansed and thank Allah for guiding them.",
+       "The people of Paradise and the Fire speak across a divide, and people on the Elevations watch both groups. The passage then turns to Allah's creation of the heavens, earth, night, day, sun and moon. People are told to call on Him humbly and not spread corruption, as He sends rain to bring dead land to life."
+      ]
+     },
+     {
+      "from_key": "7:59",
+      "to_key": "7:87",
+      "heading": "Messengers and Their Peoples",
+      "paragraphs": [
+       "Noah calls his people to worship Allah alone. The leaders call him mistaken, and the deniers are drowned while he and his companions are saved. Hud is sent to the people of Aad and Salih to Thamud. Their leaders mock them, and the people of Salih harm the she-camel and are struck by an earthquake.",
+       "Lot warns his people about their immoral acts, and they threaten to expel him. He and his family are saved except his wife, and the rest are destroyed by a rain of stones. Shuayb tells the people of Madyan to be fair in trade and not block Allah's path, and to be patient until Allah judges."
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-6-125-6c46bc1a",
+     "question": "How does the passage describe the chest of a person whom Allah wants to send astray?",
+     "options": [
+      "Tight and constricted, as if climbing into the sky",
+      "Filled with light by which he walks among people",
+      "Expanded to take in Islam"
+     ],
+     "answer": 1,
+     "from_key": "6:125",
+     "to_key": "6:125",
+     "explain": "The verse says Allah makes the chest of one He wants to send astray tight and constricted, as though climbing into the sky."
+    },
+    {
+     "id": "quiz-6-154-9467655b",
+     "question": "Which prophet is said to have been given the Scripture as a complete favor, a detailed explanation, guidance and mercy?",
+     "options": [
+      "Abraham",
+      "Moses",
+      "Adam"
+     ],
+     "answer": 2,
+     "from_key": "6:154",
+     "to_key": "6:154",
+     "explain": "The verse says Allah gave Moses the Scripture, completing His favor on him as a detailed explanation, guidance and mercy."
+    },
+    {
+     "id": "quiz-7-59-641fe9fb",
+     "question": "Which prophet was sent to his people and warned them of the punishment of a tremendous Day?",
+     "options": [
+      "Hud",
+      "Noah",
+      "Shuayb"
+     ],
+     "answer": 2,
+     "from_key": "7:59",
+     "to_key": "7:59",
+     "explain": "Noah was sent to his people, told them to worship Allah alone, and said he feared for them the punishment of a tremendous Day."
+    },
+    {
+     "id": "quiz-7-77-167b750d",
+     "question": "Which people hamstrung the she-camel and were then seized by an earthquake?",
+     "options": [
+      "The people of Lot",
+      "The people of Hud",
+      "The people of Salih"
+     ],
+     "answer": 3,
+     "from_key": "7:77",
+     "to_key": "7:78",
+     "explain": "Salih's people hamstrung the she-camel in defiance of their Lord's command, and the earthquake seized them in their homes."
+    }
+   ],
    "report": {
     "failed_checks": [
      {
@@ -149,6 +252,16 @@
       "attempt": 2,
       "problems": [
        "theme 2's title is 38 characters, 3 over the limit of 35"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 1,
+      "problems": [
+       "the question on 6:141: a wrong option says something that no verse of the passage tells",
+       "the question on 7:11: a wrong option, taken for the answer, would lay a fault or a punishment on Allah, a prophet, an angel, Mary or the believers",
+       "the question on 7:31: a wrong option says something that no verse of the passage tells"
       ]
      }
     ],
@@ -176,6 +289,21 @@
       "item": "theme 5",
       "reason": "the passage is not about the subject",
       "passage_id": "56cfc7e7-25c6-5e4b-8221-3ae8e428d92e"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 6:141: a wrong option says something that no verse of the passage tells"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 7:11: a wrong option, taken for the answer, would lay a fault or a punishment on Allah, a prophet, an angel, Mary or the believers"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 7:31: a wrong option says something that no verse of the passage tells"
      }
     ],
     "term_hits": [],
@@ -203,6 +331,10 @@
      {
       "stage": "occasions",
       "note": "7:56: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "quiz",
+      "note": "no question falls in the middle third of the range"
      }
     ],
     "searches": {
@@ -210,7 +342,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T11:15:57+00:00",
+    "generated_at": "2026-12-10T18:10:46+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

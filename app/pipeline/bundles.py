@@ -60,6 +60,15 @@ def shown_verse_keys(content: dict) -> list[str]:
             keys.add(part["verse_key"])
     keys.update(item["verse_key"] for item in content.get("occasions") or [])
     meta = get_meta()
+    # The quiz shows the verse or short run each question cites, beside its answer.
+    for question in content.get("quiz") or []:
+        if not isinstance(question, dict):
+            continue
+        start, end = question.get("from_key"), question.get("to_key")
+        if not (isinstance(start, str) and isinstance(end, str)):
+            continue
+        if meta.is_valid(start) and meta.is_valid(end) and 1 <= meta.count(start, end) <= checks.QUIZ_RUN_VERSES:
+            keys.update(meta.keys(start, end))
     return sorted((k for k in keys if meta.is_valid(k)), key=meta.index)
 
 

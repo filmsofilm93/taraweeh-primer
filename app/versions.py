@@ -19,6 +19,14 @@ STAGE_VERSIONS: dict[str, int] = {
     "occasions": 5,  # Prompt 2, why it was revealed
     "duas": 2,  # Prompt 5
     "translate": 4,  # Prompts 3 and 7
+    # Added on 10 Dec 2026 for the in-depth summary and the quiz. They are
+    # stages of their own so that the nine above, and every model reply saved
+    # for them, stayed exactly as they were.
+    "detail": 1,  # Prompt 8, the in-depth summary
+    "quiz": 1,  # Prompt 9, the quiz
+    "quiz_check": 1,  # Prompt 10, the blind second pass over the quiz
+    "translate_detail": 1,  # Prompt 11, the in-depth summary in another language
+    "translate_quiz": 1,  # Prompt 11, the quiz in another language
 }
 
 LANGUAGES = ("en", "ur")

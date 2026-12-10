@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "eea34e46d0079a5d1da70475d8ce9eda5d56e09f177bd6deadefd670e1de4a22",
+  "primer_key": "0d73c087398d0edb622be63956620394e3b601f9114efc0cde893326cc1aa181",
   "from_key": "4:24",
   "to_key": "4:147",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.translate4.word5",
+  "stage_versions": "deeper5.detail1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz1.quiz_check1.translate4.translate_detail1.translate_quiz1.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T11:10:48",
+  "created_at": "2026-12-10T17:48:06",
   "content": {
    "range": {
     "from": "4:24",
@@ -130,6 +130,140 @@
      "quote_translation": "His saying, may He be exalted: يَا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ ... the verse. [135]. (371 - Asbat reported from al-Suddi, who said: It was revealed about the Prophet ﷺ. A rich man and a poor man brought a dispute to him, and his inclination was with the poor man, thinking that the poor man would not wrong the rich man. But Allah, may He be exalted, refused anything except that he stand for justice between the rich and the poor, so He said: يا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ until it reached إِنْ يَكُنْ غَنِيًّا أَوْ فَقِيرًا فَاللَّهُ أَوْلى بِهِما.)"
     }
    ],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "4:24",
+      "to_key": "4:42",
+      "heading": "Marriage, money and kindness",
+      "paragraphs": [
+       "The passage continues with rules about lawful marriage, including the dowry owed to wives, and says Allah wants to make things clear, accept repentance and lighten burdens. Believers are told not to take one another's wealth unjustly, not to kill, and to avoid major sins.",
+       "It then tells them to worship Allah alone and do good to parents, relatives, orphans, neighbors and the needy. It warns the stingy and boastful, and says Allah wrongs no one even by an atom's weight. Every nation will bring a witness on the Day."
+      ]
+     },
+     {
+      "from_key": "4:43",
+      "to_key": "4:57",
+      "heading": "Prayer, warnings and the reward",
+      "paragraphs": [
+       "Believers are told how to approach prayer: clear-minded and clean, with earth as a substitute when water is not found. Then the passage turns to those given earlier scripture who twist words and turn away.",
+       "It says Allah does not forgive worshipping others with Him, but may forgive lesser wrongs. Those who deny the verses face a fire, while those who believe and do good are promised gardens with rivers and lasting shade."
+      ]
+     },
+     {
+      "from_key": "4:58",
+      "to_key": "4:70",
+      "heading": "Trust, justice and obeying the Messenger",
+      "paragraphs": [
+       "Believers are commanded to return trusts to their owners and judge with justice. They are told to obey Allah, the Messenger and those in authority, and to refer disputes to Allah and the Messenger.",
+       "Hypocrites who seek judgment elsewhere are criticized, and true belief is described as accepting the Messenger's decision willingly. Those who obey are promised the company of prophets, truthful ones, martyrs and the righteous."
+      ]
+     },
+     {
+      "from_key": "4:71",
+      "to_key": "4:104",
+      "heading": "Striving, emigration and travel prayer",
+      "paragraphs": [
+       "Believers are told to take precautions and to fight in Allah's cause, including for the oppressed. Those who hang back and those who fear death more than Allah are rebuked, and the passage says death will find everyone. It also tells people to reflect on the Qur'an, return greetings kindly, and rule on killing with care.",
+       "It describes compensation for accidental killing and warns severely against deliberate killing. Those who stay among oppressors are told to emigrate, except the helpless. Prayer may be shortened when travelling or in danger."
+      ]
+     },
+     {
+      "from_key": "4:105",
+      "to_key": "4:126",
+      "heading": "Honesty, forgiveness and true belief",
+      "paragraphs": [
+       "The Messenger is told to judge by the Book and not defend the deceitful. Allah sees what people hide, and anyone who does wrong and asks forgiveness will find Him forgiving. Blaming an innocent person for your own sin is a grave slander.",
+       "The passage again says Allah does not forgive worshipping others with Him, and warns about Satan's false promises. Paradise comes through belief and good deeds, for men and women alike, and Abraham is named as Allah's close friend."
+      ]
+     },
+     {
+      "from_key": "4:127",
+      "to_key": "4:134",
+      "heading": "Fairness in the family",
+      "paragraphs": [
+       "People ask for a ruling about women, and the answer reminds them to treat orphan girls and children justly. A wife who fears neglect may reach a settlement, and settlement is best.",
+       "A husband with several wives is told he cannot be perfectly equal in feeling, but should not leave one hanging. If a couple separates, Allah can enrich both. Everything in the heavens and earth belongs to Allah, who rewards in this world and the next."
+      ]
+     },
+     {
+      "from_key": "4:135",
+      "to_key": "4:147",
+      "heading": "Justice, faith and the hypocrites",
+      "paragraphs": [
+       "Believers are told to stand firmly for justice as witnesses for Allah, even against themselves or family, rich or poor. They are told to believe in Allah, His angels, His books, His messengers and the Last Day.",
+       "The passage then describes hypocrites: they seek honor from the disbelievers, mock the verses, and pray lazily to be seen. Believers are told not to ally with disbelievers. Hypocrites face the lowest depths of the Fire, except those who repent and become sincere."
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-4-75-bf76f8fb",
+     "question": "Who does the passage say believers should fight for, as they pray for a protector and helper?",
+     "options": [
+      "The oppressed men, women and children",
+      "Those who linger behind",
+      "Those who seek worldly gain"
+     ],
+     "answer": 1,
+     "from_key": "4:75",
+     "to_key": "4:75",
+     "explain": "The verse asks why believers do not fight for the oppressed men, women and children who ask Allah to take them out of an oppressive city."
+    },
+    {
+     "id": "quiz-4-82-3d6ab89d",
+     "question": "What does the passage invite people to reflect on, since it would contain much contradiction if it were from other than Allah?",
+     "options": [
+      "The affairs of the hypocrites",
+      "The Qur’an",
+      "The greeting of peace"
+     ],
+     "answer": 2,
+     "from_key": "4:82",
+     "to_key": "4:82",
+     "explain": "The verse asks people to reflect on the Qur’an and says that if it were from other than Allah they would find much contradiction in it."
+    },
+    {
+     "id": "quiz-4-110-daf5784d",
+     "question": "According to the passage, what happens to one who does wrong but then seeks forgiveness from Allah?",
+     "options": [
+      "He is given a share of what others earned",
+      "He is made an advocate for the deceitful",
+      "He finds Allah Forgiving and Merciful"
+     ],
+     "answer": 3,
+     "from_key": "4:110",
+     "to_key": "4:110",
+     "explain": "The verse says whoever does wrong or wrongs himself and then seeks Allah's forgiveness will find Allah Forgiving and Merciful."
+    },
+    {
+     "id": "quiz-4-125-aece7f0e",
+     "question": "Whom did Allah take as an intimate friend, according to the passage about the best in religion?",
+     "options": [
+      "Muhammad",
+      "Abraham",
+      "The family of Abraham"
+     ],
+     "answer": 2,
+     "from_key": "4:125",
+     "to_key": "4:125",
+     "explain": "The verse says the best in religion submit to Allah, do good and follow the religion of Abraham, whom Allah took as an intimate friend."
+    },
+    {
+     "id": "quiz-4-142-3fff9d62",
+     "question": "How does the passage describe the hypocrites when they stand for prayer?",
+     "options": [
+      "They stand lazily and show off to people",
+      "They pray in fear and carry arms",
+      "They remember Allah standing, sitting and lying down"
+     ],
+     "answer": 1,
+     "from_key": "4:142",
+     "to_key": "4:142",
+     "explain": "The verse says hypocrites stand lazily for prayer, showing themselves to the people and remembering Allah only a little."
+    }
+   ],
    "report": {
     "failed_checks": [
      {
@@ -140,6 +274,23 @@
        "the summary is 109 words, 11 under the least of 120; it must be 120 to 150",
        "theme 2's title is 36 characters, 1 over the limit of 35",
        "listen_for item 2's why is 32 characters, 2 over the limit of 30"
+      ]
+     },
+     {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "the paragraphs come to 661 words, 11 over the limit of 650"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 1,
+      "problems": [
+       "the question on 4:36: a wrong option says something that no verse of the passage tells",
+       "the question on 4:58: a wrong option says something that no verse of the passage tells"
       ]
      }
     ],
@@ -179,6 +330,16 @@
       "item": "theme 5",
       "reason": "the passage is not about the subject",
       "passage_id": "021b4beb-fb90-54d9-9fc8-9e3bd090255b"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 4:36: a wrong option says something that no verse of the passage tells"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 4:58: a wrong option says something that no verse of the passage tells"
      }
     ],
     "term_hits": [],
@@ -194,6 +355,10 @@
      {
       "stage": "occasions",
       "note": "4:103: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "quiz",
+      "note": "no question falls in the first third of the range"
      }
     ],
     "searches": {
@@ -201,7 +366,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T11:10:48+00:00",
+    "generated_at": "2026-12-10T18:09:57+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

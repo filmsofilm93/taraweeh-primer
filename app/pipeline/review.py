@@ -6,6 +6,8 @@
   data/approved.txt are shown.
 - The flag report lists, night by night, the checks that failed, the items
   that were dropped, the term-filter hits and the items waiting for approval.
+  It also says when a primer has no in-depth summary or no quiz: both are
+  optional, and a night is ready without them.
 
 Both are built from the bundles in data/primers/. The Arabic is sliced by
 code from the passages stored in those bundles; nothing here is written by
@@ -24,6 +26,11 @@ from ..quran_meta import get_meta
 from . import checks, prompts
 
 REVIEW_KINDS = {"occasion": "Why it was revealed", "word": "Word of the night"}
+
+#: The optional parts of a primer, as the flag report names one that is missing.
+#: Neither is in the review list: they are the model's own words, shown under
+#: the AI label like the summary, and nothing in them waits for approval.
+OPTIONAL_PART_NAMES = {"detail": "in-depth summary", "quiz": "quiz"}
 
 
 def _range_order(key: tuple[str, str]) -> int:
@@ -178,9 +185,12 @@ def flag_report(bundles: list[dict], night_numbers: dict[tuple[str, str], int] |
             hits = report.get("term_hits") or []
             notes = report.get("notes") or []
             waiting = [i for i in report.get("needs_approval") or [] if i not in approved]
-            if not (failed or dropped or hits or notes or waiting):
+            missing = [name for part, name in OPTIONAL_PART_NAMES.items() if not content.get(part)]
+            if not (failed or dropped or hits or notes or waiting or missing):
                 lines += ["- nothing to flag", ""]
                 continue
+            for name in missing:
+                lines.append(f"- this primer has no {name}")
             for item in failed:
                 lines.append(
                     f"- failed check ({item['stage']}, {item['item']}, try {item['attempt']}): "
