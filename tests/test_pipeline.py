@@ -932,3 +932,27 @@ def test_a_small_honorific_sign_in_an_urdu_quote_is_asked_about_even_when_the_ar
     assert any("kept with this fault for review" in n["note"] for n in urdu["report"]["notes"])
     # The Urdu request carries the Urdu rules; they are no part of an English one.
     assert "Write an honorific out in words" in llm.prompts("quote_translation")[0]
+
+
+# -- search phrases -------------------------------------------------------------
+
+
+def test_a_search_phrase_a_word_over_is_asked_about_then_used(seeded):
+    from tests.helpers_pipeline import phrases_reply
+
+    def phrases(prompt):
+        reply = phrases_reply(prompt)
+        reply[1]["query_ar"] = " ".join(["phrase"] * 11)  # one word over, both times
+        reply[2]["query_ar"] = " ".join(["phrase"] * 20)  # far over: no query at all
+        return reply
+
+    primers, qaf, llm = build(seeded, llm=FakeLLM(phrases=phrases), languages=("en",))
+    content = primers["en"].content
+    assert llm.count("phrases") == 2
+    assert "theme 2's phrase is 11 words, 1 over; it must be 4 to 10" in llm.prompts("phrases")[1]
+    assert content["themes"][1]["deeper"] and content["themes"][2]["deeper"] == []
+    assert content["report"]["searches"]["deeper"] == 2
+    assert any("theme 2: its search phrase is 11 words" in n["note"] for n in content["report"]["notes"])
+    assert any(
+        d["item"] == "theme 3" and "no usable search phrase" in d["reason"] for d in content["report"]["dropped"]
+    )
