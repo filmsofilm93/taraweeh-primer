@@ -38,7 +38,7 @@ import anthropic
 import jsonschema
 
 from .. import versions
-from .http import DiskCache
+from .http import DiskCache, tests_running
 from .types import LLMError
 
 log = logging.getLogger(__name__)
@@ -124,6 +124,7 @@ class AnthropicLLM:
         # api_key and base_url are passed explicitly: with an explicit key the
         # SDK reads no credential from the environment.
         # The SDK itself retries network errors, 429s and 5xx answers twice.
+        self._real = client is None  # no stand-in: calls would reach Anthropic and cost money
         self._client = client or anthropic.Anthropic(api_key=api_key, base_url=API_BASE_URL, max_retries=2)
         self._log_event = log_event
         self._use_fallbacks = True
@@ -254,6 +255,8 @@ class AnthropicLLM:
 
     def _create(self, kwargs: dict[str, Any]) -> Any:
         """Send one request. Streamed, so a long reply cannot hit an HTTP timeout."""
+        if self._real and tests_running():
+            raise LLMError("The model is never called while tests run: pass a stand-in client.")
         if self._use_fallbacks:
             try:
                 with self._client.beta.messages.stream(

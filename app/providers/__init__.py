@@ -14,7 +14,9 @@ Each client is built once, from ``get_settings()``, the first time it is
 asked for. A missing key raises ``ProviderNotConfigured`` at that moment (a
 plain sentence that names the setting, never a key), not when the app starts.
 Tests call ``set_providers(...)`` to put fakes in and ``reset_providers()``
-to clear them.
+to clear them. While pytest runs, a client built here without a stand-in
+sends nothing and reads no cache: it behaves like a service that cannot be
+reached, so no test can spend a Qaf search or a model call by accident.
 """
 
 from __future__ import annotations
@@ -58,9 +60,11 @@ def set_cache_enabled(enabled: bool) -> None:
 
 def _disk_cache():
     from ..config import get_settings
-    from .http import DiskCache
+    from .http import DiskCache, tests_running
 
-    return DiskCache(get_settings().cache_dir, enabled=_cache_enabled)
+    # While tests run, a client built here neither reads the developer's
+    # cache folder nor reaches the network (see http.tests_running).
+    return DiskCache(get_settings().cache_dir, enabled=_cache_enabled and not tests_running())
 
 
 def get_quran_provider() -> QuranProvider:

@@ -35,6 +35,18 @@ import requests
 
 log = logging.getLogger(__name__)
 
+
+def tests_running() -> bool:
+    """True while pytest runs a test.
+
+    A client that would reach a real outside service (one built without a
+    stand-in session or model client) refuses to send anything then, so a
+    test can never spend a Qaf search or a model call by accident, even on a
+    machine whose environment holds real keys.
+    """
+    return "PYTEST_CURRENT_TEST" in os.environ
+
+
 #: Answers worth asking for again.
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
@@ -182,6 +194,7 @@ class HttpClient:
         self.timeout = timeout
         self.retries = retries  # extra tries after the first
         self.backoff = backoff
+        self._real = session is None  # no stand-in: requests would leave the machine
         self.session = session or requests.Session()
         self.sleep = sleep
         # Strings that must never appear in an error message, whatever a server echoes.
@@ -249,6 +262,9 @@ class HttpClient:
             stored = self.cache.get(self.namespace, key)
             if isinstance(stored, dict) and "data" in stored:
                 return HttpResult(status=200, data=stored["data"], from_cache=True)
+
+        if self._real and tests_running():
+            raise HttpError(f"{method.upper()} {url} was not sent: outside services are never called while tests run")
 
         attempt = 0
         while True:

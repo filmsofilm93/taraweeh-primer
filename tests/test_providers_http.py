@@ -133,3 +133,64 @@ def test_error_messages_never_show_a_secret(tmp_path):
     with pytest.raises(HttpError) as caught:
         client.request("GET", URL, headers={"Authorization": "Bearer s3cret-value"})
     assert "s3cret-value" not in str(caught.value)
+
+
+# -- tests never reach an outside service ------------------------------------------
+
+
+def test_a_real_client_sends_nothing_while_tests_run(tmp_path):
+    client = HttpClient(namespace="t", cache=DiskCache(tmp_path / "cache"))  # no stand-in session
+    with pytest.raises(HttpError) as caught:
+        client.request("GET", URL)
+    assert "never called while tests run" in str(caught.value) and caught.value.status is None
+
+
+def test_clients_from_the_factories_are_cut_off_in_tests(app, monkeypatch):
+    from app import providers
+    from app.config import reset_settings
+    from app.providers.qaf import QafError
+    from app.providers.types import LLMError
+
+    for name in ("QF_CLIENT_ID", "QF_CLIENT_SECRET", "QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY"):
+        monkeypatch.setenv(name, "test-value-never-real")
+    reset_settings()
+    providers.reset_providers()
+    try:
+        qaf, llm, quran = providers.get_qaf(), providers.get_llm(), providers.get_quran_provider()
+        assert providers.get_qaf() is qaf  # built once
+        assert not qaf.http.cache.enabled and not quran.http.cache.enabled  # no developer cache in tests
+        with pytest.raises(QafError):
+            qaf.search("[placeholder query]")
+        assert qaf.searches_this_week() == 0  # an unsent search is not counted
+        with pytest.raises(LLMError) as caught:
+            llm.call_json(stage="outline", prompt="[prompt]", schema={"type": "object"})
+        assert "never called while tests run" in str(caught.value)
+        assert quran.get_verses.__self__ is quran
+    finally:
+        providers.reset_providers()
+        reset_settings()
+
+
+def test_a_missing_key_is_a_plain_not_configured_error(app, monkeypatch):
+    from app import providers
+    from app.config import reset_settings
+
+    for name in ("QF_CLIENT_ID", "QF_CLIENT_SECRET", "QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.setenv(name, "")  # set to empty: a deleted variable would be refilled from .env
+    reset_settings()
+    providers.reset_providers()
+    try:
+        for getter, setting in (
+            (providers.get_qaf, "QAF_API_KEY"),
+            (providers.get_llm, "ANTHROPIC_API_KEY"),
+            (providers.get_quran_provider, "QF_CLIENT_ID"),
+        ):
+            with pytest.raises(providers.ProviderNotConfigured) as caught:
+                getter()
+            assert setting in str(caught.value)
+        stand_in = object()
+        providers.set_providers(qaf=stand_in)
+        assert providers.get_qaf() is stand_in
+    finally:
+        providers.reset_providers()
+        reset_settings()
