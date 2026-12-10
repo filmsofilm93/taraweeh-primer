@@ -293,6 +293,7 @@ def _queue_primers(mosque: Mosque) -> str | None:
 @bp.get("/")
 def home():
     demo = security.find_mosque("demo")
+    base = public_base()
     return render_template(
         "lead/home.html",
         lang=LANG,
@@ -300,6 +301,13 @@ def home():
         report_email=get_settings().report_email,
         demo_path=tonight_path(demo.slug) if demo else None,
         art=og.cover_art(night=8),
+        # What a chat app shows when the app's own address is pasted.
+        preview={
+            "url": base + "/",
+            "image": base + url_for("static", filename=og.HOME_IMAGE),
+            "width": og.WIDTH,
+            "height": og.HEIGHT,
+        },
     )
 
 

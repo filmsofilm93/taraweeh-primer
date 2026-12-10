@@ -168,3 +168,33 @@ def test_cover_art_for_the_home_page():
     assert len(states) == 30
     assert states[:7] == ["done"] * 7 and states[7] == "tonight" and set(states[8:]) == {"todo"}
     assert art["moon_d"].startswith("M") and art["moon_d"].endswith("Z")
+
+
+# -- the home page's picture ---------------------------------------------------------
+
+
+def test_the_home_picture_is_a_1200_by_630_png_kept_with_the_static_files():
+    path = og.home_image_path()
+    assert path.exists() and path.parts[-3:] == ("static", "img", "home-preview.png")
+    image = picture(path.read_bytes())
+    assert image.format == "PNG" and image.size == (1200, 630)
+    assert image.convert("RGB").getpixel((5, 5)) == og.GROUND
+    assert path.stat().st_size < 400_000  # chat apps skip a picture that is too heavy
+
+
+def test_the_home_picture_is_drawn_from_interface_wording_only(monkeypatch, tmp_path):
+    """It is drawn by the same code as a night's picture and is given three plain strings."""
+    seen = []
+    real = og.draw_home_image
+    monkeypatch.setattr(og, "draw_home_image", lambda *a: seen.append(a) or real(*a))
+    monkeypatch.setattr(og, "home_image_path", lambda: tmp_path / "home.png")  # leave the kept file alone
+    written = og.write_home_image()
+    (args,) = seen
+    assert args[0] == "Taraweeh Primer"
+    assert args[1] == "Tonight's taraweeh in 2 minutes"
+    assert "what your mosque will recite tonight" in args[2]
+    # Latin letters only: no Arabic script of any kind goes into it.
+    assert all(ord(ch) < 0x0600 for text in args for ch in text)
+    image = picture(written.read_bytes())
+    assert image.format == "PNG" and image.size == (og.WIDTH, og.HEIGHT)
+    assert image.convert("RGB").getpixel((5, 5)) == og.GROUND

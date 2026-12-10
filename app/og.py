@@ -6,6 +6,10 @@ the range and the mosque's name. No verse text ever goes into an image: the
 range appears as verse keys and surah names only.
 
 The moon and the ring use the same geometry as the page (``app/moon.py``).
+
+The home page has one fixed picture of the same kind, with the app's name in
+place of a night: ``static/img/home-preview.png``. It is drawn here too and
+kept as a file; ``python -m app.og`` draws it again after a change.
 """
 
 from __future__ import annotations
@@ -42,6 +46,11 @@ HEADING_FONT = _FONTS / "marcellus-latin-400-normal.woff"
 TEXT_FONT = _FONTS / "instrument-sans-latin-400-normal.woff"
 TEXT_FONT_BOLD = _FONTS / "instrument-sans-latin-600-normal.woff"
 ARABIC_FONT = _FONTS / "amiri-arabic-700-normal.woff2"
+
+#: The home page's own preview picture, as a path under ``static/``.
+HOME_IMAGE = "img/home-preview.png"
+#: The night whose moon and ring the home page shows (the demo's night).
+HOME_NIGHT = 8
 
 MAX_CACHED = 256
 _cache: dict[tuple[str, int], tuple[str, bytes]] = {}
@@ -183,28 +192,7 @@ def draw_image(
 ) -> bytes:
     """Draw the preview and return it as PNG bytes. Every argument is plain data."""
     s = _SCALE
-    image = Image.new("RGB", (WIDTH * s, HEIGHT * s), GROUND)
-    draw = ImageDraw.Draw(image)
-
-    # The khatm ring: 30 segments, filled as far as the mosque has recited.
-    cx, cy, ring_r, stroke = 300 * s, 315 * s, 215 * s, 18 * s
-    box = (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r)
-    for seg in moon.ring_segments(quarters_before, quarters_after):
-        start, end = seg.start_angle - 90, seg.end_angle - 90  # Pillow counts from 3 o'clock
-        draw.arc(box, start, end, fill=HAIRLINE, width=stroke)
-        if seg.fill > 0:
-            colour = GOLD if seg.tonight else GOLD_DIM
-            draw.arc(box, start, start + (end - start) * seg.fill, fill=colour, width=stroke)
-
-    # The moon: a dark disc with its lit part on top.
-    moon_r = 128 * s
-    draw.ellipse(
-        (cx - moon_r, cy - moon_r, cx + moon_r, cy + moon_r),
-        fill=SURFACE,
-        outline=HAIRLINE,
-        width=2 * s,
-    )
-    draw.polygon(moon_polygon(night, cx, cy, moon_r - 2 * s), fill=TEXT)
+    image, draw = _sky(night, quarters_before, quarters_after)
 
     # The words: night, range, mosque.
     left, max_width = 600 * s, 540 * s
@@ -227,11 +215,69 @@ def draw_image(
 
     draw.line((left, y - 12 * s, left + 96 * s, y - 12 * s), fill=GOLD, width=3 * s)
     _draw_name(draw, mosque_name, left, y + 44 * s, max_width)
+    return _png(image)
 
+
+def _sky(night: int, quarters_before: float, quarters_after: float):
+    """The ground with the khatm ring and the moon on the left. Returns (image, draw)."""
+    s = _SCALE
+    image = Image.new("RGB", (WIDTH * s, HEIGHT * s), GROUND)
+    draw = ImageDraw.Draw(image)
+
+    # The khatm ring: 30 segments, filled as far as the mosque has recited.
+    cx, cy, ring_r, stroke = 300 * s, 315 * s, 215 * s, 18 * s
+    box = (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r)
+    for seg in moon.ring_segments(quarters_before, quarters_after):
+        start, end = seg.start_angle - 90, seg.end_angle - 90  # Pillow counts from 3 o'clock
+        draw.arc(box, start, end, fill=HAIRLINE, width=stroke)
+        if seg.fill > 0:
+            colour = GOLD if seg.tonight else GOLD_DIM
+            draw.arc(box, start, start + (end - start) * seg.fill, fill=colour, width=stroke)
+
+    # The moon: a dark disc with its lit part on top.
+    moon_r = 128 * s
+    draw.ellipse(
+        (cx - moon_r, cy - moon_r, cx + moon_r, cy + moon_r),
+        fill=SURFACE,
+        outline=HAIRLINE,
+        width=2 * s,
+    )
+    draw.polygon(moon_polygon(night, cx, cy, moon_r - 2 * s), fill=TEXT)
+    return image, draw
+
+
+def _png(image: Image.Image) -> bytes:
+    """The finished drawing at its real size, as PNG bytes."""
     image = image.resize((WIDTH, HEIGHT), Image.LANCZOS)
     out = io.BytesIO()
     image.save(out, format="PNG", optimize=True)
     return out.getvalue()
+
+
+def draw_home_image(title: str, tagline: str, lede: str) -> bytes:
+    """The home page's preview: the moon in its ring, the app's name and what it is.
+
+    Every argument is interface wording. Like every picture drawn here, it
+    holds no verse text.
+    """
+    s = _SCALE
+    image, draw = _sky(HOME_NIGHT, (HOME_NIGHT - 1) * 8.0, HOME_NIGHT * 8.0)
+    left, max_width = 600 * s, 540 * s
+
+    title = latin_text(title)
+    heading = _fit(draw, title, HEADING_FONT, 92 * s, 60 * s, max_width)
+    draw.text((left, 236 * s), title, font=heading, fill=TEXT, anchor="ls")
+
+    tagline = latin_text(tagline)
+    tagline_font = _fit(draw, tagline, TEXT_FONT_BOLD, 40 * s, 26 * s, max_width)
+    draw.text((left, 306 * s), tagline, font=tagline_font, fill=GOLD, anchor="ls")
+
+    draw.line((left, 346 * s, left + 96 * s, 346 * s), fill=GOLD, width=3 * s)
+
+    lede_font = _font(TEXT_FONT, 30 * s)
+    for i, line in enumerate(_wrap(draw, latin_text(lede), lede_font, max_width, max_lines=3)):
+        draw.text((left, (402 + i * 44) * s), line, font=lede_font, fill=TEXT_2, anchor="ls")
+    return _png(image)
 
 
 def _draw_name(draw, name: str, left: int, baseline: int, max_width: int) -> None:
@@ -294,3 +340,24 @@ def image_for(
             _cache.pop(next(iter(_cache)))  # the oldest picture makes room
         _cache[key] = (tag, png)
     return png, tag
+
+
+# -- the home page's picture, kept as a file ---------------------------------------
+
+
+def home_image_path() -> Path:
+    return Path(__file__).resolve().parent / "static" / HOME_IMAGE
+
+
+def write_home_image() -> Path:
+    """Draw the home page's preview from the interface wording and save it under ``static/``."""
+    from .i18n import t
+
+    png = draw_home_image(t("en", "app_name"), t("en", "tagline"), t("en", "lead_home_lede"))
+    path = home_image_path()
+    path.write_bytes(png)
+    return path
+
+
+if __name__ == "__main__":  # python -m app.og
+    print(f"wrote {write_home_image()}")

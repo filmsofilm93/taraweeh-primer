@@ -23,6 +23,9 @@ STRINGS: dict[str, dict[str, str]] = {
             "A two-minute read, in English or Urdu, of what your mosque will recite "
             "tonight. Open it on the way in."
         ),
+        "lead_home_image_alt": (
+            "Taraweeh Primer: a moon inside a ring of thirty segments, one for each night."
+        ),
         "lead_home_setup": "Set up your mosque",
         "lead_home_demo": "See tonight at the demo mosque",
         "lead_home_how": "How it works",

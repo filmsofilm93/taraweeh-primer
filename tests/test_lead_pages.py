@@ -92,6 +92,46 @@ def test_home_links_to_the_demo_once_it_exists(client, session):
     assert 'href="/m/demo/tonight"' in text(client.get("/"))
 
 
+def metas(page: str) -> dict[str, str]:
+    """The page's <meta> tags, by their ``property`` or ``name``."""
+    found = re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]*)"', page)
+    return {name: content.replace("&#39;", "'") for name, content in found}
+
+
+def test_home_has_the_tags_a_chat_app_reads_for_a_link_preview(client):
+    page = text(client.get("/"))
+    tags = metas(page)
+    assert tags["og:title"] == "Taraweeh Primer: Tonight's taraweeh in 2 minutes"
+    assert tags["twitter:title"] == tags["og:title"]
+    assert tags["description"] == tags["og:description"] == tags["twitter:description"]
+    assert "what your mosque will recite tonight" in tags["description"]
+    assert tags["og:type"] == "website" and tags["og:site_name"] == "Taraweeh Primer"
+    assert tags["og:url"] == "http://localhost/"
+    assert '<link rel="canonical" href="http://localhost/">' in page
+    # One fixed picture, 1200 by 630, at a full address.
+    assert tags["og:image"] == "http://localhost/static/img/home-preview.png"
+    assert tags["twitter:image"] == tags["og:image"]
+    assert (tags["og:image:width"], tags["og:image:height"]) == ("1200", "630")
+    assert tags["twitter:card"] == "summary_large_image"
+    assert tags["og:image:alt"]
+    # The home page may be found by search; nothing on it says otherwise.
+    assert "robots" not in tags
+    picture = client.get("/static/img/home-preview.png")
+    assert picture.status_code == 200 and picture.mimetype == "image/png"
+
+
+def test_homes_preview_uses_the_public_address_in_production(client, monkeypatch):
+    try:
+        monkeypatch.setenv("BASE_URL", "https://primer.example.org/")
+        reset_settings()
+        tags = metas(text(client.get("/")))
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+    assert tags["og:url"] == "https://primer.example.org/"
+    assert tags["og:image"] == "https://primer.example.org/static/img/home-preview.png"
+
+
 # -- create a mosque ---------------------------------------------------------------
 
 
