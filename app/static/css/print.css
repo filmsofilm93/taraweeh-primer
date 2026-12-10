@@ -37,7 +37,7 @@ body.printable {
   font-size: 12pt;
 }
 .print-bar-tools { display: inline-flex; align-items: center; gap: 10px; }
-.print-bar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font-weight: 600; }
+.print-bar-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; font-weight: 600; }
 .print-bar-link[lang="ur"] { font-family: var(--font-urdu); font-weight: 400; }
 .print-bar-button {
   min-height: 44px; padding: 0 20px; border: 2px solid #000; border-radius: 999px;

@@ -94,7 +94,9 @@
 
   // -- Sheets ----------------------------------------------------------------
 
-  var open = []; // the open sheets, bottom first: {el, opener}
+  var open = []; // the open sheets, bottom first: {el, opener, y}
+  // Going back in the history must not move the page; where it stands is ours to keep.
+  try { history.scrollRestoration = 'manual'; } catch (err) { /* ignore */ }
   // History entries this page view made for its sheets carry this mark, so an
   // entry left over from before a reload is never mistaken for an open sheet.
   var visit = String(Date.now()) + Math.random().toString(16).slice(2);
@@ -111,7 +113,7 @@
     sheet.classList.add('is-open');
     sheet.style.zIndex = String(40 + open.length);
     document.body.classList.add('has-sheet');
-    open.push({ el: sheet, opener: opener || null });
+    open.push({ el: sheet, opener: opener || null, y: window.pageYOffset });
     try { history.pushState({ tpSheets: open.length, tpVisit: visit }, ''); } catch (err) { /* ignore */ }
 
     var body = sheet.querySelector('.sheet-body');
@@ -142,7 +144,24 @@
       if (app) app.inert = false;
       document.body.classList.remove('has-sheet');
     }
-    if (item.opener && document.contains(item.opener)) item.opener.focus({ preventScroll: true });
+    settle(item, !below);
+  }
+
+  // Put the reader back where they were: focus on what opened the sheet, the
+  // card scrolled as it was. Closing goes back one step in the history, and a
+  // browser then jumps to the "#card-N" in the address and focuses that card,
+  // a moment after our own code has run. So this is done now and once more
+  // after the browser has had its turn.
+  function settle(item, last) {
+    function put() {
+      if (last && Math.abs(window.pageYOffset - item.y) > 1) window.scrollTo(0, item.y);
+      if (item.opener && document.contains(item.opener) && document.activeElement !== item.opener) {
+        item.opener.focus({ preventScroll: true });
+      }
+    }
+    put();
+    window.setTimeout(put, 0);
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.setTimeout(put, 0); });
   }
 
   // Closing goes through the browser's history, so the phone's Back button
