@@ -76,7 +76,7 @@ python main.py            # http://localhost:5000
 | `app/strings/` | Interface strings: `common`, `reader`, `lead` |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
-| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, checks |
+| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, checks; `replies.py` makes a failed build forget its cached model replies |
 | `app/generation.py` | Queue, caps, worker, seed loading |
 | `app/security.py` | Edit PIN, lead session, CSRF, lockout |
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
