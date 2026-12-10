@@ -590,6 +590,29 @@
     }
   });
 
+  // A long sheet by keyboard. A sheet opens with the focus on its Close button,
+  // which is outside the part that scrolls, so the keys that scroll a page
+  // would do nothing. Here they scroll the open sheet: the arrows by a few
+  // lines, Page Up, Page Down and the space bar by a screen, Home and End to
+  // its ends. Typing, choosing from a list and pressing a control keep their keys.
+  var SCROLLS = { ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ' ': 1 };
+  document.addEventListener('keydown', function (event) {
+    if (!open.length || !SCROLLS[event.key] || event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    var target = event.target;
+    var tag = (target && target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'AUDIO') return;
+    if (event.key === ' ' && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY')) return;
+    var body = topSheet().el.querySelector('.sheet-body');
+    if (!body) return;
+    var screenful = Math.max(80, body.clientHeight - 64);
+    var step = { ArrowDown: 64, ArrowUp: -64, PageDown: screenful, PageUp: -screenful, ' ': event.shiftKey ? -screenful : screenful }[event.key];
+    if (event.key === 'Home') body.scrollTop = 0;
+    else if (event.key === 'End') body.scrollTop = body.scrollHeight;
+    else body.scrollTop += step;
+    event.preventDefault();
+  });
+
   // -- Share: the phone's own share sheet, or copy the link --------------------
 
   var shareButton = document.querySelector('[data-share]');

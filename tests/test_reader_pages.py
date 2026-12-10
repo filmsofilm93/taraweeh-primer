@@ -1563,3 +1563,35 @@ def test_the_scripts_remember_a_long_reads_place_and_name_the_quizs_moments():
     css = (STATIC / "css" / "extras.css").read_text(encoding="utf-8")
     for name in ("is-arriving", "is-fresh", "is-lit"):
         assert f".{name}" in css, name
+
+
+def test_the_covers_moon_gives_way_on_a_short_screen_and_never_resizes_mid_scroll():
+    # A phone with the browser's bars showing is about 660 px tall: there the moon shrinks so
+    # the night's range stays above the Begin button. The height it is sized by is the small
+    # one (svh, with vh for a browser that lacks it), never the one that changes as the bars
+    # slide away (dvh), so the moon cannot change size while a reader scrolls.
+    css = (STATIC / "css" / "reader.css").read_text(encoding="utf-8")
+    rules = re.findall(r"\.card--cover \.cover-moon \{([^}]*)\}", css)
+    assert len(rules) == 2                           # one for every page, one for Urdu's taller lines
+    for body in rules:
+        widths = re.findall(r"width: (min\([^;]+);", body)
+        assert len(widths) == 2 and "100vh" in widths[0] and "100svh" in widths[1]
+        assert all("dvh" not in w and "max(" in w and "14rem" in w for w in widths)
+    assert 'html[lang="ur"] .card--cover .cover-moon' in css
+
+
+def test_the_keys_that_scroll_a_page_scroll_an_open_sheet():
+    # A sheet opens with the focus on its Close button, outside the part that scrolls, so
+    # without this a reader with a keyboard alone could not read to the end of a long one.
+    story = (STATIC / "js" / "story.js").read_text(encoding="utf-8")
+    block = story.split("var SCROLLS = ", 1)[1].split("\n  });", 1)[0]
+    for key in ("ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", "' '"):
+        assert key in block.split("};", 1)[0]
+    assert "if (!open.length || !SCROLLS[event.key] || event.defaultPrevented) return;" in block
+    # Typing and choosing keep their keys, and the space bar still presses a control.
+    assert "tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA'" in block
+    assert "event.key === ' ' && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY')" in block
+    assert "topSheet().el.querySelector('.sheet-body')" in block and "body.scrollTop" in block
+    # It jumps; it does not glide: nothing here moves for a reader who asked for less motion.
+    assert "smooth" not in block and "scrollIntoView" not in block and "animate(" not in block
+

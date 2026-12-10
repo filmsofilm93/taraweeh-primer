@@ -308,6 +308,15 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .cover-juz { margin-top: 8px; color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
 .cover-span { margin-top: 6px; color: var(--text-2); font-size: 0.95rem; }
 
+/* On a short screen (a phone with the browser's own bars showing) the moon
+   gives way to the words, so where tonight starts and ends still stands above
+   the Begin button. The height used is the small one, which does not change as
+   the browser's bars slide away, so the moon never changes size mid-scroll. */
+.card--cover .cover-moon {
+  width: min(58vw, 14rem, max(8rem, calc(100vh - 30.5rem)));
+  width: min(58vw, 14rem, max(8rem, calc(100svh - 30.5rem)));
+}
+
 .pill {
   display: inline-flex; align-items: center; margin-top: 10px; padding: 5px 14px;
   border-radius: 999px; font-size: 0.8rem; font-weight: 600; line-height: 1.4;
@@ -394,7 +403,7 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .paper {
   position: relative; padding: 24px 22px 20px;
   background: var(--paper); color: var(--ink); border-radius: var(--radius);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--lift);
 }
 .paper::before {
   content: ""; position: absolute; inset: 6px; pointer-events: none;
@@ -485,7 +494,7 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   color: var(--text); font-size: 0.9rem; font-weight: 500;
 }
 .occasion summary::-webkit-details-marker { display: none; }
-.occasion summary .icon { color: var(--gold); transition: transform 0.2s ease; }
+.occasion summary .icon { color: var(--gold); transition: transform var(--t-quick) var(--ease-out); }
 .occasion[open] summary .icon { transform: rotate(180deg); }
 .occasion-body { margin-top: 14px; }
 
@@ -756,6 +765,11 @@ html[lang="ur"] .card-title { font-size: 1.6rem; line-height: 2; margin-top: 0; 
 html[lang="ur"] .cover-night { font-size: 2.3rem; line-height: 1.9; }
 html[lang="ur"] .cover-night--small { font-size: 1.8rem; }
 html[lang="ur"] .cover-mosque { line-height: 1.9; }
+/* Urdu's lines stand taller, so the moon gives way a little sooner. */
+html[lang="ur"] .card--cover .cover-moon {
+  width: min(58vw, 14rem, max(7.5rem, calc(100vh - 37.5rem)));
+  width: min(58vw, 14rem, max(7.5rem, calc(100svh - 37.5rem)));
+}
 html[lang="ur"] .sheet-title { font-size: 1.35rem; line-height: 2; }
 html[lang="ur"] .notice-title { font-size: 1.3rem; line-height: 2; }
 html[lang="ur"] .complete-title { font-size: 1.9rem; line-height: 2; }
