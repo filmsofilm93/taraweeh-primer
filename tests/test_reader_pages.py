@@ -18,6 +18,7 @@ import helpers_reader as h
 from app import db, schedule, security, viewmodel
 from app.i18n import t
 from app.models import Chapter, Mosque, Passage, Primer, Verse
+from app.quran_meta import get_meta
 from app.routes import reader as reader_routes
 from app.sources import get_sources
 
@@ -603,6 +604,65 @@ def test_a_past_night_reads_as_a_past_night_and_points_back_to_tonight(client, s
     assert 'href="/m/real/tonight"' in text
     assert 'data-url="http://localhost/m/real/night/1"' in text
     assert 'href="/m/real/tonight/print"' not in text  # the print sheet is tonight's
+
+
+# -- the juz line under "Night N" ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "language, line, whole",
+    [("en", "In juz 1 of 30", "Juz 1 of 30"), ("ur", "پارہ 1 کا حصہ، کل 30", "پارہ 1، کل 30")],
+)
+def test_a_range_the_lead_set_never_claims_a_whole_juz_on_any_page(client, session, language, line, whole):
+    """A lead set tonight to 2:92 to 2:141, and the cover said "Juz 1 of 30"."""
+    span = ("2:92", "2:141")
+    mosque = ordinary_mosque(session, "real", days_ago=3)
+    h.add_chapters(session)
+    tonight, _ = tonight_of(mosque)
+    schedule.set_tonight_range(session, mosque, *span)
+    session.commit()
+
+    def read(path: str) -> str:
+        response, text = get(client, f"{path}?lang={language}")
+        assert response.status_code == 200
+        assert whole not in text
+        return text
+
+    # While the primer is being written, and when there is none.
+    assert f'<p class="cover-juz">{line}</p>' in read("/m/real/tonight")
+    # Ready: the cover and the large-print sheet.
+    h.add_primer(session, {"range": {"from": span[0], "to": span[1]}, "summary": "[only a summary]"},
+                 language=language, span=span)
+    cover = read("/m/real/tonight")
+    assert card_ids(cover)[0] == "cover" and f'<p class="cover-juz">{line}</p>' in cover
+    assert f'<span class="page-juz">· {line}</span>' in read("/m/real/tonight/print")
+    # The next evening it is a past night: its own page and its row in the list say the same.
+    mosque = session.query(Mosque).filter_by(slug="real").one()  # a fresh row: a request ended the last session
+    mosque.first_night = mosque.first_night - timedelta(days=1)
+    session.commit()
+    past = get(client, f"/m/real/night/{tonight}?lang={language}")[1]
+    assert t(language, "reader_past_night_tag") in past and f'<p class="cover-juz">{line}</p>' in past
+    _, listed = get(client, f"/m/real/nights?lang={language}")
+    rows = re.findall(r'<span class="nights-juz">([^<]*)</span>', listed)
+    assert len(rows) == tonight and rows[0].split(" · ")[0] == line  # newest first
+    # The nights before it were the plan's whole juz and still say so.
+    assert [row.split(" · ")[0] for row in rows[1:]] == [
+        t(language, "reader_juz_one", n=n, total=30) for n in range(tonight - 1, 0, -1)
+    ]
+
+
+@pytest.mark.parametrize("language, line", [("en", "Juz 2 of 30"), ("ur", "پارہ 2، کل 30")])
+def test_a_range_the_lead_set_that_is_exactly_one_juz_keeps_the_words_it_had(client, session, language, line):
+    meta = get_meta()
+    first, last = meta.quarter_start(9), meta.quarter_end(16)  # juz 2, edge to edge
+    mosque = ordinary_mosque(session, "real", days_ago=5)
+    h.add_chapters(session)
+    tonight, planned = tonight_of(mosque)
+    assert tonight in (5, 6) and planned != (first, last)  # the night turns at noon by the mosque's clock
+    schedule.set_tonight_range(session, mosque, first, last)
+    session.commit()
+    _, text = get(client, f"/m/real/tonight?lang={language}")
+    assert f'<p class="cover-juz">{line}</p>' in text
 
 
 # -- language --------------------------------------------------------------------

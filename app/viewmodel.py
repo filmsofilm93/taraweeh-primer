@@ -118,7 +118,10 @@ class Progress:
     quarters_before: float  # recited before this night
     quarters_after: float  # recited once this night is done
     percent: int  # of the Quran, once this night is done
-    label: str  # "Juz 8 of 30"
+    #: "Juz 8 of 30" when the night is exactly that juz (or "Juz 8–9 of 30",
+    #: exactly those); "In juz 8 of 30" when it is only part of what it names.
+    label: str
+    whole_juz: bool = True  # the night starts on a juz's first verse and ends on a juz's last
 
 
 @dataclass(frozen=True)
@@ -1073,16 +1076,38 @@ def _mark_word(
     return tuple((text, marked) for text, marked in parts if text)
 
 
+def _is_whole_juz(meta: QuranMeta, from_key: str, to_key: str) -> bool:
+    """True when a range is exactly one juz, or exactly several one after another.
+
+    That is: it starts on the first verse of the juz it starts in and ends on
+    the last verse of the juz it ends in (both read from the quarters file).
+    """
+    first, last = meta.juz_of(from_key), meta.juz_of(to_key)
+    starts = meta.normalize(from_key) == meta.quarter_start((first - 1) * QUARTERS_PER_JUZ + 1)
+    ends = meta.normalize(to_key) == meta.quarter_end(last * QUARTERS_PER_JUZ)
+    return starts and ends
+
+
 def _progress(meta: QuranMeta, from_key: str, to_key: str, language: str) -> Progress:
+    """Where a range sits in the khatm, with the line that names its juz.
+
+    "Juz 8 of 30" says the night *is* juz 8, so it is kept for a night that
+    is exactly one juz ("Juz 8–9 of 30": exactly those two). A range the lead
+    set, or a plan of nine quarters a night, is often only part of the juz it
+    touches; the line then says where the night lies and no more: "In juz 8
+    of 30", "In juz 8–9 of 30".
+    """
     previous = meta.prev_key(from_key)
     before = meta.quarters_done(previous) if previous else 0.0
     after = meta.quarters_done(to_key)
     first, last = meta.juz_of(from_key), meta.juz_of(to_key)
+    whole = _is_whole_juz(meta, from_key, to_key)
+    kind = "reader_juz" if whole else "reader_juz_in"
     if first == last:
-        label = t(language, "reader_juz_one", n=first, total=JUZ_COUNT)
+        label = t(language, f"{kind}_one", n=first, total=JUZ_COUNT)
     else:
-        label = t(language, "reader_juz_span", first=first, last=last, total=JUZ_COUNT)
-    return Progress(first, last, before, after, round(100 * after / QUARTER_COUNT), label)
+        label = t(language, f"{kind}_span", first=first, last=last, total=JUZ_COUNT)
+    return Progress(first, last, before, after, round(100 * after / QUARTER_COUNT), label, whole)
 
 
 def _mosque_view(mosque: Mosque) -> MosqueView:

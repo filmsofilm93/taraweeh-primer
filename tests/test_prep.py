@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 import pytest
 
 import helpers_reader as h
-from app import generation, viewmodel
+from app import generation, schedule, viewmodel
 from app.i18n import t
 from app.models import Passage, Primer
 from helpers_lead import OTHER_PIN, make_mosque, sign_in
@@ -160,6 +160,25 @@ def test_it_opens_with_the_line_from_the_brief_and_tonights_range(client, sessio
     assert "Al-Fatihah 1:1 to Al-Baqarah 2:141" in read
     assert "148 verses" in read
     assert 'data-state="tonight"' in text
+
+
+@pytest.mark.parametrize(
+    "language, line, whole",
+    [("en", "In juz 1 of 30", "Juz 1 of 30"), ("ur", "پارہ 1 کا حصہ، کل 30", "پارہ 1، کل 30")],
+)
+def test_a_range_the_lead_set_never_claims_a_whole_juz_on_the_sheet(client, session, language, line, whole):
+    span = ("2:92", "2:141")
+    mosque = lead(client, session)
+    schedule.set_tonight_range(session, mosque, *span)
+    session.commit()
+    # With no primer for the new range yet the head of the sheet still stands, and says the same.
+    _, text = page(client, f"{PREP}?lang={language}")
+    assert f'<span class="prep-juz">· {line}</span>' in text and whole not in text
+    h.add_primer(session, {"range": {"from": span[0], "to": span[1]}, "summary": "[only a summary]"},
+                 language=language, span=span)
+    _, text = page(client, f"{PREP}?lang={language}")
+    assert 'data-state="tonight"' in text
+    assert f'<span class="prep-juz">· {line}</span>' in text and whole not in text
 
 
 def test_every_theme_is_there_with_its_quotes_in_full(client, session):

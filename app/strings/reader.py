@@ -34,8 +34,12 @@ STRINGS: dict[str, dict[str, str]] = {
         # Cover
         "reader_night": "Night {n}",
         "reader_past_night_tag": "A past night",
+        # The juz line. "Juz 8 of 30" says the night is exactly that juz; the
+        # "In juz" pair is for a night that is only part of the juz it names.
         "reader_juz_one": "Juz {n} of {total}",
         "reader_juz_span": "Juz {first}–{last} of {total}",
+        "reader_juz_in_one": "In juz {n} of {total}",
+        "reader_juz_in_span": "In juz {first}–{last} of {total}",
         "reader_from": "From",
         "reader_to": "To",
         "reader_range_to": "to",
@@ -288,6 +292,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_past_night_tag": "گزشتہ رات",
         "reader_juz_one": "پارہ {n}، کل {total}",
         "reader_juz_span": "پارہ {first} تا {last}، کل {total}",
+        "reader_juz_in_one": "پارہ {n} کا حصہ، کل {total}",
+        "reader_juz_in_span": "پارہ {first} تا {last} کا حصہ، کل {total}",
         "reader_from": "آغاز",
         "reader_to": "اختتام",
         "reader_range_to": "تا",

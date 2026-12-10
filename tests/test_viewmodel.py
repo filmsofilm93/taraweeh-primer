@@ -7,16 +7,20 @@ passage comes from the saved Qaf response in tests/fixtures.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from app import quotes, viewmodel
+from app import quotes, schedule, viewmodel
 from app.models import Passage, Primer
+from app.nights import compute_nights
+from app.quran_meta import get_meta
 from app.schedule import ACTIVE, BEFORE, COMPLETE
 from app.viewmodel import build_night, build_nights
 
 import helpers_reader as h
+
+META = get_meta()
 
 
 @pytest.fixture(autouse=True)
@@ -858,13 +862,125 @@ def test_progress_and_ring_follow_the_range(session):
     mosque = h.make_mosque(session, preset="finish27", fixed_night=2)
     view = build_night(session, mosque, h.make_schedule(mosque, tonight=2), None, "en")
 
-    # Night 2 of "finish on the 27th" covers quarters 10 to 18: juz 2 and part of juz 3.
-    assert view.progress.label == "Juz 2–3 of 30"
+    # Night 2 of "finish on the 27th" covers quarters 10 to 18: most of juz 2 and part
+    # of juz 3. Neither is whole, so the line says where the night lies and no more.
+    assert view.progress.label == "In juz 2–3 of 30" and not view.progress.whole_juz
     assert (view.progress.quarters_before, view.progress.quarters_after) == (9.0, 18.0)
     fills = [round(s.fill, 3) for s in view.moon.shapes[:4]]
     assert fills == [1.0, 1.0, 0.25, 0.0]
     assert [s.index for s in view.moon.shapes if s.tonight] == [1, 2]
     assert all(s.dot is None for s in view.moon.shapes)  # dots only under one juz a night
+
+
+# The juz line under "Night N". "Juz 8 of 30" says the night is juz 8. A lead can
+# set any range, and a nine-quarter plan never lands on a juz's edges, so the
+# line keeps those words for a night that is exactly one juz or exactly several
+# and otherwise says only where the night lies.
+
+
+def _juz_edges(juz: int) -> tuple[str, str]:
+    """A juz's first and last verse, from the quarters file."""
+    return META.quarter_start((juz - 1) * 8 + 1), META.quarter_end(juz * 8)
+
+
+def _juz_line(from_key: str, to_key: str, language: str = "en") -> str:
+    return viewmodel._progress(META, from_key, to_key, language).label
+
+
+def test_under_one_juz_a_night_every_night_keeps_its_juz_line():
+    plan = compute_nights("juz")
+    assert len(plan) == 30
+    for night in plan:
+        progress = viewmodel._progress(META, night.from_key, night.to_key, "en")
+        assert progress.whole_juz and progress.label == f"Juz {night.number} of 30"
+        assert _juz_line(night.from_key, night.to_key, "ur") == f"پارہ {night.number}، کل 30"
+
+
+def test_a_range_that_is_not_a_whole_juz_says_only_where_it_lies():
+    first_1, last_1 = _juz_edges(1)
+    first_2, last_2 = _juz_edges(2)
+    first_30, last_30 = _juz_edges(30)
+    assert (first_1, last_30) == ("1:1", META.last_key)
+
+    # The range a lead really set (about three quarters of a hizb, inside juz 1).
+    assert META.juz_of("2:92") == META.juz_of("2:141") == 1 and "2:141" == last_1
+    assert _juz_line("2:92", "2:141") == "In juz 1 of 30"
+    assert _juz_line("2:92", "2:141", "ur") == "پارہ 1 کا حصہ، کل 30"
+
+    whole = {
+        (first_1, last_1): "Juz 1 of 30",
+        (first_2, last_2): "Juz 2 of 30",
+        (first_30, last_30): "Juz 30 of 30",
+        (first_1, last_2): "Juz 1–2 of 30",  # exactly two
+        (first_1, _juz_edges(3)[1]): "Juz 1–3 of 30",
+    }
+    part = {
+        # one verse short at either end
+        (first_1, META.prev_key(last_1)): "In juz 1 of 30",
+        (META.next_key(first_1), last_1): "In juz 1 of 30",
+        (first_2, first_2): "In juz 2 of 30",  # a single verse
+        (last_30, last_30): "In juz 30 of 30",
+        # across an edge: the last verse of one juz and the first of the next
+        (last_1, first_2): "In juz 1–2 of 30",
+        # a whole juz and a little of the next, or of the one before
+        (first_1, first_2): "In juz 1–2 of 30",
+        (last_1, last_2): "In juz 1–2 of 30",
+        # twelve quarters from a juz's last quarter touch three juz
+        (META.quarter_start(8), META.quarter_end(19)): "In juz 1–3 of 30",
+    }
+    for (from_key, to_key), line in whole.items():
+        progress = viewmodel._progress(META, from_key, to_key, "en")
+        assert (progress.label, progress.whole_juz) == (line, True), (from_key, to_key)
+    for (from_key, to_key), line in part.items():
+        progress = viewmodel._progress(META, from_key, to_key, "en")
+        assert (progress.label, progress.whole_juz) == (line, False), (from_key, to_key)
+        # The numbers are the juz the two ends fall in, whatever the wording.
+        assert (progress.juz_first, progress.juz_last) == (META.juz_of(from_key), META.juz_of(to_key))
+    # Urdu says the same two things with the same numbers.
+    assert _juz_line(first_1, last_2, "ur") == "پارہ 1 تا 2، کل 30"
+    assert _juz_line(last_1, first_2, "ur") == "پارہ 1 تا 2 کا حصہ، کل 30"
+    # A key spelled another way is the same verse.
+    assert _juz_line("001:001", f"{last_1.split(':')[0]}:0{last_1.split(':')[1]}") == "Juz 1 of 30"
+
+
+@pytest.mark.parametrize(
+    "preset, whole_nights",
+    [
+        # Nine quarters a night never fit a juz's edges; the eight-quarter nights at the end do.
+        ("finish27", {25: 28, 26: 29, 27: 30}),
+        # Eight nights of nine quarters make nine juz exactly: from night 9 on, a night is a juz.
+        ("finish29", {number: number + 1 for number in range(9, 30)}),
+    ],
+)
+def test_a_plan_of_nine_quarters_a_night_says_juz_only_where_a_night_is_one(preset, whole_nights):
+    plan = compute_nights(preset)
+    said = {}
+    for night in plan:
+        progress = viewmodel._progress(META, night.from_key, night.to_key, "en")
+        said[night.number] = progress.label
+        first, last = _juz_edges(progress.juz_first)[0], _juz_edges(progress.juz_last)[1]
+        assert progress.whole_juz == ((night.from_key, night.to_key) == (first, last))
+        assert progress.label.startswith("Juz " if progress.whole_juz else "In juz ")
+    expected_whole = {number: f"Juz {juz} of 30" for number, juz in whole_nights.items()}
+    assert {n: line for n, line in said.items() if line.startswith("Juz ")} == expected_whole
+    assert said[1] == "In juz 1–2 of 30"  # all of juz 1 and an eighth of juz 2
+
+
+def test_a_range_the_lead_set_carries_its_true_juz_line_to_tonight_and_to_the_list(session):
+    mosque = h.make_mosque(session, fixed_night=None, first_night=date.today() - timedelta(days=2))
+    now = schedule.get_schedule(session, mosque)
+    tonight = now.tonight  # 2 or 3: the night turns at noon by the mosque's clock
+    assert now.state == schedule.ACTIVE and tonight in (2, 3)
+    now = schedule.set_tonight_range(session, mosque, "2:150", "2:200")
+    for language, line in (("en", "In juz 2 of 30"), ("ur", "پارہ 2 کا حصہ، کل 30")):
+        view = build_night(session, mosque, now, None, language)
+        assert view.progress.label == line and view.range.keys == ("2:150", "2:200")
+    # The next evening it is a past night, listed with the same line; the nights before it were the plan's whole juz.
+    mosque.first_night = mosque.first_night - timedelta(days=1)
+    session.commit()
+    later = schedule.get_schedule(session, mosque)
+    rows = {row.number: row.progress.label for row in viewmodel.build_nights(session, mosque, later, "en").rows}
+    assert rows == {tonight: "In juz 2 of 30", **{n: f"Juz {n} of 30" for n in range(1, tonight)}}
 
 
 def test_odd_night_pill_and_dots_under_one_juz_a_night(session):
