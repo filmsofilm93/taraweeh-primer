@@ -363,15 +363,28 @@ def quiz_part(language: str, runs: list[tuple[str, str]]) -> list[dict]:
 
 def thin_content(span: tuple[str, str], listen: list[str], language: str = "en") -> dict:
     """A primer with no lesson, word, occasions, du'as or scholars' quotes."""
-    filler = EN_FILLER if language == "en" else UR_FILLER
+    en = language == "en"
+    filler = EN_FILLER if en else UR_FILLER
+    summary = "[summary placeholder]" if en else "[خلاصے کی جگہ]"
+    gist = "[One-line gist placeholder]" if en else "[ایک سطری خلاصے کی جگہ]"
     return {
         "range": {"from": span[0], "to": span[1]},
-        "summary": f"[summary placeholder] {filler}\n\n[summary placeholder] {filler}",
+        "summary": f"{summary} {filler}\n\n{summary} {filler}",
         "themes": [
-            {"title": "[Theme one title placeholder]", "from_key": span[0], "to_key": listen[0], "gist": "[One-line gist placeholder]"},
-            {"title": "[Theme two title placeholder]", "from_key": listen[1], "to_key": span[1], "gist": "[One-line gist placeholder]"},
+            {
+                "title": "[Theme one title placeholder]" if en else "[پہلے موضوع کا عنوان]",
+                "from_key": span[0],
+                "to_key": listen[0],
+                "gist": gist,
+            },
+            {
+                "title": "[Theme two title placeholder]" if en else "[دوسرے موضوع کا عنوان]",
+                "from_key": listen[1],
+                "to_key": span[1],
+                "gist": gist,
+            },
         ],
-        "listen_for": [{"verse_key": key, "why": "[why placeholder]"} for key in listen],
+        "listen_for": [{"verse_key": key, "why": "[why placeholder]" if en else "[وجہ کی جگہ]"} for key in listen],
     }
 
 
