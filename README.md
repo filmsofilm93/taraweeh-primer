@@ -50,6 +50,7 @@ go in the submission form for the judges, and nowhere else.
 | `data/sources.json` | The named sources: translations, reciter, the books quoted |
 | `data/review.md` | Quotes waiting for your approval, with their IDs |
 | `data/approved.txt` | The IDs you have approved |
+| `data/hidden.txt` | The IDs of quiz questions that must not be shown. A line there hides a question in both languages; the file's own first lines say how |
 | `data/verse_test.md` | The result of the last verse test |
 | `data/cost_report.md` | What the model and the Qaf searches really cost while the app was built |
 | `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
@@ -264,6 +265,13 @@ They are notes, not errors, and they never show a value. A red line saying
 Now open http://localhost:5000 in your browser. You should see the home page,
 "Tonight's taraweeh in 2 minutes", with a button "Set up your mosque".
 
+If the folder already holds a database made by an older copy of the code (the
+file `instance/primer.db`), start the app in the same way. Each time it starts,
+the app adds any column a newer version needs and the older database lacks. On
+10 Dec 2026 that is one column: `start_key`, where a lead's own start for a
+night is kept. Nothing else in the database is changed, and there is no
+command for you to run.
+
 Leave the Terminal window open: the app runs for as long as it stays open.
 
 If something else happens:
@@ -301,6 +309,9 @@ for everyone" and "The link for you". The PIN is shown this one time only: if
 you refresh the page or come back to it, the page says "Your PIN was shown
 once" in its place. Open the link for everyone. You should see Night 1 (or
 Night 2 if it is past noon): a summary, the themes and verses to listen for.
+On the Summary card, **Read the longer summary** opens the night in more
+depth. On the last card, **Test yourself** opens a short quiz. Both are
+described in [What a reader gets](#what-a-reader-gets).
 
 "Tonight" changes at noon in the mosque's time zone, not at midnight. If the
 page says "Taraweeh has not started at this mosque yet", the first night you
@@ -605,6 +616,10 @@ A changed secret also needs **Republish** before the live app sees it.
 Three things to know about a republish:
 
 - Mosques, PINs and primers are safe: they are in the production database.
+- A production database made by an older version of the code is brought up to
+  date by the app itself when it starts. On 10 Dec 2026 that means one new
+  column, `start_key`, where a lead's own start for a night is kept. Nothing
+  is removed and there is nothing to run.
 - A primer that was being written at that moment is not lost. It goes back in
   the queue by itself after 30 minutes.
 - After you submit to BuildGood, do not republish until the winners are
@@ -631,8 +646,10 @@ Three things to know about a republish:
 When a lead saves a mosque or a range, the app queues tonight's primer and
 tomorrow's if they are not written yet, and writes them in the background.
 Each night is written in English and in Urdu. That uses the Qaf and Anthropic
-keys and costs money: about 35 US cents a night for the two languages
-together, the average measured over nights 1 to 8 (`data/cost_report.md`).
+keys and costs money: about 57 US cents a night for the two languages
+together, the average measured over nights 1 to 8 on 10 Dec 2026. The
+measured figures are kept in `data/cost_report.md`; where that file and this
+line differ, the file is right.
 Three limits in the code keep this
 bounded: 3 such runs per mosque per day, 40 across the whole app per day, and
 a stop at 2,000 Qaf searches in a week. Once 2,000 searches have been sent
@@ -661,6 +678,97 @@ same moment, does not make the wait longer. Whether
 "that visitor" is counted correctly on Replit is something to test once:
 see [Check the wrong-PIN lock after publishing](#check-the-wrong-pin-lock-after-publishing).
 
+### What the lead can change
+
+The lead opens "The link for you" (it ends in `/edit`) and types the PIN. The
+top of the page shows tonight as it stands: where it starts, where it ends,
+how many ayahs that is and about how many quarters of a hizb.
+
+Under it the lead can set both ends of tonight:
+
+- **From: where tonight starts.** A surah and an ayah, or "Or start at the
+  beginning of a juz". Left alone, tonight starts where the plan says: one
+  ayah after last night's end.
+- **To: where tonight ends.** A surah and an ayah, or "Or choose a length from
+  the start": to the end of the quarter, 8 quarters (one juz), or 12 quarters.
+  If the lead moves the start and leaves the end alone, the end moves with it.
+
+As soon as a choice changes, the page shows "If you save this": what tonight
+would cover, how that compares with the plan, and what happens to the later
+nights. The button **See what changes** does the same. Nothing is saved until
+the lead presses **Save tonight's range**.
+
+The rules the page keeps to:
+
+- **How long a night may be.** At most 12 quarters of a hizb from where it
+  starts, which is about a juz and a half. Past that the page says "That is
+  too far for one night", names the furthest ayah allowed and saves nothing.
+  A night cannot end before it starts.
+- **What the later nights do.** Tomorrow starts one ayah after tonight's end,
+  and each later night keeps the length the plan gives it. So a longer night,
+  or a later start, brings the last night forward; a start that goes back
+  over verses already recited pushes it later. Verses that a later start
+  jumps over are not in tonight or in any later night, and the page says
+  which verses those are before the lead saves.
+- **Nights already recited never change.**
+- **The last night.** The nights stop at the one that ends on the last verse
+  of the Quran. From the day after it, the mosque's page says "Khatm
+  complete" and the edit page has no range left to set.
+- **The tick when a range ends the khatm early.** If the range the lead
+  chooses ends on the last verse of the Quran while the plan still had nights
+  to go, tonight would become the last night. The page says so and shows a
+  box, "Yes, tonight is the last night at this mosque". Without the tick
+  nothing is saved, and the page says "Nothing was saved yet."
+- **Going back.** When tonight is not on the plan, a button "Go back to the
+  plan" puts it back.
+
+A range nobody has used before needs a new primer, which takes a few minutes
+to write and counts as one of the mosque's 3 runs for the day (see
+[Set up the first mosque](#set-up-the-first-mosque)).
+
+### What a reader gets
+
+"The link for everyone" opens tonight as a few cards to swipe or tap through:
+the cover (which night it is, where the recitation starts and ends), tonight
+in brief, the themes, verses to listen for, one scholar's explanation where
+the night has one, and a last card with the share button.
+
+Two more parts were added on 10 Dec 2026. A night shows each one only when it
+was written for that night and passed its checks:
+
+- **The longer summary.** On the Summary card, **Read the longer summary**
+  opens "Tonight in more depth": the night's verses part by part, in order,
+  each part under a heading with the verses it covers. It is a read of a few
+  minutes. Closing it and opening it again returns to the same place.
+- **The quiz.** On the last card, **Test yourself** opens a few questions on
+  the night's verses, one at a time, each with three answers. After a choice
+  the page says whether it matched, gives one sentence why, and shows the
+  verse the answer comes from, in Arabic with the named translation beside
+  it. At the end it gives the number that matched and one kind sentence.
+  There is no grade.
+
+What is true of both:
+
+- **They are written by AI from the named translation and say so.** The
+  English is written from the Saheeh International translation; the Urdu is a
+  translation of that English, also by AI. Each part carries a line saying
+  this, with a link to "How this was made".
+- **Code checks them before a reader sees them.** The parts of the longer
+  summary must cover the night's verses in order with none left out. A quiz
+  question is kept only when a second AI pass, given the verse alone and not
+  the answer, arrives at the same answer. The verse shown with an answer is
+  copied by code from the stored Quran and the published translation; the AI
+  does not write it.
+- **Quiz answers never leave the phone.** The page sends nothing when a
+  reader answers. The answers are kept in that browser tab only, so the quiz
+  can be reopened where it was left, and they are gone when the tab is
+  closed.
+- **They work without JavaScript.** The longer summary is then part of the
+  page, and each quiz question has a "Show the answer" line to open.
+
+A person still has to read the questions: see the last part of
+[Check the shipped primers](#check-the-shipped-primers).
+
 ### The demo mosque
 
 The demo mosque is for the judges. The app creates it by itself at start-up
@@ -677,8 +785,9 @@ To change the demo PIN, change `DEMO_PIN` in the published app's secrets and
 select **Republish**. If the PIN is not 6 to 12 digits, the Logs say
 "DEMO_PIN cannot be used" and no demo mosque is made.
 
-On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, so the
-demo's tonight page opens on night 8 and "Past nights" lists nights 1 to 7.
+On 10 Dec 2026 nights 1 to 8 are written, in English and in Urdu, each with
+its longer summary and its quiz, so the demo's tonight page opens on night 8
+and "Past nights" lists nights 1 to 7.
 Nights 9 to 30 are not written yet (see
 [Generate more nights](#generate-more-nights)).
 
@@ -834,18 +943,24 @@ projected cost. It spends nothing, writes nothing and needs no key:
 python scripts/generate.py --nights 9-11 --dry-run
 ```
 
-You should see something like:
+You should see something like this, with an amount wherever `$...` stands
+here. (The amounts change each time the cost report is brought up to date, so
+this guide does not repeat them.)
 
 ```
 Nights: 9, 10, 11   Languages: en, ur
 To build: 6 primer(s); 0 already ready.
-Projected model cost: about $1.41, the figure checked against the $20 limit
-  (per night: en $0.35, ur $0.12; a cautious estimate: this database holds no earlier run).
-At the measured average: about $1.06
-  (per night: en $0.288 over 8 nights, ur $0.064 over 8 nights; from data/cost_report.md).
+Projected model cost: about $..., the figure checked against the $20 limit
+  (per night: en $..., ur $...; a cautious estimate: this database holds no earlier run).
+At the measured average: about $...
+  (per night: en $... over 8 nights, ur $... over 8 nights; from data/cost_report.md).
 Qaf searches: at most 36 (12 a night); answers already cached cost none.
 Dry run: nothing was built and nothing was written.
 ```
+
+If the app has never been started in this folder, a first line says "Dry run:
+there is no database with primers yet, so every night counts as not built".
+That is expected.
 
 There are two cost figures. The first is the one the script checks against
 its 20-dollar limit. "A cautious estimate" means the script used its built-in
@@ -870,6 +985,11 @@ It works in batches of five nights. After each batch it prints a flag report:
 failed checks, dropped items, term-filter hits and items waiting for your
 approval. At the end it rewrites `data/review.md`.
 
+Each primer has two optional parts, the longer summary and the quiz. A night
+whose summary or quiz could not be made is still ready and still shown; the
+flag report says which part is missing, and that night's page simply has no
+button for it.
+
 If a night fails, the script goes on to the next one and lists the failed
 nights at the end, under `Failed:`. Run the same command again: nights that
 are ready are skipped, so only the failed ones are built. This works because
@@ -890,12 +1010,21 @@ The options, read from the script itself:
 | `--force` | Build a night again even when it is already ready |
 | `--query-style verse` or `verse+surah` | How the lesson search is worded. Without it: as `data/sources.json` says |
 | `--qasim-approved-cost` | Allow a run projected to cost over 20 US dollars. Without it the script refuses such a run |
+| `--saved-searches` | Send no Qaf search at all: use only the Qaf answers already saved in `data/cache/`. Needs no Qaf key |
 
-For scale: on 10 Dec 2026 the dry run for all 30 nights
-(`--nights all --dry-run`) showed 16 primers ready and 44 still to build, and
-projected about 10 US dollars for those (about 8 at the measured average) and
-at most 264 Qaf searches. The script stops by itself if the Qaf searches of
-the last seven days reach 2,000; run the same command again a few days later.
+`--saved-searches` is for building nights again after a change that needs no
+new search, as when the longer summary and the quiz were added to nights 1 to
+8. The model is still asked for whatever is not saved, so it costs model
+money but no searches. A search that is not saved counts as failed, and the
+part of the primer that needed it is left out. The folder `data/cache/` is
+not in the repository, so on a fresh download there are no saved answers and
+this option is of no use there.
+
+For scale: with nights 1 to 8 ready in both languages, the dry run for all 30
+nights (`--nights all --dry-run`) shows 16 primers ready and 44 still to
+build, at most 264 Qaf searches, and the two cost figures for those 44. The
+script stops by itself if the Qaf searches of the last seven days reach
+2,000; run the same command again a few days later.
 
 Afterwards, the new files in `data/primers/` and the new `data/review.md` need
 to be committed and pushed to GitHub, then brought to the live app.
@@ -920,13 +1049,28 @@ It only reads. It needs no key, uses no network and changes no file. Run it
 before you submit, and after anything in `data/` has changed. If the last line
 says anything else, do not publish: copy the output and ask Claude Code.
 
+To read what the AI wrote for the two newer parts, add `--parts`:
+
+```
+python scripts/check_bundles.py --parts
+```
+
+Under each night it then also lists every heading of the longer summary, and
+every quiz question with its ID, the verse it points to and the answer marked
+as right. A question that `data/hidden.txt` keeps from readers is marked
+`HIDDEN`. Read every question once before you submit: the checks can tell
+that an answer matches its verse, but not whether a question is one you
+would want a reader to be asked. (`--quotes` lists every book quote with its
+book and length in the same way.)
+
 ### Read the cost report
 
 What was really spent while the app was built is kept in the repository, in
-`data/cost_report.md`. Open that file to read it. On 10 Dec 2026 it showed
-6.07 US dollars and 122 Qaf searches spent in all, rebuilds included; one
-fresh build of a night at about 29 US cents for English and 6 for Urdu; and so
-about 10.60 US dollars to build all 30 nights once in both languages.
+`data/cost_report.md`. Open that file to read it. Part 1 is everything that
+was spent, rebuilds and the tuning of prompts included. Part 2 is what one
+fresh build of each night costs, with a projection for 30 nights. This guide
+does not repeat the figures, because the file is brought up to date after
+each round of generating and is the one to trust.
 
 To see the same report for the database on your Mac:
 
@@ -943,6 +1087,13 @@ many nights the projection covers.
 If it says "The call log is empty: no real model call or Qaf search has been
 made with this database", that is true of your Mac's database until you
 generate something there.
+
+Two more options, for when several databases were used:
+
+| Option | What it does |
+| --- | --- |
+| `--db FILE` | Read this SQLite database file instead of the app's own. May be given several times; a call that is in more than one file is counted once |
+| `--tuning-db FILE` | A log of prompt tuning: calls that tried a prompt out and belong to no build. They are counted in what was spent (part 1) and left out of what one build costs (part 2). May be given several times |
 
 Do not edit `data/cost_report.md` by hand. It is written by the same script
 with `--write`, from the logs named at the top of the file; ask Claude Code to
@@ -1053,7 +1204,7 @@ Foundation have confirmed their terms for storing and showing their text.**
 | Uthmani script, word data, surah names, verse audio | The Quran Foundation API, fetched and stored by the app | Terms for storing and showing it: not confirmed. On 10 Dec 2026 the app holds pre-live credentials, which cover surahs 1 and 2 only |
 | Reciter: Mishari Rashid al-`Afasy | The Quran Foundation API (recitation 7) | A default you have not confirmed yet |
 | Book quotes: Tafsir Ibn Kathir; Tafsir al-Sa'di; al-Mufradat fi Gharib al-Qur'an (al-Raghib al-Asfahani); Asbab al-Nuzul (al-Wahidi) | Qaf, https://qaf.ai. Each quote links to its passage on Qaf and to the printed page | Not confirmed. Whether the app may store passage text, and whether the free allowance covers a public demo, are questions for Qaf (the build brief's checklist: email contact@qaf.ai). All four books are defaults you have not confirmed yet |
-| Summaries, themes and the translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
+| Summaries, the longer summary, quiz questions, themes and the translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
 | Fonts: Amiri, Amiri Quran, Instrument Sans, Marcellus, Noto Nastaliq Urdu | Bundled in `app/static/fonts/` | SIL Open Font License 1.1. Each font's licence text is in `app/static/fonts/licences/` |
 
 Three things follow from the table:

@@ -17,6 +17,12 @@ Cross each one off as it changes.
 - Nights 1 to 8 of the one-juz-a-night plan are written, in English and in
   Urdu. The demo mosque is fixed on night 8, and its tonight page opens.
   Nights 9 to 30 are not written. The brief asks for all 30.
+- Each of those eight nights also has a longer summary and a quiz, in both
+  languages, written by AI from the named translation and checked by code.
+  One quiz question, on night 6, is kept from readers by `data/hidden.txt`.
+  The rest have not been read by you yet: that is in part 4.
+- The lead can now set where tonight starts as well as where it ends (README,
+  "What the lead can change").
 - The Quran Foundation credentials in use are pre-live: surahs 1 and 2 only.
   So nights 4 to 8, the demo's tonight among them, show their verses in the
   simple script with no vowel marks, and have no play button and no "Word of
@@ -78,6 +84,19 @@ Replit.
 - [ ] The demo mosque has past nights: "Past nights" lists nights 1 to 7, and
       each opens.
 - [ ] Tap through all six cards of tonight.
+- [ ] On the Summary card, open **Read the longer summary**. Read to its end,
+      close it, and open it again: it opens where you left it. Its first
+      lines say it was written by AI from the Saheeh International
+      translation.
+- [ ] On the last card, open **Test yourself** and answer every question.
+      After each choice the page shows the verse the answer comes from. At the
+      end it gives a number and no grade.
+- [ ] Do both again on your Mac with the keyboard alone, no mouse. Tab moves
+      to the next link or button and Enter presses it. In an open sheet the
+      arrow keys and Page Down scroll it, and Escape closes it and puts you
+      back on the link that opened it. In the quiz, Tab to an answer, press
+      Enter, Tab to **Next question**, press Enter. You should never lose
+      sight of where you are: the thing in focus has a gold outline.
 - [ ] Play one verse and hear it. Do this on night 1 or night 2, opened from
       "Past nights": the demo's tonight, night 8, has no play buttons while
       the Quran Foundation credentials are pre-live.
@@ -85,8 +104,11 @@ Replit.
 - [ ] Switch to Urdu. The whole page turns right to left.
 - [ ] Open the large-print sheet.
 - [ ] Open the demo's edit page (address ending `/m/demo/edit`) with the demo
-      PIN. Move tonight's end ayah: the page shows what would change and saves
-      nothing.
+      PIN. Move where tonight starts, then where it ends: each time the page
+      shows "What this would do" and saves nothing.
+- [ ] On the same page, type an end far past the start (three juz on, say).
+      The page says "That is too far for one night" and names the furthest
+      ayah allowed.
 - [ ] From the edit page, open the prep sheet and the door poster. The poster's
       QR code opens the demo mosque on a phone.
 - [ ] Open "How this was made".
@@ -108,6 +130,15 @@ Replit.
 ## 4. Content only you can approve (only you)
 
 - [ ] Read every English summary and theme list.
+- [ ] Read each night's longer summary on its page, in English and in Urdu.
+- [ ] Read every quiz question, with its three answers, on each night's page,
+      in English and in Urdu. For a list of every question with its ID and
+      the answer marked as right, run
+      `python scripts/check_bundles.py --parts` (README, "Check the shipped
+      primers"). Ask of each one: is it fair, is the marked answer what the
+      verse says, and could a wrong answer mislead or give offence? To keep a
+      question from readers, put its ID on a line of its own in
+      `data/hidden.txt`; the first lines of that file say how.
 - [ ] Read every quote on nights 1, 2, 15 and 30, in English and in Urdu.
 - [ ] Read everything in the flag report that `scripts/generate.py` printed.
       The same report for the nights already written is at the end of
@@ -148,10 +179,14 @@ that shipped). The brief's outline:
 3. One verse played; one theme opened to "From the scholars", then "Read on in
    Arabic". (Play the verse on night 1 or night 2: see part 3.)
 4. The switch to Urdu.
-5. The mosque lead moves tonight's end ayah, then opens the prep sheet and the
-   door poster.
+5. The mosque lead moves where tonight starts or ends, then opens the prep
+   sheet and the door poster.
 6. "How this was made", and the rule that the AI never writes scripture.
 7. One line on what comes next: live khutbah translation.
+
+The longer summary and the quiz shipped after the brief's outline was written.
+If you show them, they fit after step 2; say that AI wrote them from the named
+translation, as the page itself does.
 
 - [ ] The video is 4 minutes or less.
 - [ ] It shows the problem first.
@@ -166,11 +201,14 @@ that shipped). The brief's outline:
 - [ ] Limitations and next steps.
 - [ ] Accessibility: phones first, text size, right-to-left pages, two
       languages, a large-print sheet, and a door poster for people outside the
-      group chat.
+      group chat. A whole night, the longer summary and the quiz included,
+      can be read with the keyboard alone and without JavaScript, and nothing
+      moves for a reader whose device asks for reduced motion.
 - [ ] The AI tools, services, data and assets used. From this repository on 10
       Dec 2026 (check each against what the live app really shows):
   - Claude and Claude Code (the build), and the Anthropic API (the model named
-    in `LLM_MODEL` writes summaries and themes and translates quotes)
+    in `LLM_MODEL` writes the summaries, the longer summary, the themes and
+    the quiz questions, and translates quotes)
   - Quran text and translations from the Quranic Universal Library (QUL) by
     Tarteel: Saheeh International (English) and Bayan-ul-Quran (Urdu)
   - The Quran Foundation API: verse audio, the Uthmani script, word data
