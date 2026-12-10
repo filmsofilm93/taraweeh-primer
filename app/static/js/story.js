@@ -454,6 +454,92 @@
     // The ring fills once: after its first run the animation class goes away.
     var ring = document.querySelector('.moonring--fill');
     if (ring) window.setTimeout(function () { ring.classList.remove('moonring--fill'); }, 2700);
+
+    // The fonts of the cards not opened yet. A browser fetches a font file
+    // only when text that needs it is first drawn, so the verse on a later
+    // card would be drawn in a stand-in font and then set again, moving the
+    // page, the first time that card is opened. Once the first card has
+    // settled, ask quietly for the font files the other cards will use: the
+    // same files, no others, a little sooner. The looking is done in idle
+    // moments, and nothing is asked for when the device says to save data.
+    var net = navigator.connection;
+    if (cards.length > 1 && document.fonts && document.fonts.load && document.fonts.forEach &&
+        document.createTreeWalker && window.getComputedStyle && !(net && net.saveData)) {
+      var unread = cards.filter(function (card, index) { return index !== current - 1; });
+      var shipped = null;   // a shipped family's name, and the ranges of letters its files hold
+      var wanted = {};      // a font as CSS writes it, and the letters to be set in it
+      var chosen = {};      // a list of families and a letter: the family that draws it
+      var later = window.requestIdleCallback
+        ? function (work) { window.requestIdleCallback(work, { timeout: 2000 }); }
+        : function (work) { window.setTimeout(work, 200); };
+      var plain = function (family) { return family.replace(/^\s*["']?|["']?\s*$/g, '').toLowerCase(); };
+      var readShipped = function () {
+        shipped = {};
+        document.fonts.forEach(function (face) {
+          var list = shipped[plain(face.family)] || (shipped[plain(face.family)] = []);
+          String(face.unicodeRange || 'U+0-10FFFF').split(',').forEach(function (part) {
+            var match = /U\+([0-9a-f?]+)(?:-([0-9a-f]+))?/i.exec(part);
+            if (!match) return;
+            var low = parseInt(match[1].replace(/\?/g, '0'), 16);
+            var high = match[2] ? parseInt(match[2], 16) : parseInt(match[1].replace(/\?/g, 'F'), 16);
+            list.push([low, high]);
+          });
+        });
+      };
+      // A letter is drawn with the first family in the list that has a file
+      // for it; a family that is not shipped is the device's own (no file).
+      var familyFor = function (families, code) {
+        var names = families.split(',');
+        for (var f = 0; f < names.length; f++) {
+          var list = shipped[plain(names[f])];
+          if (!list) continue;
+          for (var r = 0; r < list.length; r++) {
+            if (code >= list[r][0] && code <= list[r][1]) return plain(names[f]);
+          }
+        }
+        return '';
+      };
+      // A few milliseconds at a time, so a tap never waits for this.
+      var clock = window.performance && performance.now ? function () { return performance.now(); } : Date.now;
+      var walker = null;
+      var warm = function () {
+        var started = clock();
+        if (!shipped) { readShipped(); later(warm); return; }
+        for (;;) {
+          if (!walker) {
+            var card = unread.shift();
+            if (!card) {
+              Object.keys(wanted).forEach(function (font) {
+                try { document.fonts.load(font, Object.keys(wanted[font]).join('')).catch(function () {}); } catch (err) { /* ignore */ }
+              });
+              return;
+            }
+            walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null);
+          }
+          var node = walker.nextNode();
+          if (!node) { walker = null; continue; }
+          var text = node.nodeValue;
+          if (!/\S/.test(text)) continue;
+          var style = window.getComputedStyle(node.parentNode);
+          var families = style.fontFamily;
+          var known = chosen[families] || (chosen[families] = {});
+          for (var i = 0; i < text.length; i++) {
+            var letter = text.charAt(i);
+            var code = text.charCodeAt(i);
+            if (code <= 32 || (code >= 0xD800 && code <= 0xDFFF)) continue;
+            var family = known[letter];
+            if (family === undefined) family = known[letter] = familyFor(families, code);
+            if (!family) continue;
+            var font = style.fontStyle + ' ' + style.fontWeight + ' 16px "' + family + '"';
+            (wanted[font] || (wanted[font] = {}))[letter] = 1;
+          }
+          if (clock() - started > 4) { later(warm); return; }
+        }
+      };
+      var begin = function () { window.setTimeout(function () { later(warm); }, 1200); };
+      if (document.readyState === 'complete') begin();
+      else window.addEventListener('load', begin);
+    }
   }
 
   // -- One click handler for links that act as buttons -----------------------
