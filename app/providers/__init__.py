@@ -1,6 +1,6 @@
 """Outside services, each behind one module so it can be swapped.
 
-- quran.py: Quran Foundation API (and the open-dataset fallback)
+- quran.py: Quran Foundation API (fills what the QUL files lack: see app/quran_store.py)
 - qaf.py:   Qaf, the classical-books library
 - llm.py:   Anthropic, the model
 
