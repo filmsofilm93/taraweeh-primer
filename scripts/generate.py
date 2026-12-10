@@ -23,6 +23,14 @@ What it does, in batches of five nights:
 --dry-run shows the plan and the projected cost, then stops. It writes
 nothing at all: no file, no table and no row (the database is opened
 read-only, and one that does not exist yet is not created). It needs no key.
+It prints two figures: the one checked against the 20-dollar limit (a cautious
+estimate, until this database holds a run of its own), and beside it what the
+same nights would cost at the average measured so far, read from
+data/cost_report.md.
+
+A night that failed can be tried again by running the same command once more:
+nights that are ready are skipped, and a failed night leaves none of its
+model replies in the cache, so the model is asked afresh (app/pipeline/build.py).
 
 It refuses to start a run whose projected model cost is over 20 US dollars
 unless --qasim-approved-cost is given, and it stops at once if the weekly
@@ -32,6 +40,7 @@ Qaf stop (2,000 searches) is reached.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,14 +61,20 @@ BATCH_SIZE = 5
 COST_LIMIT_DOLLARS = 20.0
 SEARCHES_PER_NIGHT_AT_MOST = 12
 REVIEW_FILE = DATA_DIR / "review.md"
+COST_REPORT_FILE = DATA_DIR / "cost_report.md"
 
 #: What one night is assumed to cost in each language when this database holds
-#: no real run to measure from. Measured on nights 1 to 8 on 10 Dec 2026 with
-#: claude-sonnet-5-5 (one fresh build: English $0.22 to $0.29, Urdu $0.05 to
-#: $0.07; see scripts/cost_report.py), then rounded up with room to spare,
-#: because nights 9 to 30 were not measured. Once a real run is in this
-#: database's call log, its measured average is used instead.
+#: no real run to measure from. It is the figure checked against the 20-dollar
+#: limit, and it is cautious on purpose: one fresh build of nights 1 to 8,
+#: measured on 10 Dec 2026 with claude-sonnet-5-5, cost $0.29 on average in
+#: English (from $0.22 to $0.36) and $0.06 in Urdu (from $0.05 to $0.09), as
+#: data/cost_report.md shows, and nights 9 to 30 were not measured. Once a real
+#: run is in this database's call log, its measured average is used instead.
 ESTIMATED_DOLLARS = {"en": 0.35, "ur": 0.12}
+
+#: One line of "Average for one build of a night" in data/cost_report.md, as
+#: scripts/cost_report.py writes it: "  en: $0.288 a night over 8 night(s) -> ...".
+_REPORTED_AVERAGE = re.compile(r"^[ \t]*([a-z]{2}): \$(\d+(?:\.\d+)?) a night over (\d+) night", re.MULTILINE)
 
 
 def parse_nights(text: str, last: int) -> list[int]:
@@ -95,6 +110,17 @@ def search_count(session, since: datetime | None = None) -> int:
     return int(session.scalar(query) or 0)
 
 
+#: Printed under the list of failed nights. True since a failed build forgets the
+#: model replies it used (app/pipeline/build.py); before that, a second run was
+#: served the same replies and failed the same way.
+RETRY_HINT = (
+    "To try a failed night again, run the same command once more. Nights that are ready are\n"
+    "skipped. The model is asked afresh for the failed night (its saved replies were cleared),\n"
+    "which costs at most about what one new night costs. Qaf answers stay saved, so a search\n"
+    "that was already answered is not sent again."
+)
+
+
 def cost_per_night(session, juz_labels: set[str]) -> dict[str, float]:
     """Average dollars for one fresh build of a night, by language, from this database's real runs.
 
@@ -113,6 +139,41 @@ def cost_per_night(session, juz_labels: set[str]) -> dict[str, float]:
         if night in juz_labels and ("outline" in stages or "translate" in stages):
             dollars.setdefault(language, []).append(costs.total(stages.values()).dollars)
     return {language: sum(values) / len(values) for language, values in dollars.items()}
+
+
+def reported_averages(path: Path | None = None) -> dict[str, tuple[float, int]]:
+    """What one fresh build of a night has cost on average, by language, as data/cost_report.md says.
+
+    ``{language: (dollars a night, the nights it was measured over)}``. Empty
+    when the file is missing, cannot be read or holds no such line. The figure
+    is printed beside the projection and nothing is decided from it, so a file
+    this cannot read costs one line of output and no more.
+    """
+    try:
+        text = (path or COST_REPORT_FILE).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return {}
+    found: dict[str, tuple[float, int]] = {}
+    for language, dollars, nights_measured in _REPORTED_AVERAGE.findall(text):
+        if language in versions.LANGUAGES and int(nights_measured) > 0:
+            found[language] = (float(dollars), int(nights_measured))
+    return found
+
+
+def measured_line(todo: list[tuple[int, str]], averages: dict[str, tuple[float, int]]) -> str:
+    """The dry run's second cost line: the same primers at the average measured so far."""
+    where = _shown(COST_REPORT_FILE)
+    languages = sorted({language for _, language in todo})
+    if not languages:
+        return ""
+    if any(language not in averages for language in languages):
+        return f"At the measured average: not known ({where} gives no average for every language asked for)."
+    total = sum(averages[language][0] for _, language in todo)
+    each = ", ".join(
+        f"{k} ${averages[k][0]:.3f} over {averages[k][1]} night{'' if averages[k][1] == 1 else 's'}"
+        for k in languages
+    )
+    return f"At the measured average: about ${total:.2f}\n  (per night: {each}; from {where})."
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -171,16 +232,28 @@ def main(argv: list[str] | None = None) -> int:
                     ready = row is not None and row.status == Primer.READY and row.content
                     if args.force or not ready:
                         todo.append((night.number, language))
-    per_night = {**ESTIMATED_DOLLARS, **measured}
+    # The cautious figure is never below the average the cost report measured.
+    averages = reported_averages()
+    cautious = {k: max(v, averages.get(k, (0.0, 0))[0]) for k, v in ESTIMATED_DOLLARS.items()}
+    per_night = {**cautious, **measured}
     projected = sum(per_night.get(language, max(per_night.values())) for _, language in todo)
     english_nights = len({n for n, language in todo if language == versions.SOURCE_LANGUAGE})
-    basis = "measured on this database's earlier runs" if measured else "estimated (no earlier run here)"
+    if not measured:
+        basis = "a cautious estimate: this database holds no earlier run"
+    elif set(ESTIMATED_DOLLARS) <= set(measured):
+        basis = "measured on this database's earlier runs"
+    else:
+        basis = "measured on this database's earlier runs where it has them, a cautious estimate otherwise"
     print(f"Nights: {', '.join(str(n.number) for n in chosen)}   Languages: {', '.join(languages)}")
     print(f"To build: {len(todo)} primer(s); {len(chosen) * len(languages) - len(todo)} already ready.")
     print(
-        f"Projected model cost: about ${projected:.2f} "
-        f"(per night: {', '.join(f'{k} ${v:.2f}' for k, v in sorted(per_night.items()))}; {basis})."
+        f"Projected model cost: about ${projected:.2f}, the figure checked against the "
+        f"${COST_LIMIT_DOLLARS:.0f} limit\n"
+        f"  (per night: {', '.join(f'{k} ${v:.2f}' for k, v in sorted(per_night.items()))}; {basis})."
     )
+    second = measured_line(todo, averages)
+    if second:
+        print(second)
     print(f"Qaf searches: at most {english_nights * SEARCHES_PER_NIGHT_AT_MOST} "
           f"({SEARCHES_PER_NIGHT_AT_MOST} a night); answers already cached cost none.")
     if projected > COST_LIMIT_DOLLARS and not args.qasim_approved_cost:
@@ -269,6 +342,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Failed:")
         for line in failures:
             print(f"  - {line}")
+        print(RETRY_HINT)
     print("Next: read data/review.md, add approved ids to data/approved.txt, "
           "and run scripts/cost_report.py for the cost per night.")
     return 1 if failures or stopped else 0

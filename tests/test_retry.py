@@ -23,14 +23,17 @@ proved, for the script's path and for the queue's:
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import func, select, update
+from sqlalchemy import create_engine, func, select, update
+from sqlalchemy.orm import Session
 
-from app import db, generation
+from app import db, generation, nights
+from app.config import reset_settings
 from app.models import EventLog, Mosque, Primer
-from app.pipeline import PipelineError, build_range, checks
+from app.pipeline import PipelineError, build_range, bundles, checks
 from app.pipeline.replies import UsedReplies
 from app.providers.http import DiskCache
 from app.providers.types import QafBudgetReached
@@ -277,6 +280,67 @@ def test_a_reply_the_model_client_could_not_use_fails_cleanly_and_leaves_nothing
         kit.build()
     assert cached_replies(kit.cache) == 0
     assert kit.build()["en"].status == "ready"
+
+
+# -- the script itself: the same command, run again ---------------------------
+
+
+@pytest.fixture()
+def script_database(tmp_path, monkeypatch):
+    """A database file of the test's own for scripts/generate.py, with the test range's verses and no key."""
+    for name in ("QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "QF_CLIENT_ID", "QF_CLIENT_SECRET"):
+        monkeypatch.setenv(name, "")
+    path = tmp_path / "script.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")
+    reset_settings()
+    engine = create_engine(f"sqlite:///{path}", future=True)
+    db.Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        seed_verses(session)
+        session.commit()
+    engine.dispose()
+    yield path
+    db.session.remove()
+    monkeypatch.undo()
+    reset_settings()
+
+
+def test_the_generate_script_run_again_makes_the_night_that_failed(script_database, tmp_path, monkeypatch, capsys):
+    from scripts import generate
+
+    # One night of the plan, cut down to the test range; the script's files go to the test's folder.
+    night = replace(nights.compute_nights("juz", {}, {})[0], from_key=FROM_KEY, to_key=TO_KEY)
+    monkeypatch.setattr(nights, "compute_nights", lambda *args, **options: [night])
+    monkeypatch.setattr("app.quran_store.ensure_range", lambda session, a, b: [])
+    monkeypatch.setattr(generate, "REVIEW_FILE", tmp_path / "review.md")
+    monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path / "primers")
+    cache, server = DiskCache(tmp_path / "cache"), FakeQaf()
+    sdk = ScriptedSDK(outline=[overlapping_outline(), overlapping_outline(), good_outline()])
+    monkeypatch.setattr("app.providers.get_qaf", lambda: qaf_over_http(server, cache)[0])
+    monkeypatch.setattr("app.providers.get_llm", lambda: model_client(sdk, cache))
+    command = ["--nights", "1"]
+
+    # The first run: the night fails, the script says so and says what to do.
+    assert generate.main(command) == 1
+    said = capsys.readouterr().out
+    assert "FAILED:" in said and "Failed:\n  - night 1:" in said and "overlaps" in said
+    assert "To try a failed night again, run the same command once more." in said
+    assert sdk.kinds() == ["outline", "outline"] and cached_replies(cache) == 0
+    assert not list((tmp_path / "primers").glob("*.json"))
+
+    # The same command again: the model is asked afresh and both languages are written out.
+    assert generate.main(command) == 0
+    said = capsys.readouterr().out
+    assert "Failed:" not in said and "run the same command" not in said
+    assert sdk.count("outline") == 3
+    assert len(list((tmp_path / "primers").glob("*.json"))) == 2
+    made = (sdk.count(), len(server.searches), len(server.fetches))
+    assert made[1] > 0
+
+    # A third time: the night is ready, so nothing is built and nothing is sent.
+    assert generate.main(command) == 0
+    assert "Nothing to build." in capsys.readouterr().out
+    assert (sdk.count(), len(server.searches), len(server.fetches)) == made
 
 
 # -- the queue's path: "Try again" and the worker -----------------------------

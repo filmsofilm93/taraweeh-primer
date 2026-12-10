@@ -941,6 +941,103 @@ def test_a_dry_run_cannot_write_to_the_database_it_opened(script_env):
     assert _readonly.readonly_url() == _readonly.sqlite_readonly_url(path)
 
 
+#: The block of data/cost_report.md the dry run reads, in the words scripts/cost_report.py
+#: writes it in. The numbers are made up, so that no test depends on today's report.
+REPORT_AVERAGES = """\
+Average for one build of a night, and the projection for 30 nights
+  en: $0.200 a night over 4 night(s) -> $6.00 for 30 nights
+  ur: $0.050 a night over 1 night(s) -> $1.50 for 30 nights
+  xx: $9.000 a night over 4 night(s) -> $270.00 for 30 nights
+  All languages: about $7.50 for 30 nights, each built once.
+"""
+
+
+def test_the_measured_average_is_read_from_the_cost_report(tmp_path):
+    from scripts import generate
+
+    report = tmp_path / "cost_report.md"
+    report.write_text(f"# [a heading]\n\n```text\n{REPORT_AVERAGES}```\n", encoding="utf-8")
+    # Dollars a night and the nights they were measured over; a language the app does not have is left out.
+    assert generate.reported_averages(report) == {"en": (0.2, 4), "ur": (0.05, 1)}
+
+    # Nothing to read is never an error: the figure is shown for comparison only.
+    assert generate.reported_averages(tmp_path / "missing.md") == {}
+    assert generate.reported_averages(tmp_path) == {}  # a folder, not a file
+    report.write_text("[a report with no averages]\n  en: about a night\n", encoding="utf-8")
+    assert generate.reported_averages(report) == {}
+    report.write_bytes(b"\xff\xfe not text")
+    assert generate.reported_averages(report) == {}
+    report.write_text("  en: $0.300 a night over 0 night(s)\n", encoding="utf-8")
+    assert generate.reported_averages(report) == {}  # an average over no night is no average
+
+
+def test_the_shipped_cost_report_gives_an_average_the_dry_run_can_read():
+    """If scripts/cost_report.py changes how it writes its averages, this says so."""
+    from scripts import generate
+
+    averages = generate.reported_averages()
+    assert set(averages) == set(versions.LANGUAGES)
+    assert all(dollars > 0 and measured_over > 0 for dollars, measured_over in averages.values())
+
+
+def test_a_dry_run_shows_the_cautious_figure_and_the_measured_average(script_env, tmp_path, monkeypatch, capsys):
+    from scripts import generate
+
+    report = tmp_path / "cost_report.md"
+    report.write_text(REPORT_AVERAGES, encoding="utf-8")
+    monkeypatch.setattr(generate, "COST_REPORT_FILE", report)
+    monkeypatch.setattr(generate, "ESTIMATED_DOLLARS", {"en": 0.5, "ur": 0.25})
+    script_env("none.db")
+    before = _files(tmp_path)
+
+    # Two nights in two languages. The figure checked against the limit is the cautious one...
+    assert generate.main(["--nights", "9,10", "--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert "Projected model cost: about $1.50, the figure checked against the $20 limit" in said
+    assert "per night: en $0.50, ur $0.25; a cautious estimate" in said
+    # ... and the same four primers at the measured average are shown beside it.
+    assert "At the measured average: about $0.50" in said
+    assert f"en $0.200 over 4 nights, ur $0.050 over 1 night; from {report}" in said
+
+    # English only: the Urdu average plays no part.
+    assert generate.main(["--nights", "9,10", "--languages", "en", "--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert "Projected model cost: about $1.00," in said and "At the measured average: about $0.40" in said
+
+    # A report that cannot be read costs one plain line; the plan and the limit work as before.
+    monkeypatch.setattr(generate, "COST_REPORT_FILE", tmp_path / "missing.md")
+    assert generate.main(["--nights", "9,10", "--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert "Projected model cost: about $1.50," in said
+    assert "At the measured average: not known" in said and "nothing was written" in said
+    assert _files(tmp_path) == before
+
+
+def test_the_figure_checked_against_the_limit_is_never_below_the_measured_average(
+    script_env, tmp_path, monkeypatch, capsys
+):
+    from scripts import generate
+
+    report = tmp_path / "cost_report.md"
+    report.write_text(REPORT_AVERAGES, encoding="utf-8")
+    monkeypatch.setattr(generate, "COST_REPORT_FILE", report)
+    script_env("none.db")
+
+    # The built-in estimate is below what was measured in English: the measured figure is used.
+    monkeypatch.setattr(generate, "ESTIMATED_DOLLARS", {"en": 0.1, "ur": 0.25})
+    assert generate.main(["--nights", "9,10", "--dry-run"]) == 0
+    said = capsys.readouterr().out
+    assert "Projected model cost: about $0.90," in said and "per night: en $0.20, ur $0.25;" in said
+
+    # So the 20-dollar ask is still made when the estimate alone would have let the run through.
+    monkeypatch.setattr(generate, "ESTIMATED_DOLLARS", {"en": 0.01, "ur": 0.01})
+    report.write_text("  en: $0.400 a night over 8 night(s)\n  ur: $0.300 a night over 8 night(s)\n", encoding="utf-8")
+    assert generate.main(["--nights", "all", "--dry-run"]) == 2
+    said = capsys.readouterr().out
+    assert "Projected model cost: about $21.00," in said and "STOPPED before starting" in said
+    assert generate.main(["--nights", "all", "--dry-run", "--qasim-approved-cost"]) == 0
+
+
 def test_the_review_file_is_left_alone_when_only_its_date_would_change(seed_files, tmp_path, monkeypatch, capsys):
     from app.pipeline import review
     from scripts import generate
