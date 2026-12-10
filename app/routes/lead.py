@@ -966,12 +966,21 @@ def poster_page(slug: str):
 
 @bp.get("/og/<slug>/<int:number>.png")
 def og_image(slug: str, number: int):
-    """The 1200 by 630 picture chat apps show beside the link. No verse text is ever in it."""
+    """The 1200 by 630 picture chat apps show beside the link. No verse text is ever in it.
+
+    It answers for exactly the nights the reader's page answers for
+    (``reader.night``): tonight and the nights before it, and any night of
+    the demo. A night that is not open yet has no picture, so the address
+    cannot be used to read a mosque's plan ahead of time.
+    """
     mosque = _mosque_or_404(slug)
     now = schedule.get_schedule(db.session, mosque)
     db.session.commit()
     night = now.night(number)
     if night is None:
+        abort(404)
+    reached = now.state != schedule.BEFORE and number <= now.tonight
+    if not (reached or mosque.is_demo):
         abort(404)
     first, last = (int(key.split(":")[0]) for key in (night.from_key, night.to_key))
     chapters = _chapters([first, last])

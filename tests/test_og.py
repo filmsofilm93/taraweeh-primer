@@ -41,10 +41,60 @@ def test_an_unknown_mosque_or_night_is_not_found(client, session):
     make_mosque(session, night=3)
     assert client.get("/og/nobody/1.png").status_code == 404
     last = len(compute_nights("juz"))
-    assert client.get(f"/og/test-masjid/{last}.png").status_code == 200  # a night still to come
     for path in (f"/og/test-masjid/{last + 1}.png", "/og/test-masjid/0.png",
                  "/og/test-masjid/-1.png", "/og/test-masjid/x.png", "/og/test-masjid/3"):
         assert client.get(path).status_code == 404, path
+
+
+def test_a_night_that_is_not_open_yet_has_no_picture(client, session):
+    """The picture shows a night's range, so it is there only once the night's page is."""
+    make_mosque(session, night=3)
+    for number in (1, 2, 3):
+        assert client.get(f"/og/test-masjid/{number}.png").status_code == 200
+    last = len(compute_nights("juz"))
+    for number in (4, 5, last):
+        refused = client.get(f"/og/test-masjid/{number}.png")
+        assert refused.status_code == 404, number
+        assert refused.mimetype != "image/png"
+
+
+@pytest.mark.parametrize(
+    "slug, night, fixed_night",
+    [
+        ("not-started", -4, None),  # the first night is five days away
+        ("mid-month", 3, None),
+        ("complete", 40, None),  # ten nights after the khatm
+        ("demo", 5, 8),  # the demo opens any night
+    ],
+)
+def test_the_picture_answers_exactly_when_the_nights_page_does(client, session, slug, night, fixed_night):
+    make_mosque(session, slug, night=night, fixed_night=fixed_night)
+    last = len(compute_nights("juz"))
+    opened = []
+    for number in (0, 1, 2, 3, 4, 8, 9, last, last + 1):
+        page = client.get(f"/m/{slug}/night/{number}").status_code
+        picture = client.get(f"/og/{slug}/{number}.png").status_code
+        assert (page == 404) == (picture == 404), (slug, number, page, picture)
+        assert picture in (200, 404)
+        if picture == 200:
+            opened.append(number)
+    expected = {
+        "not-started": [],
+        "mid-month": [1, 2, 3],
+        "complete": [1, 2, 3, 4, 8, 9, last],
+        "demo": [1, 2, 3, 4, 8, 9, last],
+    }
+    assert opened == expected[slug]
+
+
+def test_tonights_page_only_names_a_picture_that_exists(client, session):
+    make_mosque(session, night=3)
+    page = client.get("/m/test-masjid/tonight").get_data(as_text=True)
+    assert 'content="http://localhost/og/test-masjid/3.png"' in page
+    assert client.get("/og/test-masjid/3.png").status_code == 200
+    # Before the first night the page names no picture at all.
+    make_mosque(session, "not-started", night=-4)
+    assert "/og/not-started/" not in client.get("/m/not-started/tonight").get_data(as_text=True)
 
 
 def test_the_image_is_kept_and_a_browser_can_ask_if_it_changed(client, session, monkeypatch):
@@ -58,7 +108,7 @@ def test_the_image_is_kept_and_a_browser_can_ask_if_it_changed(client, session, 
     assert first.data == second.data and len(drawn) == 1  # drawn once, then kept
     unchanged = client.get("/og/test-masjid/3.png", headers={"If-None-Match": first.headers["ETag"]})
     assert unchanged.status_code == 304 and unchanged.data == b""
-    client.get("/og/test-masjid/4.png")
+    client.get("/og/test-masjid/2.png")
     assert len(drawn) == 2  # one picture per night
 
 
