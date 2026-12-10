@@ -11,7 +11,17 @@
    - one recording plays at a time, stops when the card changes, never autoplays;
    - the text size has three steps and is remembered on the device;
    - the ring fills once when the cover opens (CSS switches it off under
-     reduced motion). */
+     reduced motion).
+
+   Motion (the styles are in reader.css and tokens.css; only transform and
+   opacity ever move):
+   - turning to another card, the card that is left fades away where it stood
+     while the new one settles in from the side the reader is heading for
+     (mirrored on a right-to-left page); on a swipe the card follows the finger;
+   - a sheet slides away when it closes, from wherever a finger left it;
+   - the header takes its veil once the page has scrolled under it.
+   With reduced motion set on the device none of this runs: every change is
+   instant, exactly as it was before any of it was added. */
 (function () {
   'use strict';
 
@@ -22,6 +32,21 @@
   function all(selector, scope) {
     return Array.prototype.slice.call((scope || document).querySelectorAll(selector));
   }
+
+  // Reduced motion, asked each time: the setting can change while the page is open.
+  var calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function still() { return !!(calm && calm.matches); }
+
+  // The header is clear at the top of a page and veiled once text has scrolled under it.
+  var scrolled = null;
+  function markScrolled() {
+    var now = window.pageYOffset > 6;
+    if (now === scrolled) return;
+    scrolled = now;
+    root.classList.toggle('is-scrolled', now);
+  }
+  window.addEventListener('scroll', markScrolled, { passive: true });
+  markScrolled();
 
   // -- Text size: three steps, remembered ------------------------------------
 
@@ -110,6 +135,7 @@
     else if (app) app.inert = true;
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
+    sheet.classList.remove('is-closing');
     sheet.classList.add('is-open');
     sheet.style.zIndex = String(40 + open.length);
     document.body.classList.add('has-sheet');
@@ -137,6 +163,7 @@
     item.el.removeAttribute('role');
     item.el.removeAttribute('aria-modal');
     var panel = item.el.querySelector('.sheet-panel');
+    slideAway(item.el, panel);
     if (panel) panel.style.transform = '';
     var below = topSheet();
     if (below) below.el.inert = false;
@@ -145,6 +172,26 @@
       document.body.classList.remove('has-sheet');
     }
     settle(item, !below);
+  }
+
+  // A sheet that closes stays on screen while it slides away (.is-closing), from
+  // wherever a finger had dragged it to. It is already closed in every other
+  // sense: not a dialog, not focusable, and the page behind it is live again.
+  function slideAway(sheet, panel) {
+    if (!panel || still()) return;
+    var dragged = /translateY\(([\d.]+)px\)/.exec(panel.style.transform || '');
+    panel.style.setProperty('--from-y', (dragged ? dragged[1] : '0') + 'px');
+    sheet.classList.add('is-closing');
+    var timer = 0;
+    function ended(event) { if (event.target === panel) done(); }
+    function done() {
+      window.clearTimeout(timer);
+      panel.removeEventListener('animationend', ended);
+      panel.style.removeProperty('--from-y');
+      sheet.classList.remove('is-closing');
+    }
+    panel.addEventListener('animationend', ended);
+    timer = window.setTimeout(done, 400);
   }
 
   // Put the reader back where they were: focus on what opened the sheet, the
@@ -235,11 +282,58 @@
   var segments = all('.progress-seg');
   var langLink = document.querySelector('[data-lang-link]');
   var current = 0;
+  var leaving = null; // the card that is fading away: {card, timer}
+
+  // The card that is left fades away where it stood: for a moment it is held at
+  // its place on the screen, out of the page's flow, under the new card.
+  function leave(card, shift) {
+    endLeaving();
+    var box = card.getBoundingClientRect();
+    card.style.top = box.top + 'px';
+    card.style.left = box.left + 'px';
+    card.style.width = box.width + 'px';
+    card.style.setProperty('--leave-x', shift + 'px');
+    card.inert = true;
+    card.classList.add('is-leaving');
+    leaving = { card: card, timer: window.setTimeout(endLeaving, 280) };
+  }
+  function endLeaving() {
+    if (!leaving) return;
+    window.clearTimeout(leaving.timer);
+    var card = leaving.card;
+    leaving = null;
+    card.classList.remove('is-leaving');
+    card.style.top = card.style.left = card.style.width = '';
+    card.style.removeProperty('--leave-x');
+    card.inert = false;
+    rest(card);
+  }
+  // Take away whatever a finger's drag left on a card.
+  function rest(card) {
+    var body = card && card.querySelector('.card-body');
+    if (!body) return;
+    body.style.transform = body.style.opacity = body.style.transition = '';
+  }
 
   function showCard(number, options) {
     if (!cards.length) return;
     number = Math.max(1, Math.min(cards.length, number || 1));
     var changed = number !== current;
+    if (changed && current) {
+      endLeaving();
+      if (still()) {
+        root.style.removeProperty('--turn-x');
+        root.style.removeProperty('--turn-y');
+        rest(cards[current - 1]);
+      } else {
+        // +1: the new card comes in from the right (the next card on a
+        // left-to-right page, the one before on a right-to-left page).
+        var side = (number > current ? 1 : -1) * (rtl ? -1 : 1);
+        root.style.setProperty('--turn-x', (side * 26) + 'px');
+        root.style.setProperty('--turn-y', '0px');
+        leave(cards[current - 1], -side * 22);
+      }
+    }
     current = number;
     root.setAttribute('data-card', String(number));
     segments.forEach(function (segment, index) {
@@ -278,12 +372,43 @@
       else if (event.key === 'ArrowLeft') { go(rtl ? 1 : -1); event.preventDefault(); }
     });
 
-    // Swipe sideways. Pages turn the way the language reads.
+    // Swipe sideways. Pages turn the way the language reads. While the finger
+    // is down the card follows it a little (less still at the first and the
+    // last card, where there is nothing to turn to); let go short of a swipe
+    // and it settles back.
     var touch = null;
+    var dragged = null; // the card whose body is following the finger
+    function settleBack() {
+      var card = dragged;
+      dragged = null;
+      var body = card && card.querySelector('.card-body');
+      if (!body) return;
+      body.style.transition = 'transform 0.22s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.22s linear';
+      body.style.transform = body.style.opacity = '';
+      window.setTimeout(function () { if (dragged !== card) body.style.transition = ''; }, 260);
+    }
     cardsHost.addEventListener('touchstart', function (event) {
+      if (dragged) settleBack();
       touch = event.touches.length === 1
         ? { x: event.touches[0].clientX, y: event.touches[0].clientY, t: Date.now() }
         : null;
+    }, { passive: true });
+    cardsHost.addEventListener('touchmove', function (event) {
+      if (!touch || event.touches.length !== 1 || still()) return;
+      var dx = event.touches[0].clientX - touch.x;
+      var dy = event.touches[0].clientY - touch.y;
+      if (!dragged) {
+        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        dragged = cards[current - 1];
+      }
+      var body = dragged.querySelector('.card-body');
+      if (!body) return;
+      var forward = rtl ? dx > 0 : dx < 0;
+      var somewhere = forward ? current < cards.length : current > 1;
+      var shift = dx * (somewhere ? 0.45 : 0.12);
+      body.style.transition = 'none';
+      body.style.transform = 'translate3d(' + shift.toFixed(1) + 'px, 0, 0)';
+      body.style.opacity = String(Math.max(0.45, 1 - Math.abs(shift) / 220).toFixed(3));
     }, { passive: true });
     cardsHost.addEventListener('touchend', function (event) {
       if (!touch) return;
@@ -291,10 +416,23 @@
       var dx = end.clientX - touch.x;
       var dy = end.clientY - touch.y;
       var quick = Date.now() - touch.t < 700;
+      var followed = !!dragged;
       touch = null;
-      if (!quick || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-      var forward = rtl ? dx > 0 : dx < 0;
-      go(forward ? 1 : -1);
+      // A quick flick turns the card, as before; so does a slower drag that
+      // has carried the card a good way, which would otherwise spring back.
+      var flick = quick && Math.abs(dx) >= 56 && Math.abs(dx) >= Math.abs(dy) * 1.8;
+      var carried = followed && Math.abs(dx) >= 110 && Math.abs(dx) >= Math.abs(dy) * 1.8;
+      if (flick || carried) {
+        var before = current;
+        var forward = rtl ? dx > 0 : dx < 0;
+        go(forward ? 1 : -1);
+        if (current !== before && !still()) { dragged = null; return; } // the card is on its way out as it is
+      }
+      if (followed) settleBack();
+    });
+    cardsHost.addEventListener('touchcancel', function () {
+      touch = null;
+      if (dragged) settleBack();
     });
 
     // Tap: the leading third of the card goes back, the rest goes on. A tap
@@ -312,7 +450,7 @@
 
     // The ring fills once: after its first run the animation class goes away.
     var ring = document.querySelector('.moonring--fill');
-    if (ring) window.setTimeout(function () { ring.classList.remove('moonring--fill'); }, 2200);
+    if (ring) window.setTimeout(function () { ring.classList.remove('moonring--fill'); }, 2700);
   }
 
   // -- One click handler for links that act as buttons -----------------------

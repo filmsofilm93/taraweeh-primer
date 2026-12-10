@@ -2,6 +2,7 @@
     and a first script that runs before anything is drawn (it marks the page
     as scripted, restores the text size and opens on the card in the address). -#}
 {% extends "base.html" %}
+{% from "reader/_moon.html" import night_sky %}
 {% block title %}{{ t(lang, 'reader_title') }}{% if mosque %} · {{ mosque.name }}{% endif %}{% endblock %}
 {% block head %}
   {% if og %}
@@ -41,7 +42,7 @@
 {% endblock %}
 {% block body_class %}reader {% block page_class %}{% endblock %}{% endblock %}
 {% block content %}
-  <div class="sky" aria-hidden="true"></div>
+  {{ night_sky() }}
   {% block page %}{% endblock %}
 {% endblock %}
 {% block scripts %}

@@ -1,20 +1,75 @@
-{#- The moon inside the 30-segment khatm ring (geometry from app/moon.py).
-    Filled segments are what the mosque has recited once this night is done;
-    tonight's are brighter; dots mark the odd nights of the last ten. -#}
+{#- The night sky and the moon: the pieces every dark page shares.
+
+    night_sky()    the fixed sky behind a page (styles in tokens.css)
+    moon_ring()    the moon inside the 30-segment khatm ring, as one SVG
+    moon_stage()   the moon in its ring with its haze and the stars round it
+    moon_mini()    a small moon at one night's phase (the past-nights list)
+
+    The geometry is app/moon.py's, so the page and the link picture always draw
+    the same thing: the lit fraction of the night, lit on the right while
+    waxing; the ring's 30 segments filled as far as the mosque has recited once
+    this night is done, tonight's brighter, the part-filled segment where
+    needed; dots for the odd nights of the last ten only when the view model
+    asks for them. No night is ever labelled Laylat al-Qadr.
+
+    Everything here is decoration except the ring's own picture, which carries
+    its description (``alt``). Nothing here holds any text. -#}
+
+{#- The fixed sky: its gradient and faint stars are CSS; these are the few single
+    stars that twinkle, and the brighter ones beside the column on a wide screen. -#}
+{% macro night_sky() -%}
+<div class="sky" aria-hidden="true">
+  <i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i>
+  <div class="sky-side sky-side--left"><i class="star"></i><i class="star star--cool star--small"></i><i class="star star--warm"></i><i class="star star--small"></i>{{ glint() }}</div>
+  <div class="sky-side sky-side--right"><i class="star star--cool"></i><i class="star star--small"></i><i class="star"></i><i class="star star--warm star--small"></i>{{ glint() }}<i class="streak"></i></div>
+</div>
+{%- endmacro %}
+
+{#- A four-point glint. -#}
+{% macro glint(extra='') -%}
+<svg class="glint{% if extra %} {{ extra }}{% endif %}" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0-12C.8-3.4 3.4-.8 12 0C3.4.8 .8 3.4 0 12C-.8 3.4-3.4.8-12 0C-3.4-.8-.8-3.4 0-12Z"/></svg>
+{%- endmacro %}
+
+{#- The moon inside the khatm ring (geometry from app/moon.py).
+
+    ``animate`` fills the ring once with a gold sweep when the page opens: each
+    recited segment lights in turn behind a bright head that runs round with
+    them. The time per segment shrinks as the ring fills, so a full ring takes
+    about a second and a half and a single segment is not over in a blink. -#}
 {% macro moon_ring(m, alt, animate=true) -%}
-<svg class="moonring{% if animate %} moonring--fill{% endif %}" viewBox="-6 -6 {{ m.size + 12 }} {{ m.size + 12 }}" role="img" aria-label="{{ alt }}">
+{% set c = m.centre %}
+{% set r = m.moon_radius %}
+{% set filled = (m.filled + 0.999)|int %}
+{% set step = [[(1400 / (filled if filled else 1))|int, 46]|max, 90]|min %}
+{#- The head runs from the first segment to the last one with anything in it. -#}
+{% set turns = [filled - 1, 0]|max %}
+<svg class="moonring{% if animate and filled %} moonring--fill{% endif %}" viewBox="-6 -6 {{ m.size + 12 }} {{ m.size + 12 }}" role="img" aria-label="{{ alt }}"
+     style="--step:{{ step }}ms;--sweep:{{ '%.1f'|format(turns * 12) }}deg;--sweep-time:{{ (turns * step)|int }}ms">
   <defs>
     <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#8E9CE0" stop-opacity="0.30"/>
       <stop offset="62%" stop-color="#8E9CE0" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#8E9CE0" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="moon-lit" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FBF5E4"/>
-      <stop offset="100%" stop-color="#E9DCB8"/>
-    </linearGradient>
+    {#- The lit face: brightest towards the sunlit limb, a little darker towards the terminator. -#}
+    <radialGradient id="moon-lit" cx="{{ '72%' if m.waxing else '28%' }}" cy="38%" r="80%">
+      <stop offset="0%" stop-color="#FFFBEE"/>
+      <stop offset="45%" stop-color="#F6ECD2"/>
+      <stop offset="100%" stop-color="#DCCBA2"/>
+    </radialGradient>
+    {#- The dark part: earthshine, barely there. -#}
+    <radialGradient id="moon-earth" cx="{{ '38%' if m.waxing else '62%' }}" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#1D2654"/>
+      <stop offset="100%" stop-color="#121938"/>
+    </radialGradient>
+    <radialGradient id="moon-sea" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8A7A55" stop-opacity="0.2"/>
+      <stop offset="60%" stop-color="#8A7A55" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#8A7A55" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="moon-clip"><path d="{{ m.moon_path }}"/></clipPath>
   </defs>
-  <circle cx="{{ m.centre }}" cy="{{ m.centre }}" r="{{ m.size * 0.4 }}" fill="url(#moon-glow)"/>
+  <circle cx="{{ c }}" cy="{{ c }}" r="{{ m.size * 0.4 }}" fill="url(#moon-glow)"/>
   <g class="ring">
     {% for s in m.shapes -%}
     <path class="seg" d="{{ s.track_path }}"/>
@@ -22,7 +77,67 @@
     {% if s.dot %}<circle class="seg-dot" cx="{{ '%.2f'|format(s.dot[0]) }}" cy="{{ '%.2f'|format(s.dot[1]) }}" r="2.6"/>{% endif %}
     {% endfor %}
   </g>
-  <circle class="moon-dark" cx="{{ m.centre }}" cy="{{ m.centre }}" r="{{ m.moon_radius }}"/>
-  <path class="moon-lit" d="{{ m.moon_path }}" fill="url(#moon-lit)"/>
+  {#- The sweep's bright head: the first segment's shape, turned about the centre. -#}
+  {% if animate and filled %}<g transform="translate({{ c }} {{ c }})"><g class="ring-sweep"><path transform="translate(-{{ c }} -{{ c }})" d="{{ m.shapes[0].track_path }}"/></g></g>{% endif %}
+  <circle class="moon-dark" cx="{{ c }}" cy="{{ c }}" r="{{ r }}" fill="url(#moon-earth)"/>
+  <g clip-path="url(#moon-clip)">
+    <circle cx="{{ c }}" cy="{{ c }}" r="{{ r }}" fill="url(#moon-lit)"/>
+    {#- Gentle shading across the face: soft patches where the moon's seas lie. -#}
+    <g class="moon-seas" fill="url(#moon-sea)">
+      <ellipse cx="{{ '%.1f'|format(c - r * 0.36) }}" cy="{{ '%.1f'|format(c - r * 0.34) }}" rx="{{ '%.1f'|format(r * 0.46) }}" ry="{{ '%.1f'|format(r * 0.40) }}"/>
+      <ellipse cx="{{ '%.1f'|format(c + r * 0.26) }}" cy="{{ '%.1f'|format(c - r * 0.26) }}" rx="{{ '%.1f'|format(r * 0.36) }}" ry="{{ '%.1f'|format(r * 0.40) }}"/>
+      <ellipse cx="{{ '%.1f'|format(c + r * 0.46) }}" cy="{{ '%.1f'|format(c + r * 0.12) }}" rx="{{ '%.1f'|format(r * 0.30) }}" ry="{{ '%.1f'|format(r * 0.26) }}"/>
+      <ellipse cx="{{ '%.1f'|format(c - r * 0.52) }}" cy="{{ '%.1f'|format(c + r * 0.14) }}" rx="{{ '%.1f'|format(r * 0.36) }}" ry="{{ '%.1f'|format(r * 0.50) }}"/>
+      <ellipse cx="{{ '%.1f'|format(c - r * 0.06) }}" cy="{{ '%.1f'|format(c + r * 0.50) }}" rx="{{ '%.1f'|format(r * 0.40) }}" ry="{{ '%.1f'|format(r * 0.28) }}"/>
+    </g>
+    {#- A soft edge along the terminator and the limb, in two passes. -#}
+    <path class="moon-shade" d="{{ m.moon_path }}" stroke-width="9"/>
+    <path class="moon-shade" d="{{ m.moon_path }}" stroke-width="4"/>
+  </g>
+  <circle class="moon-limb" cx="{{ c }}" cy="{{ c }}" r="{{ '%.1f'|format(r - 0.5) }}"/>
 </svg>
+{%- endmacro %}
+
+{#- The moon on its stage: the ring, a haze that breathes very slowly behind it
+    and a few bright stars in the empty sky either side. The stage is exactly as
+    tall as the moon, so no star can ever lie behind a line of text.
+
+    ``waiting`` adds a small light that travels gently round the ring, for a
+    primer that is still being prepared. ``decorative`` hides the whole picture
+    from a screen reader (when words beside it already say everything). -#}
+{% macro moon_stage(m, alt='', animate=true, small=false, waiting=false, decorative=false) -%}
+<div class="moon-stage{% if small %} moon-stage--small{% endif %}" data-stage>
+  <div class="moon-stars" aria-hidden="true">
+    {#- White and cool stars only: a gold point beside the ring could be taken for one of its odd-night dots. -#}
+    <i class="star"></i><i class="star star--small star--cool"></i><i class="star star--small"></i><i class="star star--small"></i><i class="star star--cool"></i><i class="star star--small"></i><i class="star star--small star--cool"></i>
+    {{- glint() }}{{ glint('glint--small') -}}
+    <i class="streak"></i>
+  </div>
+  <div class="cover-moon{% if small %} cover-moon--small{% endif %}{% if waiting %} cover-moon--waiting{% endif %}"{% if decorative %} aria-hidden="true"{% endif %}>
+    <span class="moon-halo" aria-hidden="true"></span>
+    {{ moon_ring(m, alt, animate=animate) }}
+    {% if waiting %}<span class="moon-orbit" aria-hidden="true"></span>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#- A small moon at one night's phase, for a row of the past-nights list.
+
+    MOON_TURN holds, for nights 1 to 30, the width of the terminator as a share
+    of the disc's radius: cos(2π × night / 29.53), which is 1 - 2 × the lit
+    fraction of app/moon.py (tests/test_moon.py checks every entry against it).
+    Positive: a crescent. Negative: more than half lit. Lit on the right before
+    night 15, on the left after. A night past 30 gets no moon. -#}
+{% set MOON_TURN = [0.977, 0.911, 0.803, 0.659, 0.485, 0.290, 0.081, -0.131, -0.337, -0.529,
+                    -0.696, -0.832, -0.930, -0.987, -0.999, -0.966, -0.889, -0.772, -0.621, -0.441,
+                    -0.242, -0.031, 0.180, 0.384, 0.570, 0.731, 0.859, 0.947, 0.994, 0.995] %}
+{% macro moon_mini(night) -%}
+{% if 1 <= night <= 30 -%}
+{% set k = MOON_TURN[night - 1] %}
+{% set waxing = night < 15 %}
+{#- The lit part: half of the disc's edge, then the terminator (half an ellipse) back to the top. -#}
+{% set edge = 1 if waxing else 0 %}
+{% set back = (0 if k > 0 else 1) if waxing else (1 if k > 0 else 0) %}
+<svg class="moon-mini" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle class="moon-mini-dark" cx="16" cy="16" r="12.5"/><path class="moon-mini-lit" d="M16 3.5A12.5 12.5 0 0 {{ edge }} 16 28.5A{{ '%.2f'|format((k if k > 0 else -k) * 12.5) }} 12.5 0 0 {{ back }} 16 3.5Z"/></svg>
+{%- endif %}
 {%- endmacro %}

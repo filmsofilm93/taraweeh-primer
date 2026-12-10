@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+<!-- Brighter stars for open sky, where no text is ever placed. Decoration only. -->
+<circle cx="57.2" cy="180.9" r="0.93" fill="#F2ECDD" fill-opacity="0.68"/>
+<circle cx="245.7" cy="309.6" r="0.73" fill="#F2ECDD" fill-opacity="0.58"/>
+<circle cx="49.3" cy="80.4" r="0.58" fill="#F2ECDD" fill-opacity="0.34"/>
+<circle cx="376.0" cy="197.2" r="0.97" fill="#F2ECDD" fill-opacity="0.56"/>
+<circle cx="350.7" cy="276.5" r="0.56" fill="#F2ECDD" fill-opacity="0.35"/>
+<circle cx="115.2" cy="221.1" r="0.87" fill="#DCE3FF" fill-opacity="0.73"/>
+<circle cx="53.2" cy="294.0" r="0.61" fill="#F2ECDD" fill-opacity="0.42"/>
+<circle cx="100.9" cy="90.5" r="1.11" fill="#FFE7BF" fill-opacity="0.83"/>
+<circle cx="470.4" cy="334.6" r="0.67" fill="#DCE3FF" fill-opacity="0.31"/>
+<circle cx="386.5" cy="359.9" r="0.90" fill="#FFE7BF" fill-opacity="0.73"/>
+<circle cx="246.5" cy="27.5" r="0.70" fill="#FFE7BF" fill-opacity="0.29"/>
+<circle cx="163.4" cy="200.7" r="0.78" fill="#F2ECDD" fill-opacity="0.58"/>
+<circle cx="140.2" cy="164.7" r="0.60" fill="#F2ECDD" fill-opacity="0.41"/>
+<circle cx="420.7" cy="253.4" r="0.59" fill="#F2ECDD" fill-opacity="0.40"/>
+<circle cx="341.2" cy="130.9" r="0.53" fill="#DCE3FF" fill-opacity="0.29"/>
+<circle cx="202.7" cy="143.6" r="0.99" fill="#FFE7BF" fill-opacity="0.58"/>
+<circle cx="107.8" cy="46.4" r="0.60" fill="#FFE7BF" fill-opacity="0.33"/>
+<circle cx="23.5" cy="253.7" r="0.93" fill="#F2ECDD" fill-opacity="0.55"/>
+<circle cx="425.7" cy="36.9" r="0.98" fill="#FFE7BF" fill-opacity="0.67"/>
+<circle cx="231.4" cy="82.4" r="1.28" fill="#F2ECDD" fill-opacity="0.83"/>
+<circle cx="129.1" cy="11.9" r="0.62" fill="#DCE3FF" fill-opacity="0.34"/>
+<circle cx="219.9" cy="188.2" r="0.66" fill="#F2ECDD" fill-opacity="0.30"/>
+<circle cx="435.5" cy="299.3" r="0.90" fill="#DCE3FF" fill-opacity="0.74"/>
+<circle cx="152.0" cy="330.1" r="0.63" fill="#F2ECDD" fill-opacity="0.44"/>
+<circle cx="217.4" cy="347.5" r="0.70" fill="#FFE7BF" fill-opacity="0.74"/>
+<circle cx="278.7" cy="335.6" r="0.56" fill="#F2ECDD" fill-opacity="0.39"/>
+<circle cx="320.9" cy="228.7" r="1.32" fill="#DCE3FF" fill-opacity="0.86"/>
+<circle cx="279.9" cy="277.0" r="1.08" fill="#DCE3FF" fill-opacity="0.92"/>
+<circle cx="345.8" cy="48.6" r="0.81" fill="#FFE7BF" fill-opacity="0.61"/>
+<circle cx="24.7" cy="124.9" r="0.70" fill="#F2ECDD" fill-opacity="0.41"/>
+<circle cx="169.6" cy="277.0" r="0.60" fill="#F2ECDD" fill-opacity="0.39"/>
+<circle cx="12.4" cy="183.7" r="1.28" fill="#FFE7BF" fill-opacity="0.93"/>
+<circle cx="157.3" cy="109.3" r="0.89" fill="#DCE3FF" fill-opacity="0.52"/>
+<circle cx="156.5" cy="43.7" r="0.57" fill="#F2ECDD" fill-opacity="0.44"/>
+<circle cx="386.4" cy="55.4" r="1.01" fill="#DCE3FF" fill-opacity="0.83"/>
+<circle cx="249.4" cy="156.1" r="0.99" fill="#F2ECDD" fill-opacity="0.60"/>
+<circle cx="191.6" cy="70.4" r="1.04" fill="#FFE7BF" fill-opacity="0.82"/>
+<circle cx="216.9" cy="271.7" r="0.57" fill="#F2ECDD" fill-opacity="0.29"/>
+<circle cx="90.5" cy="255.9" r="0.57" fill="#DCE3FF" fill-opacity="0.40"/>
+<circle cx="198.8" cy="28.3" r="0.60" fill="#F2ECDD" fill-opacity="0.49"/>
+<circle cx="391.8" cy="305.2" r="0.89" fill="#DCE3FF" fill-opacity="0.73"/>
+<circle cx="461.4" cy="126.7" r="0.97" fill="#F2ECDD" fill-opacity="0.74"/>
+<circle cx="458.3" cy="61.7" r="0.71" fill="#F2ECDD" fill-opacity="0.58"/>
+<g fill="#F8F2E2" fill-opacity="0.9">
+<path d="M288.5 196.1L289.17 199.69L292.7 200.4L289.17 201.04L288.5 204.6L287.82 201.04L284.3 200.4L287.82 199.69Z"/>
+<path d="M444.6 167.3L445.43 171.67L449.8 172.5L445.43 173.35L444.6 177.7L443.75 173.35L439.4 172.5L443.75 171.67Z"/>
+<path d="M320.9 331.4L321.74 335.79L326.1 336.6L321.74 337.45L320.9 341.8L320.08 337.45L315.7 336.6L320.08 335.79Z"/>
+</g>
+</svg>

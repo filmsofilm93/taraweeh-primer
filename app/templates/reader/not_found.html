@@ -15,6 +15,10 @@
   </header>
   <main class="single" id="cards">
     <div class="card-body cover">
+      <div class="lost-sky" aria-hidden="true">
+        <i class="star"></i><i class="star star--small star--cool"></i><i class="star star--small star--warm"></i>
+        <svg class="crescent" viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="12.5"/><path d="M16 3.5A12.5 12.5 0 0 1 16 28.5A9.2 12.5 0 0 0 16 3.5Z"/></svg>
+      </div>
       <div class="notice notice--alone">
         {% if what == 'mosque' %}
         <h1 class="notice-title">{{ t(lang, 'reader_not_found_heading') }}</h1>

@@ -1,14 +1,12 @@
 {% from "reader/_macros.html" import icon, ref %}
-{% from "reader/_moon.html" import moon_ring %}
+{% from "reader/_moon.html" import moon_stage %}
 {% from "reader/cards/_nav.html" import card_nav %}
 {% set past = not view.is_tonight %}
 <section class="card card--cover" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
   <div class="card-body cover">
     <h1 class="cover-mosque">{{ mosque.name }}</h1>
     {% if mosque.city %}<p class="cover-city">{{ mosque.city }}</p>{% endif %}
-    <div class="cover-moon">
-      {{ moon_ring(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent)) }}
-    </div>
+    {{ moon_stage(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent)) }}
     <p class="cover-night" id="card-{{ n }}-title">{{ view.night_label }}</p>
     {% if past %}<p class="pill pill--quiet">{{ t(lang, 'reader_past_night_tag') }}</p>{% endif %}
     {% if view.last_ten_odd %}<p class="pill pill--gold">{{ t(lang, 'reader_last_ten') }}</p>{% endif %}

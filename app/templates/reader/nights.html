@@ -2,7 +2,7 @@
     finished the Quran, "Khatm complete" sits above the list. -#}
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import icon, ref, tools %}
-{% from "reader/_moon.html" import moon_ring %}
+{% from "reader/_moon.html" import moon_stage, moon_mini %}
 {% block page_class %}reader--single{% endblock %}
 {% block page %}
 <div class="app" id="app">
@@ -18,7 +18,7 @@
     <div class="card-body">
       {% if view.complete %}
       <div class="complete">
-        {% if view.moon %}<div class="cover-moon cover-moon--small" aria-hidden="true">{{ moon_ring(view.moon, '', animate=true) }}</div>{% endif %}
+        {% if view.moon %}{{ moon_stage(view.moon, '', animate=true, small=true, decorative=true) }}{% endif %}
         <h1 class="complete-title">{{ t(lang, 'reader_complete_heading') }}</h1>
         <p class="complete-mosque">{{ mosque.name }}</p>
         <p class="complete-note">{{ t(lang, 'reader_complete_note') }}</p>
@@ -34,7 +34,8 @@
         {% for row in view.rows %}
         <li>
           <a href="{{ paths.night }}{{ row.number }}"{% if not row.ready %} class="is-thin"{% endif %}>
-            <span class="nights-number" aria-hidden="true"><bdi>{{ row.number }}</bdi></span>
+            {#- The night's own moon, at its phase. The label beside it already says which night. -#}
+            <span class="nights-moon" aria-hidden="true">{{ moon_mini(row.number) }}</span>
             <span class="nights-text">
               <span class="nights-label">{{ row.label }}</span>
               <span class="nights-range">{{ ref(row.range.start) }} <span>{{ t(lang, 'reader_range_to') }}</span> {{ ref(row.range.end) }}</span>

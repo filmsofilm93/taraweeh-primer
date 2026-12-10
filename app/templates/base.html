@@ -13,6 +13,22 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% block content %}{% endblock %}
+  {#- Calm: nothing animates while the tab is hidden, or while the part it
+      belongs to (a moon and its stars) is off the screen. The styles are in
+      tokens.css. -#}
+  <script>
+    (function (d) {
+      var e = d.documentElement;
+      function away() { e.classList.toggle('is-away', d.hidden); }
+      d.addEventListener('visibilitychange', away);
+      away();
+      if (!('IntersectionObserver' in window)) return;
+      var watch = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { entry.target.classList.toggle('is-offstage', !entry.isIntersecting); });
+      });
+      Array.prototype.forEach.call(d.querySelectorAll('[data-stage]'), function (stage) { watch.observe(stage); });
+    })(document);
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

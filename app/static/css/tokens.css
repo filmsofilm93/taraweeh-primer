@@ -1,5 +1,9 @@
-/* Design tokens: the night-sky palette and the type faces from the build brief.
-   Every other stylesheet builds on these variables. */
+/* Design tokens: the night-sky palette, the type faces and the motion from the
+   build brief. Every other stylesheet builds on these variables.
+
+   The second half of this file holds the pieces that every dark page shares
+   (the reader's pages and the lead's pages load no other stylesheet in
+   common): the night sky, its stars, and the calm-motion rules. */
 
 :root {
   /* Colours */
@@ -18,6 +22,24 @@
   --sheet: #10173A;         /* a sheet over the cards: between ground and surface */
   --ink-soft: #4A3F2C;      /* neighbouring passages on paper: quieter than ink */
   --mark: rgba(230, 190, 122, 0.55);  /* highlighted words on paper */
+
+  /* The sky. Text sits straight on it, so everything in it that can lie behind
+     text is kept dark: nothing brighter than --star-cap, against which muted
+     text (the dimmest text there is) still reads at 4.8 to 1. Brighter stars
+     (--star-bright) are drawn only where no text is ever placed. */
+  --sky-zenith: #070B1D;    /* the top of the sky: a little deeper than the ground */
+  --sky-low: #15142F;       /* towards the horizon */
+  --sky-floor: #1E1936;     /* the horizon itself, at the foot of the screen */
+  --star-cap: #363E68;      /* the brightest a star behind text may be */
+  --star-bright: #F6F1E4;   /* open sky only */
+  --surface-veil: rgba(22, 29, 63, 0.86);   /* a raised surface that lets a little sky through */
+  --gold-dim: #B99A63;      /* gold at rest: the ring's recited segments */
+  --gold-bright: #F5D69B;   /* gold lit up: tonight's segment */
+  --glow-gold: 0 8px 26px rgba(230, 190, 122, 0.18);   /* under a gold button */
+  --glow-moon: rgba(150, 164, 232, 0.24);               /* the haze round the moon */
+  --lift: 0 14px 34px rgba(0, 0, 0, 0.28);              /* a paper panel's shadow */
+  --lift-soft: 0 10px 28px rgba(3, 6, 18, 0.32);        /* a raised surface's shadow */
+  --edge-gold: linear-gradient(90deg, rgba(230, 190, 122, 0), rgba(230, 190, 122, 0.5) 50%, rgba(230, 190, 122, 0));
 
   /* Type */
   --font-heading: 'Marcellus', Georgia, 'Times New Roman', serif;
@@ -44,8 +66,236 @@
   --tap: 44px;              /* smallest touch target */
   --focus: 0 0 0 3px rgba(230, 190, 122, 0.65);
   --page: 30rem;            /* the widest a reader's column gets */
+
+  /* Motion. Only transform and opacity are ever animated. Under
+     prefers-reduced-motion nothing moves at all (the rule is at the foot of
+     this file). */
+  --t-press: 0.09s;         /* a button answering a press */
+  --t-quick: 0.18s;         /* something leaving */
+  --t-turn: 0.36s;          /* a card arriving */
+  --t-settle: 0.5s;         /* a paper panel laid down */
+  --t-sheet: 0.44s;         /* a sheet rising */
+  --t-twinkle: 5s;          /* one star, dim to bright */
+  --t-breathe: 9s;          /* the moon's haze, out and back */
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);     /* arrives and settles */
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);        /* leaves */
+  --ease-calm: cubic-bezier(0.45, 0, 0.55, 1);      /* slow breathing and twinkling */
+  --ease-spring: cubic-bezier(0.2, 1.12, 0.38, 1);  /* a small overshoot, then rest */
 }
 
 /* The text-size button: three steps, remembered on the device. */
 html[data-size="2"] { --scale: 1.15; }
 html[data-size="3"] { --scale: 1.3; }
+
+/* -- The night sky ------------------------------------------------------------
+
+   One fixed layer behind the page: a deep gradient, a glow on the horizon and a
+   dusting of faint stars (img/sky-dust.svg), painted once. A handful of single
+   stars twinkle slowly and out of step; each is a dot a few pixels wide, so it
+   costs next to nothing to animate. On a wide screen the empty sky either side
+   of the column carries brighter stars.
+
+   The layer is fixed at the large viewport's height, so it neither moves nor
+   repaints when a phone's address bar slides away. */
+
+.sky {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;
+  z-index: -1; overflow: hidden; pointer-events: none;
+  background-color: var(--ground);
+  background-image:
+    url(../img/sky-dust.svg),
+    linear-gradient(to top, rgba(230, 190, 122, 0.09) 0, rgba(230, 190, 122, 0.03) 110px, rgba(230, 190, 122, 0) 250px),
+    radial-gradient(95% 60% at 12% -10%, rgba(58, 72, 162, 0.34), rgba(58, 72, 162, 0) 70%),
+    radial-gradient(80% 42% at 108% 36%, rgba(98, 80, 176, 0.11), rgba(98, 80, 176, 0) 70%),
+    linear-gradient(180deg, var(--sky-zenith) 0%, var(--ground) 36%, #0D1129 64%, var(--sky-low) 88%, var(--sky-floor) 100%);
+  background-size: 720px 960px, auto, auto, auto, auto;
+  background-position: 50% 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* Single faint stars that twinkle. They may pass behind text, so they are no
+   brighter than --star-cap even at their brightest (which is how they are
+   drawn when nothing moves). */
+.sky-tw {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  background: var(--star-cap);
+  animation: twinkle var(--t-twinkle) var(--ease-calm) infinite alternate;
+}
+.sky-tw:nth-child(1) { left: 9%; top: 7%; animation-duration: 4.3s; animation-delay: -1.1s; }
+.sky-tw:nth-child(2) { left: 31%; top: 15%; width: 3px; height: 3px; animation-duration: 6.1s; animation-delay: -3.4s; }
+.sky-tw:nth-child(3) { left: 58%; top: 5%; animation-duration: 5.2s; animation-delay: -2.2s; }
+.sky-tw:nth-child(4) { left: 84%; top: 19%; width: 3px; height: 3px; animation-duration: 7.3s; animation-delay: -5.9s; }
+.sky-tw:nth-child(5) { left: 16%; top: 41%; animation-duration: 5.7s; animation-delay: -0.6s; }
+.sky-tw:nth-child(6) { left: 72%; top: 47%; animation-duration: 4.8s; animation-delay: -3.9s; }
+.sky-tw:nth-child(7) { left: 44%; top: 66%; width: 3px; height: 3px; animation-duration: 6.7s; animation-delay: -2.7s; }
+.sky-tw:nth-child(8) { left: 91%; top: 74%; animation-duration: 5.4s; animation-delay: -4.6s; }
+@keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+/* Open sky beside the column, on screens wide enough to have any. No text is
+   ever placed there, so its stars may be bright. */
+.sky-side {
+  display: none; position: absolute; top: 0; bottom: 0;
+  width: calc((100vw - var(--sky-column, var(--page))) / 2 - 2rem);
+  background: url(../img/sky-stars.svg) 0 0 / 480px 360px repeat;
+}
+.sky-side--left { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent); mask-image: linear-gradient(90deg, #000 55%, transparent); }
+.sky-side--right { right: 0; background-position: 120px 90px; -webkit-mask-image: linear-gradient(270deg, #000 55%, transparent); mask-image: linear-gradient(270deg, #000 55%, transparent); }
+@media (min-width: 52rem) { .sky-side { display: block; } }
+
+/* A bright star: a point of light with a soft glow. Its place is set where it is used. */
+.star {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--star-bright);
+  box-shadow: 0 0 6px 1px rgba(246, 241, 228, 0.5);
+  animation: glimmer var(--t-twinkle) var(--ease-calm) infinite alternate;
+}
+.star--small { width: 2px; height: 2px; box-shadow: 0 0 4px rgba(246, 241, 228, 0.4); }
+.star--cool { background: #DCE3FF; box-shadow: 0 0 6px 1px rgba(200, 212, 255, 0.5); }
+.star--warm { background: #FFE7BF; box-shadow: 0 0 6px 1px rgba(255, 224, 170, 0.5); }
+/* A four-point glint, drawn as a small inline SVG. */
+.glint {
+  position: absolute; width: 13px; height: 13px; fill: var(--star-bright); overflow: visible;
+  animation: glimmer var(--t-twinkle) var(--ease-calm) infinite alternate;
+}
+@keyframes glimmer {
+  from { opacity: 0.28; transform: scale(0.72); }
+  to { opacity: 1; transform: none; }
+}
+
+.sky-side .star:nth-child(1) { left: 22%; top: 12%; animation-duration: 5.6s; animation-delay: -2s; }
+.sky-side .star:nth-child(2) { left: 61%; top: 27%; animation-duration: 7.1s; animation-delay: -4.4s; }
+.sky-side .star:nth-child(3) { left: 35%; top: 49%; animation-duration: 4.9s; animation-delay: -1.3s; }
+.sky-side .star:nth-child(4) { left: 68%; top: 68%; animation-duration: 6.4s; animation-delay: -5.2s; }
+.sky-side .glint { left: 44%; top: 36%; animation-duration: 8.2s; animation-delay: -3.1s; }
+.sky-side--right .star:nth-child(1) { left: 54%; top: 9%; }
+.sky-side--right .star:nth-child(2) { left: 28%; top: 31%; }
+.sky-side--right .star:nth-child(3) { left: 71%; top: 55%; }
+.sky-side--right .star:nth-child(4) { left: 39%; top: 78%; }
+.sky-side--right .glint { left: 63%; top: 21%; }
+
+/* A rare, slow shooting star: a thin streak that crosses a corner of open sky
+   every half minute or so. At rest (and whenever nothing may move) it is not
+   drawn at all. */
+.streak {
+  position: absolute; width: 76px; height: 1.5px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(246, 241, 228, 0), rgba(246, 241, 228, 0.85));
+  animation: streak 31s linear 7s infinite;
+}
+@keyframes streak {
+  0%, 92% { opacity: 0; transform: translate3d(0, 0, 0) rotate(17deg) scaleX(0.35); }
+  93.5% { opacity: 0.9; }
+  97% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(118px, 36px, 0) rotate(17deg) scaleX(1); }
+}
+
+/* -- The moon in its ring ------------------------------------------------------
+
+   One SVG (reader/_moon.html) drawn from app/moon.py's geometry. Round it: a
+   haze that breathes very slowly, and a few bright stars in the empty sky
+   either side. The stage is exactly as tall as the moon, so those stars never
+   lie behind a line of text. */
+
+.moon-stage { position: relative; margin: 10px 0 2px; }
+.cover-moon { position: relative; width: min(58vw, 14rem); margin: 0 auto; }
+.cover-moon--small { width: min(46vw, 10.5rem); }
+@media (min-width: 40rem) {
+  .cover-moon { width: 14rem; }
+  .cover-moon--small { width: 10.5rem; }
+}
+
+.moon-halo {
+  position: absolute; inset: -16%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--glow-moon) 0%, rgba(150, 164, 232, 0.1) 58%, rgba(150, 164, 232, 0) 100%);
+  animation: breathe var(--t-breathe) var(--ease-calm) infinite alternate;
+}
+@keyframes breathe {
+  from { opacity: 0.5; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+.moonring { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.seg { fill: var(--hairline); }
+.seg-fill { fill: var(--gold-dim); }
+.seg-fill--tonight { fill: var(--gold-bright); filter: drop-shadow(0 0 3px rgba(245, 214, 155, 0.7)); }
+.seg-dot { fill: var(--gold); }
+.moon-dark { stroke: var(--hairline); stroke-width: 1; }
+.moon-limb { fill: none; stroke: #9AA7E6; stroke-opacity: 0.22; stroke-width: 1; }
+.moon-shade { fill: none; stroke: #5F4F33; stroke-opacity: 0.1; stroke-linejoin: round; }
+
+/* The ring fills once when the page opens: each recited segment lights in turn
+   behind a bright head that runs round with them, then the head fades on
+   tonight's segment. (On a reader's page story.js takes the class away after
+   the first run, so coming back to the cover does not play it again.) */
+.ring-sweep { fill: #FFF3D6; opacity: 0; }
+.moonring--fill .seg-fill {
+  animation: seg-in 0.5s ease-out backwards;
+  animation-delay: calc(var(--i) * var(--step) + 0.25s);
+}
+.moonring--fill .ring-sweep {
+  animation:
+    ring-turn var(--sweep-time) linear 0.25s both,
+    ring-fade 0.5s ease-out calc(var(--sweep-time) + 0.25s) both;
+}
+@keyframes seg-in { from { opacity: 0; } }
+@keyframes ring-turn { to { transform: rotate(var(--sweep)); } }
+@keyframes ring-fade { from { opacity: 0.95; } to { opacity: 0; } }
+
+/* A primer still being prepared: a small light travels gently round the ring.
+   It is a masked gradient turned as one piece, so it costs no repainting. */
+.moon-orbit {
+  position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(255, 236, 196, 0) 0deg, rgba(255, 236, 196, 0) 285deg, rgba(255, 236, 196, 0.9) 356deg, rgba(255, 236, 196, 0) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 76.4%, #000 77.2%, #000 86.6%, transparent 87.4%);
+  mask-image: radial-gradient(closest-side, transparent 76.4%, #000 77.2%, #000 86.6%, transparent 87.4%);
+  animation: orbit 7s linear infinite;
+}
+@keyframes orbit {
+  from { opacity: 1; transform: rotate(0deg); }
+  to { opacity: 1; transform: rotate(360deg); }
+}
+
+/* The stars round the moon. Percentages of the stage's width keep them clear
+   of the ring from 320 px to a desktop. */
+.moon-stars { position: absolute; inset: 0 -6px; overflow: hidden; pointer-events: none; }
+.moon-stars .star:nth-child(1) { left: 6%; top: 20%; animation-duration: 5.4s; animation-delay: -1.6s; }
+.moon-stars .star:nth-child(2) { left: 12.5%; top: 64%; animation-duration: 6.8s; animation-delay: -4.2s; }
+.moon-stars .star:nth-child(3) { left: 3%; top: 86%; animation-duration: 4.7s; animation-delay: -0.4s; }
+.moon-stars .star:nth-child(4) { left: 21%; top: 95%; animation-duration: 7.4s; animation-delay: -3s; }
+.moon-stars .star:nth-child(5) { left: 93%; top: 34%; animation-duration: 5.9s; animation-delay: -2.5s; }
+.moon-stars .star:nth-child(6) { left: 87%; top: 76%; animation-duration: 4.4s; animation-delay: -3.7s; }
+.moon-stars .star:nth-child(7) { left: 81%; top: 93%; animation-duration: 6.2s; animation-delay: -5.1s; }
+.moon-stars .glint { left: 89%; top: 9%; animation-duration: 8.4s; animation-delay: -2s; }
+.moon-stars .glint--small { left: 8.5%; top: 42%; width: 9px; height: 9px; animation-duration: 6.6s; animation-delay: -4.8s; }
+.moon-stars .streak { left: 0; top: 3%; width: 54px; animation-name: streak-short; }
+@keyframes streak-short {
+  0%, 92% { opacity: 0; transform: translate3d(0, 0, 0) rotate(16deg) scaleX(0.35); }
+  93.5% { opacity: 0.85; }
+  97% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(46px, 13px, 0) rotate(16deg) scaleX(1); }
+}
+
+/* A small moon at one night's phase (the past-nights list). */
+.moon-mini { display: block; flex: none; width: 2rem; height: 2rem; }
+.moon-mini-dark { fill: #141B40; stroke: #3A4374; stroke-width: 1; }
+.moon-mini-lit { fill: #F3E8CC; }
+
+/* -- Calm ----------------------------------------------------------------------
+
+   Nothing animates while the tab is hidden, or while the part it belongs to is
+   off the screen (a small script in base.html sets these two classes). */
+.is-away *, .is-away *::before, .is-away *::after,
+.is-offstage, .is-offstage *, .is-offstage *::before, .is-offstage *::after {
+  animation-play-state: paused !important;
+}
+
+/* With reduced motion set on the device nothing moves: no twinkle, no slide,
+   no sweep, no breathing. Every change of state is instant. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .sky { display: none; }
+}

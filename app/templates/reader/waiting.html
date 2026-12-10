@@ -2,7 +2,7 @@
     being prepared, one that failed, or one that is not in this language. -#}
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import icon, ref, tools %}
-{% from "reader/_moon.html" import moon_ring %}
+{% from "reader/_moon.html" import moon_stage %}
 {% block page_class %}reader--single{% endblock %}
 {% block page %}
 {% set past = not view.is_tonight %}
@@ -20,13 +20,13 @@
       <h1 class="cover-mosque">{{ mosque.name }}</h1>
       {% if mosque.city %}<p class="cover-city">{{ mosque.city }}</p>{% endif %}
       {% if view.moon %}
-      <div class="cover-moon cover-moon--small">
-        {% if view.night %}
-        {{ moon_ring(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent), animate=false) }}
-        {% else %}
-        <div aria-hidden="true">{{ moon_ring(view.moon, '', animate=false) }}</div>
-        {% endif %}
-      </div>
+      {#- While a primer is being prepared a small light travels round the ring. -#}
+      {% set preparing = view.state == 'preparing' and not view.offer_language %}
+      {% if view.night %}
+      {{ moon_stage(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent), animate=false, small=true, waiting=preparing) }}
+      {% else %}
+      {{ moon_stage(view.moon, '', animate=false, small=true, decorative=true) }}
+      {% endif %}
       {% endif %}
       {% if view.night %}
       <p class="cover-night cover-night--small">{{ view.night_label }}</p>
@@ -49,7 +49,6 @@
           </p>
         {% elif view.state == 'preparing' %}
           <h2 class="notice-title">{{ t(lang, 'reader_preparing_heading_past' if past else 'reader_preparing_heading') }}</h2>
-          <p class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></p>
           <p>{{ t(lang, 'reader_preparing_note') }}</p>
           <p class="notice-actions">
             <a class="button button--ghost" href="{{ here }}">{{ t(lang, 'reader_check_again') }}</a>

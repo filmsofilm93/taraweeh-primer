@@ -33,7 +33,9 @@ body.reader {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--ground);
+  /* No background of its own: the sky (a fixed layer behind the page, drawn by
+     tokens.css) would be hidden under it. The ground colour is on <html>. */
+  background: transparent;
   color: var(--text);
   font-family: var(--font-text);
   font-size: 1rem;
@@ -75,33 +77,12 @@ body.reader {
 .icon { flex: none; width: 1.25em; height: 1.25em; }
 [dir="rtl"] .icon--flip { transform: scaleX(-1); }
 
-/* -- The sky -------------------------------------------------------------- */
+/* -- The sky ---------------------------------------------------------------
 
-.sky {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(120% 70% at 50% -12%, #1B2555 0%, rgba(27, 37, 85, 0) 62%),
-    radial-gradient(70% 45% at 100% 105%, rgba(230, 190, 122, 0.07) 0%, rgba(230, 190, 122, 0) 70%),
-    var(--ground);
-}
-.sky::before {
-  content: ""; position: absolute; inset: 0; opacity: 0.75;
-  background-image:
-    radial-gradient(1.2px 1.2px at 9% 14%, #F2ECDD 50%, transparent 52%),
-    radial-gradient(1px 1px at 22% 31%, #C9CEE3 50%, transparent 52%),
-    radial-gradient(1.4px 1.4px at 37% 9%, #F2ECDD 50%, transparent 52%),
-    radial-gradient(1px 1px at 58% 22%, #C9CEE3 50%, transparent 52%),
-    radial-gradient(1.3px 1.3px at 71% 7%, #F2ECDD 50%, transparent 52%),
-    radial-gradient(1px 1px at 84% 27%, #C9CEE3 50%, transparent 52%),
-    radial-gradient(1.2px 1.2px at 93% 12%, #F2ECDD 50%, transparent 52%),
-    radial-gradient(1px 1px at 14% 52%, #AAB1CF 50%, transparent 52%),
-    radial-gradient(1px 1px at 88% 49%, #AAB1CF 50%, transparent 52%),
-    radial-gradient(1.1px 1.1px at 6% 78%, #AAB1CF 50%, transparent 52%),
-    radial-gradient(1px 1px at 95% 71%, #AAB1CF 50%, transparent 52%),
-    radial-gradient(1px 1px at 47% 41%, #7C84A8 50%, transparent 52%),
-    radial-gradient(1px 1px at 66% 60%, #7C84A8 50%, transparent 52%),
-    radial-gradient(1px 1px at 29% 68%, #7C84A8 50%, transparent 52%);
-}
+   The sky itself, its stars and the moon are shared with the lead's pages and
+   live in tokens.css. Here: only how the reader's column sits on it. */
+
+.reader { --sky-column: var(--page); }
 
 /* -- The page frame --------------------------------------------------------- */
 
@@ -117,17 +98,30 @@ body.reader {
 .top {
   position: sticky; top: 0; z-index: 10;
   padding: max(10px, env(safe-area-inset-top)) 16px 4px;
-  background: linear-gradient(var(--ground) 0%, var(--ground) 72%, rgba(11, 16, 38, 0) 100%);
 }
+/* The header's veil, in the colours of the top of the sky. At the top of a page
+   the header is clear and the stars show round it; once text has scrolled under
+   it (story.js sets .is-scrolled) the veil fades in. Without scripts the cards
+   are one long page, so the veil is simply there. */
+.top::before {
+  content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--sky-zenith) 0%, #090D22 70%, rgba(9, 13, 34, 0) 100%);
+  opacity: 0; transition: opacity var(--t-quick) linear;
+}
+.is-scrolled .top::before, html:not(.js) .top::before { opacity: 1; }
 
+/* The progress bar: a segment fills from its leading end when its card opens. */
 .progress { display: none; gap: 5px; padding-block: 2px 8px; }
 .js .progress { display: flex; }
-.progress-seg {
-  flex: 1; height: 3px; border-radius: 3px; background: var(--hairline);
-  transition: background-color 0.25s ease;
+.progress-seg { position: relative; flex: 1; height: 3px; border-radius: 3px; background: var(--hairline); overflow: hidden; }
+.progress-seg::after {
+  content: ""; position: absolute; inset: 0; border-radius: 3px; background: var(--gold);
+  opacity: 0.5; transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform var(--t-turn) var(--ease-out), opacity var(--t-turn) linear;
 }
-.progress-seg.is-done { background: rgba(230, 190, 122, 0.5); }
-.progress-seg.is-current { background: var(--gold); }
+[dir="rtl"] .progress-seg::after { transform-origin: 100% 50%; }
+.progress-seg.is-done::after { transform: none; }
+.progress-seg.is-current::after { transform: none; opacity: 1; }
 
 .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .top-name {
@@ -149,9 +143,11 @@ body.reader {
   border: 1px solid var(--hairline); border-radius: 999px;
   background: rgba(22, 29, 63, 0.72); color: var(--text);
   font-family: var(--font-text); font-size: 0.86rem; font-weight: 600; line-height: 1;
-  text-decoration: none; cursor: pointer;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) ease-out;
 }
 .tool:hover { border-color: var(--gold); }
+.tool:active { transform: scale(0.95); }
 .tool--lang[lang="ur"] { font-family: var(--font-urdu); font-size: 0.95rem; font-weight: 400; padding-bottom: 6px; }
 .tool--lang[lang="en"] { font-family: var(--font-text); letter-spacing: 0; }
 .tool--size { display: none; flex-direction: column; gap: 4px; padding: 0 12px; }
@@ -169,13 +165,75 @@ html[data-size="3"] .size-steps i { background: var(--gold); }
 .cards, .single { flex: 1; display: flex; flex-direction: column; }
 .card { display: flex; flex-direction: column; padding: 0 20px; }
 .single { padding: 0 20px 28px; }
-.card-body { flex: 1; padding-top: 6px; }
+.card-body { padding-top: 6px; }
+
+/* Open sky: whatever room is left between the end of a card's text and its
+   Back and Next buttons shows brighter stars (img/sky-stars.svg). It is an
+   empty box that holds no text and has no height at all on a card that fills
+   the screen, so a bright star can never lie behind a word. */
+.card::after, .single::after {
+  content: ""; flex: 1 1 0; min-height: 0; margin: 14px -20px 0; pointer-events: none;
+  background: url(../img/sky-stars.svg) 50% 100% / 480px 360px repeat-x;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 72px);
+  mask-image: linear-gradient(transparent 0, #000 72px);
+}
+.card-body { order: 1; }
+.card::after, .single::after { order: 2; }
+.card-nav { order: 3; }
+html:not(.js) .card::after { display: none; }
 
 /* With scripts: one card at a time, filling the screen. The first script in
    the page sets data-card before anything is drawn, so there is no flash. */
+.js .cards { touch-action: pan-y pinch-zoom; }
 .js .cards > .card { display: none; flex: 1; }
 .js[data-card="1"] #card-1, .js[data-card="2"] #card-2, .js[data-card="3"] #card-3,
 .js[data-card="4"] #card-4, .js[data-card="5"] #card-5, .js[data-card="6"] #card-6 { display: flex; }
+
+/* Turning to the next card. A card that comes into view (the browser starts
+   these animations whenever a card stops being display: none) settles in piece
+   by piece: each of its first few parts slides a short way from the side the
+   reader is heading for and fades in, one a moment after the other. story.js
+   sets --turn-x (the direction, mirrored on a right-to-left page; nothing on
+   first opening, when the parts simply rise) and lets the card that is left
+   fade away where it stood (.is-leaving). Only transform and opacity move. */
+@supports (overflow: clip) {
+  .js .cards { overflow-x: clip; }
+}
+.js .card-body > * { animation: settle var(--t-turn) var(--ease-out) backwards; }
+.js .card-body > :nth-child(2) { animation-delay: 0.04s; }
+.js .card-body > :nth-child(3) { animation-delay: 0.08s; }
+.js .card-body > :nth-child(4) { animation-delay: 0.12s; }
+.js .card-body > :nth-child(5) { animation-delay: 0.16s; }
+.js .card-body > :nth-child(6) { animation-delay: 0.2s; }
+.js .card-body > :nth-child(n+7) { animation-delay: 0.24s; }
+@keyframes settle {
+  from { opacity: 0; transform: translate3d(var(--turn-x, 0px), var(--turn-y, 10px), 0); }
+}
+@supports not (overflow: clip) {
+  /* Nothing to stop a sideways slide from widening the page: rise only. */
+  .js .card-body > * { --turn-x: 0px !important; }
+}
+/* A paper panel arrives like a page laid down: it comes to rest from a little
+   above the surface, and the wide soft shadow it cast from there fades as it
+   lands. Nothing moves behind its text. */
+.js .card-body .paper { animation: lay var(--t-settle) var(--ease-out) 0.06s backwards; }
+.js .card-body .paper::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3); opacity: 0;
+  animation: lay-shadow var(--t-settle) var(--ease-out) 0.06s backwards;
+}
+@keyframes lay { from { transform: translate3d(0, -7px, 0) scale(1.014); } }
+@keyframes lay-shadow { from { opacity: 1; } }
+
+.js .cards > .card.is-leaving {
+  display: flex; position: fixed; z-index: 0; margin: 0; pointer-events: none;
+  animation: leave var(--t-quick) var(--ease-in) both;
+}
+.is-leaving .card-nav { visibility: hidden; }
+.is-leaving .card-body > *, .is-leaving .card-body .paper, .is-leaving .card-body .paper::after { animation: none; }
+@keyframes leave {
+  to { opacity: 0; transform: translate3d(var(--leave-x, 0px), 0, 0); }
+}
 
 /* Without scripts: the cards are stacked, each under a hairline. */
 html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--hairline); }
@@ -184,9 +242,11 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   display: flex; gap: 10px; align-items: center;
   margin-top: 28px; padding: 14px 0 max(16px, env(safe-area-inset-bottom));
 }
+/* Its veil is the horizon's own colours, so it reads as the foot of the sky. */
 .js .card-nav {
   position: sticky; bottom: 0; z-index: 5;
-  background: linear-gradient(rgba(11, 16, 38, 0) 0%, var(--ground) 34%);
+  margin-inline: -20px; padding-inline: 20px;   /* the veil runs the full width of the column */
+  background: linear-gradient(rgba(21, 20, 47, 0) 0%, #17152F 36%, #1C1834 100%);
 }
 
 .button {
@@ -195,10 +255,16 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   border: 1px solid transparent; border-radius: 999px;
   font-family: var(--font-text); font-size: 1rem; font-weight: 600; line-height: 1.2;
   text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) ease-out;
 }
-.button--gold { background: var(--gold); color: var(--on-gold); box-shadow: 0 8px 24px rgba(230, 190, 122, 0.16); }
-.button--gold:hover { background: #EFCB8C; }
-.button--ghost { background: rgba(22, 29, 63, 0.72); border-color: var(--hairline); color: var(--text); }
+/* Every button answers a press by giving a little. */
+.button:active, .quiet-button:active, .chip:active, .play:active, .sheet-close:active { transform: scale(0.97); }
+.button--gold {
+  background: linear-gradient(180deg, #EECB8F 0%, var(--gold) 52%, #DDB36D 100%); color: var(--on-gold);
+  box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.button--gold:hover { background: linear-gradient(180deg, #F3D49C 0%, #EBC684 52%, #E3BA76 100%); }
+.button--ghost { background: rgba(22, 29, 63, 0.8); border-color: #353D6B; color: var(--text); }
 .button--ghost:hover { border-color: var(--gold); }
 .button--next { flex: 1; }
 .button--wide { width: 100%; }
@@ -208,7 +274,8 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid var(--hairline); border-radius: 999px; background: transparent;
   color: var(--text); font-size: 0.9rem; font-weight: 500; line-height: 1.2;
-  text-decoration: none; cursor: pointer;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) ease-out;
 }
 .quiet-button:hover { border-color: var(--gold); }
 .quiet-button .icon { color: var(--gold); }
@@ -231,8 +298,6 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .cover { text-align: center; }
 .cover-mosque { margin-top: 4px; font-family: var(--font-heading); font-size: 1.3rem; font-weight: 400; line-height: 1.3; letter-spacing: 0.02em; }
 .cover-city { color: var(--text-muted); font-size: 0.86rem; }
-.cover-moon { width: min(56vw, 13.5rem); margin: 10px auto 2px; }
-.cover-moon--small { width: min(46vw, 10.5rem); }
 .cover-night { font-family: var(--font-heading); font-size: 2.9rem; line-height: 1.12; }
 .cover-night--small { font-size: 2.1rem; }
 .cover-juz { margin-top: 8px; color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
@@ -247,9 +312,15 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .pill + .pill { margin-inline-start: 6px; }
 
 .range {
-  display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px;
-  background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius);
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px;
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--lift-soft);
   text-align: start;
+}
+/* A thread of gold along the top edge of the surfaces that carry the night's facts. */
+.range::before, .notice::before, .closing::before {
+  content: ""; position: absolute; top: -1px; left: 14%; right: 14%; height: 1px;
+  background: var(--edge-gold); pointer-events: none;
 }
 .range-end { padding: 12px 16px 14px; min-width: 0; }
 .range-end + .range-end { border-inline-start: 1px solid var(--hairline); }
@@ -266,6 +337,7 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid rgba(230, 190, 122, 0.55); border-radius: 999px; background: rgba(230, 190, 122, 0.08);
   color: var(--gold); font-size: 0.92rem; font-weight: 600; line-height: 1.3; text-decoration: none; text-align: start;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) ease-out;
 }
 .chip:hover { background: rgba(230, 190, 122, 0.14); }
 
@@ -279,15 +351,7 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .trust .icon { color: var(--gold); }
 .trust--sheet { text-decoration: none; color: var(--text-2); margin-top: 18px; }
 
-/* The moon in its ring. */
-.moonring { display: block; width: 100%; height: auto; overflow: visible; }
-.seg { fill: var(--hairline); }
-.seg-fill { fill: #B99A63; }
-.seg-fill--tonight { fill: #F5D69B; filter: drop-shadow(0 0 3px rgba(245, 214, 155, 0.7)); }
-.seg-dot { fill: var(--gold); }
-.moon-dark { fill: #121938; stroke: var(--hairline); stroke-width: 1; }
-.moonring--fill .seg-fill { animation: seg-in 0.5s ease-out both; animation-delay: calc(var(--i) * 32ms + 150ms); }
-@keyframes seg-in { from { opacity: 0; } to { opacity: 1; } }
+/* The moon in its ring, its haze and its stars: tokens.css (shared with the home page). */
 
 /* -- Card 2: summary -------------------------------------------------------- */
 
@@ -378,6 +442,7 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid rgba(230, 190, 122, 0.6); border-radius: 999px; background: rgba(230, 190, 122, 0.08);
   color: var(--gold); font-size: 0.9rem; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) ease-out;
 }
 [dir="rtl"] .play { padding: 0 12px 0 16px; }
 .play:hover { background: rgba(230, 190, 122, 0.16); }
@@ -385,6 +450,18 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .play-icon--pause, .play.is-playing .play-icon--play { display: none; }
 .play.is-playing .play-icon--pause { display: inline-flex; }
 .play.is-playing { background: var(--gold); color: var(--on-gold); }
+/* While a verse is playing, three small bars rise and fall beside the word
+   "Pause": the button shows that sound is coming, not only that it was pressed. */
+.play-bars { display: none; align-items: flex-end; gap: 2px; height: 14px; margin-inline-start: 2px; }
+.play.is-playing .play-bars { display: inline-flex; }
+.play-bars i {
+  width: 3px; height: 100%; border-radius: 2px; background: currentColor;
+  transform: scaleY(0.6); transform-origin: 50% 100%;
+  animation: play-bar 0.9s var(--ease-calm) infinite alternate;
+}
+.play-bars i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
+.play-bars i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.55s; }
+@keyframes play-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 /* A recording that will not play says so in words, which are much longer than
    "Play": the button takes a line of its own under the verse's name and may wrap. */
 .play.is-broken {
@@ -411,10 +488,13 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .row-link a {
   min-height: 56px; padding: 8px 16px;
   display: flex; align-items: center; gap: 12px;
-  background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius);
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--lift-soft);
   color: var(--text); font-weight: 600; line-height: 1.35; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) ease-out;
 }
 .row-link a:hover { border-color: var(--gold); }
+.row-link a:active { transform: scale(0.985); }
 .row-link a span { flex: 1; }
 .row-link .icon { color: var(--gold); }
 
@@ -441,7 +521,7 @@ html[lang="ur"] .in-arabic { font-size: 1.1em; }
 
 /* -- Card 6: share ------------------------------------------------------------ */
 
-.closing { margin-top: 16px; padding: 14px 16px; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); }
+.closing { position: relative; margin-top: 16px; padding: 14px 16px; background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--lift-soft); }
 .closing-label { color: var(--gold); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .closing-range { margin-top: 2px; font-family: var(--font-heading); font-size: 1.14rem; line-height: 1.45; }
 .closing-range .span-to { color: var(--text-muted); font-family: var(--font-text); font-size: 0.9rem; }
@@ -468,10 +548,10 @@ html:not(.js) [data-share] { display: none; }
 .word-ref { margin-top: 4px; color: var(--ink-muted); font-size: 0.84rem; }
 .word-why { margin-top: 12px; color: var(--text-2); }
 
-.links { margin-top: 22px; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
+.links { margin-top: 22px; background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--lift-soft); overflow: hidden; }
 .links li + li { border-top: 1px solid var(--hairline); }
 .links a { min-height: 54px; padding: 8px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 500; }
-.links a:hover { background: rgba(230, 190, 122, 0.06); }
+.links a:hover, .links a:active { background: rgba(230, 190, 122, 0.06); }
 .links a span { flex: 1; }
 .links .icon { color: var(--gold); }
 .links .icon:last-child { color: var(--text-muted); width: 1em; height: 1em; }
@@ -489,21 +569,62 @@ html:not(.js) [data-share] { display: none; }
 .sheet-topic { display: flex; flex-direction: column; margin-bottom: 4px; }
 .sheet-topic-title { font-size: 1.08rem; font-weight: 600; }
 
-/* With scripts it slides up over the cards and closes by button, swipe or Escape. */
+/* With scripts it rises over the cards and closes by button, swipe or Escape.
+
+   The page behind dims (the sheet's own ::before, which fades while the panel
+   rises) and blurs slightly. The blur is a fixed amount put on in one step once
+   the dimming is under way, never an animated filter, and while a sheet is
+   open nothing behind it animates, so the blurred page is drawn once.
+   The panel comes up from the foot of the screen, passes its resting place by
+   a few pixels and settles: a soft spring. Closing (.is-closing, set by
+   story.js for as long as it takes) is the same in reverse, and quicker.
+   The animations fill backwards only: once at rest the panel carries no
+   transform of its own, so it can follow a finger that drags it down. */
 .js .sheet {
   position: fixed; inset: 0; z-index: 40; max-width: none; margin: 0; padding: 0; border: 0;
   display: none; align-items: flex-end; justify-content: center;
-  background: rgba(4, 7, 20, 0.68);
 }
-.js .sheet.is-open { display: flex; }
+.js .sheet::before {
+  content: ""; position: absolute; inset: 0; background: rgba(4, 7, 20, 0.7);
+  animation: dim var(--t-quick) linear backwards;
+}
+.js .sheet.is-open, .js .sheet.is-closing { display: flex; }
 .js .sheet-panel {
-  width: 100%; max-width: var(--page); max-height: calc(100vh - 44px); max-height: calc(100dvh - 44px);
+  position: relative; width: 100%; max-width: var(--page); max-height: calc(100vh - 44px); max-height: calc(100dvh - 44px);
   display: flex; flex-direction: column;
   background: var(--sheet); border: 1px solid var(--hairline); border-bottom: 0; border-radius: 22px 22px 0 0;
   box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.5);
-  animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: sheet-up var(--t-sheet) backwards;
 }
-@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* A thread of gold on the panel's top edge, and a strip of the panel's own
+   colour under its foot, which shows for a moment while the spring overshoots. */
+.js .sheet-panel::before {
+  content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 1px;
+  background: var(--edge-gold); pointer-events: none;
+}
+.js .sheet-panel::after {
+  content: ""; position: absolute; top: 100%; left: -1px; right: -1px; height: 28px;
+  background: var(--sheet); pointer-events: none;
+}
+@keyframes dim { from { opacity: 0; } }
+@keyframes sheet-up {
+  0% { transform: translate3d(0, 100%, 0); animation-timing-function: cubic-bezier(0.18, 0.82, 0.3, 1); }
+  74% { transform: translate3d(0, -6px, 0); animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.js .sheet.is-closing { pointer-events: none; }
+.js .sheet.is-closing::before { animation: undim var(--t-quick) linear both; }
+.js .sheet.is-closing .sheet-panel { animation: sheet-down var(--t-quick) var(--ease-in) both; }
+@keyframes undim { to { opacity: 0; } }
+@keyframes sheet-down {
+  from { transform: translate3d(0, var(--from-y, 0px), 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+/* The page behind an open sheet. */
+.js .app { transition: filter 0s linear 0s; }
+body.has-sheet .app { filter: blur(3px); transition-delay: var(--t-quick); }
+body.has-sheet .app *, body.has-sheet .app *::before, body.has-sheet .app *::after,
+body.has-sheet .sky * { animation-play-state: paused; }
 .js .sheet-head { position: relative; flex: none; padding: 22px 20px 8px; touch-action: none; }
 .js .sheet-grip { display: block; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #3D4675; }
 .js .sheet-close {
@@ -511,6 +632,7 @@ html:not(.js) [data-share] { display: none; }
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--hairline); border-radius: 999px; background: rgba(22, 29, 63, 0.9); cursor: pointer;
 }
+.js .sheet-close { -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) ease-out; }
 .js .sheet-close:hover { border-color: var(--gold); }
 .js .sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 20px max(28px, env(safe-area-inset-bottom)); }
 .js .sheet-return { display: none; }
@@ -556,7 +678,7 @@ html:not(.js) .readon-more { display: none; }
 
 /* -- Single pages: waiting, past nights, not found --------------------------------- */
 
-.notice { margin: 22px auto 0; padding: 20px 18px; max-width: 26rem; background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); }
+.notice { position: relative; margin: 22px auto 0; padding: 20px 18px; max-width: 26rem; background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--lift-soft); }
 .notice--alone { margin-top: 18vh; }
 .notice-title { font-family: var(--font-heading); font-size: 1.45rem; font-weight: 400; line-height: 1.3; }
 .notice p { margin-top: 8px; color: var(--text-2); }
@@ -565,28 +687,33 @@ html:not(.js) .readon-more { display: none; }
 .notice-actions { margin-top: 16px; display: flex; justify-content: center; }
 .single-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .single-links--start { margin-top: 24px; }
-.waiting-dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 4px; }
-.waiting-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: wait 1.4s ease-in-out infinite both; }
-.waiting-dots i:nth-child(2) { animation-delay: 0.2s; }
-.waiting-dots i:nth-child(3) { animation-delay: 0.4s; }
-@keyframes wait { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+/* A page that could not be found has no night of its own: a thin crescent and three stars. */
+.lost-sky { position: relative; width: 9rem; height: 6.5rem; margin: 12vh auto 0; }
+.lost-sky .crescent { position: absolute; left: 50%; top: 50%; width: 4.4rem; height: 4.4rem; margin: -2.2rem 0 0 -2.2rem; }
+.lost-sky .crescent path { fill: #F3E8CC; }
+.lost-sky .crescent circle { fill: #141B40; stroke: var(--hairline); }
+.lost-sky .star:nth-of-type(1) { left: 8%; top: 22%; animation-duration: 5.4s; animation-delay: -1.2s; }
+.lost-sky .star:nth-of-type(2) { left: 88%; top: 12%; animation-duration: 6.6s; animation-delay: -3.3s; }
+.lost-sky .star:nth-of-type(3) { left: 80%; top: 78%; animation-duration: 4.8s; animation-delay: -2.4s; }
+.lost-sky + .notice--alone { margin-top: 18px; }
 
 .complete { text-align: center; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--hairline); }
 .complete-title { margin-top: 8px; font-family: var(--font-heading); font-size: 2.3rem; font-weight: 400; line-height: 1.2; color: var(--gold); }
 .complete-mosque { font-family: var(--font-heading); font-size: 1.15rem; }
 .complete-note { margin-top: 8px; color: var(--text-2); }
 
-.nights { background: rgba(22, 29, 63, 0.86); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
+.nights { background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--lift-soft); overflow: hidden; }
 .nights li + li { border-top: 1px solid var(--hairline); }
 .nights a { min-height: 64px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; text-decoration: none; }
-.nights a:hover { background: rgba(230, 190, 122, 0.06); }
-.nights-number { flex: none; min-width: 2.6rem; white-space: nowrap; color: var(--gold); font-family: var(--font-heading); font-size: 1.7rem; line-height: 1; text-align: center; }
+.nights a:hover, .nights a:active { background: rgba(230, 190, 122, 0.06); }
+/* Each night's own moon, at that night's phase, leads its row. */
+.nights-moon { flex: none; width: 2.5rem; display: grid; place-items: center; }
 .nights-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.nights-label { font-weight: 600; line-height: 1.35; }
+.nights-label { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 400; line-height: 1.35; }
 .nights-range { color: var(--text-2); font-size: 0.92rem; line-height: 1.45; }
 .nights-juz { color: var(--text-muted); font-size: 0.8rem; }
 .nights .icon { color: var(--text-muted); width: 1em; height: 1em; }
-.nights a.is-thin .nights-number { color: var(--text-muted); }
+.nights a.is-thin .nights-moon { opacity: 0.6; }
 .empty { margin-top: 8px; padding: 18px; border: 1px dashed #3D4675; border-radius: var(--radius); color: var(--text-2); }
 
 /* -- Urdu: Nastaliq, fully right-to-left --------------------------------------------- */
@@ -609,7 +736,7 @@ html[lang="ur"] .reader--night .top-name { -webkit-line-clamp: 1; line-clamp: 1;
 
 html[lang="ur"] .card-title, html[lang="ur"] .cover-night, html[lang="ur"] .cover-mosque, html[lang="ur"] .sheet-title,
 html[lang="ur"] .notice-title, html[lang="ur"] .complete-title, html[lang="ur"] .listen-ref, html[lang="ur"] .closing-range,
-html[lang="ur"] .range-key, html[lang="ur"] .theme-number, html[lang="ur"] .nights-number, html[lang="ur"] .complete-mosque {
+html[lang="ur"] .range-key, html[lang="ur"] .theme-number, html[lang="ur"] .nights-label, html[lang="ur"] .complete-mosque {
   font-family: var(--font-urdu-heading);
 }
 html[lang="ur"] .card-title { font-size: 1.6rem; line-height: 2; margin-top: 0; }
@@ -660,6 +787,8 @@ html[lang="ur"] .share-url { line-height: 1.5; }
 @media (max-width: 359px) {
   .top { padding-inline: 12px; }
   .card, .single { padding-inline: 14px; }
+  .card::after, .single::after { margin-inline: -14px; }
+  .js .card-nav { margin-inline: -14px; padding-inline: 14px; }
   .paper { padding: 20px 18px 18px; }
   .cover-night { font-size: 2.5rem; }
   .card-title { font-size: 1.65rem; }
@@ -671,20 +800,23 @@ html[lang="ur"] .share-url { line-height: 1.5; }
 }
 
 @media (min-width: 40rem) {
-  .cover-moon { width: 13.5rem; }
-  .cover-moon--small { width: 10.5rem; }
+  /* On a wide screen a sheet is a panel in the middle: it comes forward a little and fades in. */
   .js .sheet { align-items: center; }
-  .js .sheet-panel { border-radius: 22px; border-bottom: 1px solid var(--hairline); max-height: min(46rem, calc(100vh - 60px)); }
+  .js .sheet-panel {
+    border-radius: 22px; border-bottom: 1px solid var(--hairline); max-height: min(46rem, calc(100vh - 60px));
+    animation-name: sheet-pop; animation-timing-function: var(--ease-out);
+  }
+  .js .sheet-panel::after { display: none; }
+  .js .sheet.is-closing .sheet-panel { animation-name: sheet-unpop; }
   .js .sheet-grip { display: none; }
 }
+@keyframes sheet-pop { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); } }
+@keyframes sheet-unpop { to { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); } }
 
-@media (prefers-reduced-motion: reduce) {
-  .reader *, .reader *::before, .reader *::after {
-    animation: none !important; transition: none !important; scroll-behavior: auto !important;
-  }
-}
+/* Calm motion: under prefers-reduced-motion nothing on any page animates or
+   eases. The rule is in tokens.css, which every page loads. */
 
 @media (forced-colors: active) {
-  .progress-seg.is-current, .progress-seg.is-done { background: Highlight; }
+  .progress-seg.is-current::after, .progress-seg.is-done::after { background: Highlight; }
   .paper::before { border-color: CanvasText; }
 }
