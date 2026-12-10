@@ -10,6 +10,7 @@ import html as html_lib
 import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 
@@ -1052,3 +1053,36 @@ def test_a_citation_marks_each_name_in_the_language_it_is_written_in(client, ses
             assert all(quran_marked(stack) and stack[-1][1].get("class") == "cite-name" for stack in arabic)
         else:
             assert latin and not arabic  # English names on an English page need no mark
+
+
+# -- fonts -------------------------------------------------------------------------
+
+STATIC = Path(__file__).resolve().parents[1] / "app" / "static"
+
+
+def test_every_font_file_the_styles_name_is_shipped_with_the_app():
+    css = (STATIC / "css" / "fonts.css").read_text(encoding="utf-8")
+    urls = re.findall(r"url\(([^)]+)\)", css)
+    assert urls
+    for url in urls:
+        assert url.startswith("../fonts/"), url  # nothing is fetched from another site
+        assert (STATIC / "css" / url).resolve().is_file(), url
+
+
+def test_the_basmala_sign_is_drawn_smaller_so_it_fits_a_small_phone():
+    """As one sign (U+FDFD) it is over eleven letters wide: at full size it made "Read on" scroll sideways."""
+    css = (STATIC / "css" / "fonts.css").read_text(encoding="utf-8")
+    faces = re.findall(r"@font-face\s*\{([^}]*)\}", css)
+    amiri = [face for face in faces if "'Amiri'" in face]
+    for_the_sign = [face for face in amiri if re.search(r"unicode-range:\s*U\+FDFD\s*;", face)]
+    assert len(for_the_sign) == 2  # regular and bold
+    assert all(re.search(r"size-adjust:\s*76%", face) for face in for_the_sign)
+    # The later rule is the one a browser uses, so these two must come after the whole faces.
+    assert amiri[-2:] == for_the_sign
+
+
+def test_an_arabic_sign_inside_english_text_is_drawn_by_a_shipped_face():
+    tokens = (STATIC / "css" / "tokens.css").read_text(encoding="utf-8")
+    stack = re.search(r"--font-text:\s*([^;]+);", tokens).group(1)
+    names = [name.strip().strip("'\"") for name in stack.split(",")]
+    assert names[:2] == ["Instrument Sans", "Amiri"]

@@ -21,7 +21,10 @@
 
   /* Type */
   --font-heading: 'Marcellus', Georgia, 'Times New Roman', serif;
-  --font-text: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Amiri stands second for the Arabic signs inside English text, such as the
+     salutation sign in the Saheeh International translation: Instrument Sans has
+     no Arabic, and without this the sign was left to whatever the device has. */
+  --font-text: 'Instrument Sans', 'Amiri', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
   --font-arabic: 'Amiri', 'Traditional Arabic', serif;      /* book quotes */
   /* Latin letters and digits inside Urdu text fall through to the text face. */

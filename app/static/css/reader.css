@@ -636,6 +636,8 @@ html[lang="ur"] .word-gloss .dot { display: none; }
 /* The English words stay together: if they do not fit beside the label they go under it. */
 html[lang="ur"] .word-meaning { display: inline-block; }
 html[lang="ur"] .chip-name { font-family: var(--font-urdu); }
+/* The Urdu word for "to" between two verse keys stays in the Urdu face. */
+html[lang="ur"] .closing-range .span-to { font-family: var(--font-urdu); }
 html[lang="ur"] .tool--lang[lang="en"] { line-height: 1; padding-bottom: 0; }
 html[lang="ur"] .ref-name[lang="ar"], html[lang="ur"] .nights-range [lang="ar"] { font-family: var(--font-urdu); }
 html[lang="ur"] .surah-name[lang="en"] { font-family: var(--font-heading); }
