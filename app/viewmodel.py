@@ -265,6 +265,9 @@ class NightView:
     trust_line: str = ""
     #: another language whose primer is ready when this one's is not
     offer_language: str | None = None
+    #: demo only, when this night has no primer to read: the nearest night that has one
+    ready_night: int | None = None
+    ready_night_label: str = ""
     primer_id: int | None = None
     primer_status: str | None = None  # the primer row's own status; None when there is no row
 
@@ -498,19 +501,10 @@ def _web_link(value) -> str:
 def find_primer(session: Session, from_key: str, to_key: str, language: str) -> Primer | None:
     """The primer to show for a range and language, in any status, or None.
 
-    Uses ``generation.find_primer``. While that is still a stub, picks the
-    newest ready primer of the range, else the newest in any status.
+    ``generation.find_primer`` decides: the primer made with today's sources
+    and prompts, or an older ready one while that is still being written.
     """
-    try:
-        return generation.find_primer(session, from_key, to_key, language)
-    except NotImplementedError:
-        rows = session.scalars(
-            select(Primer)
-            .where(Primer.from_key == from_key, Primer.to_key == to_key, Primer.language == language)
-            .order_by(Primer.id.desc())
-        ).all()
-        ready = [p for p in rows if p.status == Primer.READY]
-        return (ready or rows or [None])[0]
+    return generation.find_primer(session, from_key, to_key, language)
 
 
 def _primer_state(primer: Primer | None) -> str:
@@ -846,12 +840,16 @@ def build_night(
     language: str = "en",
     *,
     now_utc: datetime | None = None,
+    max_duas: int | None = MAX_DUAS_SHOWN,
 ) -> NightView:
     """One night of one mosque, ready to render.
 
     ``night_number`` None means tonight. The result's ``state`` says what the
     page should show: BEFORE and COMPLETE have no night; PREPARING and FAILED
     have a night and a range but no primer; TONIGHT and PAST have it all.
+
+    ``max_duas`` is how many du'as are listed before "and N more": seven on
+    the reader's sheet, None (all of them) on the imam's prep sheet.
     """
     language = pick_language(language)
     meta = get_meta()
@@ -911,17 +909,44 @@ def build_night(
                 find_primer(session, night.from_key, night.to_key, other)
             ) == "ready":
                 view.offer_language = other
+        if mosque.is_demo and view.offer_language is None:
+            # The demo never starts a generation, so "look again later" would
+            # not be true: point to a night that can be read instead.
+            view.ready_night = nearest_ready_night(session, schedule, night.number, language)
+            if view.ready_night is not None:
+                view.ready_night_label = night_label(view.ready_night, language)
         return view
 
     view.state = TONIGHT if view.is_tonight else PAST
     view.primer_id = primer.id
-    _fill_from_primer(view, builder, primer.content, mosque, night)
+    _fill_from_primer(view, builder, primer.content, mosque, night, max_duas)
 
     following = schedule.night(night.number + 1)
     if following is not None:
         view.next_range = builder.range(following.from_key, following.to_key)
     view.next_label = _next_label(view, language)
     return view
+
+
+def nearest_ready_night(
+    session: Session, schedule: Schedule, number: int, language: str
+) -> int | None:
+    """The night closest to ``number`` whose primer in ``language`` is ready to read.
+
+    An earlier night wins a tie. None when no night of this schedule has one.
+    """
+    ready = {
+        (from_key, to_key)
+        for from_key, to_key in session.execute(
+            select(Primer.from_key, Primer.to_key).where(
+                Primer.language == language, Primer.status == Primer.READY
+            )
+        )
+    }
+    having = [n.number for n in schedule.nights if (n.from_key, n.to_key) in ready]
+    if not having:
+        return None
+    return min(having, key=lambda other: (abs(other - number), other))
 
 
 def _next_label(view: NightView, language: str) -> str:
@@ -933,7 +958,12 @@ def _next_label(view: NightView, language: str) -> str:
 
 
 def _fill_from_primer(
-    view: NightView, builder: _Builder, content: dict, mosque: Mosque, night: Night
+    view: NightView,
+    builder: _Builder,
+    content: dict,
+    mosque: Mosque,
+    night: Night,
+    max_duas: int | None = MAX_DUAS_SHOWN,
 ) -> None:
     """Resolve a primer's keys and sentence numbers into text, hiding what is missing."""
     meta = builder.meta
@@ -948,8 +978,9 @@ def _fill_from_primer(
         if isinstance(k, str) and meta.in_range(k, night.from_key, night.to_key)
     ]
     dua_keys = list(dict.fromkeys(dua_keys))  # keep order, drop repeats
+    listed_duas = dua_keys if max_duas is None else dua_keys[: max(max_duas, 0)]
 
-    verse_keys = {x.get("verse_key") for x in listen_raw} | set(dua_keys[:MAX_DUAS_SHOWN])
+    verse_keys = {x.get("verse_key") for x in listen_raw} | set(listed_duas)
     verse_keys.add(word_raw.get("verse_key"))
     passage_ids = {lesson_raw.get("passage_id"), word_raw.get("passage_id")}
     passage_ids |= {x.get("passage_id") for x in occasions_raw}
@@ -1006,8 +1037,8 @@ def _fill_from_primer(
     if lesson_quote is not None:
         view.lesson = LessonView(builder.ref(lesson_raw.get("verse_key")), lesson_quote)
 
-    # Du'as: at most seven listed, then "and N more".
-    dua_verses = tuple(v for v in (builder.verse(k) for k in dua_keys[:MAX_DUAS_SHOWN]) if v)
+    # Du'as: at most seven listed on the reader's sheet, then "and N more".
+    dua_verses = tuple(v for v in (builder.verse(k) for k in listed_duas) if v)
     if dua_verses:
         view.duas = DuasView(dua_verses, total=len(dua_keys), more=len(dua_keys) - len(dua_verses))
 
@@ -1311,6 +1342,7 @@ __all__ = [
     "format_date",
     "format_time",
     "mark_arabic",
+    "nearest_ready_night",
     "night_label",
     "plan_print",
     "trust_line",

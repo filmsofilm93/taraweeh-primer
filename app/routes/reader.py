@@ -11,25 +11,24 @@ A reader never starts a generation and never changes anything: these pages
 only read. Everything a page shows is prepared by ``app.viewmodel``.
 
 Language: ``?lang=en`` or ``?lang=ur`` chooses and is remembered in a cookie;
-otherwise the cookie, then the browser's own preference, then English.
+otherwise the cookie, then the browser's own preference, then English
+(``language.py``).
 """
 
 from __future__ import annotations
 
 from urllib.parse import quote
 
-from flask import Blueprint, Response, abort, current_app, make_response, render_template, request
+from flask import Blueprint, Response, abort, make_response, render_template, request
 from sqlalchemy import select
 
 from .. import db, schedule, security, viewmodel
 from ..config import get_settings
-from ..i18n import DEFAULT_LANGUAGE, LANGUAGES, pick_language, t, text_dir
+from ..i18n import LANGUAGES, t, text_dir
 from ..models import Mosque, Primer
+from .language import other_language, page_language, remember_language
 
 bp = Blueprint("reader", __name__)
-
-LANGUAGE_COOKIE = "lang"
-ONE_YEAR = 365 * 24 * 60 * 60
 
 #: Card names, in the order of the brief's table. A card with nothing to show is left out.
 CARD_TITLES = {
@@ -43,18 +42,6 @@ CARD_TITLES = {
 
 
 # -- small helpers -------------------------------------------------------------
-
-
-def _language() -> tuple[str, bool]:
-    """The page's language, and whether the reader just chose it."""
-    asked = request.args.get("lang")
-    if asked in LANGUAGES:
-        return asked, True
-    remembered = request.cookies.get(LANGUAGE_COOKIE)
-    if remembered in LANGUAGES:
-        return remembered, False
-    preferred = request.accept_languages.best_match(list(LANGUAGES))
-    return pick_language(preferred or DEFAULT_LANGUAGE), False
 
 
 def _mosque_or_404(slug: str) -> Mosque:
@@ -110,7 +97,7 @@ def _report_link(mosque_name: str, night_label: str) -> str:
 
 def _page(template: str, language: str, chosen: bool, status: int = 200, **context) -> Response:
     """Render a reader page in ``language`` and remember a language the reader just chose."""
-    other = next(code for code in LANGUAGES if code != language)
+    other = other_language(language)
     html = render_template(
         template,
         lang=language,
@@ -127,20 +114,13 @@ def _page(template: str, language: str, chosen: bool, status: int = 200, **conte
     response.headers["Vary"] = "Cookie, Accept-Language"
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     if chosen:
-        response.set_cookie(
-            LANGUAGE_COOKIE,
-            language,
-            max_age=ONE_YEAR,
-            samesite="Lax",
-            secure=get_settings().is_production,
-            httponly=True,
-        )
+        remember_language(response, language)
     return response
 
 
 @bp.errorhandler(404)
 def _not_found(error):
-    language, chosen = _language()
+    language, chosen = page_language()
     slug = (request.view_args or {}).get("slug")
     known = db.session.scalar(select(Mosque).where(Mosque.slug == slug)) if slug else None
     return _page(
@@ -157,7 +137,7 @@ def _not_found(error):
 
 
 def _night_page(mosque: Mosque, now: schedule.Schedule, number: int | None) -> Response:
-    language, chosen = _language()
+    language, chosen = page_language()
     view = viewmodel.build_night(db.session, mosque, now, number, language)
     paths = _paths(mosque.slug)
     base = _public_base()
@@ -172,15 +152,22 @@ def _night_page(mosque: Mosque, now: schedule.Schedule, number: int | None) -> R
         og=_link_preview(view, base, here),
     )
     if not view.is_ready:
-        failed = view.primer_status == Primer.FAILED
-        can_retry = (
-            failed
-            and not mosque.is_demo
-            and "lead.retry_primer" in current_app.view_functions
-            and "csrf_token" in current_app.jinja_env.globals
-            and _is_lead(mosque.slug)
+        # The lead's ways out, shown to nobody else. A failed primer can be
+        # tried again. A night nothing was ever queued for is written when the
+        # lead saves tonight's range, so that case gets a link to the edit page.
+        lead_here = (
+            view.state == viewmodel.FAILED and not mosque.is_demo and _is_lead(mosque.slug)
         )
-        return _page("reader/waiting.html", language, chosen, can_retry=can_retry, **context)
+        can_retry = lead_here and view.primer_status == Primer.FAILED
+        can_set_range = lead_here and view.primer_status is None and view.is_tonight
+        return _page(
+            "reader/waiting.html",
+            language,
+            chosen,
+            can_retry=can_retry,
+            edit_path=f"/m/{mosque.slug}/edit" if can_set_range else None,
+            **context,
+        )
     cards = [{"name": name, "title": t(language, CARD_TITLES[name])} for name in view.cards]
     return _page("reader/night.html", language, chosen, cards=cards, **context)
 
@@ -235,7 +222,7 @@ def night(slug: str, number: int):
 
 
 def _nights_page(mosque: Mosque, now: schedule.Schedule) -> Response:
-    language, chosen = _language()
+    language, chosen = page_language()
     view = viewmodel.build_nights(db.session, mosque, now, language)
     paths = _paths(mosque.slug)
     base = _public_base()
@@ -275,7 +262,7 @@ def tonight_print(slug: str):
     """
     mosque = _mosque_or_404(slug)
     now = _schedule(mosque)
-    language, chosen = _language()
+    language, chosen = page_language()
     view = viewmodel.build_night(db.session, mosque, now, None, language)
     paths = _paths(mosque.slug)
     return _page(

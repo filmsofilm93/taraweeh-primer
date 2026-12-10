@@ -53,9 +53,20 @@
           <p class="notice-actions">
             <a class="button button--ghost" href="{{ here }}">{{ t(lang, 'reader_check_again') }}</a>
           </p>
+        {% elif mosque.is_demo %}
+          {#- The demo never starts a generation, so nothing here says "look again later". -#}
+          <h2 class="notice-title">{{ t(lang, 'reader_demo_missing_heading') }}</h2>
+          <p>{{ t(lang, 'reader_demo_missing_note') }}</p>
+          {% if view.ready_night %}
+          <p class="notice-actions">
+            <a class="button button--gold" href="{{ paths.night }}{{ view.ready_night }}">{{ t(lang, 'reader_demo_read_night', night=view.ready_night_label) }}</a>
+          </p>
+          {% endif %}
         {% else %}
+          {#- A past night nothing was ever queued for will not get a primer by waiting. -#}
+          {% set never_written = past and view.primer_status is none %}
           <h2 class="notice-title">{{ t(lang, 'reader_failed_heading_past' if past else 'reader_failed_heading') }}</h2>
-          <p>{{ t(lang, 'reader_failed_note') }}</p>
+          <p>{{ t(lang, 'reader_missing_note_past' if never_written else 'reader_failed_note') }}</p>
           {% if can_retry %}
           <form class="notice-actions" method="post" action="{{ url_for('lead.retry_primer', slug=mosque.slug) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -63,7 +74,12 @@
             <button type="submit" class="button button--gold">{{ t(lang, 'reader_retry') }}</button>
           </form>
           <p class="notice-small">{{ t(lang, 'reader_retry_note') }}</p>
-          {% else %}
+          {% elif edit_path %}
+          <p class="notice-actions">
+            <a class="button button--gold" href="{{ edit_path }}">{{ t(lang, 'reader_set_range') }}</a>
+          </p>
+          <p class="notice-small">{{ t(lang, 'reader_set_range_note') }}</p>
+          {% elif not never_written %}
           <p class="notice-actions">
             <a class="button button--ghost" href="{{ here }}">{{ t(lang, 'reader_check_again') }}</a>
           </p>
