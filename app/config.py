@@ -23,6 +23,14 @@ def _env(name: str, default: str = "") -> str:
     return (os.environ.get(name) or default).strip()
 
 
+def _flag(name: str, default: bool = True) -> bool:
+    """A switch from the environment: "0", "false", "no" and "off" turn it off."""
+    raw = _env(name).lower()
+    if not raw:
+        return default
+    return raw not in ("0", "false", "no", "off")
+
+
 def _qf_env(raw: str) -> str:
     """Accept "production", "prelive" and "pre-live"; default to production."""
     value = raw.lower().replace("-", "").replace("_", "")
@@ -42,6 +50,10 @@ class Settings:
     base_url: str  # public address, no trailing slash
     report_email: str
     setup_code: str
+    #: The demo mosque's edit PIN. Empty means there is no demo mosque.
+    demo_pin: str = ""
+    #: Whether this process runs the background worker that writes primers.
+    start_worker: bool = True
     data_dir: Path = DATA_DIR
     cache_dir: Path = DATA_DIR / "cache"
 
@@ -67,6 +79,8 @@ def get_settings() -> Settings:
         base_url=_env("BASE_URL", "http://localhost:5000").rstrip("/"),
         report_email=_env("REPORT_EMAIL"),
         setup_code=_env("SETUP_CODE"),
+        demo_pin=_env("DEMO_PIN"),
+        start_worker=_flag("START_WORKER"),
     )
 
 
