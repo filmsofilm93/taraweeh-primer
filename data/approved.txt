@@ -1,0 +1,3 @@
+# Quotes Qasim has approved, one ID per line.
+# Occasion reports and dictionary entries stay hidden until their ID is here.
+# The IDs and the full text of each quote are listed in data/review.md.

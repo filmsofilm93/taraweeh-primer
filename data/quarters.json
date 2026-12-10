@@ -1,6 +1,6 @@
 {
- "source": "fawazahmed0/quran-api info.json (maqras = quarters of a hizb)",
- "source_url": "https://github.com/fawazahmed0/quran-api",
+ "source": "Quranic Universal Library (QUL) by Tarteel: quran-metadata-rub.json and imlaei-simple.json",
+ "source_url": "https://qul.tarteel.ai/",
  "verse_counts": [
   7,
   286,
@@ -223,7 +223,7 @@
   "14:10",
   "14:28",
   "15:1",
-  "15:50",
+  "15:49",
   "16:1",
   "16:30",
   "16:51",

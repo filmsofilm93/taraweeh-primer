@@ -1,0 +1,44 @@
+{
+ "candidates": [
+  {
+   "type": "author",
+   "id": 3,
+   "label": "Ibn Kathir",
+   "deathYearAH": 774,
+   "deathInexactLabel": null,
+   "matchScore": 1
+  },
+  {
+   "type": "author",
+   "id": 396,
+   "label": "al-Dawraqi",
+   "deathYearAH": 246,
+   "deathInexactLabel": null,
+   "matchScore": 0.699
+  },
+  {
+   "type": "author",
+   "id": 59,
+   "label": "Ibn Jarir al-Tabari",
+   "deathYearAH": 310,
+   "deathInexactLabel": null,
+   "matchScore": 0.699
+  },
+  {
+   "type": "author",
+   "id": 382,
+   "label": "Isma'il ibn Ja'far",
+   "deathYearAH": 180,
+   "deathInexactLabel": null,
+   "matchScore": 0.699
+  },
+  {
+   "type": "author",
+   "id": 368,
+   "label": "Ahmad ibn Isam al-Asbahani",
+   "deathYearAH": 272,
+   "deathInexactLabel": null,
+   "matchScore": 0.699
+  }
+ ]
+}

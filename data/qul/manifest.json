@@ -1,0 +1,65 @@
+{
+ "_note": "Files downloaded from the Quranic Universal Library (QUL, qul.tarteel.ai) by Qasim on 10 Dec 2026 and copied here byte for byte. Names are as QUL shows them. Nothing in these files was typed or edited by hand or by a model.",
+ "source": "Quranic Universal Library (QUL) by Tarteel",
+ "source_url": "https://qul.tarteel.ai/",
+ "received": "2026-12-10",
+ "files": [
+  {
+   "file": "quran-metadata-rub.json",
+   "kind": "rub",
+   "name": "Rub el Hizb metadata",
+   "page": "https://qul.tarteel.ai/resources/quran-metadata",
+   "shape": "{\"<rub number>\": {rub_number, verses_count, first_verse_key, last_verse_key, verse_mapping}}",
+   "sha256": "9a8b17d69a3c173bff92aae5d53f6f83829cc8f513514b82266c4e4a3f81fd38",
+   "bytes": 30480,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  },
+  {
+   "file": "imlaei-simple.json",
+   "kind": "script",
+   "script": "imlaei_simple",
+   "name": "Imlaei simple script, ayah by ayah",
+   "page": "https://qul.tarteel.ai/resources/quran-script/84",
+   "shape": "{\"<verse key>\": {id, verse_key, surah, ayah, text}}",
+   "sha256": "7219ed83c82359d472d3e82e234b0f45071298a18e07e985b80ea363e9d6d364",
+   "bytes": 1170804,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  },
+  {
+   "file": "english-wbw-translation.json",
+   "kind": "word_translation",
+   "language": "en",
+   "qul_id": 92,
+   "name": "English Word by Word Translation",
+   "page": "https://qul.tarteel.ai/resources/translation/92",
+   "shape": "{\"<surah>:<ayah>:<word position>\": \"meaning\"}; the last position of each verse is the verse-end mark",
+   "sha256": "42992eec66ae5dd98659cda9bff9d350def46d953edb2622a8e3a444d56313b9",
+   "bytes": 1899488,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  },
+  {
+   "file": "en-sahih-international-inline-footnotes.json",
+   "kind": "translation",
+   "language": "en",
+   "qul_id": 193,
+   "name": "Saheeh International",
+   "page": "https://qul.tarteel.ai/resources/translation/193",
+   "shape": "{\"<verse key>\": {\"t\": \"text with [[inline footnotes]]\"}}",
+   "sha256": "6d71631f0ef53292663c484b589cf0ec38ab1d688badd42771aa8d6d66bd010e",
+   "bytes": 1128193,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  },
+  {
+   "file": "bayan-ul-quran-simple.json",
+   "kind": "translation",
+   "language": "ur",
+   "qul_id": 183,
+   "name": "Bayan-ul-Quran",
+   "page": "https://qul.tarteel.ai/resources/translation/183",
+   "shape": "{\"<verse key>\": {\"t\": \"text\"}}",
+   "sha256": "ed1fb07c220c35bf920c9302375c1444160521d845b80fa3bcda704aa64f5d25",
+   "bytes": 1617803,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "candidates": [
+  {
+   "type": "author",
+   "id": 1,
+   "label": "al-Wahidi",
+   "deathYearAH": 468,
+   "deathInexactLabel": null,
+   "matchScore": 1
+  },
+  {
+   "type": "author",
+   "id": 449,
+   "label": "al-Waqidi",
+   "deathYearAH": 207,
+   "deathInexactLabel": null,
+   "matchScore": 0.49
+  },
+  {
+   "type": "author",
+   "id": 1788,
+   "label": "al-Wadi Ashi",
+   "deathYearAH": 749,
+   "deathInexactLabel": null,
+   "matchScore": 0.49
+  },
+  {
+   "type": "author",
+   "id": 2773,
+   "label": "Abd al-Wahid al-Ruyani",
+   "deathYearAH": 502,
+   "deathInexactLabel": null,
+   "matchScore": 0.49
+  },
+  {
+   "type": "author",
+   "id": 537,
+   "label": "Abd al-Wahid al-Marrakushi",
+   "deathYearAH": 647,
+   "deathInexactLabel": null,
+   "matchScore": 0.49
+  }
+ ]
+}

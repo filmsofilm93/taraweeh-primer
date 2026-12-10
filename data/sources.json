@@ -1,16 +1,71 @@
 {
-  "_note": "The named sources the app uses. Qasim confirms each one; nothing here is chosen by the model at run time. An id of null means not chosen yet.",
-  "quran_provider": "quran_foundation",
-  "translations": {
-    "en": {"id": null, "name": "", "confirmed": false},
-    "ur": {"id": null, "name": "", "confirmed": false}
+  "_note": "The named sources the app uses. Qasim confirms each one; nothing here is chosen by the model at run time. Names are copied from the service that lists them (QUL, the Quran Foundation API, Qaf's catalog). confirmed=false marks a default Qasim has not confirmed yet.",
+  "quran_provider": "qul",
+  "quran_text": {
+    "name": "Quranic Universal Library (QUL) by Tarteel",
+    "url": "https://qul.tarteel.ai/",
+    "confirmed": true,
+    "note": "Qasim, 10 Dec 2026: import the whole Quran from QUL files (data/qul/). The Quran Foundation API adds verse audio and is used to cross-check the text."
   },
-  "reciter": {"id": null, "name": "", "confirmed": false},
+  "translations": {
+    "en": {
+      "id": 193,
+      "name": "Saheeh International",
+      "source": "qul",
+      "file": "en-sahih-international-inline-footnotes.json",
+      "confirmed": true
+    },
+    "ur": {
+      "id": 183,
+      "name": "Bayan-ul-Quran",
+      "source": "qul",
+      "file": "bayan-ul-quran-simple.json",
+      "confirmed": true
+    }
+  },
+  "reciter": {
+    "id": 7,
+    "name": "Mishari Rashid al-`Afasy",
+    "source": "quran_foundation",
+    "confirmed": false
+  },
   "qaf": {
     "tafsir_genre": "quran-commentary",
-    "tafsir_authors": [],
-    "dictionary_author": null,
-    "occasions_author": null
+    "tafsir_authors": [
+      {
+        "id": 3,
+        "name": "Ibn Kathir",
+        "book_id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+        "book_name": "Tafsir Ibn Kathir",
+        "confirmed": false
+      },
+      {
+        "id": 128,
+        "name": "Abd al-Rahman al-Sa'di",
+        "book_id": "57a6ccc4-641b-5f18-ba1b-069ed6960d66",
+        "book_name": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman",
+        "confirmed": false
+      }
+    ],
+    "dictionary_author": {
+      "id": 35,
+      "name": "al-Raghib al-Asfahani",
+      "book_id": "cddd254e-9ad6-5290-a5e0-67b87d3b7737",
+      "book_name": "al-Mufradat fi Gharib al-Qur'an",
+      "confirmed": false
+    },
+    "occasions_author": {
+      "id": 1,
+      "name": "al-Wahidi",
+      "book_id": "a191f942-17f7-50a0-acb0-90e6644340fe",
+      "book_name": "Asbab al-Nuzul",
+      "confirmed": false
+    }
   },
-  "tafsir_fallback": {"id": null, "name": ""}
+  "tafsir_fallback": {
+    "id": 169,
+    "name": "Ibn Kathir (Abridged)",
+    "source": "quran_foundation",
+    "confirmed": false
+  }
 }

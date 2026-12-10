@@ -1,0 +1,44 @@
+{
+ "candidates": [
+  {
+   "type": "author",
+   "id": 351,
+   "label": "Sa'di Abu Jayb",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "matchScore": 0.85
+  },
+  {
+   "type": "author",
+   "id": 1340,
+   "label": "Sa'di ibn Mahdi al-Hashimi",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "matchScore": 0.85
+  },
+  {
+   "type": "author",
+   "id": 2710,
+   "label": "Isa al-Sa'di",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "matchScore": 0.7
+  },
+  {
+   "type": "author",
+   "id": 2794,
+   "label": "Ishaq al-Sa'di",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "matchScore": 0.7
+  },
+  {
+   "type": "author",
+   "id": 128,
+   "label": "Abd al-Rahman al-Sa'di",
+   "deathYearAH": 1376,
+   "deathInexactLabel": null,
+   "matchScore": 0.7
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "candidates": [
+  {
+   "type": "book",
+   "id": "57a6ccc4-641b-5f18-ba1b-069ed6960d66",
+   "label": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman",
+   "authorId": 128,
+   "authorLabel": "Abd al-Rahman al-Sa'di",
+   "deathYearAH": 1376,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.95
+  },
+  {
+   "type": "book",
+   "id": "bc8dd93e-c5d4-5c71-afcb-25a989962cb7",
+   "label": "al-Tafsir al-Bayani lil-Qur'an al-Karim",
+   "authorId": 1179,
+   "authorLabel": "A'isha Abd al-Rahman bint al-Shati'",
+   "deathYearAH": 1419,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.57
+  },
+  {
+   "type": "book",
+   "id": "ad6cb566-a4c5-51a3-a1ad-21db95b683f1",
+   "label": "Sharh Muqaddimat al-Tafsir (min al-Nuqaya) lil-Suyuti",
+   "authorId": 1156,
+   "authorLabel": "Abd al-Karim al-Khudayr",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "categoryId": 4,
+   "matchScore": 0.57
+  },
+  {
+   "type": "book",
+   "id": "8f1625d3-c08f-57bb-b79e-560f68434a8c",
+   "label": "al-Ta'liq ala Tafsir al-Qurtubi - Abd al-Karim al-Khudayr",
+   "authorId": 1156,
+   "authorLabel": "Abd al-Karim al-Khudayr",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.569
+  },
+  {
+   "type": "book",
+   "id": "bcd570e0-420d-5df2-a792-81d54a0be4ab",
+   "label": "al-Ta'liq ala Tafsir al-Jalalayn - Abd al-Karim al-Khudayr",
+   "authorId": 1156,
+   "authorLabel": "Abd al-Karim al-Khudayr",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.569
+  }
+ ]
+}

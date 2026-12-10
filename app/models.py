@@ -94,7 +94,7 @@ class NightSnapshot(Base):
 
 
 class Verse(Base):
-    """A cached verse, exactly as the Quran API returned it."""
+    """A stored verse, exactly as its source (a QUL file or the Quran API) has it."""
 
     __tablename__ = "verse"
 
@@ -102,15 +102,27 @@ class Verse(Base):
     chapter: Mapped[int] = mapped_column(Integer, index=True)
     number: Mapped[int] = mapped_column(Integer)
     idx: Mapped[int] = mapped_column(Integer, unique=True)  # 1..6236, reading order
-    text_uthmani: Mapped[str] = mapped_column(Text)  # for display
+    text_uthmani: Mapped[str] = mapped_column(Text, default="")  # for display; "" until loaded
     text_simple: Mapped[str] = mapped_column(Text, default="")  # for Qaf searches
-    words: Mapped[list | None] = mapped_column(JSON, nullable=True)  # word-by-word data
-    audio_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Word-by-word data, or None until loaded. A list of
+    # {"position": 1, "text": "<Arabic word>", "char_type": "word" | "end",
+    #  "translation": "<short English meaning>", "transliteration": "..."}.
+    words: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    audio_url: Mapped[str | None] = mapped_column(String(500), nullable=True)  # absolute URL
     quarter: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1..240
+
+    @property
+    def display_text(self) -> str:
+        """The Arabic to show: the Uthmani script, or the simple script until that is loaded."""
+        return self.text_uthmani or self.text_simple
 
 
 class VerseTranslation(Base):
-    """One verse in one named, published translation, as the API returned it."""
+    """One verse in one named, published translation, exactly as its source has it.
+
+    ``text`` may carry the translator's inline footnotes in double square
+    brackets: see app/translations.py.
+    """
 
     __tablename__ = "verse_translation"
 

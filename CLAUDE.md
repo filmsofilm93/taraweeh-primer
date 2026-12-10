@@ -22,7 +22,7 @@ names. If something is unclear or looks wrong, ask Qasim.
    `verse` and `passage` tables for text.
 4. **Quran text on a page** always carries `lang="ar" dir="rtl" translate="no"`
    and sits on a paper panel. A translation beside a verse is the named,
-   published translation exactly as the API returned it.
+   published translation exactly as its source (a QUL file or the API) has it.
 5. **Never guess** on religious content, licensing or spending. Translations,
    tafsir authors, the reciter and approvals are Qasim's choices
    (`data/sources.json`, `data/approved.txt`).
@@ -35,6 +35,15 @@ names. If something is unclear or looks wrong, ask Qasim.
    docs before changing an integration, and tell Qasim where they differ.
 9. **Keep the app shippable.** Commit after every working step with a plain
    message. The git history is evidence of how and when the app was built.
+
+## Where Quran text comes from (Qasim, 10 Dec 2026)
+
+The whole Quran is imported from files Qasim downloaded from the Quranic
+Universal Library (QUL, qul.tarteel.ai) into `data/qul/` (see its
+`manifest.json`). The Quran Foundation API adds verse audio and fills gaps,
+and is used to cross-check. Qaf (classical books) and the model stay live.
+The translations are Saheeh International (English, QUL 193) and
+Bayan-ul-Quran (Urdu, QUL 183).
 
 ## Stack
 
@@ -61,6 +70,10 @@ python main.py            # http://localhost:5000
 | `app/versions.py` | Stage versions and the primer key |
 | `app/quotes.py` | Sentence splitting and quote slicing |
 | `app/sources.py` | Named sources from `data/sources.json` |
+| `app/quran_store.py` | The stored Quran: QUL import, API gap-filling, reads |
+| `app/translations.py` | Splitting a translation's inline footnotes |
+| `app/approvals.py` | The quote IDs in `data/approved.txt` |
+| `app/strings/` | Interface strings: `common`, `reader`, `lead` |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
 | `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, checks |
@@ -69,7 +82,9 @@ python main.py            # http://localhost:5000
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
 | `app/routes/reader.py` | Reader pages |
 | `app/routes/lead.py` | Home, create a mosque, lead pages |
-| `app/i18n.py` | Interface strings, English and Urdu |
+| `app/i18n.py` | Merges `app/strings/`; `t(lang, key)` |
+| `data/qul/` | QUL files, byte for byte as downloaded |
+| `tests/fixtures/` | Real API responses (`qf/`, `qaf/`) saved to files |
 | `data/primers/` | Pre-generated primers, upserted at start-up |
 | `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, helpers |
 

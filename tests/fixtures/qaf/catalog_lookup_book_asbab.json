@@ -1,0 +1,48 @@
+{
+ "candidates": [
+  {
+   "type": "book",
+   "id": "a191f942-17f7-50a0-acb0-90e6644340fe",
+   "label": "Asbab al-Nuzul",
+   "authorId": 1,
+   "authorLabel": "al-Wahidi",
+   "deathYearAH": 468,
+   "deathInexactLabel": null,
+   "categoryId": 4,
+   "matchScore": 1
+  },
+  {
+   "type": "book",
+   "id": "161cbeeb-372f-5905-b5cc-60d02d6996bf",
+   "label": "Lubab al-Nuqul",
+   "authorId": 7,
+   "authorLabel": "al-Jalal al-Suyuti",
+   "deathYearAH": 911,
+   "deathInexactLabel": null,
+   "categoryId": 4,
+   "matchScore": 0.7
+  },
+  {
+   "type": "book",
+   "id": "dd690373-eb36-5217-b2fe-b6640f30e62a",
+   "label": "al-Sahih al-Musnad min Asbab al-Nuzul",
+   "authorId": 1224,
+   "authorLabel": "Muqbil ibn Hadi al-Wadi'i",
+   "deathYearAH": 1422,
+   "deathInexactLabel": null,
+   "categoryId": 4,
+   "matchScore": 0.7
+  },
+  {
+   "type": "book",
+   "id": "5f4470b9-48bc-5811-a47d-6775ad2c357f",
+   "label": "al-Muharrar fi Asbab Nuzul al-Qur'an min Khilal al-Kutub al-Tis'a",
+   "authorId": 2513,
+   "authorLabel": "Khalid al-Muzayni",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "categoryId": 4,
+   "matchScore": 0.699
+  }
+ ]
+}

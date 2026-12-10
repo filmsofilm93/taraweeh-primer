@@ -1,0 +1,15 @@
+{
+ "candidates": [
+  {
+   "type": "book",
+   "id": "cddd254e-9ad6-5290-a5e0-67b87d3b7737",
+   "label": "al-Mufradat fi Gharib al-Qur'an",
+   "authorId": 35,
+   "authorLabel": "al-Raghib al-Asfahani",
+   "deathYearAH": 502,
+   "deathInexactLabel": null,
+   "categoryId": 4,
+   "matchScore": 1
+  }
+ ]
+}

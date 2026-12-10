@@ -1,25 +1,28 @@
 """Interface strings in English and Urdu.
 
 Only interface wording lives here. Quran text, translations and book quotes
-never do: those come from the Quran API and from Qaf.
+never do: those come from the Quran sources and from Qaf. The strings
+themselves are in ``app/strings/`` (common, reader, lead) and merged here.
 """
 
 from __future__ import annotations
+
+from .strings import common, lead, reader
 
 LANGUAGES: dict[str, str] = {"en": "English", "ur": "اردو"}
 DEFAULT_LANGUAGE = "en"
 RTL_LANGUAGES = ("ur", "ar")
 
-STRINGS: dict[str, dict[str, str]] = {
-    "en": {
-        "app_name": "Taraweeh Primer",
-        "tagline": "Tonight's taraweeh in 2 minutes",
-    },
-    "ur": {
-        "app_name": "تراویح پرائمر",
-        "tagline": "آج کی تراویح، دو منٹ میں",
-    },
-}
+
+def _merge(*modules) -> dict[str, dict[str, str]]:
+    merged: dict[str, dict[str, str]] = {code: {} for code in LANGUAGES}
+    for module in modules:
+        for code, strings in module.STRINGS.items():
+            merged.setdefault(code, {}).update(strings)
+    return merged
+
+
+STRINGS: dict[str, dict[str, str]] = _merge(common, reader, lead)
 
 
 def pick_language(code: str | None) -> str:

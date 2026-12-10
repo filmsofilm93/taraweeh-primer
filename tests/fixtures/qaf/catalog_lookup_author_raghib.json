@@ -1,0 +1,20 @@
+{
+ "candidates": [
+  {
+   "type": "author",
+   "id": 35,
+   "label": "al-Raghib al-Asfahani",
+   "deathYearAH": 502,
+   "deathInexactLabel": null,
+   "matchScore": 1
+  },
+  {
+   "type": "author",
+   "id": 2138,
+   "label": "Umar Abd al-Rahman al-Sarisi",
+   "deathYearAH": 1434,
+   "deathInexactLabel": null,
+   "matchScore": 0.467
+  }
+ ]
+}

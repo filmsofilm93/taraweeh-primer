@@ -1,0 +1,22 @@
+{
+ "recitations": [
+  {
+   "id": 6,
+   "reciter_name": "Mahmoud Khalil Al-Husary",
+   "style": null,
+   "translated_name": {
+    "name": "Mahmoud Khalil Al-Husary",
+    "language_name": "english"
+   }
+  },
+  {
+   "id": 7,
+   "reciter_name": "Mishari Rashid al-`Afasy",
+   "style": null,
+   "translated_name": {
+    "name": "Mishari Rashid al-`Afasy",
+    "language_name": "english"
+   }
+  }
+ ]
+}

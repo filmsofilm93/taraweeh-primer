@@ -1,0 +1,59 @@
+{
+ "candidates": [
+  {
+   "type": "book",
+   "id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+   "label": "Tafsir Ibn Kathir",
+   "authorId": 3,
+   "authorLabel": "Ibn Kathir",
+   "deathYearAH": 774,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.95
+  },
+  {
+   "type": "book",
+   "id": "60626583-0fce-58a2-ac46-969d276a64f1",
+   "label": "Tafsir al-Qur'an al-Azim - al-Sakhawi",
+   "authorId": 23,
+   "authorLabel": "Alam al-Din al-Sakhawi al-Muqri'",
+   "deathYearAH": 643,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.85
+  },
+  {
+   "type": "book",
+   "id": "b1ef854c-66c4-54b8-b990-7b091e5e03d5",
+   "label": "Tafsir al-Qur'an al-Azim - Juz' Amma",
+   "authorId": 2724,
+   "authorLabel": "Abd al-Malik ibn Qasim",
+   "deathYearAH": null,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.85
+  },
+  {
+   "type": "book",
+   "id": "45902521-2393-57a0-aa83-2d26c1bcd81f",
+   "label": "Tafsir Ibn Abi Hatim",
+   "authorId": 119,
+   "authorLabel": "Ibn Abi Hatim",
+   "deathYearAH": 327,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.799
+  },
+  {
+   "type": "book",
+   "id": "7da09bee-48c0-5226-bb76-be2cc2ca9465",
+   "label": "Tafsir al-Haddad al-Matbu' Khata' bi-Ism al-Tafsir al-Kabir lil-Tabarani",
+   "authorId": 3139,
+   "authorLabel": "Abu Bakr al-Haddad",
+   "deathYearAH": 800,
+   "deathInexactLabel": null,
+   "categoryId": 3,
+   "matchScore": 0.699
+  }
+ ]
+}

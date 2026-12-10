@@ -26,7 +26,8 @@ def create_app(config: dict | None = None) -> Flask:
     """Build the app.
 
     ``config`` may set DATABASE_URL (tests use "sqlite:///:memory:"),
-    LOAD_SEEDS and START_WORKER (both on by default, off under TESTING).
+    LOAD_QURAN, LOAD_SEEDS and START_WORKER (all on by default, off under
+    TESTING).
     """
     settings = get_settings()
     app = Flask(__name__)
@@ -36,6 +37,7 @@ def create_app(config: dict | None = None) -> Flask:
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=settings.is_production,
         DATABASE_URL=None,
+        LOAD_QURAN=True,
         LOAD_SEEDS=True,
         START_WORKER=True,
     )
@@ -46,7 +48,7 @@ def create_app(config: dict | None = None) -> Flask:
     db.init_engine(app.config["DATABASE_URL"])
     db.create_all()
 
-    from . import generation, i18n, security
+    from . import generation, i18n, quran_store, security
     from .routes import lead, reader
 
     _when_built(security.init_app, app)
@@ -63,6 +65,9 @@ def create_app(config: dict | None = None) -> Flask:
         db.session.remove()
 
     testing = bool(app.config.get("TESTING"))
+    if app.config["LOAD_QURAN"] and not testing:
+        with db.session_scope() as s:
+            _when_built(quran_store.load_local, s)
     if app.config["LOAD_SEEDS"] and not testing:
         with db.session_scope() as s:
             _when_built(generation.load_seeds, s)

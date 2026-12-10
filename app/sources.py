@@ -18,14 +18,18 @@ SOURCES_FILE = DATA_DIR / "sources.json"
 @dataclass(frozen=True)
 class NamedSource:
     id: int | None
-    name: str = ""
+    name: str = ""  # exactly as the service that lists it shows it
     name_ar: str = ""
-    confirmed: bool = False
+    confirmed: bool = False  # False: a default Qasim has not confirmed yet
+    source: str = ""  # "qul" or "quran_foundation": whose id this is
+    file: str = ""  # for a QUL translation, its file in data/qul/
+    book_id: str = ""  # for a Qaf author, the one book quotes may come from
+    book_name: str = ""
 
 
 @dataclass(frozen=True)
 class Sources:
-    quran_provider: str  # "quran_foundation" or "open_dataset"
+    quran_provider: str  # "qul" (files in data/qul/) or "quran_foundation"
     translations: dict[str, NamedSource]  # by language: "en", "ur"
     reciter: NamedSource
     tafsir_genre: str
@@ -52,6 +56,10 @@ def _named(raw: dict | None) -> NamedSource | None:
         name=raw.get("name") or "",
         name_ar=raw.get("name_ar") or "",
         confirmed=bool(raw.get("confirmed")),
+        source=raw.get("source") or "",
+        file=raw.get("file") or "",
+        book_id=raw.get("book_id") or "",
+        book_name=raw.get("book_name") or "",
     )
 
 
@@ -60,7 +68,7 @@ def get_sources() -> Sources:
     raw = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     qaf = raw.get("qaf") or {}
     return Sources(
-        quran_provider=raw.get("quran_provider") or "quran_foundation",
+        quran_provider=raw.get("quran_provider") or "qul",
         translations={
             lang: _named(value) or NamedSource(None)
             for lang, value in (raw.get("translations") or {}).items()

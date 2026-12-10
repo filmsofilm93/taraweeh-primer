@@ -1,0 +1,70 @@
+{
+ "tafsirs": [
+  {
+   "id": 926,
+   "name": "Arabic Jalalayn Tafseer",
+   "author_name": null,
+   "slug": "ar-tafsir-jalalayn",
+   "language_name": "arabic",
+   "translated_name": {
+    "name": "Tafseer Jalalayn",
+    "language_name": "english"
+   }
+  },
+  {
+   "id": 381,
+   "name": "Tafsir Fathul Majid",
+   "author_name": "AbdulRahman Bin Hasan Al-Alshaikh",
+   "slug": "tafisr-fathul-majid-bn",
+   "language_name": "bengali",
+   "translated_name": {
+    "name": "Tafsir Fathul Majid",
+    "language_name": "english"
+   }
+  },
+  {
+   "id": 169,
+   "name": "Ibn Kathir (Abridged)",
+   "author_name": "Hafiz Ibn Kathir",
+   "slug": "en-tafisr-ibn-kathir",
+   "language_name": "english",
+   "translated_name": {
+    "name": "Ibn Kathir (Abridged)",
+    "language_name": "english"
+   }
+  },
+  {
+   "id": 170,
+   "name": "Al-Sa'di",
+   "author_name": "Saddi",
+   "slug": "ru-tafseer-al-saddi",
+   "language_name": "russian",
+   "translated_name": {
+    "name": "Al-Sa'di",
+    "language_name": "english"
+   }
+  },
+  {
+   "id": 804,
+   "name": "Rebar Kurdish Tafsir",
+   "author_name": "Rebar Kurdish Tafsir",
+   "slug": "kurd-tafsir-rebar",
+   "language_name": "Kurdish",
+   "translated_name": {
+    "name": "Rebar Kurdish Tafsir",
+    "language_name": "english"
+   }
+  },
+  {
+   "id": 159,
+   "name": "Bayan ul Quran",
+   "author_name": "Dr. Israr Ahmad",
+   "slug": "tafsir-bayan-ul-quran",
+   "language_name": "urdu",
+   "translated_name": {
+    "name": "Bayan ul Quran",
+    "language_name": "english"
+   }
+  }
+ ]
+}
