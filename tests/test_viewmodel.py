@@ -1,0 +1,497 @@
+"""The view model: one night of one mosque, ready to render.
+
+Verse, translation and model strings are placeholders; the one real book
+passage comes from the saved Qaf response in tests/fixtures.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+
+import pytest
+
+from app import quotes, viewmodel
+from app.models import Primer
+from app.schedule import ACTIVE, BEFORE, COMPLETE
+from app.viewmodel import build_night, build_nights
+
+import helpers_reader as h
+
+
+@pytest.fixture(autouse=True)
+def _simple_find(monkeypatch):
+    h.use_simple_find(monkeypatch)
+
+
+def night_one(session, mosque, language="en", **kwargs):
+    return build_night(session, mosque, h.make_schedule(mosque), None, language, **kwargs)
+
+
+# -- a full primer -------------------------------------------------------------
+
+
+def test_full_primer_gives_six_cards_and_every_piece(session, monkeypatch):
+    mosque = h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session)
+    h.approve(monkeypatch, "word-1", "occasion-1")
+
+    view = night_one(session, mosque)
+
+    assert view.state == viewmodel.TONIGHT and view.is_tonight and view.is_ready
+    assert view.cards == ("cover", "summary", "themes", "listen", "lesson", "share")
+    assert view.night == 1 and view.night_label == "Night 1"
+    assert view.range.keys == h.NIGHT_1 and view.range.verse_count == 148
+    assert view.range.start.label == "Al-Fatihah 1:1"
+    assert view.progress.label == "Juz 1 of 30" and view.progress.percent == 3
+    assert view.summary == ("[en summary paragraph one]", "[en summary paragraph two]")
+    assert [t.title for t in view.themes] == ["[en theme one]", "[en theme two]", "[en theme three]"]
+    assert [len(t.quotes) for t in view.themes] == [2, 0, 0]
+    assert [v.ref.key for v in view.listen_for] == list(h.LISTEN_KEYS)
+    assert view.lesson.ref.key == "2:21"
+    assert view.duas.total == 3 and view.duas.more == 0
+    assert [s.number for s in view.new_surahs] == [1, 2]
+    assert view.word.text == "[w2-2:2]" and view.word.quote is not None
+    assert view.listen_for[2].occasion is not None
+    assert view.next_range.keys == ("2:142", "2:252")
+    assert view.translation_name == "Saheeh International"
+    assert view.ai_label == "Written by AI from the Saheeh International translation"
+    assert view.reciter_name
+    assert view.has_audio
+    # Every quote shown has a sheet of its own: two deeper, the occasion, the lesson, the word.
+    assert len(view.quotes) == 5
+    assert len({q.dom_id for q in view.quotes}) == 5
+
+
+def test_listen_for_verse_carries_arabic_translation_footnotes_and_audio(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+    verse = night_one(session, mosque).listen_for[1]
+
+    assert verse.ref.key == "2:2" and verse.ref.surah_name == "Al-Baqarah"
+    assert verse.arabic == "[w1-2:2] [w2-2:2] [w3-2:2]"
+    assert verse.why == "[en why 2:2]"
+    assert verse.audio_url == "https://audio.example/002002.mp3"
+    assert verse.translation.name == "Saheeh International"
+    assert verse.translation.parts == (
+        ("text", "[en translation of 2:2],"),
+        ("note", 1),
+        ("text", " [end of 2:2]"),
+    )
+    assert verse.translation.footnotes == ("translator's note on 2:2",)
+
+
+def test_quote_arabic_is_the_stored_sentences_character_for_character(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    passage = h.add_fixture_passage(session)
+    content = h.full_content(passage_id=passage.passage_id)
+    h.add_primer(session, content)
+
+    quote = night_one(session, mosque).lesson.quote
+
+    expected = quotes.slice_quote(passage.sentences, [2, 3])
+    assert quote.arabic_exact == "".join(passage.sentences[1:3]).strip() == expected.text
+    assert quote.arabic == expected.display
+    assert quote.arabic.startswith("… ") and quote.arabic.endswith(" …")
+    assert quote.arabic_exact in passage.text
+    assert quote.translation == "[en translation of quote lesson-1]"
+    assert quote.lead_in == "Ibn Kathir writes in Tafsir Ibn Kathir:"
+    assert quote.citation.line == "Tafsir Ibn Kathir — Ibn Kathir, vol. 2, pp. 429–430"
+    assert quote.citation.qaf_url == passage.url
+    assert quote.citation.print_url == passage.turath_url
+    assert [s.quoted for s in quote.read_on.sentences] == [False, True, True, False, False]
+    assert "".join(s.text for s in quote.read_on.sentences) == passage.text
+    assert [n.text for n in quote.read_on.before] == [n["text"] for n in passage.neighbours["before"]]
+    assert not quote.read_on.has_more  # the saved passage has two neighbours each side
+
+
+def test_a_quote_at_the_start_of_a_passage_has_no_opening_ellipsis(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+    first = night_one(session, mosque).themes[0].quotes[0]  # sentence 1
+    last = night_one(session, mosque).themes[0].quotes[1]  # sentences 4 and 5
+    assert not first.arabic.startswith("…") and first.arabic.endswith("…")
+    assert last.arabic.startswith("…") and not last.arabic.endswith("…")
+
+
+def test_read_on_shows_two_neighbours_each_side_and_more_up_to_five(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+    read_on = night_one(session, mosque).lesson.quote.read_on
+
+    assert [n.text for n in read_on.before] == [f"[passage {i} before]" for i in (5, 4, 3, 2, 1)]
+    assert [n.extra for n in read_on.before] == [True, True, True, False, False]
+    assert [n.extra for n in read_on.after] == [False, False, True, True, True]
+    assert read_on.has_more
+
+
+# -- things that are missing ---------------------------------------------------
+
+
+def test_primer_without_lesson_word_or_occasions_still_builds(session):
+    mosque = h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session, languages=())
+    content = h.full_content()
+    for key in ("lesson", "word", "occasions", "duas", "new_surahs", "report"):
+        content.pop(key)
+    for theme in content["themes"]:
+        theme.pop("deeper", None)
+    h.add_primer(session, content)
+
+    view = night_one(session, mosque)
+
+    assert view.state == viewmodel.TONIGHT
+    assert view.cards == ("cover", "summary", "themes", "listen", "share")
+    assert view.lesson is None and view.word is None and view.duas is None
+    assert view.quotes == ()
+    assert all(v.occasion is None for v in view.listen_for)
+    # With no list in the primer, the surahs that begin are worked out from the range.
+    assert [s.number for s in view.new_surahs] == [1, 2]
+
+
+def test_null_and_wrongly_shaped_content_is_hidden_not_fatal(session):
+    mosque = h.make_mosque(session, show_occasions=True)
+    h.seed_night_one(session, languages=())
+    h.add_primer(
+        session,
+        {
+            "summary": None,
+            "themes": ["not a theme", {"title": "", "gist": "x"}, {"title": "[only a title]"}],
+            "listen_for": [None, {"verse_key": "9:999"}, {"verse_key": 5}, {"why": "no key"}],
+            "lesson": {"verse_key": "2:21", "passage_id": h.PLACEHOLDER_PASSAGE, "sentences": [9]},
+            "duas": {"not": "a list"},
+            "new_surahs": [],
+            "word": {"verse_key": "2:2", "position": "two"},
+            "occasions": "none",
+            "something_new": {"ignored": True},
+        },
+    )
+
+    view = night_one(session, mosque)
+
+    assert view.state == viewmodel.TONIGHT
+    assert view.cards == ("cover", "themes", "share")
+    assert [t.title for t in view.themes] == ["[only a title]"]
+    assert view.themes[0].start is None
+    assert view.new_surahs == ()  # the primer listed none
+
+
+def test_missing_rows_hide_their_items(session):
+    mosque = h.make_mosque(session)
+    # Only one listen-for verse is stored; no passage, no surah details, no translation.
+    h.add_verses(session, ["2:2"], words=False, audio=False)
+    h.add_primer(session, h.full_content())
+
+    view = night_one(session, mosque)
+
+    assert [v.ref.key for v in view.listen_for] == ["2:2"]
+    verse = view.listen_for[0]
+    assert verse.translation is None and verse.audio_url is None
+    assert verse.ref.surah_name == "" and verse.ref.label == "2:2"
+    assert view.lesson is None and view.word is None and view.duas is None
+    assert all(not t.quotes for t in view.themes)
+    assert not view.has_audio
+    assert view.range.start.label == "1:1"
+    assert [(s.number, s.has_details, s.verses_count) for s in view.new_surahs] == [
+        (1, False, 7),
+        (2, False, 286),
+    ]
+    assert "lesson" not in view.cards
+
+
+def test_a_quote_without_its_translation_or_with_bad_sentences_is_hidden(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content()
+    content["lesson"]["quote_translation"] = "  "
+    content["themes"][0]["deeper"][0]["sentences"] = [2, 4]  # not consecutive
+    content["themes"][0]["deeper"][1]["sentences"] = "4"
+    h.add_primer(session, content)
+
+    view = night_one(session, mosque)
+
+    assert view.lesson is None
+    assert view.themes[0].quotes == ()
+
+
+def test_at_most_two_quotes_under_a_theme(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content()
+    content["themes"][0]["deeper"] = [h.quote(f"d{i}", sentences=(i,)) for i in (1, 2, 3)]
+    h.add_primer(session, content)
+    assert [q.id for q in night_one(session, mosque).themes[0].quotes] == ["d1", "d2"]
+
+
+# -- approval and the mosque's switch -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "switch_on, approved, shown",
+    [(True, True, True), (True, False, False), (False, True, False), (False, False, False)],
+)
+def test_occasion_needs_the_switch_and_approval(session, monkeypatch, switch_on, approved, shown):
+    mosque = h.make_mosque(session, show_occasions=switch_on)
+    h.seed_night_one(session)
+    h.approve(monkeypatch, *(["occasion-1"] if approved else []))
+
+    verse = night_one(session, mosque).listen_for[2]
+
+    assert (verse.occasion is not None) is shown
+    if shown:
+        assert verse.occasion.reported_by == "Reported by [Author] in [Book]"
+
+
+def test_word_quote_is_hidden_until_approved(session, monkeypatch):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+
+    word = night_one(session, mosque).word
+    assert word is not None and word.quote is None  # the word shows without its quote
+    assert (word.transliteration, word.meaning, word.why) == (
+        "[sound 2]",
+        "[meaning 2]",
+        "[en why this word]",
+    )
+    assert word.verse_parts == (("[w1-2:2]", False), ("[w2-2:2]", True), ("[w3-2:2]", False))
+
+    h.approve(monkeypatch, "word-1")
+    assert night_one(session, mosque).word.quote.id == "word-1"
+
+
+def test_word_is_hidden_without_word_data_or_on_a_verse_end_mark(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content()
+    content["word"]["position"] = 4  # the verse-end mark
+    primer = h.add_primer(session, content)
+    assert night_one(session, mosque).word is None
+
+    primer.content = h.full_content()  # a real word again...
+    session.commit()
+    assert night_one(session, mosque).word is not None
+    h.add_verses(session, ["2:2"], words=False)  # ...but the verse has no word data
+    assert night_one(session, mosque).word is None
+
+
+# -- du'as and new surahs --------------------------------------------------------
+
+
+def test_duas_show_seven_then_and_n_more_and_drop_keys_outside_the_range(session):
+    mosque = h.make_mosque(session)
+    keys = [f"2:{n}" for n in range(30, 39)]  # nine verses inside night 1
+    h.add_verses(session, keys)
+    content = h.full_content()
+    content["duas"] = keys + ["3:8", "not a key", "2:30"]  # outside the range, invalid, repeated
+    h.add_primer(session, content)
+
+    duas = night_one(session, mosque).duas
+
+    assert [v.ref.key for v in duas.verses] == keys[:7]
+    assert duas.total == 9 and duas.more == 2
+
+
+def test_new_surahs_follow_the_primer_list_but_only_for_surahs_that_begin(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=())
+    content = h.full_content()
+    content["new_surahs"] = [2, 7]  # 7 does not begin on night 1
+    h.add_primer(session, content)
+
+    surahs = night_one(session, mosque).new_surahs
+
+    assert [s.number for s in surahs] == [2]
+    assert (surahs[0].name, surahs[0].place, surahs[0].verses_count) == ("Al-Baqarah", "madinah", 286)
+    assert surahs[0].meaning and surahs[0].name_arabic
+
+
+# -- states ----------------------------------------------------------------------
+
+
+def test_before_the_first_night(session):
+    mosque = h.make_mosque(session, fixed_night=None, first_night=date(2026, 12, 11))
+    schedule = h.make_schedule(mosque, tonight=-2, state=BEFORE)
+
+    view = build_night(session, mosque, schedule, None, "en")
+
+    assert view.state == viewmodel.BEFORE and view.night is None and not view.is_ready
+    assert view.first_night_date == "Friday 11 December 2026"
+
+
+def test_khatm_complete(session):
+    mosque = h.make_mosque(session, fixed_night=None)
+    schedule = h.make_schedule(mosque, tonight=31, state=COMPLETE)
+
+    assert build_night(session, mosque, schedule, None, "en").state == viewmodel.COMPLETE
+    nights = build_nights(session, mosque, schedule, "en")
+    assert nights.complete and nights.tonight is None
+    assert [row.number for row in nights.rows] == list(range(30, 0, -1))
+    assert nights.rows[-1].range.keys == h.NIGHT_1
+
+
+@pytest.mark.parametrize(
+    "status, state",
+    [
+        (Primer.QUEUED, viewmodel.PREPARING),
+        (Primer.GENERATING, viewmodel.PREPARING),
+        (Primer.FAILED, viewmodel.FAILED),
+    ],
+)
+def test_waiting_and_failed_primers(session, status, state):
+    mosque = h.make_mosque(session)
+    h.add_primer(session, None, status=status)
+
+    view = night_one(session, mosque)
+
+    assert view.state == state and not view.is_ready
+    # The cover can still say which night and range this is.
+    assert view.night == 1 and view.range.keys == h.NIGHT_1 and view.moon is not None
+    assert view.cards == ()
+
+
+def test_no_primer_at_all_reads_as_not_ready(session):
+    mosque = h.make_mosque(session)
+    view = night_one(session, mosque)
+    assert view.state == viewmodel.FAILED and view.offer_language is None
+
+
+def test_a_ready_primer_without_content_reads_as_not_ready(session):
+    mosque = h.make_mosque(session)
+    h.add_primer(session, None, status=Primer.READY)
+    assert night_one(session, mosque).state == viewmodel.FAILED
+
+
+def test_missing_urdu_primer_offers_english(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session, languages=("en",))
+
+    view = night_one(session, mosque, "ur")
+
+    assert view.state == viewmodel.FAILED and view.offer_language == "en"
+    assert view.direction == "rtl"
+    assert night_one(session, mosque, "en").offer_language is None
+
+
+def test_a_past_night_and_a_night_that_does_not_exist(session):
+    mosque = h.make_mosque(session, fixed_night=8)
+    h.seed_night_one(session)
+    schedule = h.make_schedule(mosque, tonight=8)
+
+    past = build_night(session, mosque, schedule, 1, "en")
+    assert past.state == viewmodel.PAST and not past.is_tonight
+    assert past.trust_line == "Range as the mosque set it for this night"
+
+    nowhere = build_night(session, mosque, schedule, 99, "en")
+    assert nowhere.state == viewmodel.FAILED and nowhere.night is None and nowhere.range is None
+
+
+# -- Urdu ------------------------------------------------------------------------
+
+
+def test_urdu_night_is_right_to_left_with_the_named_urdu_translation(session):
+    mosque = h.make_mosque(session)
+    h.seed_night_one(session)
+
+    view = night_one(session, mosque, "ur")
+
+    assert view.state == viewmodel.TONIGHT and view.language == "ur" and view.direction == "rtl"
+    assert view.summary[0] == "[ur summary paragraph one]"
+    assert view.translation_name == "Bayan-ul-Quran"
+    assert view.listen_for[0].translation.name == "Bayan-ul-Quran"
+    assert view.listen_for[0].translation.parts == (("text", "[ur translation of 1:5]"),)
+    # The Urdu label names the English translation the summary was written from.
+    assert "Saheeh International" in view.ai_label and "اردو" in view.ai_label
+    assert view.night_label == "پہلی رات"
+    # Surah and book names are the Arabic ones on an Urdu page.
+    assert view.range.start.surah_name_lang == "ar" and view.range.start.surah_name
+    assert view.lesson.quote.lead_in == "[مؤلف] «[كتاب]» میں لکھتے ہیں:"
+    assert view.lesson.quote.citation.line == "[كتاب] — [مؤلف]، جلد 2، صفحات 429 تا 430"
+
+
+# -- the trust line ----------------------------------------------------------------
+
+
+def test_trust_line_today_earlier_and_never(session):
+    # Karachi is five hours ahead of UTC all year, so the sums below stay true.
+    now = datetime(2026, 12, 10, 15, 0, tzinfo=timezone.utc)  # 8:00 PM on 10 Dec in Karachi
+    mosque = h.make_mosque(
+        session,
+        timezone="Asia/Karachi",
+        range_set_at=datetime(2026, 12, 10, 13, 42, tzinfo=timezone.utc),
+    )
+    assert viewmodel.trust_line(mosque, "en", now_utc=now) == "Range set by the mosque today, 6:42 PM"
+    assert "شام 6:42 بجے" in viewmodel.trust_line(mosque, "ur", now_utc=now)
+
+    mosque.range_set_at = datetime(2026, 12, 7, 13, 42)  # stored without a zone: read as UTC
+    assert (
+        viewmodel.trust_line(mosque, "en", now_utc=now)
+        == "Range set by the mosque on Monday 7 December 2026, 6:42 PM"
+    )
+
+    mosque.range_set_at = None
+    assert viewmodel.trust_line(mosque, "en", now_utc=now) == (
+        "Range from the mosque's plan: one juz a night"
+    )
+
+
+# -- progress, moon and ring ---------------------------------------------------------
+
+
+def test_progress_and_ring_follow_the_range(session):
+    mosque = h.make_mosque(session, preset="finish27", fixed_night=2)
+    view = build_night(session, mosque, h.make_schedule(mosque, tonight=2), None, "en")
+
+    # Night 2 of "finish on the 27th" covers quarters 10 to 18: juz 2 and part of juz 3.
+    assert view.progress.label == "Juz 2–3 of 30"
+    assert (view.progress.quarters_before, view.progress.quarters_after) == (9.0, 18.0)
+    fills = [round(s.fill, 3) for s in view.moon.shapes[:4]]
+    assert fills == [1.0, 1.0, 0.25, 0.0]
+    assert [s.index for s in view.moon.shapes if s.tonight] == [1, 2]
+    assert all(s.dot is None for s in view.moon.shapes)  # dots only under one juz a night
+
+
+def test_odd_night_pill_and_dots_under_one_juz_a_night(session):
+    mosque = h.make_mosque(session, fixed_night=23)
+    view = build_night(session, mosque, h.make_schedule(mosque, tonight=23), None, "en")
+
+    assert view.last_ten_odd
+    assert [s.index + 1 for s in view.moon.shapes if s.dot] == [21, 23, 25, 27, 29]
+    even = build_night(session, mosque, h.make_schedule(mosque, tonight=22), None, "en")
+    assert not even.last_ten_odd
+
+
+def test_the_last_night_has_no_tomorrow(session):
+    mosque = h.make_mosque(session, fixed_night=30)
+    schedule = h.make_schedule(mosque, tonight=30)
+    last = schedule.night(30)
+    h.add_primer(session, {"summary": "[summary]"}, span=(last.from_key, last.to_key))
+
+    view = build_night(session, mosque, schedule, None, "en")
+
+    assert view.next_range is None
+    assert view.next_label == "Tonight completes the khatm at this mosque."
+
+
+# -- past nights -----------------------------------------------------------------------
+
+
+def test_past_nights_are_listed_newest_first(session):
+    mosque = h.make_mosque(session, fixed_night=4)
+    h.add_primer(session, {"summary": "[summary]"})
+    schedule = h.make_schedule(mosque, tonight=4)
+
+    nights = build_nights(session, mosque, schedule, "en")
+
+    assert not nights.complete and nights.tonight == 4
+    assert [row.number for row in nights.rows] == [3, 2, 1]
+    assert [row.ready for row in nights.rows] == [False, False, True]
+    assert nights.rows[0].label == "Night 3"
+
+
+def test_page_labels():
+    label = viewmodel._pages_label
+    assert label([{"vol": "2", "page": 429}], "en") == "vol. 2, p. 429"
+    assert label([{"vol": "2", "page": 429}, {"vol": "2", "page": 430}], "en") == "vol. 2, pp. 429–430"
+    assert label([{"vol": "2", "page": 600}, {"vol": "3", "page": 1}], "en") == "vol. 2, p. 600 – vol. 3, p. 1"
+    assert label([{"page": 12}], "en") == "p. 12"
+    assert label([], "en") == "" and label(None, "en") == ""

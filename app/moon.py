@@ -90,3 +90,110 @@ def ring_segments(
 def is_last_ten_odd(night: int) -> bool:
     """Nights 21, 23, 25, 27 and 29. No night is ever labelled Laylat al-Qadr."""
     return night in LAST_TEN_ODD_NIGHTS
+
+
+# -- Shapes for the page's inline SVG ---------------------------------------
+#
+# The page draws the ring as 30 small arcs around the moon. These helpers turn
+# the numbers above into SVG path strings, so the template holds no maths.
+
+
+def polar(cx: float, cy: float, r: float, angle: float) -> tuple[float, float]:
+    """A point on a circle; ``angle`` in degrees, 0 at the top, clockwise."""
+    a = math.radians(angle - 90)
+    return cx + r * math.cos(a), cy + r * math.sin(a)
+
+
+def band_path(
+    cx: float, cy: float, r_outer: float, r_inner: float, start_angle: float, end_angle: float
+) -> str:
+    """A slice of a ring (between two radii and two angles) as an SVG path."""
+    x1, y1 = polar(cx, cy, r_outer, start_angle)
+    x2, y2 = polar(cx, cy, r_outer, end_angle)
+    x3, y3 = polar(cx, cy, r_inner, end_angle)
+    x4, y4 = polar(cx, cy, r_inner, start_angle)
+    large = 1 if end_angle - start_angle > 180 else 0
+    return (
+        f"M{x1:.2f},{y1:.2f} A{r_outer:.2f},{r_outer:.2f} 0 {large} 1 {x2:.2f},{y2:.2f} "
+        f"L{x3:.2f},{y3:.2f} A{r_inner:.2f},{r_inner:.2f} 0 {large} 0 {x4:.2f},{y4:.2f} Z"
+    )
+
+
+@dataclass(frozen=True)
+class RingShape:
+    index: int  # 0..29, clockwise from the top
+    fill: float  # 0..1
+    tonight: bool
+    track_path: str  # the whole segment
+    fill_path: str | None  # the recited part of it; None when nothing is recited
+    dot: tuple[float, float] | None  # where an odd-night marker sits, or None
+
+
+@dataclass(frozen=True)
+class MoonRing:
+    """The moon inside the khatm ring, ready to draw in a square ``size`` wide."""
+
+    size: float
+    night: int
+    lit_fraction: float
+    waxing: bool
+    moon_radius: float
+    moon_path: str  # the lit part of the disc
+    shapes: tuple[RingShape, ...]
+
+    @property
+    def centre(self) -> float:
+        return self.size / 2
+
+    @property
+    def filled(self) -> float:
+        """Segments recited once tonight is done (0..30, may hold a fraction)."""
+        return sum(shape.fill for shape in self.shapes)
+
+
+def moon_ring(
+    night: int,
+    quarters_before: float,
+    quarters_after: float,
+    *,
+    show_dots: bool = False,
+    size: float = 240.0,
+) -> MoonRing:
+    """Everything the page's SVG needs for one night.
+
+    ``show_dots`` marks nights 21, 23, 25, 27 and 29 on the ring. The brief
+    allows that only under the one-juz-a-night preset, where a segment equals
+    a night; the caller decides.
+    """
+    c = size / 2
+    r_outer, r_inner = size * 0.455, size * 0.405
+    r_dot = size * 0.49
+    moon_r = size * 0.27
+    shapes = []
+    for seg in ring_segments(quarters_before, quarters_after):
+        fill_path = None
+        if seg.fill > 0:
+            end = seg.start_angle + (seg.end_angle - seg.start_angle) * seg.fill
+            fill_path = band_path(c, c, r_outer, r_inner, seg.start_angle, end)
+        dot = None
+        if show_dots and (seg.index + 1) in LAST_TEN_ODD_NIGHTS:
+            dot = polar(c, c, r_dot, (seg.start_angle + seg.end_angle) / 2)
+        shapes.append(
+            RingShape(
+                index=seg.index,
+                fill=seg.fill,
+                tonight=seg.tonight,
+                track_path=band_path(c, c, r_outer, r_inner, seg.start_angle, seg.end_angle),
+                fill_path=fill_path,
+                dot=dot,
+            )
+        )
+    return MoonRing(
+        size=size,
+        night=night,
+        lit_fraction=lit_fraction(night),
+        waxing=is_waxing(night),
+        moon_radius=moon_r,
+        moon_path=moon_path(night, c, c, moon_r),
+        shapes=tuple(shapes),
+    )

@@ -1,0 +1,1023 @@
+"""Everything a page needs for one night, ready to render.
+
+The reader's cards, the large-print sheet and the imam's prep sheet all draw
+from here. ``build_night`` takes a mosque, its schedule and a night number and
+returns one plain object: the night's range and progress, the moon and ring,
+the primer's own strings, and every verse and book quote resolved to its
+stored text.
+
+Rules from the build brief that live here:
+
+- A stored primer holds verse keys and sentence numbers, never Arabic. Quran
+  text comes from the ``verse`` table, book text from the ``passage`` table,
+  and a quote is cut out by ``quotes.slice_quote``, with an ellipsis at each
+  end where the passage continues.
+- A translation beside a verse is the named, published translation exactly as
+  stored; its footnotes are split off, never reworded.
+- Lead-in lines ("[Author] writes in [Book]:") and citations are built by
+  code from the passage's own citation fields.
+- The dictionary quote and every occasion report stay hidden until approved
+  (data/approved.txt); occasions also need the mosque's switch.
+- Anything missing is left out quietly: no primer, no lesson, a passage or
+  verse row that is not stored, a verse without words or audio, a surah
+  without details. Nothing here raises because data is thin.
+
+There is no request handling in this module.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from . import approvals, generation, moon, quotes
+from . import schedule as schedule_rules
+from .i18n import pick_language, t, text_dir
+from .models import Chapter, Mosque, Passage, Primer, Verse, VerseTranslation
+from .nights import Night
+from .quran_meta import QUARTER_COUNT, QUARTERS_PER_JUZ, QuranMeta, get_meta
+from .schedule import Schedule
+from .sources import get_sources
+from .translations import split_footnotes
+from .versions import SOURCE_LANGUAGE
+
+# The states a night's page can be in.
+BEFORE = "before"  # taraweeh has not started at this mosque
+TONIGHT = "tonight"  # tonight's primer, ready to read
+PAST = "past"  # an earlier night's primer, ready to read
+COMPLETE = "complete"  # the khatm is done; there is no tonight
+PREPARING = "preparing"  # the primer is queued or being generated
+FAILED = "failed"  # the primer failed, or there is none
+
+MAX_DUAS_SHOWN = 7  # then "and N more"
+MAX_THEME_QUOTES = 2  # "up to two quotes" under each theme
+NEIGHBOURS_SHOWN = 2  # passages each side in "Read on in Arabic"...
+NEIGHBOURS_MAX = 5  # ...and how far the "more" button goes
+JUZ_COUNT = QUARTER_COUNT // QUARTERS_PER_JUZ
+
+
+# -- The shapes a template receives ------------------------------------------
+
+
+@dataclass(frozen=True)
+class VerseRef:
+    """A verse key with its surah's name, when the surah's details are stored."""
+
+    key: str
+    chapter: int
+    number: int
+    surah_name: str = ""  # transliterated on English pages, Arabic on Urdu pages
+    surah_name_lang: str = "en"  # the language of ``surah_name``: "en" or "ar"
+
+    @property
+    def label(self) -> str:
+        return f"{self.surah_name} {self.key}" if self.surah_name else self.key
+
+
+@dataclass(frozen=True)
+class RangeView:
+    start: VerseRef
+    end: VerseRef
+    verse_count: int
+
+    @property
+    def keys(self) -> tuple[str, str]:
+        return self.start.key, self.end.key
+
+
+@dataclass(frozen=True)
+class Progress:
+    """Where the night sits in the khatm."""
+
+    juz_first: int
+    juz_last: int
+    quarters_before: float  # recited before this night
+    quarters_after: float  # recited once this night is done
+    percent: int  # of the Quran, once this night is done
+    label: str  # "Juz 8 of 30"
+
+
+@dataclass(frozen=True)
+class TranslationView:
+    """A stored translation, split at its footnotes. Nothing is reworded."""
+
+    name: str
+    language: str
+    #: ("text", "...") and ("note", 1) in reading order
+    parts: tuple[tuple[str, str | int], ...]
+    footnotes: tuple[str, ...]
+    plain: str
+
+
+@dataclass(frozen=True)
+class Citation:
+    book: str
+    author: str
+    pages: str  # "vol. 2, pp. 429–430", or ""
+    line: str  # the whole citation, ready to print
+    qaf_url: str  # the passage on Qaf, or ""
+    print_url: str  # the printed page, or ""
+
+
+@dataclass(frozen=True)
+class Sentence:
+    text: str
+    quoted: bool
+
+
+@dataclass(frozen=True)
+class Neighbour:
+    text: str
+    extra: bool  # beyond the nearest two: shown by the "more" button
+
+
+@dataclass(frozen=True)
+class ReadOn:
+    """A quoted passage with the passages around it, in Arabic, untouched."""
+
+    before: tuple[Neighbour, ...]
+    sentences: tuple[Sentence, ...]
+    after: tuple[Neighbour, ...]
+
+    @property
+    def has_more(self) -> bool:
+        return any(n.extra for n in self.before + self.after)
+
+
+@dataclass(frozen=True)
+class QuoteView:
+    """A book quote: the Arabic copied by code, the app's translation, the citation."""
+
+    id: str  # the primer's quote id (what the approval list refers to)
+    dom_id: str  # safe to use in an HTML id: "q1", "q2", ...
+    arabic: str  # with an ellipsis at each end where the passage continues
+    arabic_exact: str  # the stored sentences alone
+    translation: str  # the app's own translation
+    lead_in: str  # "[Author] writes in [Book]:"
+    reported_by: str  # "Reported by [author] in [book]"
+    book: str
+    author: str
+    citation: Citation
+    read_on: ReadOn
+
+
+@dataclass
+class VerseView:
+    ref: VerseRef
+    arabic: str
+    translation: TranslationView | None = None
+    audio_url: str | None = None
+    why: str = ""  # the primer's one-line reason (listen-for verses)
+    occasion: QuoteView | None = None  # "Why it was revealed", when shown
+
+
+@dataclass(frozen=True)
+class ThemeView:
+    number: int
+    title: str
+    gist: str
+    start: VerseRef | None
+    end: VerseRef | None
+    quotes: tuple[QuoteView, ...]
+
+
+@dataclass(frozen=True)
+class LessonView:
+    ref: VerseRef | None
+    quote: QuoteView
+
+
+@dataclass(frozen=True)
+class DuasView:
+    verses: tuple[VerseView, ...]  # at most seven
+    total: int
+    more: int  # how many are not listed
+
+
+@dataclass(frozen=True)
+class SurahView:
+    number: int
+    name: str  # for this page's language; "" without details
+    name_lang: str
+    name_arabic: str
+    name_simple: str
+    meaning: str
+    meaning_lang: str
+    place: str  # "makkah", "madinah" or ""
+    verses_count: int
+    has_details: bool
+
+
+@dataclass(frozen=True)
+class WordView:
+    """The word of the night, read from the verse's word data by position."""
+
+    text: str
+    transliteration: str
+    meaning: str  # the source's short English meaning
+    why: str
+    ref: VerseRef
+    #: the verse as (text, is_the_word) pieces; one piece when the word cannot be placed
+    verse_parts: tuple[tuple[str, bool], ...]
+    quote: QuoteView | None  # the dictionary quote, only when approved
+
+
+@dataclass(frozen=True)
+class MosqueView:
+    slug: str
+    name: str
+    city: str
+    is_demo: bool
+
+
+@dataclass
+class NightView:
+    """One night, ready to render. Fields past ``trust_line`` need a ready primer."""
+
+    state: str
+    language: str
+    direction: str
+    mosque: MosqueView
+    last_night: int
+    night: int | None = None
+    night_label: str = ""
+    is_tonight: bool = False
+    range: RangeView | None = None
+    progress: Progress | None = None
+    moon: moon.MoonRing | None = None
+    last_ten_odd: bool = False
+    first_night_date: str = ""  # for the "before" state
+    trust_line: str = ""
+    #: another language whose primer is ready when this one's is not
+    offer_language: str | None = None
+    primer_id: int | None = None
+
+    summary: tuple[str, ...] = ()
+    themes: tuple[ThemeView, ...] = ()
+    listen_for: tuple[VerseView, ...] = ()
+    lesson: LessonView | None = None
+    duas: DuasView | None = None
+    new_surahs: tuple[SurahView, ...] = ()
+    word: WordView | None = None
+    next_range: RangeView | None = None
+    next_label: str = ""  # the closing line with tomorrow's range
+    quotes: tuple[QuoteView, ...] = ()  # every quote shown, for the Arabic sheets
+    has_audio: bool = False
+
+    translation_name: str = ""  # the translation beside the verses
+    ai_source_name: str = ""  # the translation the summary was written from
+    ai_label: str = ""
+    reciter_name: str = ""
+    cards: tuple[str, ...] = ()
+
+    @property
+    def is_ready(self) -> bool:
+        return self.state in (TONIGHT, PAST)
+
+
+@dataclass(frozen=True)
+class NightRow:
+    number: int
+    label: str
+    range: RangeView
+    progress: Progress
+    ready: bool  # a primer in this language is ready
+
+
+@dataclass(frozen=True)
+class NightsView:
+    """The past nights list."""
+
+    language: str
+    direction: str
+    mosque: MosqueView
+    complete: bool  # "Khatm complete" goes above the list
+    before: bool  # taraweeh has not started
+    tonight: int | None
+    rows: tuple[NightRow, ...] = ()  # newest first
+    moon: moon.MoonRing | None = None
+
+
+# -- Words, dates and times ---------------------------------------------------
+
+_UR_FIRST_NIGHTS = {1: "پہلی", 2: "دوسری", 3: "تیسری", 4: "چوتھی", 5: "پانچویں", 6: "چھٹی"}
+_EN_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_UR_DAYS = ("پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار")
+_EN_MONTHS = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)  # fmt: skip
+_UR_MONTHS = (
+    "جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون",
+    "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر",
+)  # fmt: skip
+
+
+def night_label(number: int, language: str) -> str:
+    """"Night 8", or its Urdu ordinal."""
+    if language == "ur":
+        ordinal = _UR_FIRST_NIGHTS.get(number, f"{number}ویں")
+        return f"{ordinal} رات"
+    return t(language, "reader_night", n=number)
+
+
+def format_date(day: date, language: str) -> str:
+    """"Friday 11 December 2026" (the year matters for a first night that is far off)."""
+    if language == "ur":
+        return f"{_UR_DAYS[day.weekday()]}، {day.day} {_UR_MONTHS[day.month - 1]} {day.year}"
+    return f"{_EN_DAYS[day.weekday()]} {day.day} {_EN_MONTHS[day.month - 1]} {day.year}"
+
+
+def format_time(moment: datetime, language: str) -> str:
+    """A clock time as people say it: "6:42 PM", or the Urdu part of the day."""
+    hour12 = moment.hour % 12 or 12
+    clock = f"{hour12}:{moment.minute:02d}"
+    if language == "ur":
+        hour = moment.hour
+        part = (
+            "رات" if hour < 4 or hour >= 19
+            else "صبح" if hour < 12
+            else "دوپہر" if hour < 16
+            else "شام"
+        )  # fmt: skip
+        return f"{part} {clock} بجے"
+    return f"{clock} {'AM' if moment.hour < 12 else 'PM'}"
+
+
+def _zone(mosque: Mosque) -> ZoneInfo | timezone:
+    try:
+        return ZoneInfo(mosque.timezone)
+    except (ZoneInfoNotFoundError, ValueError, TypeError):
+        return timezone.utc
+
+
+def _local(moment: datetime, mosque: Mosque) -> datetime:
+    """A stored moment in the mosque's time zone (SQLite hands back naive UTC)."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(_zone(mosque))
+
+
+def trust_line(
+    mosque: Mosque, language: str, *, is_tonight: bool = True, now_utc: datetime | None = None
+) -> str:
+    """The cover's trust line: "Range set by the mosque today, [time]".
+
+    Set on an earlier day, it gives the date; never set, it names the
+    mosque's plan; for a past night it says the range is the one the mosque
+    set for that night.
+    """
+    if not is_tonight:
+        return t(language, "reader_trust_past")
+    set_at = mosque.range_set_at
+    if set_at is None:
+        plan = t(language, f"reader_preset_{mosque.preset}")
+        return t(language, "reader_trust_plan", plan=plan)
+    local = _local(set_at, mosque)
+    now = _local(now_utc or datetime.now(timezone.utc), mosque)
+    clock = format_time(local, language)
+    if local.date() == now.date():
+        return t(language, "reader_trust_today", time=clock)
+    return t(language, "reader_trust_earlier", date=format_date(local.date(), language), time=clock)
+
+
+# -- Reading the primer safely -------------------------------------------------
+
+
+def _text(value) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _items(value) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _record(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _web_link(value) -> str:
+    """A stored link, kept only when it is an ordinary web address."""
+    link = _text(value)
+    return link if link.startswith(("https://", "http://")) else ""
+
+
+def find_primer(session: Session, from_key: str, to_key: str, language: str) -> Primer | None:
+    """The primer to show for a range and language, in any status, or None.
+
+    Uses ``generation.find_primer``. While that is still a stub, picks the
+    newest ready primer of the range, else the newest in any status.
+    """
+    try:
+        return generation.find_primer(session, from_key, to_key, language)
+    except NotImplementedError:
+        rows = session.scalars(
+            select(Primer)
+            .where(Primer.from_key == from_key, Primer.to_key == to_key, Primer.language == language)
+            .order_by(Primer.id.desc())
+        ).all()
+        ready = [p for p in rows if p.status == Primer.READY]
+        return (ready or rows or [None])[0]
+
+
+def _primer_state(primer: Primer | None) -> str:
+    """"ready", PREPARING or FAILED for a primer row (or the lack of one)."""
+    if primer is None:
+        return FAILED
+    if primer.status in (Primer.QUEUED, Primer.GENERATING):
+        return PREPARING
+    if primer.status == Primer.READY and isinstance(primer.content, dict):
+        return "ready"
+    return FAILED
+
+
+# -- Building the pieces -------------------------------------------------------
+
+
+def _pages_label(pages, language: str) -> str:
+    """"vol. 2, pp. 429–430" from a passage's page list."""
+    spots = []
+    for item in _items(pages):
+        item = _record(item)
+        page = item.get("page")
+        if page in (None, ""):
+            continue
+        vol = item.get("vol")
+        spots.append(("" if vol in (None, "") else str(vol), str(page)))
+    if not spots:
+        return ""
+    (first_vol, first_page), (last_vol, last_page) = spots[0], spots[-1]
+
+    def one(vol: str, page: str) -> str:
+        if vol:
+            return t(language, "reader_cite_vol_page", vol=vol, page=page)
+        return t(language, "reader_cite_page", page=page)
+
+    if (first_vol, first_page) == (last_vol, last_page):
+        return one(first_vol, first_page)
+    if first_vol == last_vol:
+        if first_vol:
+            return t(language, "reader_cite_vol_pages", vol=first_vol, first=first_page, last=last_page)
+        return t(language, "reader_cite_pages", first=first_page, last=last_page)
+    return f"{one(first_vol, first_page)} – {one(last_vol, last_page)}"
+
+
+class _Builder:
+    """Holds the stored rows for one night and turns primer items into views."""
+
+    def __init__(self, session: Session, language: str, meta: QuranMeta):
+        self.session = session
+        self.language = language
+        self.meta = meta
+        self.sources = get_sources()
+        self.chapters: dict[int, Chapter] = {c.number: c for c in session.scalars(select(Chapter))}
+        self.verses: dict[str, Verse] = {}
+        self.translations: dict[str, str] = {}
+        self.passages: dict[str, Passage] = {}
+        self._quote_count = 0
+        self.shown_quotes: list[QuoteView] = []
+        named = self.sources.translations.get(language)
+        self.translation_id = named.id if named else None
+        self.translation_name = named.name if named else ""
+
+    # .. loading ..
+
+    def load(self, verse_keys: set[str], passage_ids: set[str]) -> None:
+        keys = sorted(k for k in verse_keys if self.meta.is_valid(k))
+        if keys:
+            for verse in self.session.scalars(select(Verse).where(Verse.verse_key.in_(keys))):
+                self.verses[verse.verse_key] = verse
+            if self.translation_id is not None:
+                rows = self.session.scalars(
+                    select(VerseTranslation).where(
+                        VerseTranslation.verse_key.in_(keys),
+                        VerseTranslation.translation_id == self.translation_id,
+                    )
+                )
+                for row in rows:
+                    self.translations[row.verse_key] = row.text
+        ids = sorted(i for i in passage_ids if i)
+        if ids:
+            for passage in self.session.scalars(select(Passage).where(Passage.passage_id.in_(ids))):
+                self.passages[passage.passage_id] = passage
+
+    # .. verses ..
+
+    def ref(self, key) -> VerseRef | None:
+        if not isinstance(key, str) or not self.meta.is_valid(key):
+            return None
+        chapter_no, number = self.meta.parse(key)
+        chapter = self.chapters.get(chapter_no)
+        name, name_lang = "", "en"
+        if chapter is not None:
+            if self.language == "ur" and chapter.name_arabic:
+                name, name_lang = chapter.name_arabic, "ar"
+            else:
+                name = chapter.name_simple or ""
+        return VerseRef(self.meta.normalize(key), chapter_no, number, name, name_lang)
+
+    def range(self, from_key: str, to_key: str) -> RangeView | None:
+        start, end = self.ref(from_key), self.ref(to_key)
+        if start is None or end is None:
+            return None
+        return RangeView(start, end, self.meta.count(start.key, end.key))
+
+    def translation(self, key: str) -> TranslationView | None:
+        stored = self.translations.get(key)
+        if not stored or not stored.strip():
+            return None
+        split = split_footnotes(stored)
+        parts: list[tuple[str, str | int]] = []
+        for i, segment in enumerate(split.segments):
+            if segment:
+                parts.append(("text", segment))
+            if i < len(split.footnotes):
+                parts.append(("note", i + 1))
+        return TranslationView(
+            name=self.translation_name,
+            language=self.language,
+            parts=tuple(parts),
+            footnotes=split.footnotes,
+            plain=split.plain,
+        )
+
+    def verse(self, key, why: str = "") -> VerseView | None:
+        ref = self.ref(key)
+        stored = self.verses.get(ref.key) if ref else None
+        if ref is None or stored is None or not stored.display_text:
+            return None
+        return VerseView(
+            ref=ref,
+            arabic=stored.display_text,
+            translation=self.translation(ref.key),
+            audio_url=_web_link(stored.audio_url) or None,
+            why=why,
+        )
+
+    # .. book quotes ..
+
+    def _citation(self, passage: Passage) -> tuple[str, str, Citation]:
+        arabic_names = self.language == "ur"
+        book = _text(passage.book_title_ar if arabic_names else "") or _text(passage.book_title)
+        book = book or _text(passage.book_title_ar)
+        author = _text(passage.author_name_ar if arabic_names else "") or _text(passage.author_name)
+        author = author or _text(passage.author_name_ar)
+        pages = _pages_label(passage.pages, self.language)
+        comma = "، " if self.language == "ur" else ", "
+        who = " — ".join(part for part in (book, author) if part)
+        line = comma.join(part for part in (who, pages) if part)
+        if not who:
+            # No citation fields at all: fall back to the ready line Qaf gave.
+            line = _text(passage.title_ar if arabic_names else "") or _text(passage.title_en)
+        citation = Citation(
+            book=book,
+            author=author,
+            pages=pages,
+            line=line,
+            qaf_url=_web_link(passage.url),
+            print_url=_web_link(passage.turath_url),
+        )
+        return book, author, citation
+
+    def _read_on(self, passage: Passage, sentences: list[str], numbers: list[int]) -> ReadOn:
+        def texts(side: str) -> list[str]:
+            neighbours = _record(passage.neighbours).get(side)
+            return [_record(n).get("text") for n in _items(neighbours) if _text(_record(n).get("text"))]
+
+        before = texts("before")[-NEIGHBOURS_MAX:]  # reading order: the nearest is last
+        after = texts("after")[:NEIGHBOURS_MAX]  # the nearest is first
+        far = len(before) - NEIGHBOURS_SHOWN
+        return ReadOn(
+            before=tuple(Neighbour(text, extra=i < far) for i, text in enumerate(before)),
+            sentences=tuple(Sentence(s, quoted=(i in numbers)) for i, s in enumerate(sentences, start=1)),
+            after=tuple(Neighbour(text, extra=i >= NEIGHBOURS_SHOWN) for i, text in enumerate(after)),
+        )
+
+    def quote(self, raw) -> QuoteView | None:
+        """A primer's quote resolved against its stored passage, or None if it cannot be shown."""
+        raw = _record(raw)
+        passage = self.passages.get(raw.get("passage_id")) if raw.get("passage_id") else None
+        numbers = raw.get("sentences")
+        translation = _text(raw.get("quote_translation"))
+        if passage is None or not isinstance(numbers, list) or not translation:
+            return None
+        sentences = _items(passage.sentences) or quotes.split_sentences(passage.text or "")
+        if quotes.sentences_problem(sentences, numbers, max_count=max(len(sentences), 1)):
+            return None
+        sliced = quotes.slice_quote(sentences, numbers)
+        book, author, citation = self._citation(passage)
+        if author and book:
+            lead_in = t(self.language, "reader_lead_in", author=author, book=book)
+            reported_by = t(self.language, "reader_reported_by", author=author, book=book)
+        elif book or author:
+            lead_in = t(self.language, "reader_lead_in_source", source=book or author)
+            reported_by = t(self.language, "reader_reported_in", source=book or author)
+        else:
+            lead_in = reported_by = ""
+        self._quote_count += 1
+        view = QuoteView(
+            id=_text(raw.get("id")),
+            dom_id=f"q{self._quote_count}",
+            arabic=sliced.display,
+            arabic_exact=sliced.text,
+            translation=translation,
+            lead_in=lead_in,
+            reported_by=reported_by,
+            book=book,
+            author=author,
+            citation=citation,
+            read_on=self._read_on(passage, sentences, numbers),
+        )
+        self.shown_quotes.append(view)
+        return view
+
+    # .. surahs ..
+
+    def surah(self, number: int) -> SurahView:
+        chapter = self.chapters.get(number)
+        count = self.meta.verse_counts[number - 1]
+        if chapter is None:
+            return SurahView(number, "", "en", "", "", "", "en", "", count, has_details=False)
+        meanings = _record(chapter.meanings)
+        meaning, meaning_lang = _text(meanings.get(self.language)), self.language
+        if not meaning:
+            meaning, meaning_lang = _text(meanings.get("en")), "en"
+        if self.language == "ur" and chapter.name_arabic:
+            name, name_lang = chapter.name_arabic, "ar"
+        else:
+            name, name_lang = chapter.name_simple or "", "en"
+        return SurahView(
+            number=number,
+            name=name,
+            name_lang=name_lang,
+            name_arabic=chapter.name_arabic or "",
+            name_simple=chapter.name_simple or "",
+            meaning=meaning,
+            meaning_lang=meaning_lang,
+            place=(chapter.revelation_place or "").lower(),
+            verses_count=chapter.verses_count or count,
+            has_details=True,
+        )
+
+    # .. the word of the night ..
+
+    def word(self, raw) -> WordView | None:
+        raw = _record(raw)
+        ref = self.ref(raw.get("verse_key"))
+        stored = self.verses.get(ref.key) if ref else None
+        position = raw.get("position")
+        if ref is None or stored is None or not isinstance(position, int):
+            return None
+        words = [w for w in _items(stored.words) if isinstance(w, dict)]
+        entry = next(
+            (
+                w
+                for w in words
+                if w.get("position") == position
+                and (w.get("char_type") or w.get("char_type_name")) == "word"
+            ),
+            None,
+        )
+        text = _text(_record(entry).get("text"))
+        if not text:
+            return None  # no word data, or the position is a verse-end mark
+        quote = None
+        if approvals.is_approved(_text(raw.get("id"))):
+            quote = self.quote(raw)
+        return WordView(
+            text=text,
+            transliteration=_text(entry.get("transliteration")),
+            meaning=_text(entry.get("translation")),
+            why=_text(raw.get("why")),
+            ref=ref,
+            verse_parts=_mark_word(stored.display_text, words, position, text),
+            quote=quote,
+        )
+
+
+def _mark_word(
+    verse_text: str, words: list[dict], position: int, word_text: str
+) -> tuple[tuple[str, bool], ...]:
+    """The verse cut into pieces around the chosen word, so the page can mark it.
+
+    The word data and the display text may come from different scripts, so the
+    word is marked only when the very same letters stand in the verse (the
+    n-th time for a word that repeats). Otherwise the verse comes back whole.
+    """
+    earlier = sum(
+        1 for w in words if _text(w.get("text")) == word_text and (w.get("position") or 0) < position
+    )
+    tokens = verse_text.split(" ")
+    hits = [i for i, token in enumerate(tokens) if token == word_text]
+    if earlier >= len(hits):
+        return ((verse_text, False),)
+    at = hits[earlier]
+    parts = [
+        (" ".join(tokens[:at]), False),
+        (tokens[at], True),
+        (" ".join(tokens[at + 1 :]), False),
+    ]
+    return tuple((text, marked) for text, marked in parts if text)
+
+
+def _progress(meta: QuranMeta, from_key: str, to_key: str, language: str) -> Progress:
+    previous = meta.prev_key(from_key)
+    before = meta.quarters_done(previous) if previous else 0.0
+    after = meta.quarters_done(to_key)
+    first, last = meta.juz_of(from_key), meta.juz_of(to_key)
+    if first == last:
+        label = t(language, "reader_juz_one", n=first, total=JUZ_COUNT)
+    else:
+        label = t(language, "reader_juz_span", first=first, last=last, total=JUZ_COUNT)
+    return Progress(first, last, before, after, round(100 * after / QUARTER_COUNT), label)
+
+
+def _mosque_view(mosque: Mosque) -> MosqueView:
+    return MosqueView(mosque.slug, mosque.name, mosque.city or "", mosque.is_demo)
+
+
+def _shows_dots(mosque: Mosque) -> bool:
+    """Odd-night dots sit on the ring only where a segment equals a night."""
+    return mosque.preset == "juz"
+
+
+# -- The night -----------------------------------------------------------------
+
+
+def build_night(
+    session: Session,
+    mosque: Mosque,
+    schedule: Schedule,
+    night_number: int | None = None,
+    language: str = "en",
+    *,
+    now_utc: datetime | None = None,
+) -> NightView:
+    """One night of one mosque, ready to render.
+
+    ``night_number`` None means tonight. The result's ``state`` says what the
+    page should show: BEFORE and COMPLETE have no night; PREPARING and FAILED
+    have a night and a range but no primer; TONIGHT and PAST have it all.
+    """
+    language = pick_language(language)
+    meta = get_meta()
+    view = NightView(
+        state=FAILED,
+        language=language,
+        direction=text_dir(language),
+        mosque=_mosque_view(mosque),
+        last_night=schedule.last_night,
+    )
+    sources = get_sources()
+    named = sources.translations.get(language)
+    source_named = sources.translations.get(SOURCE_LANGUAGE)
+    view.translation_name = named.name if named else ""
+    view.ai_source_name = source_named.name if source_named else ""
+    view.reciter_name = sources.reciter.name
+    label_key = "reader_ai_label" if language == SOURCE_LANGUAGE else "reader_ai_label_translated"
+    view.ai_label = t(language, label_key, translation=view.ai_source_name)
+
+    if night_number is None:
+        if schedule.state == schedule_rules.BEFORE:
+            view.state = BEFORE
+            view.first_night_date = format_date(mosque.first_night, language)
+            return view
+        if schedule.state == schedule_rules.COMPLETE:
+            view.state = COMPLETE
+            return view
+        night_number = schedule.tonight
+
+    night: Night | None = schedule.night(night_number)
+    if night is None:
+        return view  # no such night: FAILED, with nothing to show
+
+    builder = _Builder(session, language, meta)
+    view.night = night.number
+    view.night_label = night_label(night.number, language)
+    view.is_tonight = schedule.state == schedule_rules.ACTIVE and night.number == schedule.tonight
+    view.range = builder.range(night.from_key, night.to_key)
+    view.progress = _progress(meta, night.from_key, night.to_key, language)
+    view.moon = moon.moon_ring(
+        night.number,
+        view.progress.quarters_before,
+        view.progress.quarters_after,
+        show_dots=_shows_dots(mosque),
+    )
+    view.last_ten_odd = moon.is_last_ten_odd(night.number)
+    view.trust_line = trust_line(mosque, language, is_tonight=view.is_tonight, now_utc=now_utc)
+
+    primer = find_primer(session, night.from_key, night.to_key, language)
+    status = _primer_state(primer)
+    if status != "ready":
+        view.state = status
+        for other in (SOURCE_LANGUAGE,):
+            if other != language and _primer_state(
+                find_primer(session, night.from_key, night.to_key, other)
+            ) == "ready":
+                view.offer_language = other
+        return view
+
+    view.state = TONIGHT if view.is_tonight else PAST
+    view.primer_id = primer.id
+    _fill_from_primer(view, builder, primer.content, mosque, night)
+
+    following = schedule.night(night.number + 1)
+    if following is not None:
+        view.next_range = builder.range(following.from_key, following.to_key)
+    view.next_label = _next_label(view, language)
+    return view
+
+
+def _next_label(view: NightView, language: str) -> str:
+    """The Share card's closing line: tomorrow's range, or that the khatm ends here."""
+    if view.next_range is None:
+        key = "reader_closing_last_tonight" if view.is_tonight else "reader_closing_last"
+        return t(language, key)
+    return t(language, "reader_closing_tomorrow" if view.is_tonight else "reader_closing_next")
+
+
+def _fill_from_primer(
+    view: NightView, builder: _Builder, content: dict, mosque: Mosque, night: Night
+) -> None:
+    """Resolve a primer's keys and sentence numbers into text, hiding what is missing."""
+    meta = builder.meta
+    themes_raw = [_record(x) for x in _items(content.get("themes"))]
+    listen_raw = [_record(x) for x in _items(content.get("listen_for"))]
+    lesson_raw = _record(content.get("lesson"))
+    word_raw = _record(content.get("word"))
+    occasions_raw = [_record(x) for x in _items(content.get("occasions"))]
+    dua_keys = [
+        meta.normalize(k)
+        for k in _items(content.get("duas"))
+        if isinstance(k, str) and meta.in_range(k, night.from_key, night.to_key)
+    ]
+    dua_keys = list(dict.fromkeys(dua_keys))  # keep order, drop repeats
+
+    verse_keys = {x.get("verse_key") for x in listen_raw} | set(dua_keys[:MAX_DUAS_SHOWN])
+    verse_keys.add(word_raw.get("verse_key"))
+    passage_ids = {lesson_raw.get("passage_id"), word_raw.get("passage_id")}
+    passage_ids |= {x.get("passage_id") for x in occasions_raw}
+    for theme in themes_raw:
+        passage_ids |= {_record(q).get("passage_id") for q in _items(theme.get("deeper"))}
+    builder.load(
+        {k for k in verse_keys if isinstance(k, str)},
+        {i for i in passage_ids if isinstance(i, str)},
+    )
+
+    # Summary: two short paragraphs, split at the blank line.
+    view.summary = tuple(p.strip() for p in re.split(r"\n\s*\n", _text(content.get("summary"))) if p.strip())
+
+    # Themes, each with up to two quotes "From the scholars".
+    themes = []
+    for raw in themes_raw:
+        title = _text(raw.get("title"))
+        if not title:
+            continue
+        found = (builder.quote(q) for q in _items(raw.get("deeper")))
+        shown = tuple(q for q in found if q is not None)[:MAX_THEME_QUOTES]
+        start, end = builder.ref(raw.get("from_key")), builder.ref(raw.get("to_key"))
+        if start is None or end is None:
+            start = end = None
+        themes.append(ThemeView(len(themes) + 1, title, _text(raw.get("gist")), start, end, shown))
+    view.themes = tuple(themes)
+
+    # Occasion reports: only with the mosque's switch on, and only once approved.
+    occasions: dict[str, QuoteView] = {}
+    if mosque.show_occasions:
+        for raw in occasions_raw:
+            ref = builder.ref(raw.get("verse_key"))
+            if ref is None or ref.key in occasions or not approvals.is_approved(_text(raw.get("id"))):
+                continue
+            # Only a report that has a listen-for verse to sit under is built.
+            if not any(builder.ref(x.get("verse_key")) == ref for x in listen_raw):
+                continue
+            quote = builder.quote(raw)
+            if quote is not None:
+                occasions[ref.key] = quote
+
+    # Listen-for verses.
+    listen = []
+    for raw in listen_raw:
+        verse = builder.verse(raw.get("verse_key"), why=_text(raw.get("why")))
+        if verse is None or any(v.ref.key == verse.ref.key for v in listen):
+            continue
+        verse.occasion = occasions.get(verse.ref.key)
+        listen.append(verse)
+    view.listen_for = tuple(listen)
+
+    # The lesson.
+    lesson_quote = builder.quote(lesson_raw) if lesson_raw else None
+    if lesson_quote is not None:
+        view.lesson = LessonView(builder.ref(lesson_raw.get("verse_key")), lesson_quote)
+
+    # Du'as: at most seven listed, then "and N more".
+    dua_verses = tuple(v for v in (builder.verse(k) for k in dua_keys[:MAX_DUAS_SHOWN]) if v)
+    if dua_verses:
+        view.duas = DuasView(dua_verses, total=len(dua_keys), more=len(dua_keys) - len(dua_verses))
+
+    # Surahs that begin tonight. Worked out from the range when the primer has no list.
+    starting = meta.surahs_starting_in(night.from_key, night.to_key)
+    listed = content.get("new_surahs")
+    if isinstance(listed, list):
+        starting = [n for n in starting if n in listed]
+    view.new_surahs = tuple(builder.surah(n) for n in starting)
+
+    # Word of the night.
+    view.word = builder.word(word_raw) if word_raw else None
+
+    view.quotes = tuple(builder.shown_quotes)
+    view.has_audio = any(v.audio_url for v in view.listen_for) or any(
+        v.audio_url for v in (view.duas.verses if view.duas else ())
+    )
+    cards = ["cover"]
+    if view.summary:
+        cards.append("summary")
+    if view.themes:
+        cards.append("themes")
+    if view.listen_for or view.duas:
+        cards.append("listen")
+    if view.lesson:
+        cards.append("lesson")
+    cards.append("share")
+    view.cards = tuple(cards)
+
+
+# -- Past nights ---------------------------------------------------------------
+
+
+def build_nights(
+    session: Session, mosque: Mosque, schedule: Schedule, language: str = "en"
+) -> NightsView:
+    """The past nights list, newest first, with "Khatm complete" once it is."""
+    language = pick_language(language)
+    meta = get_meta()
+    builder = _Builder(session, language, meta)
+    ready = {
+        (from_key, to_key)
+        for from_key, to_key in session.execute(
+            select(Primer.from_key, Primer.to_key).where(
+                Primer.language == language, Primer.status == Primer.READY
+            )
+        )
+    }
+    rows = []
+    for night in reversed(schedule.past_nights):
+        span = builder.range(night.from_key, night.to_key)
+        if span is None:
+            continue
+        rows.append(
+            NightRow(
+                number=night.number,
+                label=night_label(night.number, language),
+                range=span,
+                progress=_progress(meta, night.from_key, night.to_key, language),
+                ready=(night.from_key, night.to_key) in ready,
+            )
+        )
+    complete = schedule.state == schedule_rules.COMPLETE
+    ring = None
+    if complete and schedule.nights:
+        ring = moon.moon_ring(schedule.last_night, QUARTER_COUNT, QUARTER_COUNT, show_dots=False)
+    return NightsView(
+        language=language,
+        direction=text_dir(language),
+        mosque=_mosque_view(mosque),
+        complete=complete,
+        before=schedule.state == schedule_rules.BEFORE,
+        tonight=schedule.tonight if schedule.state == schedule_rules.ACTIVE else None,
+        rows=tuple(rows),
+        moon=ring,
+    )
+
+
+def night_date(mosque: Mosque, number: int) -> date | None:
+    """The calendar date of a night's evening, or None for the demo (its night is fixed)."""
+    if mosque.is_demo:
+        return None
+    return mosque.first_night + timedelta(days=number - 1)
+
+
+__all__ = [
+    "BEFORE",
+    "COMPLETE",
+    "FAILED",
+    "PAST",
+    "PREPARING",
+    "TONIGHT",
+    "NightView",
+    "NightsView",
+    "QuoteView",
+    "VerseView",
+    "build_night",
+    "build_nights",
+    "find_primer",
+    "format_date",
+    "format_time",
+    "night_label",
+    "trust_line",
+]
