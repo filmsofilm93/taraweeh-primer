@@ -306,6 +306,19 @@ def test_numbers_in_arabic_digits_are_copied_like_words():
     assert arabic.copy_from_source(f"[verse {other}]", quote)[1] == 1
 
 
+def test_a_footnote_number_between_two_words_of_the_passage_is_passed_over():
+    # Printed books put a footnote number mid-phrase; a translation leaves it out.
+    sentences = quotes.split_sentences(main_passage().text)
+    found = arabic.tokens(sentences[3])
+    a, b, c = (t.text for t in found[2:5])
+    source = f"{found[0].text} {a} [¬٦] {b} {c} {found[6].text}"
+    fixed, missing = arabic.copy_from_source(f"[he said] {arabic.letters(a)} {arabic.letters(b)} {c} [end]", source)
+    assert missing == 0 and fixed == f"[he said] {a} [¬٦] {b} {c} [end]"
+    assert arabic.not_copied(fixed, source) == 0
+    # Words that only stand apart in the passage are still refused.
+    assert arabic.copy_from_source(f"[x] {a} {c}", source)[1] == 1
+
+
 def test_in_urdu_only_bracketed_words_must_be_in_the_quote():
     sentences = quotes.split_sentences(main_passage().text)
     quote = quotes.slice_quote(sentences, [4]).text

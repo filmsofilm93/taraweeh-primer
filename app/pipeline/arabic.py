@@ -174,6 +174,7 @@ class Source:
     def __init__(self, text: str) -> None:
         self.text = text or ""
         self.tokens = tokens(self.text)
+        self._is_number = [token.text[0] in _ARABIC_DIGITS for token in self.tokens]
         self._keys: dict[int, list[str]] = {}
 
     def _level(self, level: int) -> list[str]:
@@ -181,27 +182,46 @@ class Source:
             self._keys[level] = [_KEYS[level](token.text) for token in self.tokens]
         return self._keys[level]
 
-    def find(self, words: list[str], after: int = 0, loosest: int = _PLAIN) -> int | None:
-        """Where these words stand in the source as consecutive tokens, or None.
+    def _match(self, have: list[str], wanted: list[str], first: int, skip_numbers: bool) -> int | None:
+        """Match ``wanted`` from token ``first`` on; the index after the last token, or None."""
+        at = first
+        for word in wanted:
+            # A printed book's footnote number may stand between two words of
+            # the source; a translation that passes over it still points here.
+            while skip_numbers and at > first and at < len(have) and self._is_number[at] and have[at] != word:
+                at += 1
+            if at >= len(have) or have[at] != word:
+                return None
+            at += 1
+        return at
 
-        The strictest comparison that matches wins. Among several places, the
+    def find(
+        self, words: list[str], after: int = 0, loosest: int = _PLAIN, skip_numbers: bool = True
+    ) -> tuple[int, int] | None:
+        """Where these words stand in the source, in order and side by side, or None.
+
+        Returns the first token's index and the index after the last. The
+        strictest comparison that matches wins. Among several places, the
         first at or after ``after`` is taken (a translation follows the order
         of its source), else the first of all.
         """
-        span = len(words)
-        if not span:
+        if not words:
             return None
         for level in range(loosest + 1):
             wanted = [_KEYS[level](word) for word in words]
             have = self._level(level)
-            hits = [i for i in range(len(have) - span + 1) if have[i : i + span] == wanted]
+            hits = []
+            for first in range(len(have)):
+                last = self._match(have, wanted, first, skip_numbers)
+                if last is not None:
+                    hits.append((first, last))
             if hits:
-                return next((i for i in hits if i >= after), hits[0])
+                return next((hit for hit in hits if hit[0] >= after), hits[0])
         return None
 
-    def cut(self, index: int, span: int) -> str:
+    def cut(self, first: int, last: int) -> str:
         """The source's own characters from one token to another, untouched."""
-        return self.text[self.tokens[index].start : self.tokens[index + span - 1].end]
+        return self.text[self.tokens[first].start : self.tokens[last - 1].end]
 
 
 def copy_from_source(text: str, source: str) -> tuple[str, int]:
@@ -265,23 +285,26 @@ def _copy(text: str, source: Source, regions: list[tuple[int, int]], *, whole_ru
                 if found is None:
                     missing += 1
                     continue
-                swaps.append((run[0].start, run[-1].end, source.cut(found, len(run))))
-                after = found + len(run)
+                swaps.append((run[0].start, run[-1].end, source.cut(*found)))
+                after = found[1]
                 continue
             first = 0
             while first + _LOOSE_MINIMUM <= len(run):
                 span = len(run) - first
                 found = None
                 while span >= _LOOSE_MINIMUM:
-                    found = source.find([t.text for t in run[first : first + span]], after, loosest=_LETTERS)
+                    found = source.find(
+                        [t.text for t in run[first : first + span]], after,
+                        loosest=_LETTERS, skip_numbers=False,
+                    )
                     if found is not None:
                         break
                     span -= 1
                 if found is None:
                     first += 1
                     continue
-                swaps.append((run[first].start, run[first + span - 1].end, source.cut(found, span)))
-                after = found + span
+                swaps.append((run[first].start, run[first + span - 1].end, source.cut(*found)))
+                after = found[1]
                 first += span
     parts: list[str] = []
     last = 0
@@ -307,6 +330,6 @@ def not_copied(text: str, source: str, *, only_bracketed: bool = False) -> int:
     count = 0
     for start, end in regions:
         for run in token_runs(text, start, end):
-            if index.find([t.text for t in run], loosest=_EXACT) is None:
+            if index.find([t.text for t in run], loosest=_EXACT, skip_numbers=False) is None:
                 count += 1
     return count
