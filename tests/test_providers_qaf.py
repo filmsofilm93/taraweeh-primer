@@ -103,6 +103,16 @@ def test_a_cached_search_costs_nothing_and_is_not_counted(tmp_path):
     assert len(session.calls) == 1 and len(events) == 1
 
 
+def test_a_script_can_ask_whether_a_search_is_already_saved(tmp_path):
+    client, session, events, _ = make(tmp_path, [SEARCH])
+    asked = dict(book_ids=[BOOK_ID], genres=["quran-commentary"], limit=5)
+    assert not client.search_is_saved("[placeholder query]", **asked)
+    client.search("[placeholder query]", **asked)
+    assert client.search_is_saved("  [placeholder   query] ", **asked)  # spacing does not matter
+    assert not client.search_is_saved("[placeholder query]", book_ids=[BOOK_ID], limit=5)
+    assert len(session.calls) == 1 and len(events) == 1  # asking sends nothing and counts nothing
+
+
 def test_a_long_query_is_cut_at_a_word_boundary(tmp_path):
     client, session, _, _ = make(tmp_path, [{"results": []}])
     client.search("word " * 600)

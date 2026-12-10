@@ -72,6 +72,31 @@ def _trim_query(query: str) -> str:
     return query
 
 
+def _search_body(
+    query: str,
+    author_ids: list[int] | None,
+    book_ids: list[str] | None,
+    genres: list[str] | None,
+    limit: int,
+) -> dict[str, Any]:
+    """The JSON body of one search. The disk cache is keyed on exactly this."""
+    body: dict[str, Any] = {
+        "query": _trim_query(query),
+        "limit": max(1, min(int(limit), MAX_LIMIT)),
+        "locale": "en",
+    }
+    filters: dict[str, Any] = {}
+    if author_ids:
+        filters["authorIds"] = [int(a) for a in author_ids]
+    if book_ids:
+        filters["bookIds"] = [str(b) for b in book_ids]
+    if genres:
+        filters["genres"] = [str(g) for g in genres]
+    if filters:  # Qaf refuses an empty "filters"
+        body["filters"] = filters
+    return body
+
+
 def _footnotes(raw: Any) -> tuple:
     """Qaf sends a passage's footnotes as one text, a line per note."""
     if not raw:
@@ -295,24 +320,9 @@ class QafApiClient:
         Results carry the English citation line; ``get_passage`` adds the
         Arabic one.
         """
-        query = _trim_query(query)
-        body: dict[str, Any] = {
-            "query": query,
-            "limit": max(1, min(int(limit), MAX_LIMIT)),
-            "locale": "en",
-        }
-        filters: dict[str, Any] = {}
-        if author_ids:
-            filters["authorIds"] = [int(a) for a in author_ids]
-        if book_ids:
-            filters["bookIds"] = [str(b) for b in book_ids]
-        if genres:
-            filters["genres"] = [str(g) for g in genres]
-        if filters:  # Qaf refuses an empty "filters"
-            body["filters"] = filters
-
-        url = f"{self.base_url}/search"
-        cached = self.http.cached("POST", url, json_body=body)
+        body = _search_body(query, author_ids, book_ids, genres, limit)
+        query = body["query"]
+        cached = self.http.cached("POST", f"{self.base_url}/search", json_body=body)
         if cached is None and self.searches_this_week() >= self.weekly_stop:
             raise QafBudgetReached(
                 f"The app's stop of {self.weekly_stop:,} Qaf searches in a week has been reached "
@@ -329,6 +339,19 @@ class QafApiClient:
         if not result.from_cache:
             self._record_search(label, query, len(results))
         return [passage_from_json(item) for item in results]
+
+    def search_is_saved(
+        self,
+        query: str,
+        *,
+        author_ids: list[int] | None = None,
+        book_ids: list[str] | None = None,
+        genres: list[str] | None = None,
+        limit: int = 5,
+    ) -> bool:
+        """True when this exact search is in the disk cache, so asking again costs nothing."""
+        body = _search_body(query, author_ids, book_ids, genres, limit)
+        return self.http.cached("POST", f"{self.base_url}/search", json_body=body) is not None
 
     def get_passage(self, passage_id: str, radius: int = 0) -> QafPassage:
         """One passage with its footnotes and up to ``radius`` neighbours each side.
