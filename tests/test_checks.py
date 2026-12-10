@@ -333,14 +333,17 @@ def test_in_urdu_only_bracketed_words_must_be_in_the_quote():
     assert single != words[12]
 
     # Inside the brackets the passage's own characters replace the model's typing;
-    # outside, words standing together are copied too, and one word alone is left.
+    # outside, four words standing together are copied too, and one word alone is left.
     text = f"[urdu] ﴿{typed}﴾ [urdu] {long_typed} [urdu] {single} [urdu]"
     fixed, problems = checks.copy_quran_words(text, quote, "ur")
     assert problems == []
     assert fixed == f"[urdu] ﴿{cut}﴾ [urdu] {long_cut} [urdu] {single} [urdu]"
-    pair_cut = quote[found[12].start : found[13].end]
+    # Two or three unmarked words are left as typed: a name shares its letters with Urdu,
+    # and must not come out dressed in the Arabic's case endings.
     pair = " ".join(arabic.letters(w) for w in words[12:14])
-    assert checks.copy_quran_words(f"[urdu] {pair} [urdu]", quote, "ur") == (f"[urdu] {pair_cut} [urdu]", [])
+    assert checks.copy_quran_words(f"[urdu] {pair} [urdu]", quote, "ur") == (f"[urdu] {pair} [urdu]", [])
+    three = " ".join(arabic.letters(w) for w in words[12:15])
+    assert checks.copy_quran_words(f"[urdu] {three} [urdu]", quote, "ur") == (f"[urdu] {three} [urdu]", [])
     assert checks.arabic_not_copied(fixed, quote, "ur") == []
     assert checks.arabic_not_copied(text, quote, "ur")  # strict: the brackets held the model's typing
 

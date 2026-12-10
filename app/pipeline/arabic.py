@@ -249,12 +249,16 @@ def copy_from_source(text: str, source: str) -> tuple[str, int]:
 #: Quran words inside a book quote sit between the ornate brackets U+FD3F and U+FD3E.
 _BRACKETED = re.compile("﴿([^﴾]*)﴾")
 
-#: Outside the ornate brackets, a stretch in Arabic-script prose (Urdu) is
-#: taken for the source's own words only when at least this many stand
-#: together, letter for letter, in the source's order. Two is enough: Urdu
-#: spells most shared words with its own letters, and where two words do
-#: match, the passage's own writing of them is what belongs there.
-_LOOSE_MINIMUM = 2
+#: Outside the ornate brackets, a stretch of unmarked words in Arabic-script
+#: prose (Urdu) is taken for the source's own words only when at least this
+#: many stand together, letter for letter, in the source's order. It was two,
+#: until the first occasion reports were translated (night 4): the names in
+#: a chain of narrators share their letters with Urdu, so pieces of names
+#: came out dressed in the Arabic's case endings in the middle of an Urdu
+#: sentence. Four words is a phrase, not a piece of a name. Words the model
+#: leaves in Arabic with their vowel marks are copied whatever their number
+#: (``_copy_vocalised``).
+_LOOSE_MINIMUM = 4
 
 #: The short-vowel marks, the doubling mark and the no-vowel mark (U+064B to
 #: U+0652). Quran text carries them on nearly every word; Urdu prose carries
@@ -341,7 +345,7 @@ def copy_into_arabic_script(text: str, source: str) -> tuple[str, int]:
     - Everything inside the ornate brackets ﴿ ﴾ must stand in the source and
       is replaced by the source's own characters. ``missing`` counts brackets
       whose words are not there.
-    - Elsewhere, two or more words standing together with the same letters
+    - Elsewhere, four or more words standing together with the same letters
       as in the source are taken to be the source's words and replaced the
       same way.
     - Elsewhere too, a word written with vowel marks is Arabic the model
