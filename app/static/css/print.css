@@ -90,6 +90,20 @@ html[lang="ur"] .p-quran { font-family: var(--font-quran); line-height: 1.9; }
 html[lang="ur"] .p-book { font-family: var(--font-arabic); line-height: 1.75; }
 html[lang="ur"] [lang="en"] { font-family: var(--font-text); line-height: 1.4; }
 
+/* Nastaliq's tallest letters rise above their line. When such a line starts a
+   new side, their tips would otherwise print at the foot of the side before.
+   So every Urdu paragraph carries a little space above its first line, taken
+   back by its margin: nothing moves on the page, except at the top of a side,
+   where the margin is dropped and the space keeps the letters whole. */
+html[lang="ur"] .printable :is(p, li) {
+  padding-top: 5pt; margin-top: -5pt;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+html[lang="ur"] .block p + p { margin-top: 0; }
+html[lang="ur"] .printable .p-themes li { margin-top: -3pt; }
+html[lang="ur"] .p-translation { margin-top: -3pt; }
+html[lang="ur"] .p-source, html[lang="ur"] .page-link { margin-top: -2pt; }
+
 @media screen {
   html { background: #E9E9E9; }
   .page { margin-bottom: 32px; padding: 10mm 12mm; background: #fff; box-shadow: 0 2px 18px rgba(0, 0, 0, 0.18); }

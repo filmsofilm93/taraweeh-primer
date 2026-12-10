@@ -1110,7 +1110,7 @@ class _SheetType:
 
 _SHEET_TYPE = {
     "en": _SheetType(body_chars=72, body_line=21.6, small_chars=100, small_line=16.8, head=84.0, heading=37.0),
-    "ur": _SheetType(body_chars=82, body_line=33.6, small_chars=110, small_line=25.2, head=122.0, heading=52.0),
+    "ur": _SheetType(body_chars=82, body_line=33.6, small_chars=110, small_line=25.2, head=127.0, heading=52.0),
 }
 _QURAN_CHARS, _QURAN_LINE = 47, 41.8  # Amiri Quran, 22 pt
 _BOOK_CHARS, _BOOK_LINE = 62, 38.5  # Amiri, 22 pt
