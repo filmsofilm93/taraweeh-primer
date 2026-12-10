@@ -572,3 +572,32 @@ def test_the_flag_report_names_what_was_dropped_and_why(seed_files):
     assert "- term filter (lesson, 2:2): sentences [1] of passage p-1 contain: " in text
     assert "Qaf searches asked for: " in text
     assert review.flag_report([]) == "No primers have been generated yet."
+
+
+# -- what one fresh build costs --------------------------------------------------
+
+
+def test_a_fresh_build_is_priced_from_each_stages_fullest_run_not_a_cached_rebuild():
+    from types import SimpleNamespace as Row
+
+    from app.pipeline import costs
+
+    start = datetime(2026, 12, 10, tzinfo=timezone.utc)
+
+    def call(minute, stage, tokens):
+        return Row(scope=stage, created_at=start + timedelta(minutes=minute), data={
+            "label": "1:1-2:5|en", "model": "claude-sonnet-5-5", "input_tokens": tokens, "output_tokens": 0,
+        })
+
+    def built(minute):
+        return Row(kind=costs.BUILT_EVENT, created_at=start + timedelta(minutes=minute),
+                   data={"label": "1:1-2:5|en"})
+
+    calls = [
+        call(1, "outline", 1000), call(2, "lesson", 500), call(3, "lesson", 500),  # the first build
+        call(11, "lesson", 100),  # a rebuild: one new call, everything else came from the cache
+    ]
+    fresh = costs.fresh_builds(calls, costs.build_ends([built(5), built(15)]))
+    stages = fresh[("1:1-2:5", "en")]
+    assert stages["outline"].calls == 1 and stages["lesson"].calls == 2
+    assert stages["lesson"].input_tokens == 1000

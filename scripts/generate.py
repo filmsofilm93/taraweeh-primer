@@ -48,10 +48,10 @@ SEARCHES_PER_NIGHT_AT_MOST = 12
 REVIEW_FILE = DATA_DIR / "review.md"
 
 #: What one night is assumed to cost in each language when this database holds
-#: no real run to measure from. Measured on nights 1 and 2 on 10 Dec 2026 with
-#: claude-sonnet-5-5 (one fresh build: English $0.25 and $0.26, Urdu $0.09 and
-#: $0.06; see scripts/cost_report.py), then rounded up with room to spare,
-#: because later nights were not measured. Once a real run is in this
+#: no real run to measure from. Measured on nights 1 to 8 on 10 Dec 2026 with
+#: claude-sonnet-5-5 (one fresh build: English $0.22 to $0.29, Urdu $0.05 to
+#: $0.07; see scripts/cost_report.py), then rounded up with room to spare,
+#: because nights 9 to 30 were not measured. Once a real run is in this
 #: database's call log, its measured average is used instead.
 ESTIMATED_DOLLARS = {"en": 0.35, "ur": 0.12}
 

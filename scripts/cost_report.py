@@ -16,8 +16,9 @@ It prints two things:
    really spent, including nights that were built more than once.
 2. What ONE fresh build of each night costs. When a night was built again
    (after a prompt changed, say), each stage is counted once, from the
-   latest build that really asked the model for it. The projection for a
-   whole month is made from these.
+   build that asked the model the most for it (a rebuild that found its
+   replies in the cache is not what a fresh build costs). The projection
+   for a whole month is made from these.
 
 Prices are Anthropic's published API prices (see app/pipeline/costs.py for
 where and when they were read). They are not from memory.
@@ -128,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # -- 2. one fresh build of each night ------------------------------------
     fresh = costs.fresh_builds(model_calls, costs.build_ends(markers))
-    print("\n2. One fresh build of each night (each stage counted once, from its latest real run)")
+    print("\n2. One fresh build of each night (each stage counted once, from its fullest real run)")
     print(f"{'':34}{HEADER}")
     per_language: dict[str, list[float]] = defaultdict(list)
     for (night, language), stages in sorted(fresh.items(), key=order):

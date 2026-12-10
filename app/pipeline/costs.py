@@ -128,7 +128,10 @@ def total(usages) -> Usage:
 #
 # A night that is built again (after a prompt changed, say) has more calls in
 # the log than one build needs. What one fresh build costs is each stage
-# counted once, from the latest build that really asked the model for it.
+# counted once, from the build that asked the model the most for it. (It was
+# the latest build, until rebuilds after a small code change showed the
+# flaw: nearly every reply came from the cache, so the "latest" build of a
+# stage was one call, and the month's projection came out too low.)
 
 #: The event-log kind the pipeline writes each time it saves a primer.
 BUILT_EVENT = "primer_built"
@@ -155,7 +158,12 @@ def build_ends(markers) -> dict[tuple[str, str], list]:
 
 
 def fresh_builds(model_calls, ends) -> dict[tuple[str, str], dict[str, Usage]]:
-    """For each (night, language): each stage's usage in the latest build that asked for it."""
+    """For each (night, language): each stage's usage in the build that asked the model most.
+
+    A build that found most of its replies in the cache is not what a fresh
+    build costs, so for each stage the costliest build stands for it (the
+    later one, when two cost the same).
+    """
     by_build: dict[tuple[str, str, str], dict[int, Usage]] = defaultdict(dict)
     for event in model_calls:
         data = event.data or {}
@@ -166,5 +174,6 @@ def fresh_builds(model_calls, ends) -> dict[tuple[str, str], dict[str, Usage]]:
         by_build[(night, language, stage)].setdefault(build, Usage()).add(data)
     fresh: dict[tuple[str, str], dict[str, Usage]] = defaultdict(dict)
     for (night, language, stage), builds in by_build.items():
-        fresh[(night, language)][stage] = builds[max(builds)]
+        fullest = max(builds, key=lambda build: (round(builds[build].dollars, 6), builds[build].calls, build))
+        fresh[(night, language)][stage] = builds[fullest]
     return fresh
