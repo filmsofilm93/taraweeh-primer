@@ -15,7 +15,7 @@
   <a class="print-bar-link" href="{{ paths.tonight }}">{{ t(lang, 'reader_print_back') }}</a>
   <span class="print-bar-tools">
     <a class="print-bar-link" href="{{ here }}?lang={{ other_lang }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}">{{ other_lang_name }}</a>
-    <button type="button" class="print-bar-button" data-print hidden>{{ t(lang, 'reader_print_button') }}</button>
+    {% if view.is_ready %}<button type="button" class="print-bar-button" data-print hidden>{{ t(lang, 'reader_print_button') }}</button>{% endif %}
   </span>
 </nav>
 
@@ -118,7 +118,12 @@
     <p class="page-mosque">{{ mosque.name }}</p>
     <h1 class="page-title">{{ t(lang, 'reader_print_title') }}</h1>
   </header>
+  {% if view.state == 'complete' %}
+  <p>{{ t(lang, 'reader_print_complete') }}</p>
+  <p><a class="print-bar-link" href="{{ paths.nights }}">{{ t(lang, 'reader_past_nights') }}</a></p>
+  {% else %}
   <p>{{ t(lang, 'reader_print_unavailable') }}</p>
+  {% endif %}
   {% endif %}
 </main>
 {% endblock %}

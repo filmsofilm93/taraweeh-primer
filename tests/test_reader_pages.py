@@ -298,6 +298,14 @@ def test_after_the_khatm_tonight_shows_khatm_complete_and_the_nights(client, ses
     assert card_ids(text) == []
     assert client.get("/m/done/night/30").status_code == 200
     assert client.get("/m/done/night/31").status_code == 404
+    # There is no tonight to print: the sheet says why and points to the nights.
+    for language in ("en", "ur"):
+        print_response, print_text = get(client, f"/m/done/tonight/print?lang={language}")
+        assert print_response.status_code == 200
+        assert t(language, "reader_print_complete") in print_text
+        assert t(language, "reader_print_unavailable") not in print_text
+        assert 'href="/m/done/nights"' in print_text
+        assert "print-bar-button" not in print_text  # nothing to print, so no print button
 
 
 @pytest.mark.parametrize("status", [Primer.QUEUED, Primer.GENERATING])
@@ -733,6 +741,7 @@ def test_the_print_sheet_has_the_whole_night_on_it(client, session, language):
     assert f"[{language} translation of quote lesson-1]" in text
     assert t(language, "reader_not_a_ruling") in text
     assert "http://localhost/m/test/tonight" in text
+    assert "print-bar-button" in text and t(language, "reader_print_button") in text
     # No play buttons, sheets or scripts that need a network on paper.
     assert "data-audio" not in text and "data-sheet" not in text
 
