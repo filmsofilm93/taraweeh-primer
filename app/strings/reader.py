@@ -256,8 +256,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_how_5_body": "Written by AI from the {translation} translation. Code checks that its parts cover the night's verses in order, with none left out.",
         "reader_how_5_body_translated": "Written by AI in English from the {translation} translation, then translated into Urdu by AI. Code checks that its parts cover the night's verses in order, with none left out.",
         "reader_how_6_title": "Quiz",
-        "reader_how_6_body": "Questions written by AI from the {translation} translation, then checked by code. Each answer points to a verse, and code shows that verse beside it as published.",
-        "reader_how_6_body_translated": "Questions written by AI in English from the {translation} translation, checked by code, then translated into Urdu by AI. Each answer points to a verse, and code shows that verse beside it as published.",
+        "reader_how_6_body": "Questions written by AI from the {translation} translation, then checked by code. A second AI pass answers each question from its verse alone, without being told the answer, and a question is kept only when the two answers match. Each answer points to a verse, and code shows that verse beside it as published.",
+        "reader_how_6_body_translated": "Questions written by AI in English from the {translation} translation, checked by code, then translated into Urdu by AI. A second AI pass answers each question from its verse alone, without being told the answer, and a question is kept only when the two answers match. Each answer points to a verse, and code shows that verse beside it as published.",
     },
     "ur": {
         # Page titles and link previews
@@ -507,7 +507,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_how_5_body": "اے آئی نے {translation} ترجمے سے لکھا۔ کوڈ جانچتا ہے کہ اس کے حصے رات کی آیات کو ترتیب سے پورا کرتے ہیں اور کوئی آیت چھوٹتی نہیں۔",
         "reader_how_5_body_translated": "اے آئی نے {translation} ترجمے سے انگریزی میں لکھا، پھر اے آئی نے اردو میں ترجمہ کیا۔ کوڈ جانچتا ہے کہ اس کے حصے رات کی آیات کو ترتیب سے پورا کرتے ہیں اور کوئی آیت چھوٹتی نہیں۔",
         "reader_how_6_title": "سوالات",
-        "reader_how_6_body": "اے آئی نے {translation} ترجمے سے لکھے، پھر کوڈ نے جانچے۔ ہر جواب ایک آیت کی طرف اشارہ کرتا ہے، اور کوڈ وہ آیت جواب کے ساتھ ویسی ہی دکھاتا ہے جیسی شائع ہوئی۔",
-        "reader_how_6_body_translated": "اے آئی نے {translation} ترجمے سے انگریزی میں لکھے، کوڈ نے جانچے، پھر اے آئی نے اردو میں ترجمہ کیا۔ ہر جواب ایک آیت کی طرف اشارہ کرتا ہے، اور کوڈ وہ آیت جواب کے ساتھ ویسی ہی دکھاتا ہے جیسی شائع ہوئی۔",
+        "reader_how_6_body": "اے آئی نے {translation} ترجمے سے لکھے، پھر کوڈ نے جانچے۔ اے آئی کا ایک دوسرا مرحلہ ہر سوال کا جواب صرف اس کی آیت سے دیتا ہے اور اسے درست جواب نہیں بتایا جاتا؛ سوال تبھی رکھا جاتا ہے جب دونوں جواب ایک ہوں۔ ہر جواب ایک آیت کی طرف اشارہ کرتا ہے، اور کوڈ وہ آیت جواب کے ساتھ ویسی ہی دکھاتا ہے جیسی شائع ہوئی۔",
+        "reader_how_6_body_translated": "اے آئی نے {translation} ترجمے سے انگریزی میں لکھے، کوڈ نے جانچے، پھر اے آئی نے اردو میں ترجمہ کیا۔ اے آئی کا ایک دوسرا مرحلہ ہر سوال کا جواب صرف اس کی آیت سے دیتا ہے اور اسے درست جواب نہیں بتایا جاتا؛ سوال تبھی رکھا جاتا ہے جب دونوں جواب ایک ہوں۔ ہر جواب ایک آیت کی طرف اشارہ کرتا ہے، اور کوڈ وہ آیت جواب کے ساتھ ویسی ہی دکھاتا ہے جیسی شائع ہوئی۔",
     },
 }
