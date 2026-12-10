@@ -13,21 +13,67 @@ Rules from the build brief:
 - Past nights never change: a night's range is written to ``night_snapshot``
   the first time it becomes tonight. Later edits to the preset, the first
   night's date or an override change tonight and future nights only.
+
+How the frozen record is kept (``get_schedule`` does this on every page view):
+
+- Every night up to and including tonight has a snapshot. A night nobody
+  opened is recorded, from the rules as they stand, the first time a later
+  page view needs it.
+- Snapshots of nights before tonight are passed to ``compute_nights`` as
+  ``frozen`` and are never rewritten.
+- Tonight's snapshot follows tonight's range for as long as it is tonight.
+- A snapshot of a night after tonight (the first night's date moved later)
+  is removed: that night has not been recited, so it is planned again.
+- Nothing is written when the record is already right.
+
+An override belongs to its night number. For a past night it is already
+baked into that night's snapshot and has no further effect. For a night that
+is in the future again after the dates shift, it still sets that night's end,
+unless it no longer fits (``compute_nights`` ignores one that ends before the
+night starts and cuts back one that runs too long).
+
+The functions that write (``get_schedule`` when the record changed,
+``set_tonight_end``, ``clear_tonight_override``) commit their own work, so a
+reader's page view keeps the record without the route having to commit.
+``preview_schedule`` never writes.
 """
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone, tzinfo
+from functools import lru_cache
+from zoneinfo import ZoneInfo
 
+from sqlalchemy import delete, insert, select, update
+from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.dialects import postgresql, sqlite
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from .models import Mosque
+from . import nights as night_rules
+from .models import Mosque, NightSnapshot, Override
 from .nights import Night
+from .quran_meta import get_meta
+
+log = logging.getLogger(__name__)
 
 BEFORE = "before"  # taraweeh has not started at this mosque
 ACTIVE = "active"  # tonight is a night of recitation
 COMPLETE = "complete"  # the khatm is done
+
+#: RangeError's reason when there is no tonight to change (before night 1 or
+#: after the khatm). The other reasons are nights.override_problem's.
+NOT_ACTIVE = "not_active"
+
+UTC = timezone.utc
+
+#: INSERT statements that can skip or update a row that already exists, so two
+#: page views at the same moment cannot trip over each other.
+_UPSERTS = {"sqlite": sqlite.insert, "postgresql": postgresql.insert}
+
+Range = tuple[str, str]  # (from_key, to_key)
 
 
 @dataclass(frozen=True)
@@ -58,19 +104,243 @@ class Schedule:
         return tuple(n for n in self.nights if n.number < self.tonight)
 
 
+# -- the clock ---------------------------------------------------------------
+
+
+@lru_cache(maxsize=512)
+def _zone(name: str) -> tzinfo:
+    """The time zone with this IANA name, or UTC when there is no such zone."""
+    try:
+        return ZoneInfo(name.strip())
+    except (KeyError, ValueError, TypeError, OSError):
+        # A bad name must not take a page down. Logged once per name.
+        log.warning("unknown time zone %r: using UTC instead", name)
+        return UTC
+
+
+def _instant(now_utc: datetime | None) -> datetime:
+    """``now_utc`` as an aware UTC time; the clock when it is None.
+
+    A time without a zone is taken to be UTC (SQLite hands stored times back
+    that way).
+    """
+    if now_utc is None:
+        return datetime.now(UTC)
+    if now_utc.tzinfo is None:
+        return now_utc.replace(tzinfo=UTC)
+    return now_utc.astimezone(UTC)
+
+
 def local_now(mosque: Mosque, now_utc: datetime | None = None) -> datetime:
-    """The current time in the mosque's time zone."""
-    raise NotImplementedError
+    """The current time in the mosque's time zone.
+
+    Give ``now_utc`` to turn any instant into the mosque's local time. An
+    unknown zone name counts as UTC.
+    """
+    name = mosque.timezone
+    zone = _zone(name) if isinstance(name, str) else UTC
+    return _instant(now_utc).astimezone(zone)
 
 
 def taraweeh_date(mosque: Mosque, now_utc: datetime | None = None) -> date:
     """Local time minus 12 hours, as a date (the night rolls over at noon)."""
-    raise NotImplementedError
+    # Taken off the wall clock, so the night turns at 12:00 by the mosque's
+    # clock even on a day when the clocks change.
+    wall_clock = local_now(mosque, now_utc).replace(tzinfo=None)
+    return (wall_clock - timedelta(hours=12)).date()
+
+
+def _night_number(mosque: Mosque, first_night: date, now: datetime) -> int:
+    if mosque.fixed_night is not None:
+        return mosque.fixed_night
+    if isinstance(first_night, datetime):
+        first_night = first_night.date()
+    return (taraweeh_date(mosque, now) - first_night).days + 1
 
 
 def tonight_number(mosque: Mosque, now_utc: datetime | None = None) -> int:
     """Tonight's night number: ``fixed_night`` if set, else from the date."""
-    raise NotImplementedError
+    return _night_number(mosque, mosque.first_night, _instant(now_utc))
+
+
+# -- the calculation (no writes) ---------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Plan:
+    """A schedule, and what the frozen record should hold to match it."""
+
+    schedule: Schedule
+    add: dict[int, Range]  # nights up to tonight that have no snapshot yet
+    rewrite: dict[int, Range]  # tonight, when its range moved since it was recorded
+    remove: tuple[int, ...]  # recorded nights that are not past or tonight any more
+
+    @property
+    def changes(self) -> bool:
+        return bool(self.add or self.rewrite or self.remove)
+
+
+def _stored_preset(mosque: Mosque) -> str:
+    if mosque.preset in night_rules.PRESETS:
+        return mosque.preset
+    log.warning("mosque %r has unknown preset %r: using the default", mosque.slug, mosque.preset)
+    return night_rules.DEFAULT_PRESET
+
+
+def _read(session: Session, mosque: Mosque) -> tuple[dict[int, str], dict[int, Range]]:
+    """The mosque's overrides and snapshots as the database has them now."""
+    if mosque.id is None:  # not saved yet: only what hangs on the object itself
+        return (
+            {o.night: o.end_key for o in mosque.overrides},
+            {s.night: (s.from_key, s.to_key) for s in mosque.snapshots},
+        )
+    # Plain columns, not the relationships: always fresh, whatever the session
+    # loaded earlier.
+    overrides = {
+        night: end_key
+        for night, end_key in session.execute(
+            select(Override.night, Override.end_key).where(Override.mosque_id == mosque.id)
+        )
+    }
+    snapshots = {
+        night: (from_key, to_key)
+        for night, from_key, to_key in session.execute(
+            select(NightSnapshot.night, NightSnapshot.from_key, NightSnapshot.to_key).where(
+                NightSnapshot.mosque_id == mosque.id
+            )
+        )
+    }
+    return overrides, snapshots
+
+
+def _plan(
+    mosque_id: int,
+    preset: str,
+    tonight: int,
+    overrides: dict[int, str],
+    snapshots: dict[int, Range],
+) -> _Plan:
+    """Work out the nights, the state and the changes the frozen record needs."""
+    frozen = {number: kept for number, kept in snapshots.items() if number < tonight}
+    computed = night_rules.compute_nights(preset, overrides, frozen)
+    # Every night before tonight is a past night, recorded or about to be.
+    nights = tuple(
+        Night(n.number, n.from_key, n.to_key, "frozen") if n.number < tonight else n
+        for n in computed
+    )
+    if tonight < 1:
+        state = BEFORE
+    elif tonight > len(nights):
+        state = COMPLETE
+    else:
+        state = ACTIVE
+
+    wanted = {n.number: (n.from_key, n.to_key) for n in nights if n.number <= tonight}
+    add = {number: kept for number, kept in wanted.items() if number not in snapshots}
+    rewrite = (
+        {tonight: wanted[tonight]}
+        if tonight in wanted and tonight in snapshots and snapshots[tonight] != wanted[tonight]
+        else {}
+    )
+    remove = tuple(sorted(number for number in snapshots if number not in wanted))
+    return _Plan(Schedule(mosque_id, tonight, state, nights), add, rewrite, remove)
+
+
+def _current_plan(session: Session, mosque: Mosque, now: datetime) -> _Plan:
+    overrides, snapshots = _read(session, mosque)
+    tonight = _night_number(mosque, mosque.first_night, now)
+    return _plan(mosque.id, _stored_preset(mosque), tonight, overrides, snapshots)
+
+
+# -- keeping the frozen record -----------------------------------------------
+
+
+def _write_record(session: Session, mosque_id: int, plan: _Plan) -> None:
+    """Bring the stored snapshots in line with the plan."""
+    mine = NightSnapshot.mosque_id == mosque_id
+    if plan.remove:
+        session.execute(delete(NightSnapshot).where(mine, NightSnapshot.night.in_(plan.remove)))
+    for number, (from_key, to_key) in plan.rewrite.items():
+        session.execute(
+            update(NightSnapshot)
+            .where(mine, NightSnapshot.night == number)
+            .values(from_key=from_key, to_key=to_key)
+        )
+    if plan.add:
+        recorded_at = datetime.now(UTC)
+        rows = [
+            {
+                "mosque_id": mosque_id,
+                "night": number,
+                "from_key": from_key,
+                "to_key": to_key,
+                "created_at": recorded_at,
+            }
+            for number, (from_key, to_key) in sorted(plan.add.items())
+        ]
+        upsert = _UPSERTS.get(session.get_bind().dialect.name)
+        if upsert is None:
+            session.execute(insert(NightSnapshot).values(rows))
+        else:
+            # Another page view may have recorded the same night a moment ago:
+            # the first record stands.
+            session.execute(
+                upsert(NightSnapshot)
+                .values(rows)
+                .on_conflict_do_nothing(
+                    index_elements=[NightSnapshot.mosque_id, NightSnapshot.night]
+                )
+            )
+
+
+def _forget_loaded(session: Session, mosque: Mosque, *names: str) -> None:
+    """Make the mosque's loaded lists read from the database again when next used."""
+    state = sa_inspect(mosque)
+    if state.persistent and state.session is session:
+        stale = [name for name in names if name not in state.unloaded]
+        if stale:
+            session.expire(mosque, stale)
+
+
+def _sync(session: Session, mosque: Mosque, now: datetime, *, saving: bool) -> Schedule:
+    """Compute the schedule and keep the frozen record current.
+
+    ``saving`` is True when a lead's change is waiting in the session: it is
+    committed with the record, and a database error is raised. On a plain
+    page view (False) a failed write is logged and the page still gets its
+    schedule; the next view tries again.
+    """
+    if mosque.id is None and mosque in session:
+        session.flush()  # a mosque added a moment ago gets its id here
+    plan = _current_plan(session, mosque, now)
+    if mosque.id is None:
+        return plan.schedule  # not in the database: nothing to keep a record for
+    if not plan.changes and not saving:
+        return plan.schedule  # the usual page view: no write at all
+
+    if saving:
+        if plan.changes:
+            _write_record(session, mosque.id, plan)
+        session.commit()
+    else:
+        try:
+            # A savepoint, so a failure here leaves the caller's own unsaved
+            # work alone.
+            with session.begin_nested():
+                _write_record(session, mosque.id, plan)
+        except SQLAlchemyError:
+            log.exception("could not update the frozen nights of mosque %r", mosque.slug)
+            return plan.schedule
+        try:
+            session.commit()
+        except SQLAlchemyError:
+            log.exception("could not save the frozen nights of mosque %r", mosque.slug)
+            session.rollback()
+            return plan.schedule
+
+    _forget_loaded(session, mosque, "snapshots", "overrides")
+    # Read back: if another page view wrote first, its record is the one kept.
+    return _current_plan(session, mosque, now).schedule
 
 
 def get_schedule(session: Session, mosque: Mosque, now_utc: datetime | None = None) -> Schedule:
@@ -79,9 +349,10 @@ def get_schedule(session: Session, mosque: Mosque, now_utc: datetime | None = No
     Reads overrides and snapshots; writes a snapshot for every night up to and
     including tonight that lacks one (tonight's is rewritten while it is still
     tonight and its range changes); removes snapshots of nights that are no
-    longer in the past. Safe to call on every request.
+    longer in the past. Safe to call on every request: it writes, and then
+    commits, only when the record has to change.
     """
-    raise NotImplementedError
+    return _sync(session, mosque, _instant(now_utc), saving=False)
 
 
 def preview_schedule(
@@ -93,16 +364,83 @@ def preview_schedule(
     tonight_end: str | None = None,
     now_utc: datetime | None = None,
 ) -> Schedule:
-    """What the nights would be after a change. Saves nothing (edit preview and demo)."""
-    raise NotImplementedError
+    """What the nights would be after a change. Saves nothing (edit preview and demo).
+
+    Anything left as None stays as the mosque has it. ``tonight_end`` is
+    checked like ``set_tonight_end`` checks it and raises RangeError when it
+    cannot end tonight. An unknown ``preset`` raises ValueError.
+    """
+    now = _instant(now_utc)
+    with session.no_autoflush:  # not even unsaved work in the session is sent
+        overrides, snapshots = _read(session, mosque)
+    chosen_preset = _stored_preset(mosque) if preset is None else preset
+    chosen_first = mosque.first_night if first_night is None else first_night
+    tonight = _night_number(mosque, chosen_first, now)
+    plan = _plan(mosque.id, chosen_preset, tonight, overrides, snapshots)
+    if tonight_end is not None:
+        overrides[tonight] = _checked_end(plan.schedule, tonight_end)
+        plan = _plan(mosque.id, chosen_preset, tonight, overrides, snapshots)
+    return plan.schedule
+
+
+# -- the lead's changes ------------------------------------------------------
 
 
 class RangeError(ValueError):
-    """An end ayah that cannot end tonight. ``reason`` is one of nights.override_problem's."""
+    """An end ayah that cannot end tonight.
+
+    ``reason`` is one of nights.override_problem's ("invalid", "before_start",
+    "too_long"), or "not_active" when there is no tonight to change: before
+    night 1 and after the khatm.
+    """
 
     def __init__(self, reason: str):
         super().__init__(reason)
         self.reason = reason
+
+
+def _tonight_or_refuse(schedule: Schedule) -> Night:
+    night = schedule.tonight_night
+    if night is None:
+        raise RangeError(NOT_ACTIVE)
+    return night
+
+
+def _checked_end(schedule: Schedule, end_key: str) -> str:
+    """``end_key`` in its plain form, or RangeError when it cannot end tonight."""
+    night = _tonight_or_refuse(schedule)
+    problem = night_rules.override_problem(night.from_key, end_key)
+    if problem is not None:
+        raise RangeError(problem)
+    return get_meta().normalize(end_key)
+
+
+def _save_override(session: Session, mosque_id: int, night: int, end_key: str) -> None:
+    mine = (Override.mosque_id == mosque_id, Override.night == night)
+    if session.execute(update(Override).where(*mine).values(end_key=end_key)).rowcount:
+        return
+    row = {"mosque_id": mosque_id, "night": night, "end_key": end_key}
+    upsert = _UPSERTS.get(session.get_bind().dialect.name)
+    if upsert is None:
+        session.execute(insert(Override).values(row))
+    else:
+        # Two saves at once (a double-click) must both succeed.
+        session.execute(
+            upsert(Override)
+            .values(row)
+            .on_conflict_do_update(
+                index_elements=[Override.mosque_id, Override.night],
+                set_={"end_key": end_key},
+            )
+        )
+
+
+def _saved_mosque_id(session: Session, mosque: Mosque) -> int:
+    if mosque.id is None and mosque in session:
+        session.flush()
+    if mosque.id is None:
+        raise ValueError("the mosque must be saved before its range can be set")
+    return mosque.id
 
 
 def set_tonight_end(
@@ -110,13 +448,37 @@ def set_tonight_end(
 ) -> Schedule:
     """Set tonight's end ayah (an override), stamp ``range_set_at`` and return the new schedule.
 
-    Raises RangeError when the ayah cannot end tonight. Never touches a past night.
+    Raises RangeError when the ayah cannot end tonight, before anything is
+    written. Never touches a past night. Commits. For the demo mosque nothing
+    is saved: the result is what the nights would be.
     """
-    raise NotImplementedError
+    now = _instant(now_utc)  # one reading of the clock for the whole change
+    mosque_id = _saved_mosque_id(session, mosque)
+    current = _current_plan(session, mosque, now).schedule
+    end = _checked_end(current, end_key)
+    if mosque.is_demo:
+        return preview_schedule(session, mosque, tonight_end=end, now_utc=now)
+    _save_override(session, mosque_id, current.tonight, end)
+    mosque.range_set_at = now
+    return _sync(session, mosque, now, saving=True)
 
 
 def clear_tonight_override(
     session: Session, mosque: Mosque, now_utc: datetime | None = None
 ) -> Schedule:
-    """Go back to the preset's end for tonight."""
-    raise NotImplementedError
+    """Go back to the preset's end for tonight.
+
+    Stamps ``range_set_at`` and commits. Raises RangeError("not_active") when
+    there is no tonight. Never touches a past night. For the demo mosque
+    nothing is saved.
+    """
+    now = _instant(now_utc)
+    mosque_id = _saved_mosque_id(session, mosque)
+    tonight = _tonight_or_refuse(_current_plan(session, mosque, now).schedule)
+    if mosque.is_demo:
+        return preview_schedule(session, mosque, now_utc=now)
+    session.execute(
+        delete(Override).where(Override.mosque_id == mosque_id, Override.night == tonight.number)
+    )
+    mosque.range_set_at = now
+    return _sync(session, mosque, now, saving=True)
