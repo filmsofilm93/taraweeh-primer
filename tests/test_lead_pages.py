@@ -1327,6 +1327,28 @@ def test_a_range_that_makes_tonight_the_last_night_asks_first(client, session, q
     assert schedule.get_schedule(session, mosques(session)[0]).last_night == 30
 
 
+@pytest.mark.parametrize("tick", ["on", "1", "true", "y", "YES", "Yes", " yes", "yes ", "no", ""])
+def test_only_the_boxs_own_value_counts_as_the_tick(client, session, queued, tick):
+    """The box on the page sends "yes". Nothing else may pass for it: this save cannot be undone tomorrow."""
+    make_mosque(session, night=3)
+    sign_in(client, "test-masjid")
+    start = META.quarter_start(QUARTER_COUNT - 3)
+    form = range_form(start, META.last_key)
+
+    asked = post(client, "/m/test-masjid/edit", {**form, "confirm_last": tick})
+    assert asked.status_code == 400
+    assert "Nothing was saved yet. Tick the box below" in words(asked)
+    assert override_rows(session) == [] and queued == []
+    (mosque,) = mosques(session)
+    assert schedule.get_schedule(session, mosque).last_night == 30
+    # The page comes back with the box still unticked, and the value it will send.
+    box = re.search(r'<input type="checkbox" name="confirm_last"[^>]*>', text(asked)).group(0)
+    assert 'value="yes"' in box and "checked" not in box
+
+    assert post(client, "/m/test-masjid/edit", {**form, "confirm_last": "yes"}).status_code == 303
+    assert override_rows(session) == [(3, start, META.last_key)]
+
+
 def test_the_planned_last_night_needs_no_tick(client, session, queued):
     make_mosque(session, night=30)
     sign_in(client, "test-masjid")
@@ -1339,6 +1361,91 @@ def test_the_planned_last_night_needs_no_tick(client, session, queued):
     saved = post(client, "/m/test-masjid/edit", range_form(later, META.last_key))
     assert saved.status_code == 303
     assert override_rows(session) == [(30, later, META.last_key)]
+
+
+@pytest.fixture()
+def a_day_every_reading(monkeypatch):
+    """A clock that is a day later each time it is read, for the lead's page and the schedule.
+
+    The night turns over at noon by the mosque's clock. Under this clock any
+    step of a request that read the time for itself would be working on a
+    later night than the step before it. It starts when ``start()`` is called.
+    """
+    from datetime import datetime as real
+
+    class Ticking(real):
+        reads: int | None = None  # None: not started, the real time
+
+        @classmethod
+        def now(cls, tz=None):
+            if cls.reads is None:
+                return real.now(tz)
+            cls.reads += 1
+            return real.now(tz) + timedelta(days=cls.reads - 1)
+
+    monkeypatch.setattr(lead, "datetime", Ticking)
+    monkeypatch.setattr(schedule, "datetime", Ticking)
+
+    class Clock:
+        @staticmethod
+        def start() -> None:
+            Ticking.reads = 0
+
+        @staticmethod
+        def stop() -> int:
+            reads, Ticking.reads = Ticking.reads, None
+            return reads
+
+    return Clock
+
+
+def test_one_request_reads_the_clock_once_so_every_step_is_about_the_same_night(
+    client, session, queued, a_day_every_reading
+):
+    """On the last night a second reading after noon finds the khatm complete and no tonight.
+
+    The page used to read the clock at each step. A request that straddled
+    noon could then preview one night and save another; on the last night,
+    going back to the plan broke the page.
+    """
+    make_mosque(session, night=30)
+    sign_in(client, "test-masjid")
+    tonight = nights.compute_nights("juz")[29]
+    later = META.key(META.index(tonight.from_key) + 5)
+    assert post(client, "/m/test-masjid/edit", range_form(later, META.last_key)).status_code == 303
+    assert override_rows(session) == [(30, later, META.last_key)]
+
+    clock = a_day_every_reading
+    # The whole page, a preview of another start, and a preview of the settings.
+    (mosque,) = mosques(session)
+    settings = {"form": "settings", "action": "preview", "preset": "juz",
+                "first_night": mosque.first_night.isoformat()}
+    for send in (
+        lambda: client.get("/m/test-masjid/edit"),
+        lambda: post(client, "/m/test-masjid/edit", range_form(tonight.from_key, META.last_key, "preview")),
+        lambda: post(client, "/m/test-masjid/edit", settings),
+    ):
+        clock.start()
+        answer = send()
+        assert clock.stop() == 1  # the request read the clock once
+        assert answer.status_code == 200
+        # Tonight is still night 30 on the page, with its range form.
+        assert "Tonight: Night 30" in words(answer) and 'name="from_ayah"' in text(answer)
+    assert override_rows(session) == [(30, later, META.last_key)]
+
+    # Saving another start, then going back to the plan: both land on night 30.
+    other = META.key(META.index(tonight.from_key) + 9)
+    clock.start()
+    saved = post(client, "/m/test-masjid/edit", range_form(other, META.last_key))
+    assert clock.stop() == 1 and saved.status_code == 303
+    assert override_rows(session) == [(30, other, META.last_key)]
+    clock.start()
+    back = post(client, "/m/test-masjid/edit", {"form": "range", "action": "reset"})
+    assert clock.stop() == 1 and back.status_code == 303
+    assert override_rows(session) == []
+    session.expire_all()
+    kept = {s.night: (s.from_key, s.to_key) for s in session.scalars(select(NightSnapshot))}
+    assert kept[30] == (tonight.from_key, tonight.to_key) and 31 not in kept
 
 
 def test_the_day_after_a_start_was_saved_the_night_is_frozen_and_tonight_follows(client, session, queued):

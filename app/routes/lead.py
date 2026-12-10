@@ -264,13 +264,18 @@ def _clean(text: str | None, limit: int) -> str:
     return re.sub(r"\s+", " ", text).strip()[: limit + 1]
 
 
-def _parse_first_night(raw: str | None) -> tuple[date | None, str | None]:
-    """The first night's date from a form, or the message that says what is wrong."""
+def _parse_first_night(
+    raw: str | None, moment: datetime | None = None
+) -> tuple[date | None, str | None]:
+    """The first night's date from a form, or the message that says what is wrong.
+
+    ``moment`` is the request's own reading of the clock, when it has one.
+    """
     try:
         day = date.fromisoformat((raw or "").strip())
     except ValueError:
         return None, t(LANG, "lead_err_date")
-    today = datetime.now(timezone.utc).date()
+    today = (moment or datetime.now(timezone.utc)).date()
     if not today - timedelta(days=400) <= day <= today + timedelta(days=800):
         return None, t(LANG, "lead_err_date_far")
     return day, None
@@ -865,6 +870,7 @@ def _edit_page(
     planned: nights.Night | None = None,
     confirm_last: bool = False,
     settings_values: dict | None = None,
+    moment: datetime | None = None,
 ):
     meta = get_meta()
     tonight = now.tonight_night
@@ -873,7 +879,7 @@ def _edit_page(
     max_key = None
     was_from = was_end = ""
     if tonight is not None:
-        planned = planned or schedule.planned_tonight(db.session, mosque) or tonight
+        planned = planned or schedule.planned_tonight(db.session, mosque, moment) or tonight
         chapters = _chapters(list(range(1, len(meta.verse_counts) + 1)))
         surahs = surah_choices(chapters)
         from_value = from_value or _picked(tonight.from_key)
@@ -946,15 +952,21 @@ def edit(slug: str):
     Every change can be previewed before it is saved. Past nights never
     change (``schedule`` keeps them frozen). The demo mosque previews only:
     nothing it sends is saved and no generation starts.
+
+    The clock is read once and every step works from that reading. The night
+    turns over at noon by the mosque's clock; a request that straddled that
+    moment could otherwise preview one night and save another, or find no
+    tonight half-way through.
     """
     mosque = _mosque_or_404(slug)
-    now = schedule.get_schedule(db.session, mosque)
+    moment = datetime.now(timezone.utc)
+    now = schedule.get_schedule(db.session, mosque, moment)
     db.session.commit()  # get_schedule may have frozen a night
     if request.method == "GET":
-        return _edit_page(mosque, now)
+        return _edit_page(mosque, now, moment=moment)
     if request.form.get("form") == "settings":
-        return _edit_settings(mosque, now)
-    return _edit_range(mosque, now)
+        return _edit_settings(mosque, now, moment)
+    return _edit_range(mosque, now, moment)
 
 
 def _edit_top(mosque: Mosque) -> str:
@@ -968,7 +980,7 @@ def _edit_top(mosque: Mosque) -> str:
     return url_for("lead.edit", slug=mosque.slug) + "#main"
 
 
-def _edit_range(mosque: Mosque, now: schedule.Schedule):
+def _edit_range(mosque: Mosque, now: schedule.Schedule, moment: datetime):
     """Tonight's range, from and to: preview it, save it, or put tonight back on the plan.
 
     The start may be any verse; the end any verse from the start up to the
@@ -976,13 +988,15 @@ def _edit_range(mosque: Mosque, now: schedule.Schedule):
     alone, as before. Saving a range that would make tonight the last night,
     while more nights are planned, needs a tick first: after the khatm there
     is no range to set, so that save cannot be undone the next day.
+
+    ``moment`` is the request's one reading of the clock (see ``edit``).
     """
     form = request.form
     tonight = now.tonight_night
     if tonight is None:  # before the first night, or after the khatm
         return _edit_page(mosque, now, status=400, errors={"form": t(LANG, "lead_err_no_tonight")})
     meta = get_meta()
-    planned = schedule.planned_tonight(db.session, mosque) or tonight
+    planned = schedule.planned_tonight(db.session, mosque, moment) or tonight
     choice = read_range_form(form, tonight, planned)
 
     def refused(reason: str):
@@ -1005,10 +1019,16 @@ def _edit_range(mosque: Mosque, now: schedule.Schedule):
 
     try:
         if choice.action == "reset":
-            then = schedule.preview_schedule(db.session, mosque, tonight_as_planned=True)
+            then = schedule.preview_schedule(
+                db.session, mosque, tonight_as_planned=True, now_utc=moment
+            )
         else:
             then = schedule.preview_schedule(
-                db.session, mosque, tonight_start=choice.start_key, tonight_end=choice.end_key
+                db.session,
+                mosque,
+                tonight_start=choice.start_key,
+                tonight_end=choice.end_key,
+                now_utc=moment,
             )
     except schedule.RangeError as problem:
         return refused(problem.reason)
@@ -1032,9 +1052,9 @@ def _edit_range(mosque: Mosque, now: schedule.Schedule):
 
     try:
         if choice.action == "reset":
-            schedule.clear_tonight_override(db.session, mosque)
+            schedule.clear_tonight_override(db.session, mosque, moment)
         else:
-            schedule.set_tonight_range(db.session, mosque, chosen.from_key, chosen.to_key)
+            schedule.set_tonight_range(db.session, mosque, chosen.from_key, chosen.to_key, moment)
         db.session.commit()
     except schedule.RangeError as problem:
         db.session.rollback()
@@ -1051,7 +1071,7 @@ def _edit_range(mosque: Mosque, now: schedule.Schedule):
     return redirect(_edit_top(mosque), 303)
 
 
-def _edit_settings(mosque: Mosque, now: schedule.Schedule):
+def _edit_settings(mosque: Mosque, now: schedule.Schedule, moment: datetime):
     """The preset, the first night's date and the "Why it was revealed" switch."""
     form = request.form
     action = form.get("action", "preview")
@@ -1063,17 +1083,23 @@ def _edit_settings(mosque: Mosque, now: schedule.Schedule):
     errors: dict[str, str] = {}
     if values["preset"] not in nights.PRESETS:
         errors["preset"] = t(LANG, "lead_err_preset")
-    first_night, date_error = _parse_first_night(values["first_night"])
+    first_night, date_error = _parse_first_night(values["first_night"], moment)
     if date_error:
         errors["first_night"] = date_error
     if errors:
         return _edit_page(
-            mosque, now, status=400, preview_for="settings", errors=errors, settings_values=values
+            mosque,
+            now,
+            status=400,
+            preview_for="settings",
+            errors=errors,
+            settings_values=values,
+            moment=moment,
         )
 
     if action != "save" or mosque.is_demo:
         then = schedule.preview_schedule(
-            db.session, mosque, preset=values["preset"], first_night=first_night
+            db.session, mosque, preset=values["preset"], first_night=first_night, now_utc=moment
         )
         return _edit_page(
             mosque,
@@ -1081,6 +1107,7 @@ def _edit_settings(mosque: Mosque, now: schedule.Schedule):
             preview=build_preview(now, then, first_night),
             preview_for="settings",
             settings_values=values,
+            moment=moment,
         )
 
     range_changes = (mosque.preset, mosque.first_night) != (values["preset"], first_night)
@@ -1088,9 +1115,9 @@ def _edit_settings(mosque: Mosque, now: schedule.Schedule):
     mosque.first_night = first_night
     mosque.show_occasions = values["show_occasions"]
     if range_changes:
-        mosque.range_set_at = datetime.now(timezone.utc)
+        mosque.range_set_at = moment
     db.session.commit()
-    schedule.get_schedule(db.session, mosque)  # bring tonight's frozen range up to date
+    schedule.get_schedule(db.session, mosque, moment)  # bring tonight's frozen range up to date
     db.session.commit()
     flash(t(LANG, "lead_saved_settings"), "ok")
     notice = _queue_primers(mosque)
