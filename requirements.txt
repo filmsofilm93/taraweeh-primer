@@ -1,0 +1,12 @@
+# Taraweeh Primer: everything the app needs to run.
+Flask>=3.1,<4
+SQLAlchemy>=2.0,<3
+psycopg[binary]>=3.2,<4
+requests>=2.32,<3
+anthropic>=2.0
+segno>=1.6,<2
+pillow>=11
+python-dotenv>=1.0,<2
+tzdata
+gunicorn>=23
+jsonschema>=4
