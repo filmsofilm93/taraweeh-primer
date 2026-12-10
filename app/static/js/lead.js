@@ -2,6 +2,8 @@
    file: it only saves a tap here and there.
 
    - Create a mosque: pre-select the browser's time zone; ignore a double tap.
+   - The page that shows a new PIN: a refresh or the Back button asks for the
+     page without the PIN.
    - Edit: keep the ayah box inside the chosen surah, and show the preview of
      a change in place, without loading the page again.
    - Prep sheet: "Copy with citation" under each quote.
@@ -45,6 +47,34 @@
     });
     // Coming back with the Back button, the form may be sent again.
     window.addEventListener('pageshow', function () { sent = false; });
+  }
+
+  /* ---- The new PIN is shown once ----
+     The page with the PIN is the answer to the "create a mosque" form. Left
+     alone, a refresh would send that form again, and the Back button could
+     bring the page back out of the browser's memory. So:
+     - the page takes its own plain address, which shows everything except
+       the PIN, and a refresh or Back asks for that instead;
+     - a page the browser does bring back from its memory is wiped of the
+       PIN at once and loaded again.
+     (The PIN is not wiped when the lead merely leaves the page: someone who
+     switches to a notes app to write it down must find it still there.)
+     Without this script the server still refuses to make a second mosque
+     from a form sent twice, and still shows the PIN only once. */
+  var once = document.querySelector('[data-shown-once]');
+  if (once) {
+    var plain = once.getAttribute('data-shown-once');
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', plain);
+      }
+    } catch (e) { /* the address simply stays as it was */ }
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        once.textContent = '';
+        window.location.replace(plain);
+      }
+    });
   }
 
   /* ---- Tonight's end: the ayah box follows the chosen surah ---- */

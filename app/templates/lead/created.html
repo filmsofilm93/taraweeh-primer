@@ -1,5 +1,8 @@
-{# The one page after creating a mosque: the share link, the edit link and
-   the PIN, which is shown here once and never again. #}
+{# The page after creating a mosque: the share link, the edit link and the PIN.
+   The PIN is on it only in the answer to the form that created the mosque.
+   Opened again at its own address, the page says the PIN was shown once.
+   lead.js reads data-shown-once: it gives the page that address, so that a
+   refresh or the Back button asks for the page without the PIN. #}
 {% extends "lead/layout.html" %}
 {% block page_title %}{{ t(lang, 'lead_created_title', name=mosque.name) }}{% endblock %}
 {% block main %}
@@ -8,7 +11,7 @@
   <section class="card card--gold" aria-labelledby="pin-h">
     <h2 id="pin-h">{{ t(lang, 'lead_created_pin') }}</h2>
     {% if pin %}
-      <p class="pin-once" translate="no">{{ pin }}</p>
+      <p class="pin-once" translate="no" data-shown-once="{{ created_path }}">{{ pin }}</p>
       <p>{{ t(lang, 'lead_created_pin_note') }}</p>
     {% else %}
       <p>{{ t(lang, 'lead_created_pin_gone') }}</p>

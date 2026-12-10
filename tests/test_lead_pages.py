@@ -6,8 +6,10 @@ are replaced with recorders. The schedule is the real one.
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 import segno
@@ -26,6 +28,8 @@ from helpers_lead import (
     post,
     qr_decode,
     qr_matrix_from_svg,
+    read_cookie_without_key,
+    session_cookies,
     sign_in,
 )
 
@@ -138,8 +142,10 @@ def test_wrong_setup_codes_are_rate_limited(client, session, setup_code, queued)
 def test_creating_a_mosque(client, session, setup_code, queued):
     today = date.today().isoformat()
     done = post(client, "/new", new_mosque_form(first_night=today))
-    assert done.status_code == 303
-    assert done.headers["Location"] == "/m/masjid-an-noor/created"
+    # The answer to the form is the confirmation page itself: nothing redirects.
+    assert done.status_code == 200
+    assert "Location" not in done.headers
+    assert done.headers["Cache-Control"] == "no-store"
 
     (mosque,) = mosques(session)
     assert (mosque.slug, mosque.name, mosque.city) == ("masjid-an-noor", "Masjid An-Noor", "Calgary")
@@ -153,15 +159,126 @@ def test_creating_a_mosque(client, session, setup_code, queued):
     assert queued == ["masjid-an-noor"]  # tonight's primer and tomorrow's
 
     # The confirmation page: both links, the lost-PIN address, and the PIN once.
-    page = text(client.get("/m/masjid-an-noor/created"))
+    page = text(done)
+    assert "Masjid An-Noor is set up" in page
     assert "http://localhost/m/masjid-an-noor/tonight" in page
     assert "http://localhost/m/masjid-an-noor/edit" in page
     assert "help@example.org" in page
-    assert f'<p class="pin-once" translate="no">{PIN}</p>' in page
-    again = text(client.get("/m/masjid-an-noor/created"))
-    assert PIN not in again and "not shown again" in again
+    assert page.count(PIN) == 1
+    assert f'translate="no" data-shown-once="/m/masjid-an-noor/created">{PIN}</p>' in page
+    assert "Write it down now" in page
+
+    # Opened again at its own address: everything except the PIN.
+    again = client.get("/m/masjid-an-noor/created")
+    assert again.status_code == 200 and again.headers["Cache-Control"] == "no-store"
+    again = text(again)
+    assert PIN not in again and "data-shown-once" not in again
+    assert "was shown once" in again and "not shown again" in again
+    assert "http://localhost/m/masjid-an-noor/tonight" in again
+    assert "http://localhost/m/masjid-an-noor/edit" in again
     # The creator is signed in as the lead.
     assert client.get("/m/masjid-an-noor/edit").status_code == 200
+
+
+def test_the_new_pin_never_enters_a_cookie(client, session, setup_code, queued):
+    """The session cookie is signed, not secret: anyone holding it can read it.
+
+    Every answer of the create flow is checked: each cookie it sets is read
+    back without the key, and the PIN is in none of them.
+    """
+    today = date.today().isoformat()
+    form_page = client.get("/new")
+    form_id = re.search(r'name="form_id" value="([^"]+)"', text(form_page)).group(1)
+    form = new_mosque_form(first_night=today, form_id=form_id)
+    answers = [
+        form_page,
+        post(client, "/new", {**form, "setup_code": "wrong-code"}),  # 403
+        post(client, "/new", {**form, "name": ""}),  # 400: a mistake in the form
+        post(client, "/new", form),  # 200: created, the PIN is on this page
+        post(client, "/new", form),  # 303: the same form again
+        client.get("/m/masjid-an-noor/created"),
+        client.get("/m/masjid-an-noor/edit"),
+        client.get("/m/masjid-an-noor/poster"),
+        post(client, "/m/masjid-an-noor/signout"),
+        sign_in(client, "masjid-an-noor"),
+    ]
+    assert [a.status_code for a in answers] == [200, 403, 400, 200, 303, 200, 200, 200, 303, 303]
+    assert PIN in text(answers[3])  # the one page that shows it
+
+    read = 0
+    for answer in answers:
+        for header in answer.headers.getlist("Set-Cookie"):
+            assert PIN not in header
+        for value in session_cookies(answer):
+            inside = read_cookie_without_key(value)
+            json.loads(inside)  # it really is the session, readable with no key
+            assert PIN not in inside, inside
+            read += 1
+    assert read >= 3  # the reader above did find and open cookies
+
+    # What the cookie holds after creating: the sign-in mark and which form made which mosque.
+    with client.session_transaction() as cookie:
+        assert set(cookie) <= {"csrf", "lead", "made", "_flashes", "_fresh"}
+        assert cookie["made"] == {form_id: "masjid-an-noor"}
+        assert PIN not in json.dumps(dict(cookie))
+    # And nothing of the PIN is in any other cookie either.
+    for name in ("session", "lang"):
+        kept = client.get_cookie(name)
+        assert kept is None or PIN not in kept.value
+
+
+def test_the_same_form_sent_twice_makes_one_mosque_and_shows_the_pin_once(
+    client, session, setup_code, queued
+):
+    """A refresh of the confirmation page, or Back and "send again", sends the same form."""
+    today = date.today().isoformat()
+    form_id = re.search(r'name="form_id" value="([^"]+)"', text(client.get("/new"))).group(1)
+    form = new_mosque_form(first_night=today, form_id=form_id)
+    first = post(client, "/new", form)
+    assert first.status_code == 200 and PIN in text(first)
+
+    for _ in range(3):
+        again = post(client, "/new", form)
+        assert again.status_code == 303
+        assert again.headers["Location"] == "/m/masjid-an-noor/created"
+        assert PIN not in text(again)
+    assert [m.slug for m in mosques(session)] == ["masjid-an-noor"]
+    assert queued == ["masjid-an-noor"]  # and nothing was queued a second time
+    landed = text(client.get("/m/masjid-an-noor/created"))
+    assert PIN not in landed and "was shown once" in landed
+
+    # A resend is recognised before the setup code is looked at: it is not a guess.
+    assert session.scalar(select(func.count()).select_from(EventLog)) == 0
+
+    # A fresh form (the page opened anew) is a new mosque, as it should be.
+    fresh_id = re.search(r'name="form_id" value="([^"]+)"', text(client.get("/new"))).group(1)
+    assert fresh_id != form_id
+    second = post(client, "/new", new_mosque_form(first_night=today, form_id=fresh_id))
+    assert second.status_code == 200
+    assert [m.slug for m in mosques(session)] == ["masjid-an-noor", "masjid-an-noor-calgary"]
+
+
+def test_another_browser_cannot_reuse_a_form_id_to_find_a_mosque(app, client, session, setup_code, queued):
+    today = date.today().isoformat()
+    form = new_mosque_form(first_night=today, form_id="a-form-id-someone-else-used")
+    assert post(client, "/new", form).status_code == 200
+    stranger = app.test_client()
+    # In a browser that did not send it, the same id is just a new form.
+    theirs = post(stranger, "/new", {**form, "name": "Another Masjid"})
+    assert theirs.status_code == 200
+    assert [m.slug for m in mosques(session)] == ["masjid-an-noor", "another-masjid"]
+
+
+def test_a_form_kept_through_a_mistake_keeps_its_id(client, session, setup_code, queued):
+    today = date.today().isoformat()
+    form_id = re.search(r'name="form_id" value="([^"]+)"', text(client.get("/new"))).group(1)
+    refused = post(client, "/new", new_mosque_form(first_night=today, form_id=form_id, pin="123"))
+    assert refused.status_code == 400
+    assert f'name="form_id" value="{form_id}"' in text(refused)
+    # An id that is not one of ours is replaced, never echoed into the page.
+    odd = post(client, "/new", new_mosque_form(first_night=today, form_id='"><script>', pin="123"))
+    assert "<script>" not in text(odd).replace('<script src="/static/js/lead.js" defer></script>', "")
+    assert mosques(session) == []
 
 
 def test_slugs_are_unique_and_never_a_reserved_word(client, session, setup_code, queued):
@@ -176,7 +293,7 @@ def test_slugs_are_unique_and_never_a_reserved_word(client, session, setup_code,
         ("مسجد", ""),  # no Latin letters at all
     ]
     for name, city in names:
-        assert post(client, "/new", new_mosque_form(name=name, city=city, first_night=today)).status_code == 303
+        assert post(client, "/new", new_mosque_form(name=name, city=city, first_night=today)).status_code == 200
     slugs = [m.slug for m in mosques(session)]
     assert slugs == [
         "masjid-an-noor",
@@ -230,17 +347,18 @@ def test_a_generation_cap_at_creation_is_a_friendly_message(client, session, set
 
     monkeypatch.setattr(generation, "enqueue_for_mosque", capped)
     done = post(client, "/new", new_mosque_form(first_night=date.today().isoformat()))
-    assert done.status_code == 303
+    assert done.status_code == 200
     assert len(mosques(session)) == 1  # the mosque is saved all the same
-    page = client.get(done.headers["Location"])
-    assert page.status_code == 200
-    assert "today's limit" in text(page).replace("&#39;", "'")
+    assert "today's limit" in text(done).replace("&#39;", "'")
+    assert PIN in text(done)  # and its PIN is still shown, this once
+    # The message was shown with the page; it does not turn up again on the next one.
+    assert "today's limit" not in text(client.get("/m/masjid-an-noor/edit")).replace("&#39;", "'")
 
 
 def test_creating_is_paused_after_many_mosques_in_a_day(client, session, setup_code, queued, monkeypatch):
     monkeypatch.setattr(lead, "MAX_NEW_MOSQUES_PER_DAY", 1)
     today = date.today().isoformat()
-    assert post(client, "/new", new_mosque_form(first_night=today)).status_code == 303
+    assert post(client, "/new", new_mosque_form(first_night=today)).status_code == 200
     paused = post(client, "/new", new_mosque_form(name="Another", first_night=today))
     assert paused.status_code == 429
     assert len(mosques(session)) == 1

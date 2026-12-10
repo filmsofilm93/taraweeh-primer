@@ -1,4 +1,5 @@
-"""Helpers for the lead-side tests: make a mosque, send a form with its CSRF token, sign in."""
+"""Helpers for the lead-side tests: make a mosque, send a form with its CSRF token, sign in,
+read a session cookie the way a stranger could."""
 
 from __future__ import annotations
 
@@ -66,6 +67,34 @@ def post(client, path: str, data: dict | None = None, **kwargs):
 
 def sign_in(client, slug: str, pin: str = PIN):
     return post(client, f"/m/{slug}/pin", {"pin": pin})
+
+
+def session_cookies(response) -> list[str]:
+    """The value of every session cookie this answer sets (usually none or one)."""
+    values = []
+    for header in response.headers.getlist("Set-Cookie"):
+        name, _, rest = header.partition("=")
+        if name.strip() == "session":
+            values.append(rest.split(";", 1)[0])
+    return values
+
+
+def read_cookie_without_key(value: str) -> str:
+    """What anyone holding a Flask session cookie can read in it, with no key at all.
+
+    The cookie is signed, not encrypted: its first part is the session's JSON
+    in URL-safe base64, zlib-compressed when the value starts with a dot. The
+    signature is not checked here, on purpose.
+    """
+    import base64
+    import zlib
+
+    packed = value.startswith(".")
+    payload = value.lstrip(".").split(".", 1)[0]
+    raw = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+    if packed:
+        raw = zlib.decompress(raw)
+    return raw.decode("utf-8")
 
 
 def new_mosque_form(**changes) -> dict:

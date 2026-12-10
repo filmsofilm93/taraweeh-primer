@@ -3,8 +3,9 @@
 Routes (build brief, "Screens and design"):
 
 - ``/``                    what the app is, and a button to set up a mosque
-- ``/new``                 create a mosque, after entering the setup code
-- ``/m/<slug>/created``    the one page that shows the new mosque's links and PIN
+- ``/new``                 create a mosque, after entering the setup code; the answer
+                           to the form is the one page that shows the new PIN
+- ``/m/<slug>/created``    the new mosque's links again, without the PIN
 - ``/m/<slug>/pin``        the PIN form in front of every lead page
 - ``/m/<slug>/edit``       preset, tonight's end ayah, first night, the occasions switch
 - ``/m/<slug>/retry``      the lead's retry button for a failed primer (POST)
@@ -21,6 +22,7 @@ from __future__ import annotations
 import logging
 import math
 import re
+import secrets
 import unicodedata
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
@@ -72,7 +74,12 @@ MAX_NAME = 80
 #: A simple flood guard on "create a mosque", on top of the setup code.
 MAX_NEW_MOSQUES_PER_DAY = 100
 
-_NEW_PIN_KEY = "new_pin"  # the PIN on its way to the one page that shows it
+#: Session key: which "create a mosque" forms this browser has already sent,
+#: as {form id: the slug it made}. It lets a form that is sent twice (a
+#: refresh, the Back button) be answered without making a second mosque. The
+#: PIN is never put in the session: the cookie is signed, not secret.
+_MADE_KEY = "made"
+_KEEP_MADE = 3
 
 
 # -- small helpers ----------------------------------------------------------
@@ -299,11 +306,38 @@ def home():
 # -- create a mosque -----------------------------------------------------------------
 
 
-def _new_form(values: dict | None = None, errors: dict | None = None, status: int = 200):
+def _form_id(raw: str | None = None) -> str:
+    """The form's own id, kept if it is one of ours, else a fresh one."""
+    if raw and re.fullmatch(r"[A-Za-z0-9_-]{16,40}", raw):
+        return raw
+    return secrets.token_urlsafe(16)
+
+
+def _made_by(form_id: str) -> str | None:
+    """The slug of the mosque this browser already made with this form, if any."""
+    made = session.get(_MADE_KEY)
+    slug = made.get(form_id) if isinstance(made, dict) else None
+    return slug if isinstance(slug, str) else None
+
+
+def _remember_made(form_id: str, slug: str) -> None:
+    made = session.get(_MADE_KEY)
+    made = dict(made) if isinstance(made, dict) else {}
+    made[form_id] = slug
+    session[_MADE_KEY] = dict(list(made.items())[-_KEEP_MADE:])
+
+
+def _new_form(
+    values: dict | None = None,
+    errors: dict | None = None,
+    status: int = 200,
+    form_id: str | None = None,
+):
     return _page(
         "lead/new.html",
         status,
         closed=False,
+        form_id=_form_id(form_id),
         values=values or {"preset": nights.DEFAULT_PRESET},
         errors=errors or {},
         zones=timezone_names(),
@@ -331,6 +365,12 @@ def new_mosque():
 
     Closed unless SETUP_CODE is set, and nothing is read from the form until
     the setup code is right.
+
+    The answer to a form that creates a mosque is the confirmation page
+    itself, with the PIN on it. Nothing redirects there, so the PIN travels
+    in that one page and never in a cookie. The same form sent a second time
+    (a refresh of that page, or Back and "send again") makes nothing and is
+    sent to the confirmation page without the PIN.
     """
     if not security.creation_open():
         status = 200 if request.method == "GET" else 403
@@ -339,6 +379,10 @@ def new_mosque():
         return _new_form()
 
     form = request.form
+    form_id = _form_id(form.get("form_id"))
+    already = _made_by(form_id)
+    if already is not None:
+        return redirect(url_for("lead.created", slug=already), 303)
     values = {
         "name": _clean(form.get("name"), MAX_NAME),
         "city": _clean(form.get("city"), MAX_NAME),
@@ -352,9 +396,9 @@ def new_mosque():
     )
     if not tried.ok and tried.tries_left is None:  # locked: the code was not looked at
         message = _wait_message("lead_err_setup_locked", tried.locked_until)
-        return _new_form(values, {"setup_code": message}, 429)
+        return _new_form(values, {"setup_code": message}, 429, form_id)
     if not tried.ok:
-        return _new_form(values, {"setup_code": t(LANG, "lead_err_setup_code")}, 403)
+        return _new_form(values, {"setup_code": t(LANG, "lead_err_setup_code")}, 403, form_id)
 
     errors: dict[str, str] = {}
     if len(values["name"]) < 2:
@@ -382,14 +426,14 @@ def new_mosque():
     if errors:
         # The setup code and the PIN are never written back into the page.
         errors.setdefault("setup_code", t(LANG, "lead_err_retype"))
-        return _new_form(values, errors, 400)
+        return _new_form(values, errors, 400, form_id)
 
     day_ago = datetime.now(timezone.utc) - timedelta(days=1)
     made_today = db.session.scalar(
         select(func.count()).select_from(Mosque).where(Mosque.created_at >= day_ago)
     )
     if (made_today or 0) >= MAX_NEW_MOSQUES_PER_DAY:
-        return _new_form(values, {"form": t(LANG, "lead_err_new_cap")}, 429)
+        return _new_form(values, {"form": t(LANG, "lead_err_new_cap")}, 429, form_id)
 
     mosque = create_mosque(
         db.session,
@@ -404,27 +448,34 @@ def new_mosque():
     if notice:
         flash(notice, "warn")
     security.sign_in(mosque)
-    session[_NEW_PIN_KEY] = {"slug": mosque.slug, "pin": pin}
-    return redirect(url_for("lead.created", slug=mosque.slug), 303)
+    _remember_made(form_id, mosque.slug)
+    return _created_page(mosque, pin)
 
 
-@bp.get("/m/<slug>/created")
-@security.require_lead
-def created(slug: str):
-    """The confirmation page: the share link, the edit link, and the PIN shown once."""
-    mosque = _mosque_or_404(slug)
-    stash = session.pop(_NEW_PIN_KEY, None)
-    pin = stash.get("pin") if isinstance(stash, dict) and stash.get("slug") == slug else None
+def _created_page(mosque: Mosque, pin: str | None):
+    """The confirmation page: the share link, the edit link and, once, the PIN.
+
+    ``pin`` is given only in the answer to the form that created the mosque.
+    Like every lead page it is sent with ``Cache-Control: no-store``.
+    """
     base = public_base()
     return _page(
         "lead/created.html",
         mosque=mosque,
         pin=pin,
-        share_link=base + tonight_path(slug),
-        edit_link=base + url_for("lead.edit", slug=slug),
-        edit_path=url_for("lead.edit", slug=slug),
-        poster_path=url_for("lead.poster", slug=slug),
+        created_path=url_for("lead.created", slug=mosque.slug),
+        share_link=base + tonight_path(mosque.slug),
+        edit_link=base + url_for("lead.edit", slug=mosque.slug),
+        edit_path=url_for("lead.edit", slug=mosque.slug),
+        poster_path=url_for("lead.poster", slug=mosque.slug),
     )
+
+
+@bp.get("/m/<slug>/created")
+@security.require_lead
+def created(slug: str):
+    """The confirmation page opened again: everything except the PIN, which was shown once."""
+    return _created_page(_mosque_or_404(slug), None)
 
 
 # -- the PIN --------------------------------------------------------------------------

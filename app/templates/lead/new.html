@@ -19,6 +19,8 @@
 
   <form class="lead-form" method="post" action="{{ url_for('lead.new_mosque') }}" data-new-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# This form's own id: the same form sent twice makes one mosque, not two. #}
+    <input type="hidden" name="form_id" value="{{ form_id }}">
 
     <div class="field">
       <label for="setup_code">{{ t(lang, 'lead_new_code') }}</label>
