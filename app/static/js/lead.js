@@ -1,7 +1,7 @@
 /* Small helpers for the mosque lead's pages. Every page works without this
    file: it only saves a tap here and there.
 
-   - Create a mosque: pre-select the browser's time zone.
+   - Create a mosque: pre-select the browser's time zone; ignore a double tap.
    - Edit: keep the ayah box inside the chosen surah, and show the preview of
      a change in place, without loading the page again.
    - Copy-the-link and print buttons. */
@@ -32,6 +32,18 @@
     };
     zone.addEventListener('input', checkZone);
     zone.addEventListener('change', checkZone);
+  }
+
+  /* ---- Create a mosque: a second tap on the button must not make a second mosque ---- */
+  var newForm = document.querySelector('[data-new-form]');
+  if (newForm) {
+    var sent = false;
+    newForm.addEventListener('submit', function (event) {
+      if (sent) { event.preventDefault(); }
+      sent = true;
+    });
+    // Coming back with the Back button, the form may be sent again.
+    window.addEventListener('pageshow', function () { sent = false; });
   }
 
   /* ---- Tonight's end: the ayah box follows the chosen surah ---- */

@@ -679,8 +679,8 @@ def _edit_range(mosque: Mosque, now: schedule.Schedule):
     form = request.form
     action = form.get("action", "preview")
     tonight = now.tonight_night
-    if tonight is None:
-        return _edit_page(mosque, now, status=400, errors={"end": t(LANG, "lead_err_no_tonight")})
+    if tonight is None:  # before the first night, or after the khatm
+        return _edit_page(mosque, now, status=400, errors={"form": t(LANG, "lead_err_no_tonight")})
     meta = get_meta()
     usual_end = nights.preset_end(
         tonight.from_key, nights.quarters_for_night(mosque.preset, tonight.number), meta

@@ -495,7 +495,17 @@ def test_before_the_first_night_there_is_no_range_to_set(client, session, queued
         {"form": "range", "action": "save", "end_surah": "2", "end_ayah": "100"},
     )
     assert refused.status_code == 400
+    assert "no night to change" in text(refused)
     assert session.scalar(select(func.count()).select_from(Override)) == 0
+
+
+def test_once_the_quran_is_complete_there_is_no_range_to_set(client, session, queued):
+    make_mosque(session, night=40)  # ten nights after the khatm
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/edit"))
+    assert "The Quran is complete" in page and "night 30 was the last" in page
+    assert 'name="end_ayah"' not in page
+    assert 'name="preset"' in page  # the settings can still be changed
 
 
 def test_a_generation_cap_on_save_is_a_friendly_message(client, session, monkeypatch):

@@ -11,6 +11,9 @@
   {% if mosque.is_demo %}
     <p class="lead-note lead-note--info">{{ t(lang, 'lead_edit_demo') }}</p>
   {% endif %}
+  {% if errors.get('form') %}
+    <p class="lead-note lead-note--bad" role="alert">{{ errors.form }}</p>
+  {% endif %}
 
   {# ---- Tonight's range ---- #}
   <section class="card" aria-label="{{ t(lang, 'lead_edit_tonight') }}">
