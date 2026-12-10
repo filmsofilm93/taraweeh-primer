@@ -193,19 +193,31 @@ html:not(.js) .card::after { display: none; }
    these animations whenever a card stops being display: none) settles in piece
    by piece: each of its first few parts slides a short way from the side the
    reader is heading for and fades in, one a moment after the other. story.js
-   sets --turn-x (the direction, mirrored on a right-to-left page; nothing on
-   first opening, when the parts simply rise) and lets the card that is left
-   fade away where it stood (.is-leaving). Only transform and opacity move. */
+   sets --turn-x on the card (the direction, mirrored on a right-to-left page;
+   nothing on first opening, when the parts simply rise) and lets the card that
+   is left fade away where it stood (.is-leaving). Only transform and opacity
+   move.
+
+   Each part keeps, at rest, a transform that moves nothing. A part that gains
+   a transform when its animation starts and loses it when it ends is laid out
+   again both times (measured: 50 layouts in five turns; with the transform
+   kept, the card is laid out once, when it is shown). */
 @supports (overflow: clip) {
   .js .cards { overflow-x: clip; }
 }
-.js .card-body > * { animation: settle var(--t-turn) var(--ease-out) backwards; }
-.js .card-body > :nth-child(2) { animation-delay: 0.04s; }
-.js .card-body > :nth-child(3) { animation-delay: 0.08s; }
-.js .card-body > :nth-child(4) { animation-delay: 0.12s; }
-.js .card-body > :nth-child(5) { animation-delay: 0.16s; }
-.js .card-body > :nth-child(6) { animation-delay: 0.2s; }
-.js .card-body > :nth-child(n+7) { animation-delay: 0.24s; }
+/* --turn-wait (set by story.js on a turn) holds the new card back for the
+   moment the old one takes to fade, so the two are never read through each
+   other, and a paper panel never arrives over anything but the sky. */
+.js .card-body > * {
+  transform: translate(0, 0);
+  animation: settle var(--t-turn) var(--ease-out) var(--turn-wait, 0s) backwards;
+}
+.js .card-body > :nth-child(2) { animation-delay: calc(var(--turn-wait, 0s) + 0.03s); }
+.js .card-body > :nth-child(3) { animation-delay: calc(var(--turn-wait, 0s) + 0.06s); }
+.js .card-body > :nth-child(4) { animation-delay: calc(var(--turn-wait, 0s) + 0.09s); }
+.js .card-body > :nth-child(5) { animation-delay: calc(var(--turn-wait, 0s) + 0.12s); }
+.js .card-body > :nth-child(6) { animation-delay: calc(var(--turn-wait, 0s) + 0.15s); }
+.js .card-body > :nth-child(n+7) { animation-delay: calc(var(--turn-wait, 0s) + 0.18s); }
 @keyframes settle {
   from { opacity: 0; transform: translate3d(var(--turn-x, 0px), var(--turn-y, 10px), 0); }
 }
@@ -214,23 +226,16 @@ html:not(.js) .card::after { display: none; }
   .js .card-body > * { --turn-x: 0px !important; }
 }
 /* A paper panel arrives like a page laid down: it comes to rest from a little
-   above the surface, and the wide soft shadow it cast from there fades as it
-   lands. Nothing moves behind its text. */
-.js .card-body .paper { animation: lay var(--t-settle) var(--ease-out) 0.06s backwards; }
-.js .card-body .paper::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3); opacity: 0;
-  animation: lay-shadow var(--t-settle) var(--ease-out) 0.06s backwards;
-}
+   above the surface. The panel moves as one piece; nothing moves behind its
+   text. */
+.js .card-body .paper { transform: translate(0, 0); animation: lay var(--t-settle) var(--ease-out) calc(var(--turn-wait, 0s) + 0.08s) backwards; }
 @keyframes lay { from { transform: translate3d(0, -7px, 0) scale(1.014); } }
-@keyframes lay-shadow { from { opacity: 1; } }
 
 .js .cards > .card.is-leaving {
   display: flex; position: fixed; z-index: 0; margin: 0; pointer-events: none;
-  animation: leave var(--t-quick) var(--ease-in) both;
+  animation: leave var(--t-leave) var(--ease-in) both;
 }
 .is-leaving .card-nav { visibility: hidden; }
-.is-leaving .card-body > *, .is-leaving .card-body .paper, .is-leaving .card-body .paper::after { animation: none; }
 @keyframes leave {
   to { opacity: 0; transform: translate3d(var(--leave-x, 0px), 0, 0); }
 }
@@ -528,7 +533,7 @@ html[lang="ur"] .in-arabic { font-size: 1.1em; }
 .closing-range [lang="ar"] { font-family: var(--font-arabic); font-size: 1.2em; }
 
 .share { margin-top: 16px; }
-.js .share-link { margin-top: 10px; }
+.js .share-link { margin-top: 14px; }   /* clear of the gold button's glow */
 .share-link { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; text-align: center; }
 .share-link-label { display: block; }
 .share-url { color: var(--text-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; overflow-wrap: anywhere; user-select: all; }
@@ -578,8 +583,10 @@ html:not(.js) [data-share] { display: none; }
    The panel comes up from the foot of the screen, passes its resting place by
    a few pixels and settles: a soft spring. Closing (.is-closing, set by
    story.js for as long as it takes) is the same in reverse, and quicker.
-   The animations fill backwards only: once at rest the panel carries no
-   transform of its own, so it can follow a finger that drags it down. */
+   The animations fill backwards only: once at rest no animation holds the
+   panel, so it can follow a finger that drags it down. At rest it keeps a
+   transform that moves nothing, so that the end of the rise does not lay the
+   whole sheet out a second time. */
 .js .sheet {
   position: fixed; inset: 0; z-index: 40; max-width: none; margin: 0; padding: 0; border: 0;
   display: none; align-items: flex-end; justify-content: center;
@@ -594,6 +601,7 @@ html:not(.js) [data-share] { display: none; }
   display: flex; flex-direction: column;
   background: var(--sheet); border: 1px solid var(--hairline); border-bottom: 0; border-radius: 22px 22px 0 0;
   box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.5);
+  transform: translate(0, 0);
   animation: sheet-up var(--t-sheet) backwards;
 }
 /* A thread of gold on the panel's top edge, and a strip of the panel's own

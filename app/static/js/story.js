@@ -286,16 +286,14 @@
 
   // The card that is left fades away where it stood: for a moment it is held at
   // its place on the screen, out of the page's flow, under the new card.
-  function leave(card, shift) {
-    endLeaving();
-    var box = card.getBoundingClientRect();
+  function leave(card, shift, box) {
     card.style.top = box.top + 'px';
     card.style.left = box.left + 'px';
     card.style.width = box.width + 'px';
     card.style.setProperty('--leave-x', shift + 'px');
     card.inert = true;
     card.classList.add('is-leaving');
-    leaving = { card: card, timer: window.setTimeout(endLeaving, 280) };
+    leaving = { card: card, timer: window.setTimeout(endLeaving, 220) };
   }
   function endLeaving() {
     if (!leaving) return;
@@ -322,16 +320,21 @@
     if (changed && current) {
       endLeaving();
       if (still()) {
-        root.style.removeProperty('--turn-x');
-        root.style.removeProperty('--turn-y');
         rest(cards[current - 1]);
       } else {
+        // Read where the old card stands before anything is changed, so the
+        // browser works the page out once for this turn, not twice.
+        var box = cards[current - 1].getBoundingClientRect();
         // +1: the new card comes in from the right (the next card on a
         // left-to-right page, the one before on a right-to-left page).
         var side = (number > current ? 1 : -1) * (rtl ? -1 : 1);
-        root.style.setProperty('--turn-x', (side * 26) + 'px');
-        root.style.setProperty('--turn-y', '0px');
-        leave(cards[current - 1], -side * 22);
+        var next = cards[number - 1];
+        next.style.setProperty('--turn-x', (side * 26) + 'px');
+        next.style.setProperty('--turn-y', '0px');
+        // The new card waits while the old one fades (0.14 s, --t-leave), so
+        // the two are never read through each other.
+        next.style.setProperty('--turn-wait', '0.09s');
+        leave(cards[current - 1], -side * 22, box);
       }
     }
     current = number;
