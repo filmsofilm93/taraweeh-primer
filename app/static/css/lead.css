@@ -8,11 +8,11 @@
 body.lead {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(120% 60% at 50% -10%, rgba(64, 78, 150, 0.35), transparent 70%),
-    var(--ground);
-  background-attachment: fixed;
+  /* A soft glow at the top of the sky; it scrolls away with the page. */
+  background: var(--ground) radial-gradient(120% 100% at 50% 0%, rgba(64, 78, 150, 0.35), transparent 70%) no-repeat;
+  background-size: 100% 420px;
   color: var(--text);
+  color-scheme: dark;           /* native radios, date pickers and lists in their dark form */
   font-family: var(--font-text);
   font-size: var(--size-text);
   line-height: 1.55;
@@ -234,7 +234,6 @@ body.lead {
   border-radius: 10px;
   background: var(--lead-field);
   color: var(--text);
-  color-scheme: dark;
   font: inherit;
   font-size: max(17px, var(--size-text));   /* 16 px or more, so iOS does not zoom */
 }
@@ -420,6 +419,10 @@ body.lead {
   flex: 1 1 12rem;
 }
 
+.lead .lead-form + p {
+  margin-top: 16px;
+}
+
 .lead .signout {
   margin-top: 8px;
   text-align: center;
@@ -434,9 +437,14 @@ body.lead {
   line-height: 1.35;
 }
 
+/* Verse numbers the lead has to read exactly are set in the text face:
+   Marcellus draws 1 like a capital I and 0 like an O ("6:111" reads "6:III"). */
 .lead .range-now strong {
   color: var(--gold);
-  font-weight: 400;
+  font-family: var(--font-text);
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -479,6 +487,7 @@ body.lead {
   width: 100%;
   margin: 4px 0 12px;
   border-collapse: collapse;
+  table-layout: fixed;          /* "Now" and "After" get the same width */
   font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
@@ -496,27 +505,22 @@ body.lead {
   font-weight: 600;
 }
 
-.lead .nights tbody th {
-  width: 3.2rem;
+.lead .nights th:first-child {
+  width: 3.1rem;
   font-weight: 600;
 }
 
 .lead .nights .is-changed td:last-child {
   color: var(--gold);
+  font-weight: 600;
 }
 
 .lead .nights .is-tonight th {
   color: var(--gold);
 }
 
-.lead .tag {
-  display: inline-block;
-  margin-left: 2px;
-  padding: 0 6px;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  white-space: nowrap;
+.lead .nights .key {
+  white-space: nowrap;          /* a range may break at its dash, never inside a key */
 }
 
 .lead details.more {
@@ -548,26 +552,36 @@ body.lead {
 }
 
 .lead .link-list li {
-  padding: 10px 0;
+  padding: 4px 0 10px;
   border-top: 1px solid var(--hairline);
 }
 
 .lead .link-list a {
-  display: inline-block;
-  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   font-weight: 600;
+}
+
+/* A link that stands alone gets a full-size touch target. */
+.lead a.alone {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
 }
 
 .lead .link-list .muted {
   display: block;
 }
 
+/* The PIN, shown once. Set in the text face: its 1 cannot be read as an I. */
 .lead .pin-once {
   margin: 4px 0 8px;
   color: var(--gold);
-  font-family: var(--font-heading);
   font-size: clamp(2rem, 11vw, 2.8rem);
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
@@ -590,7 +604,8 @@ body.lead {
   border: 1px solid var(--hairline);
   border-radius: 10px;
   background: var(--ground);
-  font-family: var(--font-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
 
@@ -725,7 +740,9 @@ body.lead {
 
 /* ---------- The door poster ----------
    Black on white, one page on Letter or A4. Every size is a share of the
-   sheet's width (cqw), so the screen shows the page as it will print. */
+   sheet's width (cqw), so the screen shows the page as it will print.
+   Letter is the squarer sheet: its printable area is about 155 cqw tall, and
+   the longest poster (a long name, a link on two lines) needs about 147. */
 
 body.poster-page {
   margin: 0;
@@ -785,7 +802,7 @@ body.poster-page {
   container-type: inline-size;
   width: min(100% - 24px, 190mm);
   margin: 16px auto 32px;
-  padding: 5% 6%;
+  padding: 5% 7%;
   background: #fff;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
   text-align: center;
@@ -804,8 +821,19 @@ body.poster-page {
   overflow-wrap: break-word;
 }
 
+/* A longer name is set smaller, so it never takes more than two lines. */
+.poster__mosque--mid {
+  font-size: 4.8vw;
+  font-size: 5cqw;
+}
+
+.poster__mosque--long {
+  font-size: 4vw;
+  font-size: 4.2cqw;
+}
+
 .poster__title {
-  margin-top: 3.5cqw !important;
+  margin-top: 2.5cqw !important;
   font-family: var(--font-heading);
   font-size: 8vw;
   font-size: 8.6cqw;
@@ -817,12 +845,12 @@ body.poster-page {
 .poster__title-ur {
   font-family: var(--font-urdu);
   font-size: 5vw;
-  font-size: 5.4cqw;
+  font-size: 5.2cqw;
   line-height: 2.1;
 }
 
 .poster__qr {
-  width: 56%;
+  width: 64%;
   margin: 1cqw auto 0;
 }
 
@@ -842,8 +870,8 @@ body.poster-page {
 
 .poster__scan-ur {
   font-family: var(--font-urdu);
-  font-size: 3.6vw;
-  font-size: 3.9cqw;
+  font-size: 3.4vw;
+  font-size: 3.6cqw;
   line-height: 2.1;
 }
 
@@ -859,6 +887,11 @@ body.poster-page {
   overflow-wrap: anywhere;
 }
 
+.poster__link--long {
+  font-size: 3vw;
+  font-size: 3.1cqw;
+}
+
 .poster__or {
   font-weight: 400;
 }
@@ -869,7 +902,7 @@ body.poster-page {
   align-items: baseline;
   justify-content: center;
   gap: 0 5cqw;
-  margin-top: 2.5cqw !important;
+  margin-top: 1.5cqw !important;
   font-size: 3.6vw;
   font-size: 3.9cqw;
 }
@@ -895,8 +928,7 @@ body.poster-page {
   .poster {
     width: 100%;
     margin: 0;
-    padding: 0 4%;
+    padding: 3% 7% 0;
     box-shadow: none;
-    break-inside: avoid;
   }
 }

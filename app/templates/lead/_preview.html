@@ -32,14 +32,16 @@
         {% if preview.last_now != preview.last_then %}{{ t(lang, 'lead_preview_last_was', now=preview.last_now) }}{% endif %}
       </p>
 
+      {% macro span(night) %}<span class="key">{{ night.from_key }} –</span> <span class="key">{{ night.to_key }}</span>{% endmacro %}
       {% macro rows(items) %}
         {% for row in items %}
           <tr class="{{ 'is-changed' if row.changed }} {{ 'is-tonight' if row.tonight }}">
             <th scope="row">{{ row.number }}</th>
-            <td>{% if row.now %}{{ row.now.from_key }} – {{ row.now.to_key }}{% else %}<span class="muted">{{ t(lang, 'lead_preview_none') }}</span>{% endif %}</td>
+            <td>{% if row.now %}{{ span(row.now) }}{% else %}<span class="muted">{{ t(lang, 'lead_preview_none') }}</span>{% endif %}</td>
             <td>
-              {% if row.then %}{{ row.then.from_key }} – {{ row.then.to_key }}{% else %}<span class="muted">{{ t(lang, 'lead_preview_none') }}</span>{% endif %}
-              {% if row.changed %}<span class="tag">{{ t(lang, 'lead_preview_changed') }}</span>{% endif %}
+              {% if not row.changed %}<span class="muted">{{ t(lang, 'lead_preview_unchanged') }}</span>
+              {% elif row.then %}{{ span(row.then) }}
+              {% else %}<span class="muted">{{ t(lang, 'lead_preview_none') }}</span>{% endif %}
             </td>
           </tr>
         {% endfor %}

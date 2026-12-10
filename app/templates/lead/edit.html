@@ -43,7 +43,7 @@
                 {% for choice in choices %}
                   <option value="{{ choice.number }}" data-min="{{ choice.min_ayah }}" data-max="{{ choice.max_ayah }}"
                           {{ 'selected' if end_value[0] == choice.number }}>
-                    {{ choice.number }}. {{ choice.name or t(lang, 'lead_edit_surah_n', n=choice.number) }}
+                    {% if choice.name %}{{ choice.number }}. {{ choice.name }}{% else %}{{ t(lang, 'lead_edit_surah_n', n=choice.number) }}{% endif %}
                   </option>
                 {% endfor %}
               </select>

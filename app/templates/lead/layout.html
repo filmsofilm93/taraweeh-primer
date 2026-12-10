@@ -25,7 +25,7 @@
   </main>
   {% if report_email %}
     <footer class="lead-foot">
-      <a href="mailto:{{ report_email }}">{{ t(lang, 'lead_foot_report') }}</a>
+      <a class="alone" href="mailto:{{ report_email }}">{{ t(lang, 'lead_foot_report') }}</a>
     </footer>
   {% endif %}
 {% endblock %}

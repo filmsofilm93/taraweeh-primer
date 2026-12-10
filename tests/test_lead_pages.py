@@ -6,6 +6,7 @@ are replaced with recorders. The schedule is the real one.
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -23,6 +24,8 @@ from helpers_lead import (
     make_mosque,
     new_mosque_form,
     post,
+    qr_decode,
+    qr_matrix_from_svg,
     sign_in,
 )
 
@@ -63,6 +66,11 @@ def mosques(session) -> list[Mosque]:
 
 def text(response) -> str:
     return response.get_data(as_text=True)
+
+
+def words(response) -> str:
+    """The page as a reader sees it: no tags, single spaces."""
+    return " ".join(re.sub(r"<[^>]+>", " ", text(response)).split())
 
 
 # -- home ----------------------------------------------------------------------
@@ -384,7 +392,7 @@ def test_the_preview_shows_the_shift_and_saves_nothing(client, session, queued):
         {"form": "range", "action": "preview", "end_surah": surah, "end_ayah": int(ayah) + 20},
     )
     assert shown.status_code == 200
-    page = text(shown)
+    page = words(shown)
     assert "If you save this" in page
     after = nights.compute_nights("juz", overrides={3: new_end})
     assert f"{before[2].from_key} – {new_end}" in page  # tonight's new range
@@ -469,8 +477,8 @@ def test_a_settings_preview_shows_the_shift_and_saves_nothing(client, session, q
     # Nights 1 and 2 are already recited, so the rest follows the new preset from night 3.
     then = schedule.preview_schedule(session, mosque, preset="finish27")
     assert then.last_night < 30
-    assert f"completed on night {then.last_night}" in text(shown)
-    assert f"{then.night(4).from_key} – {then.night(4).to_key}" in text(shown)
+    assert f"completed on night {then.last_night}" in words(shown)
+    assert f"{then.night(4).from_key} – {then.night(4).to_key}" in words(shown)
     (mosque,) = mosques(session)
     assert mosque.preset == "juz" and queued == []
 
@@ -633,12 +641,24 @@ def test_the_poster_has_an_svg_qr_code_for_the_mosques_link(client, session):
     drawn = page[page.index("<svg") : page.index("</svg>") + len("</svg>")]
     assert drawn.count("<path") == 2 and 'class="poster-qr"' in drawn
     assert drawn[drawn.index("<path") :] == expected[expected.index("<path") :]
+    # Read back square by square, the code says the link and nothing else.
+    assert qr_decode(qr_matrix_from_svg(drawn)) == link
 
     assert "Masjid An-Noor" in page
     assert "Tonight's taraweeh in 2 minutes" in page.replace("&#39;", "'")
     assert 'lang="ur" dir="rtl"' in page  # the Urdu line
     assert "localhost/m/test-masjid/tonight" in page  # the link in text
     assert "No app, no login." in page
+
+
+def test_a_mosques_name_cannot_put_markup_into_the_poster(client, session):
+    make_mosque(session, name='</title><script>alert(1)</script>')
+    sign_in(client, "test-masjid")
+    page = text(client.get("/m/test-masjid/poster"))
+    assert "<script>alert" not in page
+    assert page.count("<script") == 1  # only the page's own lead.js
+    edit = text(client.get("/m/test-masjid/edit"))
+    assert "<script>alert" not in edit
 
 
 def test_the_poster_uses_the_public_address_in_production(client, session, monkeypatch):
@@ -654,8 +674,8 @@ def test_the_poster_uses_the_public_address_in_production(client, session, monke
     # BASE_URL, not the address the request happened to arrive at.
     assert "primer.example.org/m/test-masjid/tonight" in page
     assert "localhost" not in page
-    expected = segno.make("https://primer.example.org/m/test-masjid/tonight", error="m", micro=False)
-    assert expected.svg_inline(border=4, omitsize=True).split("<path")[-1][:80].split('d="')[1][:40] in page
+    drawn = page[page.index("<svg") : page.index("</svg>") + len("</svg>")]
+    assert qr_decode(qr_matrix_from_svg(drawn)) == "https://primer.example.org/m/test-masjid/tonight"
 
 
 # -- every route answers ---------------------------------------------------------------------

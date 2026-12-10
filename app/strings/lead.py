@@ -148,7 +148,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_edit_from": "From",
         "lead_edit_to": "to",
         "lead_edit_ayahs": "{count} ayahs",
-        "lead_edit_usual": "This is the usual end for {preset}.",
+        "lead_edit_usual": "This is the usual end under “{preset}”.",
         "lead_edit_overridden": "You set this end yourself. The usual end is {usual}.",
         "lead_edit_before": (
             "Taraweeh has not started at this mosque. The first night is {date}."
@@ -207,7 +207,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # The preview of a change
         "lead_preview_title": "If you save this",
         "lead_preview_title_demo": "What this would do",
-        "lead_preview_same": "Nothing would change.",
+        "lead_preview_same": "No night's range would change.",
         "lead_preview_tonight": "Tonight (night {n}) would cover {from_key} to {to_key}: {count} ayahs.",
         "lead_preview_tonight_was": "It is {count} ayahs now.",
         "lead_preview_number": "Tonight would be night {then}. It is night {now} now.",
@@ -218,7 +218,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_preview_col_night": "Night",
         "lead_preview_col_now": "Now",
         "lead_preview_col_then": "After",
-        "lead_preview_changed": "changes",
+        "lead_preview_unchanged": "no change",
         "lead_preview_none": "no night",
         "lead_preview_more": "Show {count} more nights",
         "lead_preview_past": "Nights already recited never change.",
@@ -265,7 +265,7 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "ur": {
         # The door poster is bilingual.
-        "lead_poster_scan": "اپنے فون کا کیمرا یہاں کریں",
+        "lead_poster_scan": "اپنے فون کے کیمرے سے اسکین کریں",
         "lead_poster_free": "نہ کوئی ایپ، نہ لاگ اِن۔",
     },
 }
