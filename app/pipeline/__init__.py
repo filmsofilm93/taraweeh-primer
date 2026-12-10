@@ -15,6 +15,7 @@ sentence numbers, and code copies every quotation from the stored source.
 - ``duas.py``       Prompt 5: the supplications in the range
 - ``translate.py``  Prompts 3 and 7: the primer in another language
 - ``build.py``      the eight steps, in order, and saving
+- ``replies.py``    the cached model replies a build used, forgotten if it fails
 - ``bundles.py``    pre-generated primers as files in data/primers/
 - ``costs.py``      the model's prices, for cost_report.py and generate.py
 """

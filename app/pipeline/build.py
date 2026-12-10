@@ -16,10 +16,16 @@ language, and served from the database from then on:
 The stored content holds keys, sentence numbers and model-written strings.
 It holds no Arabic: the model never supplies Quran text, hadith or tafsir,
 and every quotation is sliced by code from the stored passage.
+
+A primer that fails can be built again. The model's replies are cached, and
+a reply can be cached and still fail one of the checks here, so a build that
+fails has every reply it used forgotten (``replies.py``): the next attempt
+asks the model again. Qaf answers always stay cached. See ``build_language``.
 """
 
 from __future__ import annotations
 
+import logging
 import unicodedata
 from dataclasses import dataclass, field
 from typing import Callable
@@ -30,7 +36,7 @@ from sqlalchemy.orm import Session
 from .. import versions
 from ..config import get_settings
 from ..models import Chapter, EventLog, Passage, Primer, Verse, VerseTranslation
-from ..providers.types import LLM, QafClient
+from ..providers.types import LLM, QafBudgetReached, QafClient
 from ..quran_meta import get_meta
 from ..sources import Sources, get_sources
 from . import checks, deeper, duas, lesson, occasions, outline, translate, word
@@ -38,6 +44,9 @@ from .costs import BUILT_EVENT
 from .errors import PipelineError
 from .keys import current_primer_key, normal_range, pinned_author_set
 from .quoting import PassageStore, Report, SearchBudget, quietly
+from .replies import UsedReplies
+
+log = logging.getLogger(__name__)
 
 Progress = Callable[[str], None]
 
@@ -371,22 +380,51 @@ def build_language(
 
     Nothing is written while the outside services are being called, so their
     own logging can use the database at the same time.
+
+    If the content cannot be made or fails a check, every cached model reply
+    this build used is forgotten before the error goes up, so the next
+    attempt asks the model again and is not served the replies that failed.
+    Only this build's replies go: a failed translation leaves the replies of
+    its English primer alone. The replies are kept in three cases, where
+    they are not at fault and asking again would only cost money:
+
+    - the weekly Qaf stop (``QafBudgetReached``): the build carries on from
+      them once searches are allowed again;
+    - the process is stopped or dies mid-build: the next run carries on;
+    - the content passed every check and only saving it failed.
     """
     sources = sources or get_sources()
     from_key, to_key = normal_range(from_key, to_key)
     model = getattr(llm, "model", "")
-    if language == versions.SOURCE_LANGUAGE:
-        data = load_range(session, from_key, to_key, sources, fetch=fetch)
-        content, passages = build_english(
-            session, data, qaf=qaf, llm=llm, sources=sources,
-            query_style=query_style, progress=progress,
-        )
+    used = UsedReplies(llm)
+    passages: PassageStore | None = None
+    try:
+        if language == versions.SOURCE_LANGUAGE:
+            data = load_range(session, from_key, to_key, sources, fetch=fetch)
+            content, passages = build_english(
+                session, data, qaf=qaf, llm=used, sources=sources,
+                query_style=query_style, progress=progress,
+            )
+        else:
+            english = find_current(session, from_key, to_key, versions.SOURCE_LANGUAGE, sources)
+            if english is None or english.status != Primer.READY or not english.content:
+                raise PipelineError(
+                    "the English primer of this range is not ready, so it cannot be translated"
+                )
+            content = build_translation(session, english.content, language, llm=used, progress=progress)
+    except QafBudgetReached:
+        raise  # not the model's doing: the replies so far are sound, and stay cached
+    except Exception:
+        forgotten = used.forget()
+        if forgotten:
+            log.info(
+                "the %s primer of %s to %s failed: the %d cached model replies it used were "
+                "forgotten, so the next attempt asks the model again",
+                language, from_key, to_key, forgotten,
+            )
+        raise
+    if passages is not None:
         passages.save()
-    else:
-        english = find_current(session, from_key, to_key, versions.SOURCE_LANGUAGE, sources)
-        if english is None or english.status != Primer.READY or not english.content:
-            raise PipelineError("the English primer of this range is not ready, so it cannot be translated")
-        content = build_translation(session, english.content, language, llm=llm, progress=progress)
     row = save_primer(session, from_key, to_key, language, content, model=model, sources=sources)
     # A marker for the cost report: every call made for this primer came before it,
     # so a range that is built again can be told from its earlier builds.

@@ -72,6 +72,38 @@ def test_an_unwritable_cache_folder_just_does_not_cache(tmp_path):
     assert cache.enabled is False
 
 
+def test_a_stored_answer_can_be_deleted_and_is_then_asked_for_again(tmp_path):
+    client, session, _ = make(tmp_path, [{"n": 1}, {"n": 2}, {"n": 3}])
+    client.request("GET", URL, params={"a": 1})
+    client.request("GET", URL, params={"a": 2})
+    key = client.cache_key("GET", URL, {"a": 1}, None)
+    assert client.cache.delete("t", key) is True
+    assert client.cache.get("t", key) is None
+    assert client.request("GET", URL, params={"a": 1}).data == {"n": 3}  # sent again
+    assert client.request("GET", URL, params={"a": 2}).from_cache  # the other answer is untouched
+    assert len(session.calls) == 3
+
+
+def test_deleting_never_raises(tmp_path, monkeypatch):
+    cache = DiskCache(tmp_path / "cache")
+    assert cache.delete("t", "never-stored") is True  # nothing there: nothing to do
+    assert DiskCache(None).delete("t", "k") is True and DiskCache(tmp_path / "c", enabled=False).delete("t", "k")
+
+    # A file that cannot be removed is not served again by this process ...
+    cache.put("t", "stuck", {"n": 1})
+    cache.put("t", "other", {"n": 2})
+
+    def refuse(path, *args, **kwargs):
+        raise PermissionError("read-only folder")
+
+    monkeypatch.setattr("app.providers.http.os.unlink", refuse)
+    assert cache.delete("t", "stuck") is False
+    assert cache.get("t", "stuck") is None and cache.get("t", "other") == {"n": 2}
+    assert cache.enabled is True
+    # ... until something new is stored under its name.
+    assert cache.put("t", "stuck", {"n": 3}) and cache.get("t", "stuck") == {"n": 3}
+
+
 def test_server_errors_are_retried_with_growing_waits(tmp_path):
     client, session, sleeps = make(
         tmp_path, [FakeResponse(503, {"message": "busy"}), FakeResponse(500), {"ok": True}]

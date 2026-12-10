@@ -20,6 +20,12 @@ How that is done here (Anthropic's guidance for claude-sonnet-5-5, read
   call fails with ``LLMError``.
 - A reply that passed the check is cached on disk beside the HTTP cache, so
   a rerun with nothing changed costs nothing.
+- That check is only the JSON schema. The pipeline's own checks run later,
+  so a cached reply can still be one a primer fails on. The pipeline
+  therefore writes down the cache key of every reply a build uses
+  (``cache_key``) and, when the build fails, has them forgotten
+  (``forget``): the next attempt asks the model again instead of being
+  served the replies that failed.
 - Every real call writes an ``event_log`` row with its token counts.
 
 The model never supplies Quran text, hadith or tafsir: the prompts ask for
@@ -32,7 +38,7 @@ import json
 import logging
 import re
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 import anthropic
 import jsonschema
@@ -159,9 +165,7 @@ class AnthropicLLM:
         validator = validator_class(schema)
 
         stage_version = versions.STAGE_VERSIONS.get(stage, 0)
-        key = DiskCache.key(
-            "llm", stage, stage_version, self.model, self.effort, system or "", prompt, schema, max_tokens
-        )
+        key = self.cache_key(stage=stage, prompt=prompt, schema=schema, system=system, max_tokens=max_tokens)
         stored = self.cache.get(CACHE_NAMESPACE, key)
         if isinstance(stored, dict) and "reply" in stored and not _first_problem(validator, stored["reply"]):
             return stored["reply"]
@@ -197,6 +201,38 @@ class AnthropicLLM:
             if cut_off:
                 room *= 2
         raise LLMError(f"The model's reply for stage {stage!r} did not match the schema twice: {problem}")
+
+    # -- the reply cache ------------------------------------------------------
+
+    def cache_key(
+        self,
+        *,
+        stage: str,
+        prompt: str,
+        schema: dict,
+        system: str | None = None,
+        max_tokens: int = 4096,
+    ) -> str:
+        """The name a reply to exactly this ``call_json`` request is cached under.
+
+        A hash of the stage, its version, the model, the effort and the
+        input (the brief: "a hash of the stage version, the model name and
+        the input"). The label is not part of it. Nothing else may be added:
+        a changed name would orphan every reply already saved.
+        """
+        stage_version = versions.STAGE_VERSIONS.get(stage, 0)
+        return DiskCache.key(
+            "llm", stage, stage_version, self.model, self.effort, system or "", prompt, schema, max_tokens
+        )
+
+    def forget(self, keys: Iterable[str]) -> int:
+        """Delete cached replies by their ``cache_key``; the next such call asks the model again.
+
+        Never raises. Returns how many of the keys are certainly gone from
+        disk (a reply that could not be deleted is still never served again
+        by this process).
+        """
+        return sum(1 for key in set(keys) if self.cache.delete(CACHE_NAMESPACE, key))
 
     # -- one request ----------------------------------------------------------
 

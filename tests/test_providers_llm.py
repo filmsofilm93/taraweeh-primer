@@ -166,6 +166,46 @@ def test_the_cache_key_covers_stage_version_model_and_input(tmp_path, monkeypatc
     assert len(fake_two.calls) == 1  # another model asks again
 
 
+def test_the_cache_key_is_the_same_hash_as_before_replies_could_be_forgotten(tmp_path):
+    # The name of a cached reply must never change: a changed name would orphan
+    # every reply already saved in data/cache/ and make each night cost again.
+    llm, fake, _ = make(tmp_path, [GOOD])
+    key = llm.cache_key(stage="outline", prompt="[prompt]", schema=SCHEMA, system="[system]", max_tokens=1000)
+    assert key == DiskCache.key(
+        "llm", "outline", versions.STAGE_VERSIONS["outline"], MODEL, "medium", "[system]", "[prompt]",
+        SCHEMA, 1000,
+    )
+    # The label is not part of it, and the defaults are call_json's own.
+    assert llm.cache_key(stage="outline", prompt="[prompt]", schema=SCHEMA) == DiskCache.key(
+        "llm", "outline", versions.STAGE_VERSIONS["outline"], MODEL, "medium", "", "[prompt]", SCHEMA, 4096
+    )
+    # It is the name the reply is really stored under.
+    llm.call_json(
+        stage="outline", prompt="[prompt]", schema=SCHEMA, system="[system]", max_tokens=1000, label="a"
+    )
+    stored = llm.cache.get("llm", key)
+    assert stored["reply"] == {"title": "[title]", "keys": ["1:1"]} and stored["label"] == "a"
+
+
+def test_a_forgotten_reply_is_asked_for_again_and_the_others_stay(tmp_path):
+    second = '{"title": "[second]", "keys": ["1:2"]}'
+    llm, fake, events = make(tmp_path, [GOOD, GOOD, second])
+    llm.call_json(stage="outline", prompt="[prompt]", schema=SCHEMA)
+    llm.call_json(stage="outline", prompt="[other prompt]", schema=SCHEMA)
+    key = llm.cache_key(stage="outline", prompt="[prompt]", schema=SCHEMA)
+
+    assert llm.forget([key, key, "a-key-that-was-never-stored"]) == 2
+    assert llm.call_json(stage="outline", prompt="[prompt]", schema=SCHEMA)["title"] == "[second]"
+    assert len(fake.calls) == 3 and len(events) == 3  # the forgotten call was paid for again
+    llm.call_json(stage="outline", prompt="[other prompt]", schema=SCHEMA)
+    llm.call_json(stage="outline", prompt="[prompt]", schema=SCHEMA)
+    assert len(fake.calls) == 3  # the other reply was never lost, and the new one is cached
+
+    # With no cache folder there is nothing to forget, and nothing goes wrong.
+    plain = AnthropicLLM(api_key=KEY, model=MODEL, client=FakeAnthropic([]), log_event=lambda *a: True)
+    assert plain.forget([key]) == 1
+
+
 def test_a_list_schema_is_wrapped_for_the_api_and_unwrapped_again(tmp_path):
     llm, fake, _ = make(tmp_path, ['{"result": [{"id": "a", "text": "[text]"}]}'])
     reply = llm.call_json(stage="translate", prompt="[prompt]", schema=LIST_SCHEMA)

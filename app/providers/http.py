@@ -12,7 +12,9 @@ counted call". This module is both:
   ``data/cache/`` (git-ignored), named by a hash of the method, URL, query
   and body. Auth headers and keys are never part of the name or the file.
   If the folder cannot be written (a read-only production host), the cache
-  quietly stops caching.
+  quietly stops caching. One stored answer can be deleted again
+  (``DiskCache.delete``): the model client does that for the replies a
+  failed primer was built from.
 
 Nothing here ever logs or stores a key or a token.
 """
@@ -101,6 +103,8 @@ class DiskCache:
         self.directory = Path(directory) if directory else None
         self.enabled = bool(enabled and self.directory)
         self._warned = False
+        # Payloads that were to be deleted and could not be: never served again by this process.
+        self._forgotten: set[tuple[str, str]] = set()
 
     @staticmethod
     def key(*parts: Any) -> str:
@@ -114,7 +118,7 @@ class DiskCache:
 
     def get(self, namespace: str, key: str) -> Any | None:
         """The stored payload, or None when there is none (or it cannot be read)."""
-        if not self.enabled:
+        if not self.enabled or (namespace, key) in self._forgotten:
             return None
         try:
             with open(self._path(namespace, key), encoding="utf-8") as handle:
@@ -133,6 +137,7 @@ class DiskCache:
             with open(tmp, "w", encoding="utf-8") as handle:
                 json.dump(payload, handle, ensure_ascii=False)
             os.replace(tmp, path)  # readers never see a half-written file
+            self._forgotten.discard((namespace, key))  # a new payload may be served again
             return True
         except OSError as exc:
             if not self._warned:
@@ -144,6 +149,27 @@ class DiskCache:
             except OSError:
                 pass
             return False
+
+    def delete(self, namespace: str, key: str) -> bool:
+        """Forget a stored payload, so the next ``get`` finds nothing. Never raises.
+
+        For an answer that must not be served again: a model reply that a
+        failed primer was built from. Returns True when the file is gone
+        (or was never there). If it cannot be removed, this cache stops
+        serving that one payload for as long as the process lives, and
+        returns False.
+        """
+        if not self.enabled:
+            return True  # nothing is stored, so nothing can be served
+        try:
+            os.unlink(self._path(namespace, key))
+        except FileNotFoundError:
+            return True
+        except OSError as exc:
+            self._forgotten.add((namespace, key))
+            log.info("a cached answer could not be deleted (%s); it will not be used again", type(exc).__name__)
+            return False
+        return True
 
 
 # --------------------------------------------------------------------------
