@@ -410,8 +410,39 @@ def test_make_slug_shapes(session):
     assert lead.slugify("  Masjid Al-Ḥamd (North)  ") == "masjid-al-hamd-north"
     assert lead.slugify("Édifice Ça") == "edifice-ca"
     assert len(lead.make_slug(session, "A very long mosque name " * 5)) <= lead.MAX_SLUG
-    for word in ("demo", "new", "edit", "static"):
+    for word in ("demo", "new", "edit", "static", "script", "app"):
         assert lead.make_slug(session, word) not in lead.RESERVED_SLUGS
+
+
+def test_every_word_the_apps_addresses_use_is_reserved(app):
+    """A mosque can never be given a slug that is a word of the app's own addresses.
+
+    Read from the app itself, so a route or a static folder added later
+    fails here until its word is reserved.
+    """
+    words = {"demo"}
+    for rule in app.url_map.iter_rules():
+        for part in rule.rule.split("/"):
+            if part and not part.startswith("<"):
+                words.add(part.split(".")[0])  # "favicon.ico" -> "favicon"
+    static = Path(app.static_folder)
+    words |= {entry.name for entry in static.iterdir() if entry.is_dir()}
+    # The names generation.py counts runs under that are not mosques: a mosque
+    # called "script" would be left out of the app-wide daily cap.
+    words |= {generation.SCRIPT_SCOPE, generation.APP_SCOPE}
+    assert {"m", "og", "new", "static", "healthz", "favicon", "robots", "tonight", "nights",
+            "night", "print", "edit", "pin", "prep", "poster", "created", "retry", "signout",
+            "css", "js", "img", "fonts", "script", "app"} <= words
+    assert words <= lead.RESERVED_SLUGS, sorted(words - lead.RESERVED_SLUGS)
+    # Every reserved word is one a slug could otherwise be.
+    assert all(lead.slugify(word) == word for word in lead.RESERVED_SLUGS)
+
+
+def test_a_mosque_named_script_does_not_escape_the_app_wide_cap(client, session, setup_code, queued):
+    done = post(client, "/new", new_mosque_form(name="Script", city="", first_night=date.today().isoformat()))
+    assert done.status_code == 200
+    (mosque,) = mosques(session)
+    assert mosque.slug == "script-2" and mosque.slug != generation.SCRIPT_SCOPE
 
 
 @pytest.mark.parametrize(

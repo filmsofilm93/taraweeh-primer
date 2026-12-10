@@ -62,12 +62,21 @@ bp = Blueprint("lead", __name__)
 
 LANG = "en"  # the lead's pages are in English; the poster adds Urdu lines
 
-#: Words a mosque's slug may never be: the demo's own slug and the words the
-#: app's addresses use.
+#: Words a mosque's slug may never be:
+#: - the demo's own slug;
+#: - every word the app's addresses use (each route, and the folders under /static);
+#: - the two names ``generation.py`` counts runs under that are not mosques
+#:   ("script" and "app"): a mosque called "script" would be left out of the
+#:   app-wide daily cap;
+#: - a few words kept free for later.
 RESERVED_SLUGS = frozenset(
     """
-    demo new m og static healthz edit pin poster prep retry created signout tonight nights
-    night print admin api app about help login logout account settings test null none
+    demo
+    new m og static healthz favicon robots
+    edit pin poster prep retry created signout tonight nights night print lang
+    css js img fonts
+    script app
+    admin api about help login logout account settings test null none
     """.split()
 )
 MAX_SLUG = 40
