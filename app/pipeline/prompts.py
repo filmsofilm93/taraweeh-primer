@@ -140,12 +140,21 @@ def outline_prompt(from_key: str, to_key: str, translation_name: str, verse_line
 # --------------------------------------------------------------------------
 # Prompt 2: choose a quotation (lesson, go deeper, dictionary entry, occasions)
 #
-# One line differs from the brief's text. The first real run (night 1, 10 Dec
-# 2026) chose two sentences for the lesson on 1:5 and translated only the
-# part that suited it, leaving out half a sentence that the Arabic beside it
-# would still show. "quote_translation" now asks for every chosen sentence in
-# full, with nothing left out. Stages lesson, deeper, word and occasions went
-# to version 2 with it.
+# Two lines differ from the brief's text, each for a fault seen in the real
+# runs of 10 Dec 2026:
+#
+# - Night 1 chose two sentences for the lesson on 1:5 and translated only the
+#   part that suited it, leaving out half a sentence that the Arabic beside
+#   it would still show. "quote_translation" now asks for every chosen
+#   sentence in full, with nothing left out.
+# - Night 2 kept, for the theme on fasting and hajj, sentences saying in
+#   passing that fasting certain days is forbidden and a practice is
+#   recommended. The term filter's four ruling words did not match those
+#   forms. The rule against legal rulings now says "even in passing" and
+#   names the four kinds of ruling.
+#
+# The stages that use this prompt (lesson, deeper, word, occasions) were
+# raised in app/versions.py with each change.
 
 PROMPT_2 = """\
 Choose a quotation for a taraweeh primer.
@@ -176,7 +185,9 @@ Return JSON with:
 Rules:
 - Use only the passage above. No other sources, no opinions.
 - Except for an occasion, do not choose sentences that carry a
-  chain of narrators, grade a hadith, or state a legal ruling.
+  chain of narrators, grade a hadith, or state a legal ruling,
+  even in passing: nothing that calls an act obligatory,
+  recommended, disliked or forbidden.
 - Do not copy the passage's Arabic into your answer; give
   sentence numbers.
 - Return JSON only."""
