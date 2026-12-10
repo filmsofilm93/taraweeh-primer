@@ -584,7 +584,7 @@ def quote_translation_prompt(
 #   explanation of the word the verse uses for him. So the rule now names
 #   the two words, and code looks for a word of submitting in a section
 #   whose verses say Islam or Muslim (wording.religion_glossed).
-# - Night 4 wrote "fear your Lord, who created you from one soul" and night
+# - Night 4 wrote "fear your Lord, who created you ..." and night
 #   5 "Blaming an innocent person for your own sin is a grave slander": the
 #   first is the verse's own address carried over to the reader, the second
 #   is a moral in the summary's own voice. The rule on commands and laws

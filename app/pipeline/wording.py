@@ -336,7 +336,8 @@ _ENDINGS = ("ingly", "edly", "ing", "ly", "ed", "es", "s")
 
 
 def _stem(word: str) -> str:
-    word = word.lower()
+    # Letters only, so the "Qur'an" of a bracket and the "Quran" of a question are one word.
+    word = _name_key(word.lower())
     for ending in _ENDINGS:
         if word.endswith(ending) and len(word) - len(ending) >= 4:
             return word[: -len(ending)]
@@ -372,7 +373,10 @@ def translator_words(cited: str, *texts: str) -> str | None:
     addition, not the verse. A question or a right answer that uses a word
     found there, and nowhere else in those verses, rests on the addition
     (seen on 10 Dec 2026: a question asked which prophet Allah spoke to
-    "with direct speech", where "direct" is in brackets). Words of fewer
+    "with direct speech", where "direct" is in brackets; and, in the live
+    proof that evening, a question on 2:97 named the Book where the verse
+    says "it" and only the bracket names it, spelt there with an
+    apostrophe the question did not have). Words of fewer
     than four letters, the small words of English and the names a
     translator adds to say who is addressed are not looked at.
     """

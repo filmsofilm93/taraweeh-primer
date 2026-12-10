@@ -1,9 +1,10 @@
 """Code's own reading of the words of the in-depth summary and the quiz (app/pipeline/wording.py).
 
-No verse, hadith or commentary is written here. The "translation" in these
-tests is made of placeholders and plain English words; the names of
-prophets appear only as names, in questions that the screens are shown to
-refuse.
+No verse, hadith or commentary is written here, and nothing here is the
+translation of any verse. The "translation" in these tests is made of
+placeholders and of made-up lines that say they are made up; they hold the
+names the screens look for (a name is all the screens read) and nothing
+else. Questions and options are the kind the screens are shown to refuse.
 """
 
 from __future__ import annotations
@@ -15,14 +16,15 @@ from app.providers.types import LLMError
 from app.quran_meta import get_meta
 from tests.helpers_pipeline import good_detail, good_quiz
 
-#: A stand-in for a translation's lines, as the prompts read them.
+#: A stand-in for a translation's lines, as the prompts read them. Every line is
+#: made up for these tests and says so: none is the translation of a verse.
 LINES = "\n".join(
     [
-        "1:1|In the name of Allah. This is the Book in which there is guidance.",
-        "1:2|And the Children of Israel were told of the House, and of Moses [their prophet].",
-        "1:3|Indeed, the religion is Islam. And he was a Muslim [submitting to Allah].",
-        "1:4|They said, \"We have believed.\" O you who have believed, fear Allah.",
-        "1:5|All that is in the heavens has submitted to Him [in obedience].",
+        "1:1|In this made-up line the word Allah is a name. And so is the word Book, where guidance is a plain word.",
+        "1:2|A made-up line names the Children of Israel, the House, and Moses [The one a test sent to them].",
+        "1:3|A made-up line says the religion is Islam. It calls a man a Muslim [submitting to Allah].",
+        "1:4|Someone asks, \"Is this a test?\" Of course it is, and they said, \"We have believed.\"",
+        "1:5|A made-up line where everything has submitted [in obedience].",
     ]
 )
 
@@ -58,7 +60,7 @@ def test_a_name_the_translation_does_not_use_is_found(names):
 
 
 def test_accent_marks_and_curly_apostrophes_do_not_make_a_new_name():
-    names = wording.Names("2:1|This is the Qur’ān, sent to Mūsā and to Allāh's servants.")
+    names = wording.Names("2:1|A made-up line spells Qur’ān, Mūsā and Allāh's with their marks.")
     assert wording.names_not_in("The Quran was sent to Musa.", names) == []
 
 
@@ -103,16 +105,16 @@ def test_a_paragraph_that_turns_to_the_reader_is_found(text, said):
 
 
 def test_an_explanation_in_place_of_the_religions_name_is_found():
-    verses = "Indeed, the religion is Islam. And he was a Muslim [submitting to Allah]."
+    verses = "A made-up line says the religion is Islam. It calls a man a Muslim [submitting to Allah]."
     assert wording.religion_glossed("He is called one submitting to Allah.", verses) == "submitting"
     assert wording.religion_glossed("A religion other than submission to Allah.", verses) == "submission"
     assert wording.religion_glossed("He is called a Muslim, and the religion is Islam.", verses) is None
     # The verses' own verb may be retold in another tense; the bracketed word may not.
-    with_verb = verses + " All that is in the heavens has submitted to Him [in submission]."
+    with_verb = verses + " Everything in this made-up line has submitted [in submission]."
     assert wording.religion_glossed("Everything in the heavens submits to Him.", with_verb) is None
     assert wording.religion_glossed("They live in submission.", with_verb) == "submission"
     # Where the verses do not write the religion's name, nothing is asked.
-    assert wording.religion_glossed("He submitted to his Lord.", "He said: I have turned to my Lord.") is None
+    assert wording.religion_glossed("He submitted to his Lord.", "A made-up line with no religion's name in it.") is None
 
 
 # -- the quiz: a wrong answer beside a revered name --------------------------------------
@@ -182,15 +184,26 @@ def test_another_faiths_people_are_never_asked_about(text, named):
 
 
 def test_a_word_the_translator_added_in_brackets_is_not_asked_about():
-    cited = "And He spoke to Moses with [direct] speech, and gave him the book [of guidance]."
-    assert wording.translator_words(cited, "Whom did Allah speak to with direct speech?", "Moses") == "direct"
-    assert wording.translator_words(cited, "Whom did Allah speak to directly?", "Moses") == "directly"
-    assert wording.translator_words(cited, "Who was given the book of guidance?") == "guidance"
-    assert wording.translator_words(cited, "Whom did Allah speak to?", "Moses") is None
-    assert wording.translator_words(cited, "Who was given the book?", "Moses") is None
-    # A word the verse also has outside its brackets is the verse's own.
-    assert wording.translator_words("The book [the book of Moses] was given to Moses.", "Whose book?") is None
+    # A made-up line, not a verse: a teacher, a class and a map.
+    cited = "The teacher spoke to the class with [plain] words, and gave them the map [of rivers]."
+    assert wording.translator_words(cited, "Whom did the teacher speak to with plain words?", "The class") == "plain"
+    assert wording.translator_words(cited, "Whom did the teacher speak to plainly?", "The class") == "plainly"
+    assert wording.translator_words(cited, "Who was given the map of rivers?") == "rivers"
+    assert wording.translator_words(cited, "Whom did the teacher speak to?", "The class") is None
+    assert wording.translator_words(cited, "Who was given the map?", "The class") is None
+    # A word the line also has outside its brackets is the line's own.
+    assert wording.translator_words("The map [the map of the class] was given to the class.", "Whose map?") is None
     assert wording.translator_words("No brackets here.", "Any question?") is None
+
+
+def test_a_bracketed_word_is_the_same_word_with_or_without_its_apostrophe():
+    """Seen in the live proof of 10 Dec 2026: the bracket spelt a name with an apostrophe, the question without."""
+    for bracket in ("Sa’dan", "Sa'dan", "Sadan"):
+        cited = f"The clerk carried it [i.e., the {bracket} ledger] to the hall."
+        for asked in ("Sadan", "Sa'dan", "Sa’dan"):
+            assert wording.translator_words(cited, f"Who carried the {asked} ledger to the hall?") is not None
+    assert wording.translator_words("The clerk carried it [i.e., the Sa’dan ledger] to the hall.",
+                                    "Who carried it to the hall?", "The clerk") is None
 
 
 # -- the quiz's own checks use them --------------------------------------------------------
@@ -227,19 +240,19 @@ def test_the_words_of_a_question_can_refuse_it(names, changes, said):
 
 
 def test_a_question_that_rests_on_the_translators_brackets_is_refused(names):
-    cited = "1:2|And the Children of Israel were told of the House [in the valley], and of Moses."
+    cited = "1:2|A made-up line about the House [in the valley] and about Moses."
     problems = quiz.wording_problems(_question(question="Which House stood in the valley?"), names, cited)
     assert problems == [
         "it rests on a word the translator added in brackets ('valley'); ask only about the verse's own words"
     ]
-    assert quiz.wording_problems(_question(question="Who was told of the House?"), names, cited) == []
+    assert quiz.wording_problems(_question(question="What is the line about, beside the House?"), names, cited) == []
     in_answer = _question(options=["The valley", "[other first]", "[other second]"])
     assert "('valley')" in quiz.wording_problems(in_answer, names, cited)[0]
     # Only the question and the right answer are read for this: a wrong answer may be anything.
     elsewhere = _question(options=["[right]", "The valley", "[other]"])
     assert quiz.wording_problems(elsewhere, names, cited) == []
     # The small words of a bracket, and the name of who is addressed, are nobody's addition.
-    addressed = "1:2|Say, [O Muhammad, to those with you], that the House is near."
+    addressed = "1:2|A made-up line, [O Muhammad, to those with you], says that the House is near."
     said = _question(
         question="What is Muhammad told to say with those near?",
         options=["[right]", "[other first]", "[other second]"],
