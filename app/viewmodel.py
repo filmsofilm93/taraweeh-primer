@@ -21,6 +21,11 @@ Rules from the build brief that live here:
 - Anything missing is left out quietly: no primer, no lesson, a passage or
   verse row that is not stored, a verse without words or audio, a surah
   without details. Nothing here raises because data is thin.
+- Quran words that a quote's translation keeps in Arabic are marked as
+  Arabic (``mark_arabic``), so a page can give them ``lang``, ``dir`` and
+  ``translate="no"`` like every other piece of Quran text.
+- The large-print sheet is one sheet, two sides at most. ``plan_print``
+  estimates its length and says what to leave out when a night is too long.
 
 There is no request handling in this module.
 """
