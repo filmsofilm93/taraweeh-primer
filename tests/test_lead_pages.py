@@ -971,3 +971,24 @@ def test_pages_with_forms_are_never_cached_or_framed(client, session, setup_code
         headers = client.get(path).headers
         assert headers["Cache-Control"] == "no-store"
         assert headers["X-Frame-Options"] == "DENY"
+
+
+def test_every_lead_page_behind_the_pin_is_sent_no_store(client, session):
+    make_mosque(session)
+    sign_in(client, "test-masjid")
+    for path in ("/m/test-masjid/edit", "/m/test-masjid/prep", "/m/test-masjid/poster",
+                 "/m/test-masjid/created"):
+        answer = client.get(path)
+        assert answer.status_code == 200, path
+        assert answer.headers["Cache-Control"] == "no-store", path
+    # So are the answers to its forms: a preview, a refused change, a refused PIN.
+    preview = post(client, "/m/test-masjid/edit", {"form": "range", "action": "preview",
+                                                    "end_surah": "2", "end_ayah": "260"})
+    refused = post(client, "/m/test-masjid/edit", {"form": "range", "action": "save",
+                                                    "end_surah": "", "end_ayah": ""})
+    post(client, "/m/test-masjid/signout")
+    wrong = sign_in(client, "test-masjid", OTHER_PIN)
+    for answer in (preview, refused, wrong):
+        assert answer.headers["Cache-Control"] == "no-store", answer.status_code
+    # And a form sent without its token.
+    assert client.post("/m/test-masjid/pin", data={"pin": PIN}).headers["Cache-Control"] == "no-store"

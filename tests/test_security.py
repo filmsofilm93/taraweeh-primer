@@ -437,7 +437,31 @@ def test_the_session_cookie_is_http_only_and_same_site_lax(client, session):
     make_mosque(session)
     cookie = sign_in(client, "test-masjid").headers["Set-Cookie"]
     assert "HttpOnly" in cookie and "SameSite=Lax" in cookie
+    assert "Secure" not in cookie  # plain http on a developer's machine
     assert PIN not in cookie
+
+
+def test_at_an_https_address_the_cookies_are_also_marked_secure(monkeypatch):
+    """In production (BASE_URL is https) the browser may send the cookies over https only."""
+    try:
+        monkeypatch.setenv("BASE_URL", "https://primer.example.org")
+        reset_settings()
+        app = create_app({"TESTING": True, "DATABASE_URL": "sqlite:///:memory:", "SECRET_KEY": "test"})
+        with app.app_context():
+            make_mosque(db.session)
+        client = app.test_client()
+        cookie = sign_in(client, "test-masjid").headers["Set-Cookie"]
+        assert cookie.startswith("session=")
+        flags = {part.strip() for part in cookie.split(";")[1:]}
+        assert {"Secure", "HttpOnly", "SameSite=Lax"} <= flags
+        # The language cookie a reader's choice sets is marked the same way.
+        chosen = client.get("/m/test-masjid/tonight?lang=ur").headers.getlist("Set-Cookie")
+        (language,) = [c for c in chosen if c.startswith("lang=")]
+        assert {"Secure", "HttpOnly", "SameSite=Lax"} <= {p.strip() for p in language.split(";")[1:]}
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+        db.session.remove()
 
 
 def test_lead_pages_of_an_unknown_mosque_are_not_found(client):
