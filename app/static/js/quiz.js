@@ -195,15 +195,34 @@
     bringIntoView(questions[index], number);
   }
 
-  // After a choice: bring the verdict and the top of the verse into view, without
-  // pushing the option the reader has just pressed (which keeps the focus) off the top.
+  // After a choice: scroll the sheet so the reader sees how it went. What must
+  // stay in view are the two marked options, the chosen one (which keeps the
+  // focus) and the right one; the verdict and the top of the verse come into
+  // view as far as that allows. On a small screen with large text the three
+  // options can be taller than the sheet: then the top of the higher marked
+  // option may slide under the sheet's head, but never its mark.
   function bringIntoView(q, number) {
     if (!body) return;
     var frame = body.getBoundingClientRect();
-    var need = q.said.getBoundingClientRect().bottom + 72 - frame.bottom;
-    if (need <= 0) return;
-    var room = q.buttons[number - 1].getBoundingClientRect().top - frame.top - 8;
-    body.scrollTop += Math.max(0, Math.min(need, room));
+    var chosenButton = q.buttons[number - 1];
+    var rightButton = q.buttons[q.answer - 1] || chosenButton;
+    var higher = number <= q.answer ? chosenButton : rightButton;
+    var lower = number <= q.answer ? rightButton : chosenButton;
+    var mark = higher.querySelector('.quiz-mark') || higher;
+    var keepWhole = higher.getBoundingClientRect().top - frame.top - 8;
+    var keepMark = mark.getBoundingClientRect().top - frame.top - 8;
+    var forVerdict = q.said.getBoundingClientRect().bottom + 72 - frame.bottom;
+    var forLower = lower.getBoundingClientRect().bottom + 8 - frame.bottom;
+    var move;
+    if (keepWhole < 0) {
+      // The reader had scrolled down past the higher one: come back up to it,
+      // as far as the lower one stays in view.
+      move = Math.max(keepWhole, Math.min(0, forLower));
+    } else {
+      move = Math.max(0, Math.min(forVerdict, keepWhole));
+      if (forLower > move) move = Math.max(move, Math.min(forLower, keepMark));
+    }
+    if (move) body.scrollTop += move;
   }
 
   function go(index) {
