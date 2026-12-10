@@ -795,6 +795,7 @@ def test_no_model_call_is_spent_on_passages_that_do_not_quote_the_verse(seeded):
     assert len(qaf.searches_for(sources.occasions_author.book_id)) == 2
     notes = [n["note"] for n in content["report"]["notes"] if n["stage"] == "occasions"]
     assert len(notes) == 2 and all("none of the 1 passages" in note for note in notes)
+    assert all("holds an entry on this verse" in note for note in notes)
     assert not any(d["stage"] == "occasions" for d in content["report"]["dropped"])
 
 
@@ -808,24 +809,71 @@ def test_the_entry_on_the_verse_is_picked_whatever_its_place_in_the_results(seed
     assert len(_occasion_prompts(llm)) == 2  # one passage read for each verse, not four
 
 
-def test_the_opening_words_without_the_verse_number_are_not_an_entry(seeded):
+class _Verse15:
+    text_simple, number = NEUTRAL_VERSES["1:5"], 5
+
+
+class _Verse22:
+    text_simple, number = NEUTRAL_VERSES["2:2"], 2
+
+
+def test_only_the_opening_words_with_the_verses_own_number_make_an_entry():
     from dataclasses import replace
 
     from app.pipeline import occasions
 
-    class Verse15:
-        text_simple, number = NEUTRAL_VERSES["1:5"], 5
-
     entry = entry_on("1:5")
-    assert occasions.quoted_at(Verse15, entry.text) is not None
-    # The same words with another verse's number beside them: an entry on some other verse.
+    assert occasions.entry_at(_Verse15, entry.text) is not None
+    # The same words with another verse's number beside them: an entry on some other verse
+    # (two verses can open with the same words).
     other = replace(entry, text=entry.text.replace("[5]", "[99]", 1))
-    assert occasions.quoted_at(Verse15, other.text) is None
-    # The whole verse recited inside a passage counts without its number.
+    assert occasions.entry_at(_Verse15, other.text) is None
+    # A report's own running number is not a verse number.
+    numbered = replace(entry, text=entry.text.replace("[5]", "«5» -", 1))
+    assert occasions.entry_at(_Verse15, numbered.text) is None
+    # The verse recited inside some report, with no heading, is not its entry either.
     recited = replace(entry, text=f"{main_passage().text} {NEUTRAL_VERSES['1:5']}")
-    assert occasions.quoted_at(Verse15, recited.text) is not None
-    assert occasions.report_passages([other, main_passage(), recited, entry], Verse15) == [entry, recited]
-    assert occasions.opening_query(Verse15) == " ".join(NEUTRAL_VERSES["1:5"].split()[:6])
+    assert occasions.entry_at(_Verse15, recited.text) is None
+    assert occasions.report_passages([other, main_passage(), recited, numbered, entry], _Verse15) == [entry]
+    assert occasions.opening_query(_Verse15) == " ".join(NEUTRAL_VERSES["1:5"].split()[:6])
+
+
+def _two_entries():
+    """One passage holding the entry on 1:5 and, after it, the entry on 2:2."""
+    from dataclasses import replace
+
+    first, second = entry_on("1:5"), entry_on("2:2", chain_passage())
+    return replace(first, text=f"{first.text}\n{second.text}")
+
+
+def test_an_entry_runs_from_its_heading_to_the_next_heading():
+    from app.pipeline import occasions
+
+    passage = _two_entries()
+    sentences = quotes.split_sentences(passage.text)
+    assert "".join(sentences) == passage.text
+    first = occasions.entry_at(_Verse15, passage.text)
+    second = occasions.entry_at(_Verse22, passage.text)
+    start, end = occasions.entry_sentences(sentences, first)
+    assert start == 1 and occasions.entry_sentences(sentences, second) == (end + 1, len(sentences))
+    assert occasions.outside_entry([1, 2], sentences, first) == []
+    assert occasions.outside_entry([end, end + 1], sentences, first)  # runs into the next entry
+    assert occasions.outside_entry([1, 2], sentences, second)  # the entry before: another verse
+    assert occasions.outside_entry([end + 1, end + 2], sentences, second) == []
+
+
+def test_a_report_from_a_neighbouring_entry_is_refused(seeded):
+    # The model answers with sentences 1 and 2 for both verses; they are the entry on 1:5.
+    passage = _two_entries()
+    primers, _, llm = build(seeded, qaf=FakeQaf(entries=[passage]), languages=("en",))
+    content = primers["en"].content
+    assert [o["verse_key"] for o in content["occasions"]] == ["1:5"]
+    retries = [p for p in _occasion_prompts(llm) if "Your previous answer" in p]
+    assert len(retries) == 1 and "are not inside this verse's own entry" in retries[0]
+    assert any(
+        d["stage"] == "occasions" and d["item"] == "2:2" and "failed its checks twice" in d["reason"]
+        for d in content["report"]["dropped"]
+    )
 
 
 # -- Urdu: what may look like Quran text ----------------------------------------

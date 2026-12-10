@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import inspect
 import re
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -310,6 +311,7 @@ def choose_quote(
     label: str,
     report: Report,
     item: str,
+    also: Callable[[list[int]], list[str]] | None = None,
 ) -> Choice | None:
     """Ask Prompt 2 about one passage. Returns the checked choice, or None.
 
@@ -329,6 +331,9 @@ def choose_quote(
 
     Any Arabic the model leaves inside its translation (words of the Quran)
     is replaced by the same words cut from the stored passage.
+
+    ``also`` is one more check a caller may add on the chosen sentence
+    numbers; what it returns is treated like any other mechanical fault.
     """
     sentences = list(passage.sentences or [])
     if not sentences:
@@ -373,6 +378,8 @@ def choose_quote(
             return None
 
         problems, codes, translation = checks.quote_problems(reply, sentences, purpose)
+        if also is not None and isinstance(reply.get("quote_sentences"), list) and not problems:
+            problems = list(also(list(reply["quote_sentences"])))
         if codes:
             report.term_hit(
                 purpose.stage, item, passage.passage_id, reply.get("quote_sentences") or [], codes

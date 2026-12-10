@@ -623,9 +623,10 @@ _DIGIT_SETS = (
 _ANY_DIGIT = frozenset("".join(_DIGIT_SETS))
 
 
-def has_number(text: str, number: int) -> bool:
-    """True when ``text`` holds ``number`` as a whole number, in any of the three digit sets."""
+def number_places(text: str, number: int) -> list[tuple[int, int]]:
+    """Where ``text`` holds ``number`` as a whole number, in any of the three digit sets."""
     text = text or ""
+    found: list[tuple[int, int]] = []
     for digits in _DIGIT_SETS:
         wanted = str(number).translate(str.maketrans(_WESTERN_DIGITS, digits))
         at = text.find(wanted)
@@ -633,6 +634,49 @@ def has_number(text: str, number: int) -> bool:
             before = text[at - 1] if at else ""
             after = text[at + len(wanted) : at + len(wanted) + 1]
             if before not in _ANY_DIGIT and after not in _ANY_DIGIT:
-                return True
+                found.append((at, at + len(wanted)))
             at = text.find(wanted, at + 1)
-    return False
+    return sorted(found)
+
+
+def has_number(text: str, number: int) -> bool:
+    """True when ``text`` holds ``number`` as a whole number, in any of the three digit sets."""
+    return bool(number_places(text, number))
+
+
+#: What stands before and after a verse number in a printed book: [177],
+#: (177), the ornate pair, or "surah: 177]". A report's own running number is
+#: printed otherwise (in guillemets, or before a dash) and is not a verse number.
+_OPENS_A_REFERENCE = "[(﴿:"
+_CLOSES_A_REFERENCE = "])﴾"
+
+
+def verse_number_end(text: str, number: int) -> int | None:
+    """Where the first reference to verse ``number`` ends in ``text``, or None.
+
+    The number counts only inside brackets, as a book prints a verse's
+    number: a bracket or a colon before it and a bracket after it.
+    """
+    text = text or ""
+    for start, end in number_places(text, number):
+        before = text[:start].rstrip()[-1:]
+        after_text = text[end:].lstrip()
+        if before and before in _OPENS_A_REFERENCE and after_text[:1] and after_text[0] in _CLOSES_A_REFERENCE:
+            return end + (len(text[end:]) - len(after_text)) + 1
+    return None
+
+
+_DIGITS_CLASS = "[" + "".join(sorted(_ANY_DIGIT)) + "]+"
+_NUMBER_IN_BRACKETS = re.compile(
+    r"\[\s*" + _DIGITS_CLASS + r"\s*\]|﴿\s*" + _DIGITS_CLASS + r"\s*﴾"
+)
+
+
+def next_bracketed_number(text: str, start: int = 0) -> int | None:
+    """Where the next number alone in square or ornate brackets starts, at or after ``start``.
+
+    The two printings of the occasions book seen on Qaf set a verse's
+    number this way in an entry's heading, and nothing else.
+    """
+    match = _NUMBER_IN_BRACKETS.search(text or "", start)
+    return match.start() if match else None

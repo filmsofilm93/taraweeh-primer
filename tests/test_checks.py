@@ -643,6 +643,14 @@ def test_a_verse_number_is_found_in_any_digits_but_only_as_a_whole_number():
     assert arabic.has_number("[البقرة: ١٧٧]", 177) and not arabic.has_number("[١٧٧]", 17)
     assert not arabic.has_number("", 5)
 
+    # A verse's number is printed in brackets; a report's running number is not.
+    assert arabic.verse_number_end("[٥] .", 5) == 3 and arabic.verse_number_end("x (5) y", 5) == 5
+    assert arabic.verse_number_end("[البقرة: ١٧٧]", 177) is not None
+    assert arabic.verse_number_end("«٥» - [٧]", 5) is None and arabic.verse_number_end("5 - x", 5) is None
+    assert arabic.next_bracketed_number("[word] [¬١] x [١٧٣] y", 0) == 14
+    assert arabic.next_bracketed_number("﴿word﴾ x ﴿١٩٥﴾", 0) == 9
+    assert arabic.next_bracketed_number("[word] x", 0) is None
+
 
 def test_prompt_7_carries_the_urdu_rules_only_for_urdu():
     def prompt(language):

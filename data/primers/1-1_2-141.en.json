@@ -205,15 +205,15 @@
     "notes": [
      {
       "stage": "occasions",
-      "note": "1:6: none of the 20 passages the search returned quotes this verse, so the book is taken to have no report on it (the common case)"
+      "note": "1:6: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
      },
      {
       "stage": "occasions",
-      "note": "2:30: none of the 20 passages the search returned quotes this verse, so the book is taken to have no report on it (the common case)"
+      "note": "2:30: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
      },
      {
       "stage": "occasions",
-      "note": "2:127: none of the 20 passages the search returned quotes this verse, so the book is taken to have no report on it (the common case)"
+      "note": "2:127: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
      }
     ],
     "searches": {
@@ -222,7 +222,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T10:13:29+00:00",
+    "generated_at": "2026-12-10T10:37:25+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
