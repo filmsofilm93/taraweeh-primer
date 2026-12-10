@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+from pathlib import Path
 
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 
 import app as app_module
-from app import create_app, db, demo, generation, quran_store, security
+from app import config, create_app, db, demo, generation, quran_store, security
 from app.config import get_settings, reset_settings
 from app.models import Meta, Mosque, Primer, Verse, VerseTranslation
 from app.pipeline import bundles
@@ -221,6 +223,126 @@ def test_under_testing_no_step_runs_and_no_worker_starts(settings_env, steps):
 def test_each_step_can_be_switched_off(settings_env, database, steps):
     create_app({"DATABASE_URL": database, "LOAD_QURAN": False, "LOAD_DEMO": False})
     assert steps == ["seeds"]
+
+
+# -- every setting is written down ------------------------------------------------------
+
+REPO = Path(app_module.__file__).resolve().parents[1]
+#: Variables the host sets by itself. They are not settings and are not in ".env.example".
+HOST_SET = {"PORT", "REPLIT_DEPLOYMENT", "PYTEST_CURRENT_TEST"}
+#: The values ".env.example" may carry: defaults that are safe to publish. Everything else is empty.
+EXAMPLE_VALUES = {
+    "QF_ENV": "production",
+    "LLM_MODEL": config.DEFAULT_MODEL,
+    "BASE_URL": "http://localhost:5000",
+    "START_WORKER": "1",
+}
+
+
+@pytest.fixture()
+def names_read(monkeypatch):
+    """The name of every environment variable ``get_settings()`` reads, noted as it reads them."""
+    read: set[str] = set()
+    real = config._env
+
+    def noting(name: str, default: str = "") -> str:
+        read.add(name)
+        return real(name, default)
+
+    monkeypatch.setattr(config, "_env", noting)
+    reset_settings()
+    get_settings()
+    # Once more with every name seen so far left empty, so that a name read
+    # only when another one is missing ("this key, or else that key") is seen too.
+    for name in sorted(read):
+        monkeypatch.setenv(name, "")
+    reset_settings()
+    get_settings()
+    yield read
+    monkeypatch.undo()
+    reset_settings()
+
+
+def example_settings() -> dict[str, str]:
+    """The NAME=value lines of ".env.example"."""
+    found = {}
+    for line in (REPO / ".env.example").read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([A-Z][A-Z0-9_]*)=(.*)", line)
+        if match:
+            found[match.group(1)] = match.group(2)
+    return found
+
+
+def test_env_example_lists_every_setting_the_app_reads(names_read):
+    assert {"PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "TRUSTED_PROXY_HOPS", "DEMO_PIN",
+            "START_WORKER", "SETUP_CODE", "DATABASE_URL"} <= names_read
+    listed = set(example_settings())
+    assert names_read <= listed, f"missing from .env.example: {sorted(names_read - listed)}"
+    assert listed <= names_read, f"in .env.example but never read: {sorted(listed - names_read)}"
+
+
+def test_env_example_holds_no_real_value():
+    for name, value in example_settings().items():
+        assert value == EXAMPLE_VALUES.get(name, ""), f"{name} has a value in .env.example"
+
+
+def test_the_readme_table_lists_every_setting_the_app_reads(names_read):
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    rows = set(re.findall(r"^\| `([A-Z][A-Z0-9_]*)` \|", readme, flags=re.MULTILINE))
+    assert names_read <= rows, f"missing from the README's settings table: {sorted(names_read - rows)}"
+
+
+def test_settings_are_read_in_one_place():
+    """Nothing in the app reads the environment behind ``config.py``'s back.
+
+    The only other names are ones the host sets by itself (the port, Replit's
+    "this is the published app" flag, pytest's own marker).
+    """
+    by_name = re.compile(
+        r"""os\.environ\.get\(\s*["']([A-Z0-9_]+)["']|os\.environ\[\s*["']([A-Z0-9_]+)["']"""
+        r"""|os\.getenv\(\s*["']([A-Z0-9_]+)["']|["']([A-Z0-9_]+)["'] in os\.environ"""
+    )
+    files = sorted((REPO / "app").rglob("*.py")) + [REPO / "main.py"]
+    assert len(files) > 20
+    for path in files:
+        source = path.read_text(encoding="utf-8")
+        uses = len(re.findall(r"os\.environ|os\.getenv|\bgetenv\(", source))
+        if path == REPO / "app" / "config.py":
+            assert uses == 1  # the one reader, ``_env``
+            continue
+        names = {name for groups in by_name.findall(source) for name in groups if name}
+        assert uses == len(by_name.findall(source)), f"{path.name} reads the environment by a name not written out"
+        assert names <= HOST_SET, f"{path.name} reads {sorted(names - HOST_SET)}: read it in app/config.py"
+
+
+def test_an_empty_example_file_gives_a_working_local_setup(monkeypatch):
+    """Copied as it is, ".env.example" means: no keys, a local database, no proxy trusted."""
+    try:
+        for name, value in example_settings().items():
+            monkeypatch.setenv(name, value)
+        reset_settings()
+        settings = get_settings()
+        assert not settings.is_production and settings.proxy_hops == 0
+        assert settings.trusted_proxy_hops is None
+        assert settings.anthropic_api_key == "" and settings.database_url == ""
+        assert settings.start_worker is True and settings.qf_env == "production"
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+
+
+def test_the_apps_own_key_name_wins_over_the_shared_one(monkeypatch):
+    try:
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "made-up-key-of-another-tool")
+        monkeypatch.setenv("PRIMER_ANTHROPIC_API_KEY", "made-up-key-of-this-app")
+        reset_settings()
+        assert get_settings().anthropic_api_key == "made-up-key-of-this-app"
+        monkeypatch.setenv("PRIMER_ANTHROPIC_API_KEY", "")
+        reset_settings()
+        assert get_settings().anthropic_api_key == "made-up-key-of-another-tool"
+    finally:
+        monkeypatch.undo()
+        reset_settings()
 
 
 # -- the session secret --------------------------------------------------------------

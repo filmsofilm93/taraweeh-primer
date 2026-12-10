@@ -26,6 +26,11 @@ two kinds of step could not be run and are marked where they appear:
   read on 10 Dec 2026. Replit changes its screens often. If a button is not
   where this guide says, stop and ask rather than guess.
 
+A third kind needs the published app and is yours to do: the two tests in
+[Check the wrong-PIN lock after publishing](#check-the-wrong-pin-lock-after-publishing).
+The Terminal commands of that part were run against a copy of the app on the
+same Linux machine.
+
 **One rule before anything else.** Never paste a key, a PIN or the setup code
 into a chat, an email, a screenshot or this repository. They go in the `.env`
 file on your Mac and in Replit's Secrets. The setup code and the demo PIN also
@@ -210,6 +215,7 @@ Here is every setting, and where its value comes from:
 | `QF_ENV` | Which Quran Foundation service the two values above belong to | Type `production`, or `prelive` if your credentials are the pre-live ones. Pre-live only holds surahs 1 and 2 |
 | `QAF_API_KEY` | Searches the classical books on Qaf for the quotes | https://qaf.ai, under Settings, then API |
 | `ANTHROPIC_API_KEY` | Pays for the model that writes summaries and translates quotes | The Anthropic API key you made, with a spending cap set on it |
+| `PRIMER_ANTHROPIC_API_KEY` | A second name for the same key. When both are filled in, the app uses this one | Leave it empty. It is for a machine where another tool (a coding assistant, for example) sets `ANTHROPIC_API_KEY` for itself: put this app's key here and the app never spends on the other tool's key |
 | `LLM_MODEL` | The model's name | Leave it as it is: `claude-sonnet-5-5` |
 | `DATABASE_URL` | Where mosques and primers are saved | Leave it empty on your Mac: the app then keeps a file at `instance/primer.db`. On Replit, Replit fills it in. Never add it yourself |
 | `SECRET_KEY` | Signs the lead's sign-in so nobody can fake it | A long random string. Replit step 4 shows a command that makes one. Empty is fine on your Mac |
@@ -218,6 +224,10 @@ Here is every setting, and where its value comes from:
 | `SETUP_CODE` | The code someone must type to set up a mosque. While it is empty, nobody can | You make it up. You give it to mosque leads, and it goes in the submission |
 | `DEMO_PIN` | The demo mosque's edit PIN. While it is empty, there is no demo mosque | You make it up: 6 to 12 digits. It goes in the submission, so do not reuse a PIN you use elsewhere |
 | `START_WORKER` | Whether the app writes new primers in the background | Leave it as `1` |
+| `TRUSTED_PROXY_HOPS` | The wrong-PIN lock tells visitors apart by their network address. This says how many of the host's relays (proxies) stand between a visitor and the app | Leave it empty: the app uses 1 at an `https://` address and 0 on your Mac. Change it only if [the lock test](#check-the-wrong-pin-lock-after-publishing) tells you to |
+
+That is every setting the app reads. A test fails if the app starts reading one
+that is missing from this table or from `.env.example`.
 
 The four keys (`QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QAF_API_KEY` and
 `ANTHROPIC_API_KEY`) are needed only for writing new primers and fetching
@@ -437,12 +447,17 @@ line it prints. It prints 64 random letters and digits, new every time:
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Three things not to add:
+Settings not to add:
 
 - **`DATABASE_URL`**. Replit sets it by itself, once for the workspace and once
   for the published app. Adding your own would point the app at the wrong
   database.
 - `LLM_MODEL` and `START_WORKER`. Their built-in values are the right ones.
+- `PRIMER_ANTHROPIC_API_KEY`. It is only a second name for `ANTHROPIC_API_KEY`
+  (see the table in Step 8), and one is enough.
+- `TRUSTED_PROXY_HOPS`. Leave it out for now. After publishing,
+  [the lock test](#check-the-wrong-pin-lock-after-publishing) tells you
+  whether it is needed and what number to give it.
 
 ### Replit step 5. Check the database
 
@@ -543,7 +558,7 @@ You should see the home page with "Set up your mosque" and "See tonight at the
 demo mosque". If you see a Replit sign-in page instead, the access setting in
 Replit step 6 is not Public.
 
-Then check three more things:
+Then check four more things:
 
 1. Add `/healthz` to the end of the address. You should see `{"ok":true}`.
 2. In the **Publishing** pane, open the **Logs** and find these lines from the
@@ -554,6 +569,10 @@ Then check three more things:
    - No warning that "BASE_URL is not its https address". If you see it, fix
      `BASE_URL` in the published app's secrets and select **Republish**.
 3. Open the demo mosque (see [After it is live](#after-it-is-live)).
+4. Test the wrong-PIN lock: see
+   [Check the wrong-PIN lock after publishing](#check-the-wrong-pin-lock-after-publishing).
+   It needs a phone and about 20 minutes, and it can wait until the first
+   gate below is passed, but do it before you submit.
 
 **Stop here and tell Claude Code that the public link works.** This is the
 first gate in the build brief.
@@ -605,7 +624,9 @@ together, as measured on nights 1 and 2. Three limits in the code keep this
 bounded: 3 such runs per mosque per day, 40 across the whole app per day, and
 a full stop at 2,000 Qaf searches in a week.
 
-Five wrong PINs lock the PIN page for 15 minutes for that visitor.
+Five wrong PINs lock the PIN page for 15 minutes for that visitor. Whether
+"that visitor" is counted correctly on Replit is something to test once:
+see [Check the wrong-PIN lock after publishing](#check-the-wrong-pin-lock-after-publishing).
 
 ### The demo mosque
 
@@ -627,6 +648,94 @@ On 10 Dec 2026 only nights 1 and 2 are written. Until the other nights are
 generated (see [Generate more nights](#generate-more-nights)), the demo's
 tonight page says night 8 has not been written yet and points to the latest
 night that has.
+
+### Check the wrong-PIN lock after publishing
+
+Five wrong PINs lock the PIN page for 15 minutes. The lock is meant to stop
+one visitor, and the app tells visitors apart by their network address. A
+published app never sees that address directly: Replit's own relays (called
+proxies) pass each visit on, and each one adds the address it saw to a list.
+The setting `TRUSTED_PROXY_HOPS` tells the app how many of those relays there
+are. Left empty, the app uses 1 at an `https://` address.
+
+Nobody can look that number up from outside Replit, so test it once, on the
+published app. Do it well before the judges look: the test locks the demo's
+PIN page for 15 minutes for the phone you use, and for everyone if the number
+turns out to be wrong.
+
+**Test 1: one person's wrong PINs must not lock anyone else.** You need a phone
+with mobile data, and your Mac on Wi-Fi.
+
+1. On the phone, turn Wi-Fi off, so that it uses mobile data. The phone and the
+   Mac are now on two different networks.
+2. On the phone, open the public address followed by `/m/demo/pin`.
+3. Type a wrong PIN (`000000`, unless that is your demo PIN) and press **Open
+   the edit page**. Do this six times. The first tries say "That PIN is not
+   right". From the fifth try on the page says "5 wrong PINs in a row. For
+   safety, wait 15 minutes and try again." The phone is now locked, which is
+   correct.
+4. Straight away, on the Mac, open the same `/m/demo/pin` address and type the
+   **right** demo PIN.
+   - **The edit page opens**: good. The lock stopped the phone only.
+   - **The Mac also says "wait 15 minutes"**: first check that the phone's
+     Wi-Fi really was off. If it was, the number is wrong: the app is counting
+     every visitor as one, so anyone's five wrong PINs lock everyone out,
+     judges included. Read the hint in the Logs (next paragraph) for the
+     number to use; if there is no hint, use `2`. Add the secret
+     `TRUSTED_PROXY_HOPS` with that number to the published app (Replit step
+     4), select **Republish**, wait 15 minutes for the lock to clear, and do
+     this test again.
+
+**A hint in the Logs.** Before you go on to Test 2, open the **Logs** in
+Replit's Publishing pane and look for a line starting `Wrong-PIN lock: a
+request to the PIN page came with`. It gives the number of addresses that
+arrived with a visit to the PIN page, and when the visit came from an ordinary
+phone that is the number `TRUSTED_PROXY_HOPS` should be. The line never
+contains an address. No such line means the two numbers already agree. It is a
+hint only; the two tests are what decide. (Test 2 sends one made-up address
+extra on purpose, so it adds a line with a number one higher. Ignore that
+one.) A second line, written each time the app starts, says which number is
+in use: `Wrong-PIN lock: trusting 1 proxy in front of the app`.
+
+**Test 2: the lock must not be dodged.** Do this one after Test 1 has passed.
+It is run in Terminal on your Mac, from any folder. Paste the first line with
+your own public address in it, then paste the rest as one block:
+
+```
+SITE=https://your-name-here.replit.app
+```
+
+```
+TOKEN=$(curl -s -c pin-test.txt "$SITE/m/demo/pin" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p')
+for n in 1 2 3 4 5 6; do
+  curl -s -o /dev/null -w "%{http_code}\n" -b pin-test.txt -H "X-Forwarded-For: 203.0.113.$n" -d "csrf_token=$TOKEN" -d "pin=000000" "$SITE/m/demo/pin"
+done
+rm pin-test.txt
+```
+
+It sends six wrong PINs (`000000` again; change it in the block if that is your
+demo PIN), each one claiming to come from a different, made-up address, and
+prints one number for each answer. 403 means "wrong PIN", 429 means "locked".
+
+- **`403` four times, then `429` twice**: good. The app ignored the made-up
+  addresses and counted all six against your Mac.
+- **`403` six times**: the number is too high. The app believed the made-up
+  addresses, so someone could guess PINs without ever being locked. Lower
+  `TRUSTED_PROXY_HOPS` by one (if you never added it, add it with the value
+  `0`), select **Republish**, and do both tests again.
+- **Anything else** (for example `400` or `404` six times): the test did not
+  reach the PIN page. Check the address in the first line: `https://` at the
+  start, no slash at the end.
+
+When both tests pass, the number is right. Your Mac's network stays locked out
+of the demo's PIN page for 15 minutes after Test 2; then it clears by itself.
+If no number makes both tests pass, stop and bring both results to Claude
+Code.
+
+The Terminal block was run on 10 Dec 2026 against a copy of the app on the
+machine this guide was written on, once with the number right and once with it
+too high, and printed what is described above. Neither test could be tried on
+Replit itself: that part is yours.
 
 ### What goes in the submission
 

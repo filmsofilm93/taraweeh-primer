@@ -35,6 +35,7 @@ _SETTINGS = (
     ("QF_CLIENT_ID", "qf_client_id", "the Quran Foundation API (audio, Uthmani script, word data)"),
     ("QF_CLIENT_SECRET", "qf_client_secret", "the Quran Foundation API (audio, Uthmani script, word data)"),
     ("QAF_API_KEY", "qaf_api_key", "making new primers (book quotes come from Qaf)"),
+    # PRIMER_ANTHROPIC_API_KEY is a second name for the same key; either one will do.
     ("ANTHROPIC_API_KEY", "anthropic_api_key", "making new primers (the model writes the summaries)"),
     ("SECRET_KEY", "secret_key", "signing the lead's session (until then a random secret kept in the database is used)"),
     ("SETUP_CODE", "setup_code", "creating a mosque (the /new page stays closed without it)"),
@@ -57,6 +58,22 @@ def start_notes() -> list[tuple[int, str]]:
     for name, field, used_for in _SETTINGS:
         if not getattr(settings, field, ""):
             notes.append((logging.INFO, f"{name} is not set. It is needed for {used_for}."))
+
+    if settings.is_production:
+        # The wrong-PIN lock tells visitors apart by address, which behind a
+        # host's proxies depends on this number. Nobody can look it up for a
+        # host; the README has a two-phone test for it.
+        hops = settings.proxy_hops
+        if settings.trusted_proxy_hops is None:
+            why = "the default at an https address; TRUSTED_PROXY_HOPS is not set"
+        else:
+            why = "TRUSTED_PROXY_HOPS"
+        notes.append((
+            logging.INFO,
+            f"Wrong-PIN lock: trusting {hops} prox{'y' if hops == 1 else 'ies'} in front of the "
+            f"app to report each visitor's address ({why}). To test it, see README.md, "
+            '"Check the wrong-PIN lock after publishing".',
+        ))
 
     # Replit sets REPLIT_DEPLOYMENT=1 in a published app (its Secrets documentation).
     if os.environ.get("REPLIT_DEPLOYMENT") == "1":

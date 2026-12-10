@@ -485,6 +485,7 @@ def created(slug: str):
 def pin(slug: str):
     """The PIN form. A correct PIN opens a lead session for this mosque only."""
     mosque = _mosque_or_404(slug)
+    security.note_forwarded_chain()
     wanted = security.safe_next(slug, request.values.get("next"))
     target = wanted or url_for("lead.edit", slug=slug)
     if security.is_lead(slug):

@@ -16,7 +16,8 @@ The lockout holds when many guesses arrive at the same moment: every try is
 written down first, and only then counted and checked (``guarded_try``).
 
 Nothing in this module ever logs or returns a PIN, a PIN hash or the setup
-code.
+code. The one log line it writes (``note_forwarded_chain``) holds two small
+numbers and never an address.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import ipaddress
-import os
+import logging
 import secrets
 import time
 from dataclasses import dataclass
@@ -38,8 +39,10 @@ from sqlalchemy.orm import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import db
-from .config import get_settings
+from .config import MAX_PROXY_HOPS, get_settings
 from .models import EventLog, Mosque
+
+log = logging.getLogger(__name__)
 
 MIN_PIN_DIGITS = 6
 MAX_PIN_DIGITS = 12  # a PIN is typed on a phone; this also bounds the hashing work
@@ -91,20 +94,31 @@ def check_pin(pin_hash: str, pin: str) -> bool:
 # -- the client's address ----------------------------------------------------
 
 
-def _proxy_hops() -> int:
+def proxy_hops() -> int:
     """How many proxies in front of the app are trusted to report the client's address.
 
-    ``TRUSTED_PROXY_HOPS`` (Flask config, then the environment) sets it. When
-    it is not set: 1 when the app runs at a public https address (the host's
-    proxy ends the https connection, so there is at least one), 0 locally.
+    ``TRUSTED_PROXY_HOPS`` sets it (README, "Check the wrong-PIN lock after
+    publishing"). When it is not set: 1 when the app runs at a public https
+    address, 0 locally (``Settings.proxy_hops``). A test may put its own
+    number in the Flask config under the same name.
     """
     raw = current_app.config.get("TRUSTED_PROXY_HOPS")
-    if raw is None:
-        raw = os.environ.get("TRUSTED_PROXY_HOPS", "").strip()
-    try:
-        return min(max(int(raw), 0), 5)
-    except (TypeError, ValueError):
-        return 1 if get_settings().is_production else 0
+    if raw is not None:
+        try:
+            return min(max(int(raw), 0), MAX_PROXY_HOPS)
+        except (TypeError, ValueError):
+            pass
+    return get_settings().proxy_hops
+
+
+def _forwarded_chain() -> list[str]:
+    """The entries of ``X-Forwarded-For``, left to right, as they arrived."""
+    return [
+        part.strip()
+        for value in request.headers.getlist("X-Forwarded-For")
+        for part in value.split(",")
+        if part.strip()
+    ]
 
 
 def _normalise_address(text: str | None) -> str | None:
@@ -146,20 +160,59 @@ def client_address() -> str:
     """
     peer = request.remote_addr or ""
     chosen = peer
-    hops = _proxy_hops()
+    hops = proxy_hops()
     if hops > 0:
-        chain = [
-            part.strip()
-            for value in request.headers.getlist("X-Forwarded-For")
-            for part in value.split(",")
-            if part.strip()
-        ]
+        chain = _forwarded_chain()
         if len(chain) >= hops:
             chosen = chain[-hops]
     return _normalise_address(chosen) or _normalise_address(peer) or "unknown"
 
 
-# -- counting failures (wrong PINs, wrong setup codes) --------------------------
+#: The (entries, hops) pairs already written to the log by this process.
+_noted_chains: set[tuple[int, int]] = set()
+
+
+def note_forwarded_chain() -> None:
+    """Say once in the log when ``X-Forwarded-For`` and TRUSTED_PROXY_HOPS disagree.
+
+    Called at the start of a request to the PIN page. A browser sends no
+    ``X-Forwarded-For`` of its own, so on an ordinary visit the header holds
+    one entry per proxy in front of the app, and that count is what
+    TRUSTED_PROXY_HOPS should be. Nobody can look that count up for a host
+    from outside; this line puts it in the host's log.
+
+    It is only a hint: some networks add an entry of their own, and anyone
+    can send a made-up header. So the line gives two numbers and never an
+    address, each different pair of numbers is written once per process, and
+    the two-phone test in the README is what decides.
+    """
+    hops = proxy_hops()
+    entries = min(len(_forwarded_chain()), MAX_PROXY_HOPS + 1)
+    if entries == hops or (entries, hops) in _noted_chains:
+        return
+    _noted_chains.add((entries, hops))
+    if entries > hops:
+        log.info(
+            "Wrong-PIN lock: a request to the PIN page came with %s%d address(es) in "
+            "X-Forwarded-For, and TRUSTED_PROXY_HOPS is %d. If an ordinary phone or laptop "
+            'sent it, TRUSTED_PROXY_HOPS should be that number. See README.md, "Check the '
+            'wrong-PIN lock after publishing".',
+            "more than " if entries > MAX_PROXY_HOPS else "",
+            min(entries, MAX_PROXY_HOPS),
+            hops,
+        )
+    else:
+        log.info(
+            "Wrong-PIN lock: a request to the PIN page came with %d address(es) in "
+            "X-Forwarded-For, fewer than TRUSTED_PROXY_HOPS (%d), so wrong PINs are being "
+            "counted against the proxy and every visitor shares one lock. See README.md, "
+            '"Check the wrong-PIN lock after publishing".',
+            entries,
+            hops,
+        )
+
+
+# -- counting tries (wrong PINs, wrong setup codes) -----------------------------
 
 
 def _now(now: datetime | None) -> datetime:

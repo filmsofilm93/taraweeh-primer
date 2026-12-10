@@ -548,11 +548,107 @@ def test_the_default_trusts_one_proxy_only_at_a_public_https_address(app, monkey
         with app.test_request_context("/", headers=headers, environ_base={"REMOTE_ADDR": "10.0.0.5"}):
             assert security.client_address() == "203.0.113.7"
         monkeypatch.setenv("TRUSTED_PROXY_HOPS", "0")
+        reset_settings()
         with app.test_request_context("/", headers=headers, environ_base={"REMOTE_ADDR": "10.0.0.5"}):
             assert security.client_address() == "10.0.0.5"
     finally:
         monkeypatch.undo()
         reset_settings()
+
+
+@pytest.mark.parametrize(
+    "base_url, setting, hops",
+    [
+        ("http://localhost:5000", "", 0),
+        ("https://primer.example.org", "", 1),
+        ("https://primer.example.org", "2", 2),
+        ("https://primer.example.org", "0", 0),
+        ("http://localhost:5000", "1", 1),
+        ("https://primer.example.org", "two", 1),  # not a number: the default
+        ("https://primer.example.org", "99", 5),  # a typing mistake is capped
+        ("https://primer.example.org", "-3", 0),
+    ],
+)
+def test_trusted_proxy_hops_is_a_setting(app, monkeypatch, base_url, setting, hops):
+    app.config.pop("TRUSTED_PROXY_HOPS", None)
+    try:
+        monkeypatch.setenv("BASE_URL", base_url)
+        monkeypatch.setenv("TRUSTED_PROXY_HOPS", setting)
+        reset_settings()
+        assert get_settings().proxy_hops == hops
+        with app.test_request_context("/"):
+            assert security.proxy_hops() == hops
+    finally:
+        monkeypatch.undo()
+        reset_settings()
+
+
+# -- the log line that shows what TRUSTED_PROXY_HOPS should be ---------------------------
+
+
+@pytest.fixture()
+def notes(monkeypatch, caplog):
+    """The lines ``note_forwarded_chain`` writes, from a process that has written none yet."""
+    monkeypatch.setattr(security, "_noted_chains", set())
+    caplog.set_level(logging.INFO, logger="app.security")
+    return lambda: [r.getMessage() for r in caplog.records if r.name == "app.security"]
+
+
+def test_more_forwarded_entries_than_trusted_are_noted_once_by_count_only(app, client, session, notes):
+    make_mosque(session)
+    app.config["TRUSTED_PROXY_HOPS"] = 1
+    forwarded = {"X-Forwarded-For": "203.0.113.7, 198.51.100.23"}
+    client.get("/m/test-masjid/pin", headers=forwarded)
+    (line,) = notes()
+    assert "2 address(es) in X-Forwarded-For" in line and "TRUSTED_PROXY_HOPS is 1" in line
+    assert "README" in line
+    # Never an address, in full or in part.
+    for piece in ("203.0.113.7", "198.51.100.23", "203.0", "198.51", "127.0.0.1"):
+        assert piece not in line
+
+    # The same finding is not written again: not on the next page view, not on a wrong PIN.
+    client.get("/m/test-masjid/pin", headers=forwarded)
+    post(client, "/m/test-masjid/pin", {"pin": OTHER_PIN}, headers=forwarded)
+    assert len(notes()) == 1
+
+
+def test_a_chain_that_matches_the_setting_is_not_noted(app, client, session, notes):
+    make_mosque(session)
+    app.config["TRUSTED_PROXY_HOPS"] = 1
+    client.get("/m/test-masjid/pin", headers={"X-Forwarded-For": "203.0.113.7"})
+    app.config["TRUSTED_PROXY_HOPS"] = 0
+    client.get("/m/test-masjid/pin")  # a developer's machine: no proxy, no header
+    assert notes() == []
+
+
+def test_fewer_forwarded_entries_than_trusted_are_noted_too(app, client, session, notes):
+    make_mosque(session)
+    app.config["TRUSTED_PROXY_HOPS"] = 2
+    client.get("/m/test-masjid/pin", headers={"X-Forwarded-For": "203.0.113.7"})
+    (line,) = notes()
+    assert "1 address(es)" in line and "fewer than TRUSTED_PROXY_HOPS (2)" in line
+    assert "every visitor shares one lock" in line and "203.0.113.7" not in line
+
+
+def test_made_up_headers_cannot_fill_the_log(app, client, session, notes):
+    make_mosque(session)
+    app.config["TRUSTED_PROXY_HOPS"] = 1
+    for length in range(2, 40):
+        made_up = ", ".join(f"10.0.{length}.{i}" for i in range(length))
+        client.get("/m/test-masjid/pin", headers={"X-Forwarded-For": made_up})
+    lines = notes()
+    assert len(lines) <= security.MAX_PROXY_HOPS  # one per different count, and counts are capped
+    assert any("more than 5 address(es)" in line for line in lines)
+    assert not any("10.0." in line for line in lines)
+
+
+def test_only_the_pin_page_writes_the_note(app, client, session, notes):
+    make_mosque(session)
+    app.config["TRUSTED_PROXY_HOPS"] = 1
+    forwarded = {"X-Forwarded-For": "203.0.113.7, 198.51.100.23"}
+    for path in ("/", "/m/test-masjid/tonight", "/healthz", "/new"):
+        client.get(path, headers=forwarded)
+    assert notes() == []
 
 
 def test_the_lockout_follows_the_forwarded_address_not_a_spoofed_one(app, client, session):
