@@ -1,0 +1,489 @@
+{
+ "format": 1,
+ "primer": {
+  "primer_key": "d7f762b9deb9b6c13d50ab7deff93a14034223173a72f21594da76bf8c3fdf55",
+  "from_key": "11:6",
+  "to_key": "12:52",
+  "language": "en",
+  "translation_id": 193,
+  "author_set": "1,3,35,128",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "model": "claude-sonnet-5-5",
+  "created_at": "2026-12-11T01:27:27",
+  "content": {
+   "range": {
+    "from": "11:6",
+    "to": "12:52"
+   },
+   "summary": "The passage opens in Surah Hud with Allah's provision for every creature, the test of life, and the Prophet being told he is only a warner. It then retells the stories of Noah, Hud, Salih, Abraham, Lot, Shuayb and Moses. Each messenger calls his people to worship Allah alone, and those who reject him are destroyed while the believers are saved.\n\nSurah Hud closes with a reminder of the Day of Gathering, a call to stay on a right course, to pray and to be patient. Surah Yusuf then begins by describing itself as the best of stories. Joseph shares his dream, is thrown into a well by his brothers, is sold in Egypt, resists temptation, is imprisoned, interprets dreams, and is finally cleared of blame.",
+   "themes": [
+    {
+     "title": "Warnings and the call to believe",
+     "from_key": "11:6",
+     "to_key": "11:24",
+     "gist": "Life is a test; the Quran is truth; two groups differ",
+     "deeper": []
+    },
+    {
+     "title": "Noah and his people",
+     "from_key": "11:25",
+     "to_key": "11:49",
+     "gist": "Noah warns, builds the ship, and the flood comes",
+     "deeper": []
+    },
+    {
+     "title": "Hud, Salih, Lot, Shuayb, Moses",
+     "from_key": "11:50",
+     "to_key": "11:102",
+     "gist": "Messengers call to Allah; deniers are seized",
+     "deeper": []
+    },
+    {
+     "title": "Final reminders of Surah Hud",
+     "from_key": "11:103",
+     "to_key": "11:123",
+     "gist": "The Day of Gathering; stay upright, pray, be patient",
+     "deeper": []
+    },
+    {
+     "title": "Joseph's trials and rise",
+     "from_key": "12:1",
+     "to_key": "12:52",
+     "gist": "Dream, well, Egypt, prison, and Joseph cleared",
+     "deeper": []
+    }
+   ],
+   "listen_for": [
+    {
+     "verse_key": "11:41",
+     "why": "Noah's words as the ship sails"
+    },
+    {
+     "verse_key": "11:112",
+     "why": "Command to stay on course"
+    },
+    {
+     "verse_key": "12:4",
+     "why": "Joseph tells his dream"
+    }
+   ],
+   "lesson": {
+    "id": "lesson-11-41-55cd4fa1",
+    "verse_key": "11:41",
+    "passage_id": "a16b0d95-3d3e-5649-9283-000629c5e94c",
+    "sentences": [
+     2
+    ],
+    "quote_translation": "Allah the Exalted says, informing about Noah (peace be upon him), that he said to those whom he had been commanded to carry with him in the ship: ﴿ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا﴾ that is: in the name of Allah is its sailing over the surface of the water, and in the name of Allah is the end of its voyage, which is its anchoring. Abu Raja al-Utaridi read it: (بسم الله مُجريها ومُرسيها)."
+   },
+   "duas": [
+    "11:45",
+    "11:47",
+    "12:33"
+   ],
+   "new_surahs": [
+    12
+   ],
+   "word": null,
+   "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "11:6",
+      "to_key": "11:24",
+      "heading": "Provision, a test and two groups",
+      "paragraphs": [
+       "The passage opens by saying Allah provides for every creature and knows its dwelling. The heavens and earth were made so that people would be tested in deed. Man is described as despairing in hardship and boastful in ease, except the patient who do righteous deeds.",
+       "The Prophet is told he is only a warner, and doubters are challenged to bring ten surahs like it. Those who want only this world get the Fire in the Hereafter, while believers get Paradise. The two groups are compared to people who cannot see or hear and people who can do both."
+      ],
+      "paragraph_ids": [
+       "para-11-6-9ad343ff",
+       "para-11-6-f43bb696"
+      ]
+     },
+     {
+      "from_key": "11:25",
+      "to_key": "11:49",
+      "heading": "Noah and the flood",
+      "paragraphs": [
+       "Noah is sent to his people as a clear warner, telling them to worship only Allah. The eminent among them call him a mere man and say only the lowest follow him. He answers that he asks no wealth and will not drive believers away.",
+       "Told to build a ship, he is ridiculed while building. The flood comes, believers and pairs of creatures are carried, and his son, who refuses to board, is drowned. When Noah calls on his Lord about his son, he is told the son is not of his family and he should not ask about what he lacks knowledge of. Later he is told to disembark with blessings."
+      ],
+      "paragraph_ids": [
+       "para-11-25-7f010e26",
+       "para-11-25-8d935f67"
+      ]
+     },
+     {
+      "from_key": "11:50",
+      "to_key": "11:68",
+      "heading": "Hud and Salih",
+      "paragraphs": [
+       "Hud is sent to Aad, telling them to worship Allah, ask forgiveness and repent. They accuse him of being possessed and refuse. Allah saves Hud and the believers by mercy, and Aad is left cursed.",
+       "Salih is sent to Thamud with the same call. He gives them the she-camel as a sign and warns them not to harm her. They hamstring her and are given three days. Allah saves Salih and the believers, and a shriek seizes the wrongdoers."
+      ],
+      "paragraph_ids": [
+       "para-11-50-2f899594",
+       "para-11-50-008ed924"
+      ]
+     },
+     {
+      "from_key": "11:69",
+      "to_key": "11:102",
+      "heading": "Abraham, Lot, Shuayb and Moses",
+      "paragraphs": [
+       "Angels bring Abraham good news of Isaac and Jacob, and his wife is amazed. They say they are sent to the people of Lot. Lot is distressed for his guests, his people press him, and the angels tell him to leave at night with his family. The town is overturned and stones rain on it.",
+       "Shuayb calls Madyan to honest measure and weight, and they threaten him. Allah saves him, and a shriek seizes them. Moses is sent to Pharaoh, whose people follow Pharaoh's command. The passage says Allah's seizure of wrongdoing cities is painful."
+      ],
+      "paragraph_ids": [
+       "para-11-69-20807f76",
+       "para-11-69-089320b6"
+      ]
+     },
+     {
+      "from_key": "11:103",
+      "to_key": "11:123",
+      "heading": "The Day and the final reminders",
+      "paragraphs": [
+       "The passage speaks of a Day when people are gathered and no soul speaks except by Allah's permission. Some will be wretched in the Fire, and others prosperous in Paradise, each abiding as stated, except what Allah wills.",
+       "The Prophet and those with him are told to stay on a right course, not to incline toward wrongdoers, to pray at the day's ends and near night, and to be patient. The stories are given to make his heart firm. Deniers are told to wait, as believers wait."
+      ],
+      "paragraph_ids": [
+       "para-11-103-7bb478a9",
+       "para-11-103-819fe263"
+      ]
+     },
+     {
+      "from_key": "12:1",
+      "to_key": "12:35",
+      "heading": "Joseph, the well and the house",
+      "paragraphs": [
+       "This surah begins with letters and calls itself an Arabic Qur’an, relating the best of stories. Joseph tells his father of a dream of eleven stars, the sun and the moon bowing to him. Jacob warns him not to tell his brothers.",
+       "The brothers plot, throw Joseph into a well, and bring Jacob a false story and a bloodied shirt. Travelers find him and sell him cheaply. In Egypt, a man's wife seeks to seduce Joseph. He refuses, her husband sees his shirt torn from behind, and Joseph is later imprisoned."
+      ],
+      "paragraph_ids": [
+       "para-12-1-cd4d4665",
+       "para-12-1-3add9474"
+      ]
+     },
+     {
+      "from_key": "12:36",
+      "to_key": "12:52",
+      "heading": "Prison and Joseph cleared",
+      "paragraphs": [
+       "Two young men enter prison with Joseph and ask about their dreams. He calls them to worship Allah alone, then tells them one will serve wine and the other will be crucified. He asks the freed one to mention him to his master, but is forgotten for years.",
+       "Later the king dreams of fat and lean cows and green and dry spikes. Joseph explains seven years of planting, seven hard years, then a year of rain. Before leaving prison, he asks about the women, and the wife admits the fault was hers."
+      ],
+      "paragraph_ids": [
+       "para-12-36-f46ff292",
+       "para-12-36-77fc4c77"
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-11-75-2449c99c",
+     "question": "Which prophet is described as forbearing, grieving and often returning to Allah?",
+     "options": [
+      "Salih",
+      "Joseph",
+      "Abraham"
+     ],
+     "answer": 3,
+     "from_key": "11:75",
+     "to_key": "11:75",
+     "explain": "The passage describes Abraham as forbearing, grieving and often turning back to Allah."
+    },
+    {
+     "id": "quiz-11-96-3d9d4b17",
+     "question": "Moses was sent with Allah's signs and a clear authority. Who was he sent to?",
+     "options": [
+      "The people of Lot",
+      "Pharaoh and his chiefs",
+      "The people of Noah"
+     ],
+     "answer": 2,
+     "from_key": "11:96",
+     "to_key": "11:97",
+     "explain": "The verses say Allah sent Moses with signs and clear authority to Pharaoh and his establishment."
+    },
+    {
+     "id": "quiz-12-21-7fd4344d",
+     "question": "Allah established Joseph in the land of Egypt so that He might teach him what?",
+     "options": [
+      "The interpretation of events",
+      "How to build a ship",
+      "The Scripture of Moses"
+     ],
+     "answer": 1,
+     "from_key": "12:21",
+     "to_key": "12:21",
+     "explain": "The verse says Allah established Joseph in the land so that He might teach him the interpretation of events."
+    }
+   ],
+   "report": {
+    "failed_checks": [
+     {
+      "stage": "outline",
+      "item": "outline",
+      "attempt": 1,
+      "problems": [
+       "listen_for item 1's why is 33 characters, 3 over the limit of 30"
+      ]
+     },
+     {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "the paragraphs come to 719 words, 69 over the limit of 650"
+      ]
+     },
+     {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 2,
+      "problems": [
+       "section 1's paragraph 2: it repeats 9 words in a row from the translation ('the blind and deaf and the seeing and hearing'); say it in your own words"
+      ]
+     },
+     {
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "section 2: \"Noah's plea for his son is answered\": it says something the section's verses do not say, or the opposite"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 1,
+      "problems": [
+       "question 2 (on 11:50): it rests on a word the translator added in brackets ('sent'); ask only about the verse's own words",
+       "question 3 (on 11:64): a wrong answer puts a word of harm or fault ('calf') beside a revered name ('Salih')",
+       "question 8 (on 12:36): it uses the words of a ruling ('wine'); no question is asked about a ruling; it rests on a word the translator added in brackets ('dreams'); ask only about the verse's own words",
+       "question 9 (on 12:43): it rests on a word the translator added in brackets ('dream'); ask only about the verse's own words",
+       "the question on 11:81: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say",
+       "the question on 11:37, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)"
+      ]
+     }
+    ],
+    "dropped": [
+     {
+      "stage": "deeper",
+      "item": "theme 1",
+      "reason": "the passage is not about the subject",
+      "passage_id": "e28dd614-5db9-515d-853c-495a4a8a5931"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 2",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "9928bc08-b84d-57f7-be74-c59366cce17d"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 2",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "a1ea5d55-7f3a-5cb0-9b74-630ce22a9e52"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 3",
+      "reason": "the passage is not about the subject",
+      "passage_id": "ea2b1521-a7da-5b2e-8c78-f12839cd91a9"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 3",
+      "reason": "the passage is not about the subject",
+      "passage_id": "80b2fdc6-c256-50dd-96d4-00e790d6b667"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 4",
+      "reason": "the passage is not about the subject",
+      "passage_id": "faed4087-d2b5-55ec-bc01-397e935eec8d"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 4",
+      "reason": "the passage is not about the subject",
+      "passage_id": "c99bae1c-7db8-504f-80da-c2ae47a377d5"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 5",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "ab683797-9e68-5db1-ab23-992f7dd97115"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 5",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "30770e94-3b1a-5ea3-99ed-a09dc1542a87"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 2 (on 11:50): it rests on a word the translator added in brackets ('sent'); ask only about the verse's own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 3 (on 11:64): a wrong answer puts a word of harm or fault ('calf') beside a revered name ('Salih')"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 8 (on 12:36): it uses the words of a ruling ('wine'); no question is asked about a ruling; it rests on a word the translator added in brackets ('dreams'); ask only about the verse's own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 9 (on 12:43): it rests on a word the translator added in brackets ('dream'); ask only about the verse's own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 11:81: it asks for the words of Allah, a prophet or an angel, so its wrong options give them words they did not say"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 11:37, read beside the Bayan-ul-Quran translation: a second reader, given only its verses, could not settle it (no option clearly right, more than one possible, or something from outside needed)"
+     }
+    ],
+    "term_hits": [],
+    "notes": [
+     {
+      "stage": "word",
+      "note": "no word data for the candidate verses: word of the night skipped"
+     },
+     {
+      "stage": "occasions",
+      "note": "11:41: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "occasions",
+      "note": "11:112: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "occasions",
+      "note": "12:4: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "detail_check",
+      "note": "section(s) 1, 2 were written again once and then passed the second reader"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 5: \"The Prophet and those with him are told to stay on a right course, not to incline toward wrongdoers, to pray at the day's ends and near night, and to be patient.\""
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 1: 'those who want only this world get the Fire in the Hereafter, while believers get Paradise'"
+     },
+     {
+      "stage": "quiz",
+      "note": "no question falls in the first third of the range"
+     }
+    ],
+    "searches": {
+     "lesson": 1,
+     "deeper": 5,
+     "occasions": 3
+    },
+    "generated_at": "2026-12-11T01:27:27+00:00",
+    "language": "en",
+    "model": "claude-sonnet-5-5",
+    "lesson_query_style": "verse",
+    "needs_approval": []
+   }
+  }
+ },
+ "passages": [
+  {
+   "passage_id": "a16b0d95-3d3e-5649-9283-000629c5e94c",
+   "text": "﴿وَقَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ ۝٤١ وَهِيَ تَجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ يَابُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ ۝٤٢ قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَنْ رَحِمَ وَحَالَ بَيْنَهُمَا الْمَوْجُ فَكَانَ مِنَ الْمُغْرَقِينَ ۝٤٣﴾.\nيقول تعالى إخبارًا عن نوح (عليه السلام) أنه قال للذين أمر بحملهم معه في السفينة: ﴿ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا﴾ أي: بسم الله يكون جريها على وجه الماء، وبسم الله يكون منتهى سيرها وهو رسوّها، وقرأ أبو رجاء العطاردي (بسم الله مُجريها ومُرسيها) (٥).\n",
+   "sentences": [
+    "﴿وَقَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ ۝٤١ وَهِيَ تَجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ يَابُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ ۝٤٢ قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَنْ رَحِمَ وَحَالَ بَيْنَهُمَا الْمَوْجُ فَكَانَ مِنَ الْمُغْرَقِينَ ۝٤٣﴾.\n",
+    "يقول تعالى إخبارًا عن نوح (عليه السلام) أنه قال للذين أمر بحملهم معه في السفينة: ﴿ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا﴾ أي: بسم الله يكون جريها على وجه الماء، وبسم الله يكون منتهى سيرها وهو رسوّها، وقرأ أبو رجاء العطاردي (بسم الله مُجريها ومُرسيها) (٥).\n"
+   ],
+   "title_en": "Tafsir Ibn Kathir — Ibn Kathir, vol. 4, p. 449",
+   "title_ar": "تفسير ابن كثير — ابن كثير، ج 4، ص 449",
+   "url": "https://qaf.ai/passages/a16b0d95-3d3e-5649-9283-000629c5e94c",
+   "turath_url": "https://app.turath.io/book/1503?print_page=4%2C449",
+   "book_id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+   "book_title": "Tafsir Ibn Kathir",
+   "book_title_ar": "تفسير ابن كثير",
+   "author_id": 3,
+   "author_name": "Ibn Kathir",
+   "author_name_ar": "ابن كثير",
+   "pages": [
+    {
+     "vol": "4",
+     "page": 449
+    }
+   ],
+   "footnotes": [
+    "(١) أخرجه ابن أبي حاتم بسند حسن من طريق علباء بن أحمر عن عكرمة عن ابن عباس.",
+    "(٢) أخرجه ابن أبي حاتم عن كعب الأحبار، وهو معروف برواية الإسرائيليات.",
+    "(٣) أخرجه الطبري بسنده عن ابن إسحاق، وهو كسابقه.",
+    "(٤) أخرجه ابن أبي حاتم بسند حسن عن الحكم، وهو ابن عتيبة.",
+    "(٥) قراءة:»ومُرسيها\"، شاذة.",
+    "(٦) أخرجه الطبراني في المعجم الكبير ١٢/ ١٢٤ (ح ١٢٦٦١) وسنده ضعيف جدًا قال الهيثمي: فيه نهشل بن سعيد وهو متروك (مجمع الزوائد ١٠/ ١٣٢). وفيه أيضًا الضحاك لم يلق ابن عباس."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "b77b7f6b-ee8e-5b75-8cd9-ec295ae55dfd",
+      "text": "﴿وَاصْنَعِ الْفُلْكَ﴾ يعني السفينة ﴿بِأَعْيُنِنَا﴾ أي: بمرأى منا ﴿وَوَحْيِنَا﴾ أي: تعليمنا لك ما تصنعه ﴿وَلَا تُخَاطِبْنِي فِي الَّذِينَ ظَلَمُوا إِنَّهُمْ مُغْرَقُونَ﴾ فقال لبعض السلف: أمره الله تعالى أن يغرز الخشب ويقطعه وييبسه، فكان ذلك في مائة سنة، ونجرها في مائة سنة أخرى (١).\nوقيل: في أربعين سنة (٢). والله أعلم.\nوذكر محمد بن إسحاق عن التوراة: أن الله أمره أن يصنعها من خشب الساج، وأن يجعل طولها ثمانين ذراعًا وعرضها خمسين ذراعًا، وأن يطلي باطنها وظاهرها بالقار، وأن يجعل لها جؤجؤًا أزورًا (٣) يشق الماء (٤).\nوقال قتادة: كان طولها ثلاثمائة ذراع في عرض خمسين (٥).\nوعن الحسن: طولها ستمائة ذارع وعرضها ثلثمائة (٦).\nوعنه مع ابن عباس: طولها ألف ومائتا ذراع في عرض ستمائة (٧).\nوقيل: طولها ألفا ذراع وعرضها مائة ذراع (٨)، فالله أعلم.\nقالوا كلهم: وكان ارتفاعها في السماء ثلاثين ذراعًا ثلاث طبقات كل طبقة عشرة أذرع، فالسفلى للدواب والوحوش، والوسطى للإنس، والعليا للطيور، وكان بابها في عرضها ولها غطاء من فوقها مطبق عليها.\n"
+     },
+     {
+      "id": "020746b1-9efe-5e1a-ba62-3f8e45a8a8a1",
+      "text": "وقد ذكر الإمام أبو جعفر بن جرير أثرًا غريبًا من حديث علي بن زيد بن جدعان، عن يوسف بن مهران، عن عبد الله بن عباس أنه قال: قال الحواريون لعيسى ابن مريم: لو بعثت لنا رجلًا شهد السفينة فحدثنا عنها. قال: فانطلق بهم حتى انتهى إلى كثيب من تراب، فأخذ كفًا من ذلك التراب بكفه فقال: أتدرون ما هذا؟ قالوا: الله ورسوله أعلم. قال: هذا كعب حام بن نوح. قال: فضرب الكثيب بعصاه، قال: قم بإذن الله. فإذا هو قائم ينفض التراب عن رأسه قد شاب.\nقال له عيسى (عليه السلام): أهكذا هلكت؟ قال: لا، ولكني متُّ وأنا شاب، ولكني ظننت أنها الساعة فمن ثم شبت، قال؟ حدثنا عن سفينة نوح؟ قال: كان طولها ألف ذراع ومائتي ذراع، وعرضها ستمائة ذراع وكانت ثلاثة طبقات، فطبقة فيها الدواب والوحوش، وطبقة فيها الإنس، وطبقة فيها الطير، فلما كثر روث الدواب أوحى الله (عز وجل) إلى نوح (عليه السلام) أن اغمز ذنب الفيل، فغمزه فوقع منه خنزير وخنزيرة فأقبلا على الروث، فلما وقع الفأر بجوف السفينة يقرضها وحبالها أوحى الله إليه أن اضرب بين عيني الأسد فضرب، فخرج من منخره سنور وسنورة فأقبلا على الفأر.\n"
+     },
+     {
+      "id": "a7e933d1-1f3d-5a0b-8069-e67aa9be8230",
+      "text": "فقال له عيسى (عليه السلام): كيف علم نوح أن البلاد قد غرقت؟ قال: بعث الغراب يأتيه بالخبر فوجد جيفة، فوقع عليها فدعا عليه بالخوف فلذلك لا يألف البيوت.\nقال: ثم بعث الحمامة فجاءت بورق زيتون بمنقارها وطين برجليها، فعلم أن البلاد قد غرقت قال: فطوقها الخضرة التي في عنقها ودعا لها أن تكون في أنس وأمان، فمن ثم تألف البيوت قال: فقلنا: يا رسول الله، ألا ننطلق به إلى أهلينا فيجلس معنا ويحدثنا؟ قال: كيف يتبعكم من لا رزق له؟ قال فقال له: عُد بإذن الله فعاد ترابًا (١).\n\nوقوله: ﴿وَيَصْنَعُ الْفُلْكَ وَكُلَّمَا مَرَّ عَلَيْهِ مَلَأٌ مِنْ قَوْمِهِ سَخِرُوا مِنْهُ﴾ أي: يهزءون به ويكذبون بما يتوعدهم به من الغرق ﴿قَالَ إِنْ تَسْخَرُوا مِنَّا فَإِنَّا نَسْخَرُ مِنْكُمْ﴾ الآية، وعيد شديد وتهديد أكيد\n\n﴿مَنْ يَأْتِيهِ عَذَابٌ يُخْزِيهِ﴾ أي: يهينه في الدنيا ﴿وَيَحِلُّ عَلَيْهِ عَذَابٌ مُقِيمٌ﴾ أي: دائم مستمر أبدًا.\n\n"
+     },
+     {
+      "id": "c251f615-abe4-5dc9-89cf-639bbf2db724",
+      "text": "﴿حَتَّى إِذَا جَاءَ أَمْرُنَا وَفَارَ التَّنُّورُ قُلْنَا احْمِلْ فِيهَا مِنْ كُلٍّ زَوْجَيْنِ اثْنَيْنِ وَأَهْلَكَ إِلَّا مَنْ سَبَقَ عَلَيْهِ الْقَوْلُ وَمَنْ آمَنَ وَمَا آمَنَ مَعَهُ إِلَّا قَلِيلٌ ۝٤٠﴾.\nهذه موعدة من الله تعالى لنوح (عليه السلام) إذا جاء أمر الله من الأمطار المتتابعة والهتَّان (٢) الذي لا يُقلَع ولا يَفتر، بل هو كما قال تعالى: ﴿فَفَتَحْنَا أَبْوَابَ السَّمَاءِ بِمَاءٍ مُنْهَمِرٍ ۝١١ وَفَجَّرْنَا الْأَرْضَ عُيُونًا فَالْتَقَى الْمَاءُ عَلَى أَمْرٍ قَدْ قُدِرَ ۝١٢ وَحَمَلْنَاهُ عَلَى ذَاتِ أَلْوَاحٍ وَدُسُرٍ ۝١٣ تَجْرِي بِأَعْيُنِنَا جَزَاءً لِمَنْ كَانَ كُفِرَ ۝١٤﴾ [القمر].\nوأما قوله: ﴿وَفَارَ التَّنُّورُ﴾ فعن ابن عباس التنور: وجه الأرض (٣). أي: صارت الأرض عيونًا تفور حتى فار الماء من التنانير التي هي مكان النار صارت تفور ماء. وهذا قول جمهور السلف وعلماء الخلف.\nوعن علي بن أبي طالب (رضي الله عنه): التنور: فلق الصبح وتنوير الفجر (١)، وهو ضياؤه وإشراقه والأول أظهر.\nوقال مجاهد والشعبي: كان هذا التنور بالكوفة (٢).\nوعن ابن عباس: عين بالهند (٣).\nوعن قتادة: عين بالجزيرة يقال لها: عين الوردة (٤). وهذه أقوال غريبة.\nفحينئذٍ أمر الله نوحًا (عليه السلام) أن يحمل معه في السفينة من كل زوجين اثنين من صنوف المخلوقات ذوات الأرواح، قيل: وغيرها من النباتات اثنين ذكرًا وأنثى.\n"
+     },
+     {
+      "id": "1b0c4973-4504-57b8-93cb-3fde77c1906d",
+      "text": "فقيل: كان أول من أدخل من الطيور الدرة، وآخر من أدخل من الحيوانات الحمار، فتعلق إبليس بذنبه وجعل يريد أن ينهض فيثقله إبليس وهو متعلق بذنبه، فجعل يقول له نوح (عليه السلام): ما لك ويحك ادخل. فينهض ولا يقدر فقال: ادخل وإن كان إبليس معك فدخلا في السفينة، وذكر بعض السلف أنهم لم يستطيعوا أن يحملوا معهم الأسد حتى ألقيت عليه الحُمَّى (٥).\nوقال ابن أبي حاتم: حدثنا أبي، حدثنا عبد الله بن صالح كاتب الليث، حدثني الليث، حدثني هشام بن سعد، عن زيد بن أسلم، عن أبيه، أن رسول الله ﷺ قال:»لما حمل نوح في السفينة من كل زوجين اثنين قال أصحابه: وكيف تطمئن المواشي ومعها الأسد؟ فسلط الله عليه الحُمَّى، فكانت أول حُمَّى نزلت في الأرض، ثم شَكَوا الفأر فقالوا: الفويسقة تفسد علينا طعامنا ومتاعنا، فأوحى الله إلى الأسد فعطس، فخرجت الهرة منه فتخبأت الفأرة منها\" (٦).\nوقوله: ﴿وَأَهْلَكَ إِلَّا مَنْ سَبَقَ عَلَيْهِ الْقَوْلُ﴾ أي: واحمل فيها أهلك، وهم: أهل بيته وقرابته إلا من سبق عليه القول منهم ممن لم يؤمن بالله، فكان منهم ابنه: (يام) الذي انعزل وحده وامرأة نوح، وكانت كافرة بالله ورسوله.\nوقوله: ﴿وَمَنْ آمَنَ﴾ أي: من قومك ﴿وَمَا آمَنَ مَعَهُ إِلَّا قَلِيلٌ﴾ أي: نزر يسير مع طول المدة والمقام بين أظهرهم ألف سنة إلا خمسين عامًا. فعن ابن عباس: كانوا ثمانين نفسًا منهم نساؤهم (١).\nوعن كعب الأحبار: كانوا اثنين وسبعين نفسًا (٢). وقيل: كانوا عشرة (٣)، وقيل: إنما كان نوح وبنوه الثلاثة: (سام وحام ويافث) وكنائنه الأربع (٤) نساء هؤلاء الثلاثة وامرأة (يام)، وقيل: بل امرأة نوح كانت معهم في السفينة، وهذا فيه نظر، بل الظاهر أنها هلكت لأنها كانت على دين قومها فأصابها ما أصابهم كما أصاب امرأة لوط ما أصاب قومها، والله أعلم وأحكم.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "c837bbcc-8682-5fa8-9cab-77f22806abf4",
+      "text": "وقال الله تعالى: ﴿فَإِذَا اسْتَوَيْتَ أَنْتَ وَمَنْ مَعَكَ عَلَى الْفُلْكِ فَقُلِ الْحَمْدُ لِلَّهِ الَّذِي نَجَّانَا مِنَ الْقَوْمِ الظَّالِمِينَ ۝٢٨ وَقُلْ رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ ۝٢٩﴾ [المؤمنون] ولهذا تستحب التسمية في ابتداء الأمور عند الركوب على السفينة وعلى الدابَّة كما قال تعالى: ﴿وَالَّذِي خَلَقَ الْأَزْوَاجَ كُلَّهَا وَجَعَلَ لَكُمْ مِنَ الْفُلْكِ وَالْأَنْعَامِ مَا تَرْكَبُونَ ۝١٢ لِتَسْتَوُوا عَلَى ظُهُورِهِ ثُمَّ تَذْكُرُوا نِعْمَةَ رَبِّكُمْ إِذَا اسْتَوَيْتُمْ عَلَيْهِ وَتَقُولُوا سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ ۝١٣ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ ۝١٤﴾ [الزخرف]، وجاءت السُّنة بالحث على ذلك والندب إليه، كما سيأتي في سورة الزخرف - إن شاء الله وبه الثقة.\nوقال أبو القاسم الطبراني: حدثنا إبراهيم بن هاشم البغوي، حدثنا محمد بن أبي بكر المقدمي، وحدثنا زكريا بن يحيى الساجي، حدثنا محمد بن موسى الحرشي قالا: حدثنا عبد الحميد بن الحسن الهلالي، عن نهشل بن سعيد، عن الضحاك، عن ابن عباس، عن النبي ﷺ قال:»أمان أمتي من الغرق إذا ركبوا في السفن أن يقولوا: بسم الله الملك«﴿وَمَا قَدَرُوا اللَّهَ حَقَّ قَدْرِهِ وَالْأَرْضُ جَمِيعًا قَبْضَتُهُ يَوْمَ الْقِيَامَةِ وَالسَّمَاوَاتُ مَطْوِيَّاتٌ بِيَمِينِهِ سُبْحَانَهُ وَتَعَالَى عَمَّا يُشْرِكُونَ ۝٦٧﴾ [الزمر] ﴿بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ﴾ (٦).\n"
+     },
+     {
+      "id": "dc45f142-2537-5708-9153-9d81303023e6",
+      "text": "وقوله: ﴿إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ﴾ مناسب عند ذكر الانتقام من الكافرين بإغراقهم أجمعين فذكر أنه غفور رحيم كما قال: ﴿إِنَّ رَبَّكَ لَسَرِيعُ الْعِقَابِ وَإِنَّهُ لَغَفُورٌ رَحِيمٌ﴾ [الأعراف: ١٦٧] وقال: ﴿وَإِنَّ رَبَّكَ لَذُو مَغْفِرَةٍ لِلنَّاسِ عَلَى ظُلْمِهِمْ وَإِنَّ رَبَّكَ لَشَدِيدُ الْعِقَابِ﴾ [الرعد: ٦] إلى غير ذلك من الآيات التي يقرن فيها بين رحمته وانتقامه.\n\nوقوله: ﴿وَهِيَ تَجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ﴾ أي: السفينة سائرة بهم على وجه الماء الذي قد طبق جميع الأرض حتى طفت على رؤوس الجبال وارتفع عليها بخمسة عشر ذراعًا وقيل: بثمانين ميلًا، وهذه السفينة جارية على وجه الماء سائرة بإذن الله وتحت كنفه وعنايته وحراسته وامتنانه كما قال تعالى: ﴿إِنَّا لَمَّا طَغَى الْمَاءُ حَمَلْنَاكُمْ فِي الْجَارِيَةِ ۝١١ لِنَجْعَلَهَا لَكُمْ تَذْكِرَةً وَتَعِيَهَا أُذُنٌ وَاعِيَةٌ ۝١٢﴾ [الحاقة] وقال تعالى: ﴿وَحَمَلْنَاهُ عَلَى ذَاتِ أَلْوَاحٍ وَدُسُرٍ ۝١٣ تَجْرِي بِأَعْيُنِنَا جَزَاءً لِمَنْ كَانَ كُفِرَ ۝١٤ وَلَقَدْ تَرَكْنَاهَا آيَةً فَهَلْ مِنْ مُدَّكِرٍ ۝١٥﴾ [القمر].\nوقوله: ﴿وَنَادَى نُوحٌ ابْنَهُ﴾ الآية، هذا هو الابن الرابع واسمه: (يام) وكان كافرًا دعاه أبوه عند ركوب السفينة أن يؤمن ويركب معهم ولا يغرق مثل ما يغرق الكافرون\n\n﴿قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ﴾ وقيل: إنه اتخذ له مركبًا من زجاج، وهذا من الإسرائيليات والله أعلم بصحته، والذي نصَّ عليه القرآن أنه قال: ﴿قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ﴾ اعتقد بجهله أن الطوفان لا يبلغ إلى رؤوس الجبال، وأنه لو تعلق في رأس جبل لنجاه ذلك من الغرق، فقال له أبوه نوح (عليه السلام): ﴿لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَنْ رَحِمَ﴾ أي: ليس شيء يعصم اليوم من أمر الله، وقيل: إن عاصمًا بمعنى معصوم كما يقال: طاعم وكاسٍ، بمعنى: مطعوم ومكسو ﴿وَحَالَ بَيْنَهُمَا الْمَوْجُ فَكَانَ مِنَ الْمُغْرَقِينَ﴾.\n\n"
+     },
+     {
+      "id": "6534ce45-527e-5b80-b4fc-3e96275e762c",
+      "text": "﴿وَقِيلَ يَاأَرْضُ ابْلَعِي مَاءَكِ وَيَاسَمَاءُ أَقْلِعِي وَغِيضَ الْمَاءُ وَقُضِيَ الْأَمْرُ وَاسْتَوَتْ عَلَى الْجُودِيِّ وَقِيلَ بُعْدًا لِلْقَوْمِ الظَّالِمِينَ ۝٤٤﴾.\nيخبر تعالى أنه لما أغرق أهل الأرض كلهم إلا أصحاب السفينة أمر الأرض أن تبلع ماءها الذي نبع منها واجتمع عليها، وأمر السماء أن تقلع عن المطر ﴿وَغِيضَ الْمَاءُ﴾ أي: شرع في النقص ﴿وَقُضِيَ الْأَمْرُ﴾ أي: فرغ من أهل الأرض قاطبة ممن كفر بالله لم يبق منهم ديار ﴿وَاسْتَوَتْ﴾ السفينة بمن فيها ﴿عَلَى الْجُودِيِّ﴾ قال مجاهد: وهو جبل بالجزيرة تشامخت الجبال يومئذٍ من الغرق وتطاولت وتواضع هو لله (عز وجل) فلم يغرق وأرسَت عليه سفينة نوح (عليه السلام) (١).\nوقال قتادة: استوت عليه شهرًا حتى نزلوا منها، قال قتادة: قد أبقى الله سفينة نوح (عليه السلام) على الجودي من أرض الجزيرة عبرة وآية حتى رآها أوائل هذه الأمة، وكم من سفينة قد كانت بعدها فهلكت وصارت رمادًا (٢).\nوقال الضحاك: الجودي: جبل بالموصل (٣). وقال بعضهم: هو الطور.\n\n"
+     },
+     {
+      "id": "c9df047d-ba9d-5343-9121-88a2fe1c6ab2",
+      "text": "وقال ابن أبي حاتم: حدثنا أبي، حدثنا عمرو بن رافع، حدثنا محمد بن عبيد، عن توبة بن سالم قال: رأيت زر بن حبيش يصلي في الزاوية حين يدخل من أبواب كندة على يمينك، فسألته إنك لكثير الصلاة ههنا يوم الجمعة! قال: بلغني أن سفينة نوح أرست من ههنا (١).\nوقال علباء بن أحمر، عن عكرمة، عن ابن عباس قال: كان مع نوح في السفينة ثمانون رجلًا معهم أهلوهم، وإنهم كانوا فيها مائة وخمسين يومًا، وإن الله وجّه السفينة إلى مكة فطافت بالبيت أربعين يومًا ثم وجهها الله إلى الجودي فاستقرت عليه، فبعث نوح الغراب ليأتيه بخبر الأرض، فذهب فوقع على الجيف، فأبطأ عليه فبعث الحمامة فأتته بورق الزيتون فلطخت رجليها بالطين، فعرف نوح (عليه السلام) أن الماء قد نضب فهبط إلى أسفل الجودي فابتنى قرية، وسماها ثمانين فأصبحوا ذات يوم وقد تبلبلت ألسنتهم على ثمانين لغة إحداها اللسان العربي، فكان بعضهم لا يفقه كلام بعض فكان نوح (عليه السلام) عنهم (٢).\nوقال كعب الأحبار: إن السفينة طافت ما بين المشرق والغرب قبل أن تستقر على الجودي (٣).\n"
+     },
+     {
+      "id": "ff3e2a98-9e61-510e-a986-f32436899fad",
+      "text": "وقال قتادة وغيره: ركبوا في عاشر شهر رجب فساروا مائة وخمسين يومًا واستقرت بهم على الجودي شهرًا وكان خروجهم من السفينة في يوم عاشوراء من المحرم. وقد ورد نحو هذا في حديث مرفوع رواه ابن جرير وأنهم صاموا يومهم ذلك (٤). والله أعلم.\nوقال الإمام أحمد: حدثنا أبو جعفر، حدثنا عبد الصمد بن حبيب الأزدي، عن أبيه حبيب بن عبد الله، عن شبل، عن أبي هريرة قال: مرّ النبي ﷺ بأناس من اليهود وقد صاموا يوم عاشوراء فقال:»ما هذا الصوم؟ قالوا: هذا اليوم الذي نجى الله به موسى وبني إسرائيل من الغرق، وغرق فيه فرعون، وهذا يوم استوت فيه السفينة على الجودي، فصام نوح وموسى (عليهما السلام) شكرًا لله (عز وجل)«فقال النبي ﷺ:»أنا أحق بموسى وأحق بصوم هذا اليوم«فصام وقال لأصحابه:»من كان أصبح منكم صائمًا فليتم صومه، ومن كان أصاب من غذاء أهله فليتم بقية يومه\" (٥). وهذا حديث غريب من هذا الوجه ولبعضه شاهد في الصحيح.\nوقوله: ﴿وَقِيلَ بُعْدًا لِلْقَوْمِ الظَّالِمِينَ﴾ أي: هلاكًا وخسارًا لهم وبعدًا من رحمة الله فإنهم قد هلكوا عن آخرهم فلم يبق لهم بقية.\n"
+     }
+    ]
+   }
+  }
+ ],
+ "verses": [],
+ "chapters": []
+}

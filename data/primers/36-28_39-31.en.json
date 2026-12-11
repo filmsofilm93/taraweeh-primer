@@ -1,0 +1,964 @@
+{
+ "format": 1,
+ "primer": {
+  "primer_key": "7659340cefc2a9d58c6f813cec010737eefcee50630b2a5a0c79005704193ff0",
+  "from_key": "36:28",
+  "to_key": "39:31",
+  "language": "en",
+  "translation_id": 193,
+  "author_set": "1,3,35,128",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "model": "claude-sonnet-5-5",
+  "created_at": "2026-12-11T01:26:42",
+  "content": {
+   "range": {
+    "from": "36:28",
+    "to": "39:31"
+   },
+   "summary": "The passage begins in Surah Ya-Sin with signs in the earth, night, sun, moon and ships, and with people who turn away from them. It describes the blast of the Horn, the judgement, the joy of Paradise and the Hellfire for the criminals. It ends with questions about who gave life and who can give it again. Surah As-Saffat then opens with oaths and describes the disbelievers' denial and their quarrel on Judgement Day. It tells of Noah, Abraham, Moses, Aaron, Elias, Lot and Jonah, and of the angels' praise.\n\nSurah Sad tells of David, Solomon and Job, and of Iblees refusing to prostrate. Surah Az-Zumar then begins with sincere worship of Allah, contrasts those who pray at night with those who do not, and describes the Fire and the gardens. It ends with an example about partners, and a reminder that all will die and then dispute before their Lord.",
+   "themes": [
+    {
+     "title": "Signs, Judgement and the Two Homes",
+     "from_key": "36:28",
+     "to_key": "36:83",
+     "gist": "Signs all around, the Last Day, Paradise and Hellfire",
+     "deeper": [
+      {
+       "id": "deeper-36-28-36-83-c25270f6",
+       "passage_id": "168a629d-412b-53e5-bc95-0b5f83572f20",
+       "sentences": [
+        2,
+        3
+       ],
+       "quote_translation": "Then He alerted them to the rational proof, which shows that resurrection, which they thought so unlikely, is not to be thought unlikely at all: if they looked at what lies before them and behind them, of the heaven and the earth, they would see in them of Allah's power what dazzles the minds, and of His greatness what astounds the mightiest of scholars. The creation of the two, their vastness and all the creatures in them, is greater than bringing people back from their graves after their death. So what drives them to that denial, while they affirm what is greater than it? Yes, that is a report of the unseen so far, and they have not witnessed it, which is why they denied it."
+      }
+     ]
+    },
+    {
+     "title": "Warning and Stories of the Prophets",
+     "from_key": "37:1",
+     "to_key": "37:182",
+     "gist": "Denial, judgement, and Noah, Abraham, Jonah and others",
+     "deeper": []
+    },
+    {
+     "title": "David, Solomon and Job",
+     "from_key": "38:1",
+     "to_key": "38:66",
+     "gist": "Prophets who turned back to Allah, and the two outcomes",
+     "deeper": [
+      {
+       "id": "deeper-38-1-38-66-da808b23",
+       "passage_id": "cda02383-3cc9-50f7-a897-1a43bdc720ec",
+       "sentences": [
+        4,
+        5
+       ],
+       "quote_translation": "A section on the benefits and wisdoms that have become clear to us in the story of David and Solomon (peace be upon them both). Among them: that Allah the Exalted relates to His Prophet Muhammad ﷺ the accounts of those before him, to steady his heart and put his soul at ease, and mentions to him their acts of worship, the intensity of their patience and their turning back to Allah, which makes him eager to vie with them, to draw near to Allah as they drew near to Him, and to be patient with the harm from his people. Hence, in this place, when Allah mentioned what He mentioned of the harm from his people and their speech about him and about what he brought, He commanded him to be patient, and to remember His servant David, so as to find consolation in him."
+      },
+      {
+       "id": "deeper-38-1-38-66-aeed0db9",
+       "passage_id": "905cd5d8-ff57-5d48-b39a-3add8219e757",
+       "sentences": [
+        2,
+        3,
+        4
+       ],
+       "quote_translation": "The Most High says, informing that He granted Solomon to David; that is, as a prophet, as He said: ﴿وَوَرِثَ سُلَيْمَانُ دَاوُودَ﴾ [النمل: ١٦] that is, in prophethood, otherwise he had sons other than him, for he had a hundred free wives. And His saying, the Most High: ﴿نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ﴾ is praise of Solomon, that he was abundant in obedience, worship and turning back to Allah (Mighty and Majestic)."
+      }
+     ]
+    },
+    {
+     "title": "Iblees and the Qur'an's Reminder",
+     "from_key": "38:67",
+     "to_key": "38:88",
+     "gist": "Adam's creation, Iblees refuses, the Prophet only warns",
+     "deeper": []
+    },
+    {
+     "title": "Sincere Worship and Final Return",
+     "from_key": "39:1",
+     "to_key": "39:31",
+     "gist": "Worship Allah sincerely; all will return and dispute",
+     "deeper": [
+      {
+       "id": "deeper-39-1-39-31-49a3baef",
+       "passage_id": "da814a9e-5dfb-57eb-a752-1ffccf44030a",
+       "sentences": [
+        2,
+        3
+       ],
+       "quote_translation": "Then He said: ﴿ضَرَبَ اللَّهُ مَثَلًا رَجُلًا فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ﴾ meaning: they quarrel over that servant who is shared among them, ﴿وَرَجُلًا سَلَمًا [¬٢] لِرَجُلٍ﴾ meaning: belonging purely to one man, whom no one else owns, ﴿هَلْ يَسْتَويَانِ مَثَلًا﴾ meaning: this one and that one are not equal. In the same way, the polytheist who worships gods alongside Allah is not equal to the sincere believer who worships none but Allah alone, who has no partner. So how far apart are this one and that one!"
+      },
+      {
+       "id": "deeper-39-1-39-31-f99e6e8f",
+       "passage_id": "30a138d5-9424-54d1-a42b-0d03c95871f2",
+       "sentences": [
+        4
+       ],
+       "quote_translation": "Likewise the polytheist: in him are quarrelling partners. He calls upon this one, then upon that one, so you see him with no settled state, and his heart finds no rest in any place. The monotheist is sincere to his Lord; Allah has freed him from association with others, so he is in the fullest comfort and the most complete tranquillity. So: ﴿هَلْ يَسْتَوِيَانِ مَثَلا الْحَمْدُ لِلَّهِ﴾ for making clear the truth from falsehood, and for guiding the ignorant."
+      }
+     ]
+    }
+   ],
+   "listen_for": [
+    {
+     "verse_key": "36:82",
+     "why": "Allah's command: \"Be\""
+    },
+    {
+     "verse_key": "37:102",
+     "why": "Abraham and his son submit"
+    },
+    {
+     "verse_key": "39:10",
+     "why": "Reward for the patient"
+    }
+   ],
+   "lesson": {
+    "id": "lesson-36-82-59cf1f93",
+    "verse_key": "36:82",
+    "passage_id": "fc5fb22e-56df-5880-8e18-3054aece08c2",
+    "sentences": [
+     5
+    ],
+    "quote_translation": "When Allah intends a matter, then only … ﴿يَقُولَ لَهُ كُنْ فَيَكُونُ﴾"
+   },
+   "duas": [
+    "37:100",
+    "38:35",
+    "38:41"
+   ],
+   "new_surahs": [
+    37,
+    38,
+    39
+   ],
+   "word": null,
+   "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "36:28",
+      "to_key": "36:83",
+      "heading": "Signs, the Day of Judgement and two homes",
+      "paragraphs": [
+       "The passage first recalls earlier peoples who ridiculed every messenger and were destroyed by a single shout. Then it points to signs for people: dead earth brought to life with grain, gardens and springs, the night, the sun, the moon, and ships. After the gardens and springs, people are asked whether they will not be grateful.",
+       "Then comes a blast of the Horn, when people rise from their graves and each soul is repaid only for what it did. Companions of Paradise enjoy shade, fruit and peace. Criminals are told to stand apart, since they followed Satan."
+      ],
+      "paragraph_ids": [
+       "para-36-28-490e3335",
+       "para-36-28-9f2f54ce"
+      ]
+     },
+     {
+      "from_key": "37:1",
+      "to_key": "37:74",
+      "heading": "One God, judgement and the chosen servants",
+      "paragraphs": [
+       "The surah opens with oaths by angels and states that the God of the people is a single God, who is Lord of the heavens, the earth and all between them. Disbelievers mock, deny resurrection, and call the message magic. They are told it will come by a single shout.",
+       "On that Day wrongdoers blame one another, while the chosen servants of Allah receive fruits, gardens, thrones and a flowing cup. One man looks and sees a former companion in the Hellfire. The tree of zaqqum is described as a torment for wrongdoers, who followed their astray fathers."
+      ],
+      "paragraph_ids": [
+       "para-37-1-31ad1fd4",
+       "para-37-1-5feaa4a2"
+      ]
+     },
+     {
+      "from_key": "37:75",
+      "to_key": "37:182",
+      "heading": "Prophets saved and false claims refuted",
+      "paragraphs": [
+       "Allah recounts Noah, saved with his family while the others drowned, then Abraham, who rejected his people's idols, was thrown toward a fire, and was tested over his son, for whom a great sacrifice was given as ransom. Moses, Aaron, Elias, Lot and Jonah follow; Jonah was swallowed by a fish and later restored.",
+       "The disbelievers are challenged for claiming daughters or offspring for Allah. The angels say each has a known position. The surah ends by promising victory to the messengers, sending peace upon them, and giving praise to Allah."
+      ],
+      "paragraph_ids": [
+       "para-37-75-6f3b26cc",
+       "para-37-75-031a0600"
+      ]
+     },
+     {
+      "from_key": "38:1",
+      "to_key": "38:66",
+      "heading": "David, Solomon and Job",
+      "paragraphs": [
+       "The surah begins by describing disbelievers as proud, and they call the Prophet a magician and a liar, wondering at one God. The messenger is told to be patient and remember David, strong and repeatedly turning back to Allah. He judged between two adversaries, then asked forgiveness, prostrated and was forgiven.",
+       "Solomon, Job, Abraham, Isaac, Jacob and others are recalled as outstanding servants. The righteous receive gardens, while transgressors face Hell and quarrel there."
+      ],
+      "paragraph_ids": [
+       "para-38-1-6588ab14",
+       "para-38-1-c861910f"
+      ]
+     },
+     {
+      "from_key": "38:67",
+      "to_key": "38:88",
+      "heading": "Iblees refuses to prostrate",
+      "paragraphs": [
+       "The Prophet is told to say that he is a clear warner, and that the great news is something people turn away from. Allah tells the angels He will create a human from clay and they are to prostrate after He breathes into him of His soul.",
+       "All the angels prostrate except Iblees, who is arrogant and claims to be better since he was made from fire. He is expelled and cursed, is given time, and vows to mislead all but the chosen servants. Allah says Hell will be filled. The Prophet asks no payment."
+      ],
+      "paragraph_ids": [
+       "para-38-67-ea1d1bba",
+       "para-38-67-e42614c4"
+      ]
+     },
+     {
+      "from_key": "39:1",
+      "to_key": "39:31",
+      "heading": "Sincere worship and the final return",
+      "paragraphs": [
+       "The Book is sent down in truth, and people are told to worship Allah sincerely. Those who take protectors besides Him are answered, and Allah is described as creating the heavens, earth, night and day, sun and moon.",
+       "The Prophet is told to say he worships Allah sincerely. Fire awaits the losers, while the fearful receive high chambers with rivers. The Qur'an is described as consistent, and all will die and dispute before their Lord."
+      ],
+      "paragraph_ids": [
+       "para-39-1-b5896259",
+       "para-39-1-97d4267d"
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "id": "quiz-36-33-64adb711",
+     "question": "Which sign of Allah does the passage point to as bringing grain, gardens and springs for people to eat from?",
+     "options": [
+      "The sun running toward its stopping point",
+      "A laden ship carrying forefathers",
+      "The dead earth brought to life"
+     ],
+     "answer": 3,
+     "from_key": "36:33",
+     "to_key": "36:35",
+     "explain": "The verses say the dead earth is a sign: Allah revived it and brought out grain, palm gardens, vines and springs for people to eat from."
+    },
+    {
+     "id": "quiz-38-36-c83497a0",
+     "question": "Which favor did Allah give to Solomon, blowing by his command wherever he directed?",
+     "options": [
+      "The mountains",
+      "The wind",
+      "The birds"
+     ],
+     "answer": 2,
+     "from_key": "38:36",
+     "to_key": "38:36",
+     "explain": "Allah subjected the wind to Solomon, blowing gently by his command wherever he directed."
+    },
+    {
+     "id": "quiz-39-21-1ee2a0f5",
+     "question": "What sign does the passage give using sent-down rain, springs and crops of varying colors?",
+     "options": [
+      "The phases of the moon",
+      "The wrapping of night over day",
+      "The growth and withering of plants"
+     ],
+     "answer": 3,
+     "from_key": "39:21",
+     "to_key": "39:21",
+     "explain": "Allah sends rain, brings out crops of many colors, then they dry and turn to debris, a reminder for those of understanding."
+    }
+   ],
+   "report": {
+    "failed_checks": [
+     {
+      "stage": "outline",
+      "item": "outline",
+      "attempt": 1,
+      "problems": [
+       "the summary is 151 words, 1 over the limit of 150; it must be 120 to 150"
+      ]
+     },
+     {
+      "stage": "outline",
+      "item": "outline",
+      "attempt": 2,
+      "problems": [
+       "the summary is 116 words, 4 under the least of 120; it must be 120 to 150",
+       "theme 1's gist is 61 characters, 1 over the limit of 60"
+      ]
+     },
+     {
+      "stage": "lesson",
+      "item": "36:82",
+      "attempt": 1,
+      "problems": [
+       "68% of the chosen sentences is quoted Quran text, which the translation must leave in Arabic; choose sentences that explain in the author's own words, or answer \"on_subject\": false if there are none"
+      ]
+     },
+     {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "the paragraphs come to 768 words, 118 over the limit of 650",
+       "section 1's heading uses a name that the translation of this range does not use (Last); call things only what the translation calls them, and name no verse or surah"
+      ]
+     },
+     {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 2,
+      "problems": [
+       "section 1's paragraph 2 uses a name that the translation of this range does not use (Be); call things only what the translation calls them, and name no verse or surah",
+       "section 2's paragraph 1: it repeats 9 words in a row from the translation ('is one lord of the heavens and the earth'); say it in your own words"
+      ]
+     },
+     {
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "section 1: 'Each is tied to gratitude.': it says something the section's verses do not say, or the opposite",
+       "section 6: 'Disbelief does not harm Him': it says something the section's verses do not say, or the opposite"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 1,
+      "problems": [
+       "question 2 (on 37:75): its question asks two things; ask one",
+       "question 3 (on 37:102): it cites 6 verses (37:102 to 37:107); cite one verse or a run of at most 3",
+       "question 4 (on 37:139): it cites 4 verses (37:139 to 37:142); cite one verse or a run of at most 3",
+       "question 5 (on 38:18): it rests on a word the translator added in brackets ('praising'); ask only about the verse's own words",
+       "question 6 (on 38:41): a wrong answer names a revered one ('Solomon') in reply to a question about a harm or a fault ('strike'); a wrong answer names a revered one ('Abraham') in reply to a question about a harm or a fault ('strike'); it rests on a word the translator added in brackets ('told'); ask only about the verse's own words",
+       "question 7 (on 38:36): a wrong answer names a revered one ('David') in reply to a question about a harm or a fault ('devils'); a wrong answer names a revered one ('Noah') in reply to a question about a harm or a fault ('devils')",
+       "question 8 (on 38:50): a wrong answer puts a word of harm or fault ('Hell') beside a revered name ('righteous'); a wrong answer puts a word of harm or fault ('fire') beside a revered name ('righteous')",
+       "question 9 (on 39:29): it rests on a word the translator added in brackets ('slave'); ask only about the verse's own words",
+       "only 1 question(s) passed every check; at least 3 are needed"
+      ]
+     },
+     {
+      "stage": "quiz",
+      "item": "quiz",
+      "attempt": 2,
+      "problems": [
+       "question 2 (on 37:75): it repeats 9 words in a row from the translation ('saved him and his family from the great affliction'); say it in your own words",
+       "question 4 (on 37:146): it rests on a word the translator added in brackets ('people'); ask only about the verse's own words",
+       "question 6 (on 38:42): it uses the words of a ruling ('bath'); no question is asked about a ruling; it rests on a word the translator added in brackets ('spring'); ask only about the verse's own words; it repeats 9 words in a row from the translation ('a spring for a cool bath and drink and'); say it in your own words",
+       "the question on 36:33: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 37:101: the question says something that its verses do not say",
+       "the question on 38:50: a wrong option could be defended as true by a reader who knows the Quran",
+       "the question on 39:20: a wrong option could be defended as true by a reader who knows the Quran",
+       "only 2 question(s) passed every check; at least 3 are needed"
+      ]
+     }
+    ],
+    "dropped": [
+     {
+      "stage": "deeper",
+      "item": "theme 1",
+      "reason": "the passage is not about the subject",
+      "passage_id": "b30fe4fb-de9c-5ec1-95ab-174bab4942e6"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 2",
+      "reason": "the passage is not about the subject",
+      "passage_id": "de0a2602-081e-50cf-b75a-7b8927d070a9"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 2",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "b7c7b6ec-ed0c-574c-a3ae-a3bad5c2a0d7"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 4",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "59760329-ea0d-5c52-8d4c-01f6024f3636"
+     },
+     {
+      "stage": "deeper",
+      "item": "theme 4",
+      "reason": "the passage's topic is 'story', which does not fit a theme",
+      "passage_id": "01e10391-90e3-554f-b995-2a76762e0b8a"
+     },
+     {
+      "stage": "detail_check",
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code, still at fault after its section was written again: section 1, paragraph 2: 'The section ends with Allah saying to a thing He intends that it is, and it is.': 'The section ends with Allah saying to a thing He intends that it is, and it is.': it says something the section's verses do not say, or the opposite"
+     },
+     {
+      "stage": "detail_check",
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code, still at fault after its section was written again: section 6, paragraph 1: \"Allah is free from need of people, and no one bears another's burden.\": 'Allah is free from need of people': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 2 (on 37:75): it repeats 9 words in a row from the translation ('saved him and his family from the great affliction'); say it in your own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 4 (on 37:146): it rests on a word the translator added in brackets ('people'); ask only about the verse's own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "question 6 (on 38:42): it uses the words of a ruling ('bath'); no question is asked about a ruling; it rests on a word the translator added in brackets ('spring'); ask only about the verse's own words; it repeats 9 words in a row from the translation ('a spring for a cool bath and drink and'); say it in your own words"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 36:33: a wrong option could be defended as true by a reader who knows the Quran"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 37:101: the question says something that its verses do not say"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 38:50: a wrong option could be defended as true by a reader who knows the Quran"
+     },
+     {
+      "stage": "quiz",
+      "item": "a question",
+      "reason": "the question on 39:20: a wrong option could be defended as true by a reader who knows the Quran"
+     }
+    ],
+    "term_hits": [],
+    "notes": [
+     {
+      "stage": "outline",
+      "note": "the first reply was nearer its limits than the second, and was used"
+     },
+     {
+      "stage": "outline",
+      "note": "kept outside a limit: the summary is 151 words, 1 over the limit of 150; it must be 120 to 150"
+     },
+     {
+      "stage": "word",
+      "note": "no word data for the candidate verses: word of the night skipped"
+     },
+     {
+      "stage": "occasions",
+      "note": "36:82: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "occasions",
+      "note": "37:102: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "occasions",
+      "note": "39:10: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "detail_check",
+      "note": "section(s) 1, 2, 6 were written again once; after that, code took out 2 of the summary's 35 sentences (2 still at fault, 0 that pointed back at one of those), and the rest is kept"
+     },
+     {
+      "stage": "detail_check",
+      "note": "let pass as slight: section 1: 'each soul is repaid only for what it did'"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 2: 'states that the God of the people is a single God, who is Lord of the heavens, the earth and all between them'"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 2: 'They are told it will come by a single shout.'"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 6: 'Those who take protectors besides Him are answered'"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 6: 'all will die and dispute before their Lord'"
+     },
+     {
+      "stage": "quiz",
+      "note": "neither reply alone left enough sound questions; those of both were put together"
+     },
+     {
+      "stage": "quiz",
+      "note": "no question falls in the middle third of the range"
+     }
+    ],
+    "searches": {
+     "lesson": 1,
+     "deeper": 5,
+     "occasions": 3
+    },
+    "generated_at": "2026-12-11T01:26:42+00:00",
+    "language": "en",
+    "model": "claude-sonnet-5-5",
+    "lesson_query_style": "verse",
+    "needs_approval": []
+   }
+  }
+ },
+ "passages": [
+  {
+   "passage_id": "168a629d-412b-53e5-bc95-0b5f83572f20",
+   "text": "ولولا عنادكم وظلمكم، لبادرتم لإجابته، ولبيتم دعوته، ولكن ﴿مَا تُغْنِي الآيَاتُ وَالنُّذُرُ عَنْ قَوْمٍ لا يُؤْمِنُونَ﴾ ولهذا قال تعالى: ﴿بَلِ الَّذِينَ لا يُؤْمِنُونَ بِالآخِرَةِ﴾ ومنهم الذين قالوا تلك المقالة، ﴿فِي الْعَذَابِ وَالضَّلالِ الْبَعِيدِ﴾ أي: في الشقاء العظيم، والضلال البعيد، الذي ليس بقريب من الصواب، وأي شقاء وضلال، أبلغ من إنكارهم لقدرة الله على البعث وتكذيبهم لرسوله الذي جاء به، واستهزائهم به، وجزمهم بأن ما جاءوا به هو الحق، فرأوا الحق باطلا والباطل والضلال حقا وهدى.\nثم نبههم على الدليل العقلي، الدال على عدم استبعاد البعث، الذي استبعدوه، وأنهم لو نظروا إلى ما بين أيديهم وما خلفهم، من السماء والأرض فرأوا من قدرة الله فيهما، ما يبهر العقول، ومن عظمته ما يذهل العلماء الفحول، وأن خلقهما وعظمتهما وما فيهما من المخلوقات، أعظم من إعادة الناس - بعد موتهم - من قبورهم، فما الحامل لهم، على ذلك التكذيب مع التصديق، بما هو أكبر منه؟ نعم ذاك خبر غيبي إلى الآن، ما شاهدوه، فلذلك كذبوا به.\nقال الله: ﴿إِنْ نَشَأْ نَخْسِفْ بِهِمُ الأرْضَ أَوْ نُسْقِطْ عَلَيْهِمْ كِسَفًا مِنَ السَّمَاءِ﴾ أي: من العذاب، لأن الأرض والسماء تحت تدبيرنا، فإن أمرناهما لم يستعصيا، فاحذروا إصراركم على تكذيبكم، فنعاقبكم أشد العقوبة. ﴿إِنَّ فِي ذَلِكَ﴾ أي: خلق السماوات والأرض، وما فيهما من المخلوقات ﴿لآيَةً لِكُلِّ عَبْدٍ مُنِيبٍ﴾\nفكلما كان العبد أعظم إنابة إلى الله، كان انتفاعه بالآيات أعظم، لأن المنيب مقبل إلى ربه، قد توجهت إراداته وهماته لربه، ورجع إليه في كل أمر من أموره، فصار قريبا من ربه، ليس له هم إلا الاشتغال بمرضاته، فيكون نظره للمخلوقات نظر فكرة وعبرة، لا نظر غفلة غير نافعة.\n\n",
+   "sentences": [
+    "ولولا عنادكم وظلمكم، لبادرتم لإجابته، ولبيتم دعوته، ولكن ﴿مَا تُغْنِي الآيَاتُ وَالنُّذُرُ عَنْ قَوْمٍ لا يُؤْمِنُونَ﴾ ولهذا قال تعالى: ﴿بَلِ الَّذِينَ لا يُؤْمِنُونَ بِالآخِرَةِ﴾ ومنهم الذين قالوا تلك المقالة، ﴿فِي الْعَذَابِ وَالضَّلالِ الْبَعِيدِ﴾ أي: في الشقاء العظيم، والضلال البعيد، الذي ليس بقريب من الصواب، وأي شقاء وضلال، أبلغ من إنكارهم لقدرة الله على البعث وتكذيبهم لرسوله الذي جاء به، واستهزائهم به، وجزمهم بأن ما جاءوا به هو الحق، فرأوا الحق باطلا والباطل والضلال حقا وهدى.\n",
+    "ثم نبههم على الدليل العقلي، الدال على عدم استبعاد البعث، الذي استبعدوه، وأنهم لو نظروا إلى ما بين أيديهم وما خلفهم، من السماء والأرض فرأوا من قدرة الله فيهما، ما يبهر العقول، ومن عظمته ما يذهل العلماء الفحول، وأن خلقهما وعظمتهما وما فيهما من المخلوقات، أعظم من إعادة الناس - بعد موتهم - من قبورهم، فما الحامل لهم، على ذلك التكذيب مع التصديق، بما هو أكبر منه؟ ",
+    "نعم ذاك خبر غيبي إلى الآن، ما شاهدوه، فلذلك كذبوا به.\n",
+    "قال الله: ﴿إِنْ نَشَأْ نَخْسِفْ بِهِمُ الأرْضَ أَوْ نُسْقِطْ عَلَيْهِمْ كِسَفًا مِنَ السَّمَاءِ﴾ أي: من العذاب، لأن الأرض والسماء تحت تدبيرنا، فإن أمرناهما لم يستعصيا، فاحذروا إصراركم على تكذيبكم، فنعاقبكم أشد العقوبة. ",
+    "﴿إِنَّ فِي ذَلِكَ﴾ أي: خلق السماوات والأرض، وما فيهما من المخلوقات ﴿لآيَةً لِكُلِّ عَبْدٍ مُنِيبٍ﴾\n",
+    "فكلما كان العبد أعظم إنابة إلى الله، كان انتفاعه بالآيات أعظم، لأن المنيب مقبل إلى ربه، قد توجهت إراداته وهماته لربه، ورجع إليه في كل أمر من أموره، فصار قريبا من ربه، ليس له هم إلا الاشتغال بمرضاته، فيكون نظره للمخلوقات نظر فكرة وعبرة، لا نظر غفلة غير نافعة.\n\n"
+   ],
+   "title_en": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman — Abd al-Rahman al-Sa'di, vol. 1, p. 675",
+   "title_ar": "تفسير السعدي = تيسير الكريم الرحمن — عبد الرحمن السعدي، ج 1، ص 675",
+   "url": "https://qaf.ai/passages/168a629d-412b-53e5-bc95-0b5f83572f20",
+   "turath_url": "https://app.turath.io/book/42?print_page=1%2C675",
+   "book_id": "57a6ccc4-641b-5f18-ba1b-069ed6960d66",
+   "book_title": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman",
+   "book_title_ar": "تفسير السعدي = تيسير الكريم الرحمن",
+   "author_id": 128,
+   "author_name": "Abd al-Rahman al-Sa'di",
+   "author_name_ar": "عبد الرحمن السعدي",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 675
+    }
+   ],
+   "footnotes": null,
+   "neighbours": {
+    "before": [
+     {
+      "id": "ce31c229-422c-585d-977a-57c4b4259b5d",
+      "text": "وأما ظهور حمده في دار النعيم والثواب، فذلك شيء قد تواردت به الأخبار، وتوافق عليه الدليل السمعي والعقلي، فإنهم في الجنة، يرون من توالي نعم الله، وإدرار خيره، وكثرة بركاته، وسعة عطاياه، التي لم يبق في قلوب أهل الجنة أمنية، ولا إرادة، إلا وقد أعطي فوق ما تمنى وأراد، بل يعطون من الخير ما لم تتعلق به أمانيهم، ولم يخطر بقلوبهم.\nفما ظنك بحمدهم لربهم في هذه الحال، مع أن في الجنة تضمحل العوارض والقواطع، التي تقطع عن معرفة الله ومحبته والثناء عليه، ويكون ذلك أحب إلى أهلها من كل نعيم، وألذ عليهم من كل لذة، ولهذا إذا رأوا الله تعالى، وسمعوا كلامه عند خطابه لهم، أذهلهم ذلك عن كل نعيم، ويكون الذكر لهم في الجنة، كالنَّفس، متواصلا في جميع الأوقات، هذا إذا أضفت ذلك إلى أنه يظهر لأهل الجنة في الجنة كل وقت من عظمة ربهم، وجلاله، وجماله، وسعة كماله، ما يوجب لهم كمال الحمد، والثناء عليه.\n﴿وَهُوَ الْحَكِيمُ﴾ في ملكه وتدبيره، الحكيم في أمره ونهيه. ﴿الْخَبِيرُ﴾ المطلع على سرائر الأمور وخفاياها ولهذا فصل علمه بقوله: ﴿يَعْلَمُ مَا يَلِجُ فِي الأرْضِ﴾ أي: من مطر، وبذر، وحيوان ﴿وَمَا يَخْرُجُ مِنْهَا﴾ من أنواع النباتات، وأصناف الحيوانات ﴿وَمَا يَنزلُ مِنَ السَّمَاءِ﴾ من الأملاك والأرزاق والأقدار ﴿وَمَا يَعْرُجُ فِيهَا﴾ من الملائكة والأرواح وغير ذلك.\nولما ذكر مخلوقاته وحكمته فيها، وعلمه بأحوالها، ذكر مغفرته ورحمته لها، فقال: ﴿وَهُوَ الرَّحِيمُ الْغَفُورُ﴾ أي: الذي الرحمة والمغفرة وصفه، ولم تزل آثارهما تنزل على عباده كل وقت بحسب ما قاموا به من مقتضياتهما.\n\n"
+     },
+     {
+      "id": "ab3920a6-5b99-5663-be73-c7914ba19bf2",
+      "text": "# ﴿٣ - ٥﴾ ﴿وَقَالَ الَّذِينَ كَفَرُوا لا تَأْتِينَا السَّاعَةُ قُلْ بَلَى وَرَبِّي لَتَأْتِيَنَّكُمْ عَالِمِ الْغَيْبِ لا يَعْزُبُ عَنْهُ مِثْقَالُ ذَرَّةٍ فِي السَّمَاوَاتِ وَلا فِي الأرْضِ وَلا أَصْغَرُ مِنْ ذَلِكَ وَلا أَكْبَرُ إِلا فِي كِتَابٍ مُبِينٍ * لِيَجْزِيَ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ أُولَئِكَ لَهُمْ مَغْفِرَةٌ وَرِزْقٌ كَرِيمٌ * وَالَّذِينَ سَعَوْا فِي آيَاتِنَا مُعَاجِزِينَ أُولَئِكَ لَهُمْ عَذَابٌ مِنْ رِجْزٍ أَلِيمٌ﴾ .\nلما بين تعالى، عظمته، بما وصف به نفسه، وكان هذا موجبا لتعظيمه وتقديسه، والإيمان به، ذكر أن من أصناف الناس، طائفة لم تقدر ربها حق قدره، ولم تعظمه حق عظمته، بل كفروا به، وأنكروا قدرته على إعادة الأموات، وقيام الساعة، وعارضوا بذلك رسله فقال: ﴿وَقَالَ الَّذِينَ كَفَرُوا﴾ أي بالله وبرسله، وبما جاءوا به، فقالوا بسبب كفرهم: ﴿لا تَأْتِينَا السَّاعَةُ﴾ أي: ما هي، إلا هذه الحياة الدنيا، نموت ونحيا. ⦗٦٧٥⦘ فأمر الله رسوله أن يرد قولهم ويبطله، ويقسم على البعث، وأنه سيأتيهم، واستدل على ذلك بدليل من أقرَّ به، لزمه أن يصدق بالبعث ضرورة، وهو علمه تعالى الواسع العام فقال: ﴿عَالِمِ الْغَيْبِ﴾ أي: الأمور الغائبة عن أبصارنا، وعن علمنا، فكيف بالشهادة؟\".\n"
+     },
+     {
+      "id": "9a1fa438-956d-599d-b933-306d018b67d1",
+      "text": "ثم أكد علمه فقال: ﴿لا يَعْزُبُ﴾ أي: لا يغيب عن علمه ﴿مِثْقَالُ ذَرَّةٍ فِي السَّمَاوَاتِ وَلا فِي الأرْضِ﴾ أي: جميع الأشياء بذواتها وأجزائها، حتى أصغر ما يكون من الأجزاء، وهو المثاقيل منها.\n﴿وَلا أَصْغَرُ مِنْ ذَلِكَ وَلا أَكْبَرُ إِلا فِي كِتَابٍ مُبِينٍ﴾ أي: قد أحاط به علمه، وجرى به قلمه، وتضمنه الكتاب المبين، الذي هو اللوح المحفوظ، فالذي لا يخفى عن علمه مثقال الذرة فما دونه، في جميع الأوقات، ويعلم (١) ما تنقص الأرض من الأموات، وما يبقى من أجسادهم، قادر على بعثهم من باب أولى، وليس بعثهم بأعجب من هذا العلم المحيط.\nثم ذكر المقصود من البعث فقال: ﴿لِيَجْزِيَ الَّذِينَ آمَنُوا﴾ بقلوبهم، صدقوا الله، وصدقوا رسله تصديقا جازما، ﴿وَعَمِلُوا الصَّالِحَاتِ﴾ تصديقا لإيمانهم. ﴿أُولَئِكَ لَهُمْ مَغْفِرَةٌ﴾ لذنوبهم، بسبب إيمانهم وعملهم، يندفع بها كل شر وعقاب. ﴿وَرِزْقٌ كَرِيمٌ﴾ بإحسانهم، يحصل لهم به كل مطلوب ومرغوب، وأمنية.\n﴿وَالَّذِينَ سَعَوْا فِي آيَاتِنَا مُعَاجِزِينَ﴾ أي: سعوا فيها كفرا بها، وتعجيزا لمن جاء بها، وتعجيزا لمن أنزلها، كما عجزوه في الإعادة بعد الموت. ﴿أُولَئِكَ لَهُمْ عَذَابٌ مِنْ رِجْزٍ أَلِيمٌ﴾ أي: مؤلم لأبدانهم وقلوبهم.\n\n"
+     },
+     {
+      "id": "119505ef-c066-53a8-a40f-f955d6d33f32",
+      "text": "# ﴿٦﴾ ﴿وَيَرَى الَّذِينَ أُوتُوا الْعِلْمَ الَّذِي أُنْزِلَ إِلَيْكَ مِنْ رَبِّكَ هُوَ الْحَقَّ وَيَهْدِي إِلَى صِرَاطِ الْعَزِيزِ الْحَمِيدِ﴾ .\nلما ذكر تعالى إنكار من أنكر البعث، وأنهم يرون ما أنزل على رسوله ليس بحق، ذكر حالة الموفقين من العباد، وهم أهل العلم، وأنهم يرون ما أنزل الله على رسوله من الكتاب، وما اشتمل عليه من الأخبار، هو الحق، أي: الحق منحصر فيه، وما خالفه وناقضه، فإنه باطل، لأنهم وصلوا من العلم إلى درجة اليقين.\nويرون أيضا أنه في أوامره ونواهيه ﴿يَهْدِي إِلَى صِرَاطِ الْعَزِيزِ الْحَمِيدِ﴾ وذلك أنهم جزموا بصدق ما أخبر به من وجوه كثيرة: من جهة علمهم بصدق من أخبر به، ومن جهة موافقته للأمور الواقعة، والكتب السابقة، ومن جهة ما يشاهدون من أخبارها، التي تقع عيانا، ومن جهة ما يشاهدون من الآيات العظيمة الدالة عليها في الآفاق وفي أنفسهم ومن جهة موافقتها، لما دلت عليه أسماؤه تعالى وأوصافه.\nويرون في الأوامر والنواهي، أنها تهدي إلى الصراط المستقيم، المتضمن للأمر بكل صفة تزكي النفس، وتنمي الأجر، وتفيد العامل وغيره، كالصدق والإخلاص وبر الوالدين، وصلة الأرحام، والإحسان إلى عموم الخلق، ونحو ذلك. وتنهى عن كل صفة قبيحة، تدنس النفس، وتحبط الأجر، وتوجب الإثم والوزر، من الشرك، والزنا، والربا، والظلم في الدماء والأموال، والأعراض.\nوهذه منقبة لأهل العلم وفضيلة، وعلامة لهم، وأنه كلما كان العبد أعظم علما وتصديقا بأخبار ما جاء به الرسول، وأعظم معرفة بحكم أوامره ونواهيه، كان من أهل العلم الذين جعلهم الله حجة على ما جاء به الرسول، احتج الله بهم على المكذبين المعاندين، كما في هذه الآية وغيرها.\n\n"
+     },
+     {
+      "id": "d4881ae4-1759-5873-b041-c78ab6241610",
+      "text": "# ﴿٧ - ٩﴾ ﴿وَقَالَ الَّذِينَ كَفَرُوا هَلْ نَدُلُّكُمْ عَلَى رَجُلٍ يُنَبِّئُكُمْ إِذَا مُزِّقْتُمْ كُلَّ مُمَزَّقٍ إِنَّكُمْ لَفِي خَلْقٍ جَدِيدٍ﴾ .\nأي: ﴿وَقَالَ الَّذِينَ كَفَرُوا﴾ على وجه التكذيب والاستهزاء والاستبعاد، وذكر وجه الاستبعاد.\nأي: قال بعضهم لبعض: ﴿هَلْ نَدُلُّكُمْ عَلَى رَجُلٍ يُنَبِّئُكُمْ إِذَا مُزِّقْتُمْ كُلَّ مُمَزَّقٍ إِنَّكُمْ لَفِي خَلْقٍ جَدِيدٍ﴾ يعنون بذلك الرجل، رسول الله ﷺ، وأنه رجل أتى بما يستغرب منه، حتى صار - بزعمهم - فرجة يتفرجون عليه، وأعجوبة يسخرون منه، وأنه كيف يقول ﴿إِنَّكُمْ مَبْعُوثُونَ﴾ بعدما مزقكم البلى، وتفرقت أوصالكم، واضمحلت أعضاؤكم؟!.\n\n﴿أَفْتَرَى عَلَى اللَّهِ كَذِبًا أَمْ بِهِ جِنَّةٌ بَلِ الَّذِينَ لا يُؤْمِنُونَ بِالآخِرَةِ فِي الْعَذَابِ وَالضَّلالِ الْبَعِيدِ * أَفَلَمْ يَرَوْا إِلَى مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ مِنَ السَّمَاءِ وَالأرْضِ إِنْ نَشَأْ نَخْسِفْ بِهِمُ الأرْضَ أَوْ نُسْقِطْ عَلَيْهِمْ كِسَفًا مِنَ السَّمَاءِ إِنَّ فِي ذَلِكَ لآيَةً لِكُلِّ عَبْدٍ مُنِيبٍ﴾ .\nفهذا الرجل الذي يأتي بذلك، هل ﴿أَفْتَرَى عَلَى اللَّهِ كَذِبًا﴾ فتجرأ عليه وقال ما قال، ﴿أَمْ بِهِ جِنَّةٌ﴾؟ فلا يستغرب منه، فإن الجنون فنون، وكل هذا منهم، على وجه العناد والظلم، ولقد علموا، أنه أصدق خلق الله وأعقلهم، ومن علمهم، أنهم أبدوا وأعادوا في معاداتهم، وبذلوا أنفسهم وأموالهم، في صد الناس عنه، فلو كان كاذبا مجنونا لم ينبغ لكم ⦗٦٧٦⦘ - يا أهل العقول غير الزاكية - أن تصغوا لما قال، ولا أن تحتفلوا بدعوته، فإن المجنون، لا ينبغي للعاقل أن يلفت إليه نظره، أو يبلغ قوله منه كل مبلغ.\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "bd795e70-4a9b-5d7f-a7cb-447d7e1a1f7a",
+      "text": "# ﴿١٠ - ١١﴾ ﴿وَلَقَدْ آتَيْنَا دَاوُدَ مِنَّا فَضْلا يَا جِبَالُ أَوِّبِي مَعَهُ وَالطَّيْرَ وَأَلَنَّا لَهُ الْحَدِيدَ * أَنِ اعْمَلْ سَابِغَاتٍ وَقَدِّرْ فِي السَّرْدِ وَاعْمَلُوا صَالِحًا إِنِّي بِمَا تَعْمَلُونَ بَصِيرٌ﴾ .\nأي: ولقد مننا على عبدنا ورسولنا، داود (عليه الصلاة والسلام)، وآتيناه فضلا من العلم النافع، والعمل الصالح، والنعم الدينية والدنيوية، ومن نعمه عليه، ما خصه به من أمره تعالى الجمادات، كالجبال والحيوانات، من الطيور، أن تُؤَوِّب معه، وتُرَجِّع التسبيح بحمد ربها، مجاوبة له، وفي هذا من النعمة عليه، أن كان ذلك من خصائصه التي لم تكن لأحد قبله ولا بعده، وأن ذلك يكون منهضا له ولغيره على التسبيح إذا رأوا هذه الجمادات والحيوانات، تتجاوب بتسبيح ربها، وتمجيده، وتكبيره، وتحميده، كان ذلك مما يهيج على ذكر الله تعالى.\nومنها: أن ذلك - كما قال كثير من العلماء، أنه طرب لصوت داود، فإن الله تعالى، قد أعطاه من حسن الصوت، ما فاق به غيره، وكان إذا رجَّع التسبيح والتهليل والتحميد بذلك الصوت الرخيم الشجيِّ المطرب، طرب كل من سمعه، من الإنس، والجن، حتى الطيور والجبال، وسبحت بحمد ربها.\nومنها: أنه لعله ليحصل له أجر تسبيحها، لأنه سبب ذلك، وتسبح تبعا له.\nومن فضله عليه، أن ألان له الحديد، ليعمل الدروع السابغات، وعلمه تعالى كيفية صنعته، بأن يقدره في السرد، أي: يقدره حلقا، ويصنعه كذلك، ثم يدخل بعضها ببعض.\nقال تعالى: ﴿وَعَلَّمْنَاهُ صَنْعَةَ لَبُوسٍ لَكُمْ لِتُحْصِنَكُمْ مِنْ بَأْسِكُمْ فَهَلْ أَنْتُمْ شَاكِرُونَ﴾\nولما ذكر ما امتن به عليه وعلى آله، أمره بشكره، وأن يعملوا صالحا، ويراقبوا الله تعالى فيه، بإصلاحه وحفظه من المفسدات، فإنه بصير بأعمالهم، مطلع عليهم، لا يخفى عليه منها شيء.\n\n"
+     },
+     {
+      "id": "a14f8233-ac57-5404-99a0-3d07ca3a1ec7",
+      "text": "# ﴿١٢ - ١٤﴾ ﴿وَلِسُلَيْمَانَ الرِّيحَ غُدُوُّهَا شَهْرٌ وَرَوَاحُهَا شَهْرٌ وَأَسَلْنَا لَهُ عَيْنَ الْقِطْرِ وَمِنَ الْجِنِّ مَنْ يَعْمَلُ بَيْنَ يَدَيْهِ بِإِذْنِ رَبِّهِ وَمَنْ يَزِغْ مِنْهُمْ عَنْ أَمْرِنَا نُذِقْهُ مِنْ عَذَابِ السَّعِيرِ * يَعْمَلُونَ لَهُ مَا يَشَاءُ مِنْ مَحَارِيبَ وَتَمَاثِيلَ وَجِفَانٍ كَالْجَوَابِ وَقُدُورٍ رَاسِيَاتٍ اعْمَلُوا آلَ دَاوُدَ شُكْرًا وَقَلِيلٌ مِنْ عِبَادِيَ الشَّكُورُ * فَلَمَّا قَضَيْنَا عَلَيْهِ الْمَوْتَ مَا دَلَّهُمْ عَلَى مَوْتِهِ إِلا دَابَّةُ الأرْضِ تَأْكُلُ مِنْسَأَتَهُ فَلَمَّا خَرَّ تَبَيَّنَتِ الْجِنُّ أَنْ لَوْ كَانُوا يَعْلَمُونَ الْغَيْبَ مَا لَبِثُوا فِي الْعَذَابِ الْمُهِينِ﴾ .\nلما ذكر فضله على داود (عليه السلام)، ذكر فضله على ابنه سليمان، (عليه الصلاة والسلام)، وأن الله سخر له الريح تجري بأمره، وتحمله، وتحمل جميع ما معه، وتقطع المسافة البعيدة جدا، في مدة يسيرة، فتسير في اليوم، مسيرة شهرين. ﴿غُدُوُّهَا شَهْرٌ﴾ أي: أول النهار إلى الزوال ﴿وَرَوَاحُهَا شَهْرٌ﴾ من الزوال، إلى آخر النهار ﴿وَأَسَلْنَا لَهُ عَيْنَ الْقِطْرِ﴾ أي: سخرنا له عين النحاس، وسهلنا له الأسباب، في استخراج ما يستخرج منها من الأواني وغيرها.\nوسخر الله له أيضا، الشياطين والجن، لا يقدرون أن يستعصوا عن أمره، ﴿وَمَنْ يَزِغْ مِنْهُمْ عَنْ أَمْرِنَا نُذِقْهُ مِنْ عَذَابِ السَّعِيرِ﴾ وأعمالهم (١) كل ما شاء سليمان، عملوه.\n"
+     },
+     {
+      "id": "cc1dd1c0-58fc-51b2-a73c-8eb73d7bf15c",
+      "text": "﴿مِنْ مَحَارِيبَ﴾ وهو كل بناء يعقد، وتحكم به الأبنية، فهذا فيه ذكر الأبنية الفخمة، ﴿وَتَمَاثِيلَ﴾ أي: صور الحيوانات والجمادات، من إتقان صنعتهم، ⦗٦٧٧⦘ وقدرتهم على ذلك وعملهم لسليمان ﴿وَجِفَانٍ كَالْجَوَابِ﴾ أي: كالبرك الكبار، يعملونها لسليمان للطعام، لأنه يحتاج إلى ما لا يحتاج إليه غيره، ويعملون له قدورا راسيات لا تزول عن أماكنها، من عظمها.\nفلما ذكر منته عليهم، أمرهم بشكرها فقال: ﴿اعْمَلُوا آلَ دَاوُدَ﴾ وهم داود، وأولاده، وأهله، لأن المنة على الجميع، وكثير من هذه المصالح عائد لكلهم. ﴿شُكْرًا﴾ لله على ما أعطاهم، ومقابلة لما أولاهم. ﴿وَقَلِيلٌ مِنْ عِبَادِيَ الشَّكُورُ﴾ فأكثرهم، لم يشكروا الله تعالى على ما أولاهم من نعمه، ودفع عنهم من النقم.\nوالشكر: اعتراف القلب بمنة الله تعالى، وتلقيها افتقارا إليها، وصرفها في طاعة الله تعالى، وصونها عن صرفها في المعصية.\nفلم يزل الشياطين يعملون لسليمان، (عليه الصلاة والسلام)، كل بناء، وكانوا قد موهوا على الإنس، وأخبروهم أنهم يعلمون الغيب، ويطلعون على المكنونات، فأراد الله تعالى أن يُرِيَ العباد كذبهم في هذه الدعوى، فمكثوا يعملون على عملهم، وقضى الله الموت على سليمان (عليه السلام)، واتَّكأ على عصاه، وهي المنسأة، فصاروا إذا مروا به وهو متكئ عليها، ظنوه حيا، وهابوه.\nفغدوا على عملهم كذلك سنة كاملة على ما قيل، حتى سلطت دابة الأرض على عصاه، فلم تزل ترعاها، حتى باد وسقط فسقط سليمان (عليه السلام) وتفرقت الشياطين وتبينت الإنس أن الجن ﴿لَوْ كَانُوا يَعْلَمُونَ الْغَيْبَ مَا لَبِثُوا فِي الْعَذَابِ الْمُهِينِ﴾ وهو العمل الشاق عليهم، فلو علموا الغيب، لعلموا موت سليمان، الذي هم أحرص شيء عليه، ليسلموا مما هم فيه.\n\n"
+     },
+     {
+      "id": "72d315e2-8923-5058-9844-980dbdfc1216",
+      "text": "# ﴿١٥ - ٢١﴾ ﴿لَقَدْ كَانَ لِسَبَإٍ فِي مَسْكَنِهِمْ آيَةٌ جَنَّتَانِ عَنْ يَمِينٍ وَشِمَالٍ كُلُوا مِنْ رِزْقِ رَبِّكُمْ وَاشْكُرُوا لَهُ بَلْدَةٌ طَيِّبَةٌ وَرَبٌّ غَفُورٌ * فَأَعْرَضُوا فَأَرْسَلْنَا عَلَيْهِمْ سَيْلَ الْعَرِمِ وَبَدَّلْنَاهُمْ بِجَنَّتَيْهِمْ جَنَّتَيْنِ ذَوَاتَيْ أُكُلٍ خَمْطٍ وَأَثْلٍ وَشَيْءٍ مِنْ سِدْرٍ قَلِيلٍ * ذَلِكَ جَزَيْنَاهُمْ بِمَا كَفَرُوا وَهَلْ نُجَازِي إِلا الْكَفُورَ * وَجَعَلْنَا بَيْنَهُمْ وَبَيْنَ الْقُرَى الَّتِي بَارَكْنَا فِيهَا قُرًى ظَاهِرَةً وَقَدَّرْنَا فِيهَا السَّيْرَ سِيرُوا فِيهَا لَيَالِيَ وَأَيَّامًا آمِنِينَ * فَقَالُوا رَبَّنَا بَاعِدْ بَيْنَ أَسْفَارِنَا وَظَلَمُوا أَنْفُسَهُمْ فَجَعَلْنَاهُمْ أَحَادِيثَ وَمَزَّقْنَاهُمْ كُلَّ مُمَزَّقٍ إِنَّ فِي ذَلِكَ لآيَاتٍ لِكُلِّ صَبَّارٍ شَكُورٍ * وَلَقَدْ صَدَّقَ عَلَيْهِمْ إِبْلِيسُ ظَنَّهُ فَاتَّبَعُوهُ إِلا فَرِيقًا مِنَ الْمُؤْمِنِينَ * وَمَا كَانَ لَهُ عَلَيْهِمْ مِنْ سُلْطَانٍ إِلا لِنَعْلَمَ مَنْ يُؤْمِنُ بِالآخِرَةِ مِمَّنْ هُوَ مِنْهَا فِي شَكٍّ وَرَبُّكَ عَلَى كُلِّ شَيْءٍ حَفِيظٌ﴾ .\n"
+     },
+     {
+      "id": "8b3dbca5-4699-5298-b8aa-9bf8db757660",
+      "text": "سبأ قبيلة معروفة في أداني اليمن، ومسكنهم بلدة يقال لها»مأرب«ومن نعم الله ولطفه بالناس عموما، وبالعرب خصوصا، أنه قص في القرآن أخبار المهلكين والمعاقبين، ممن كان يجاور العرب، ويشاهد آثاره، ويتناقل الناس أخباره، ليكون ذلك أدعى إلى التصديق، وأقرب للموعظة فقال: ﴿لَقَدْ كَانَ لِسَبَإٍ فِي مَسْكَنِهِمْ﴾ أي: محلهم الذي يسكنون فيه ﴿آيَةٌ﴾ والآية هنا: ما أدرَّ الله عليهم من النعم، وصرف عنهم من النقم، الذي يقتضي ذلك منهم، أن يعبدوا الله ويشكروه. ثم فسر الآية بقوله ﴿جَنَّتَانِ عَنْ يَمِينٍ وَشِمَالٍ﴾ وكان لهم واد عظيم، تأتيه سيول كثيرة، وكانوا بنوا سدا محكما، يكون مجمعا للماء، فكانت السيول تأتيه، فيجتمع هناك ماء عظيم، فيفرقونه على بساتينهم، التي عن يمين ذلك الوادي وشماله. وتُغِلُّ لهم تلك الجنتان العظيمتان، من الثمار ما يكفيهم، ويحصل لهم به الغبطة والسرور، فأمرهم الله بشكر نعمه التي أدرَّها عليهم من وجوه كثيرة، منها: هاتان الجنتان اللتان غالب أقواتهم منهما.\nومنها: أن الله جعل بلدهم، بلدة طيبة، لحسن هوائها، وقلة وخمها، وحصول الرزق الرغد فيها.\nومنها: أن الله تعالى وعدهم - إن شكروه - أن يغفر لهم وَيرحمهم، ولهذا قال: ﴿بَلْدَةٌ طَيِّبَةٌ وَرَبٌّ غَفُورٌ﴾\n"
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "30a138d5-9424-54d1-a42b-0d03c95871f2",
+   "text": "ثم ضرب مثلا للشرك والتوحيد فقال: ﴿ضَرَبَ اللَّهُ مَثَلا رَجُلا﴾ أي: عبدا ﴿فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ﴾ فهم كثيرون، وليسوا متفقين على أمر من الأمور وحالة من الحالات حتى تمكن راحته، بل هم متشاكسون متنازعون فيه، كل له مطلب يريد تنفيذه ويريد الآخر غيره، فما تظن حال هذا الرجل مع هؤلاء الشركاء المتشاكسين؟\n﴿وَرَجُلا سَلَمًا لِرَجُلٍ﴾ أي: خالصا له، قد عرف مقصود سيده، وحصلت له الراحة التامة. ﴿هَلْ يَسْتَوِيَانِ﴾ أي: هذان الرجلان ﴿مَثَلا﴾؟ لا يستويان.\nكذلك المشرك، فيه شركاء متشاكسون، يدعو هذا، ثم يدعو هذا، فتراه لا يستقر له قرار، ولا يطمئن قلبه في موضع، والموحد مخلص لربه، قد خلصه الله من الشركة لغيره، فهو في أتم راحة وأكمل طمأنينة، فـ ﴿هَلْ يَسْتَوِيَانِ مَثَلا الْحَمْدُ لِلَّهِ﴾ على تبيين الحق من الباطل، وإرشاد الجهال. ﴿بَلْ أَكْثَرُهُمْ لا يَعْلَمُونَ﴾\n﴿إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ﴾ أي: كلكم لا بد أن يموت ﴿وَمَا جَعَلْنَا لِبَشَرٍ مِنْ قَبْلِكَ الْخُلْدَ أَفَإِنْ مِتَّ فَهُمُ الْخَالِدُونَ﴾\n﴿ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾ فيما تنازعتم فيه، فيفصل بينكم بحكمه العادل، ويجازي كُلا ما عمله ﴿أَحْصَاهُ اللَّهُ وَنَسُوهُ﴾\n\n",
+   "sentences": [
+    "ثم ضرب مثلا للشرك والتوحيد فقال: ﴿ضَرَبَ اللَّهُ مَثَلا رَجُلا﴾ أي: عبدا ﴿فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ﴾ فهم كثيرون، وليسوا متفقين على أمر من الأمور وحالة من الحالات حتى تمكن راحته، بل هم متشاكسون متنازعون فيه، كل له مطلب يريد تنفيذه ويريد الآخر غيره، فما تظن حال هذا الرجل مع هؤلاء الشركاء المتشاكسين؟\n",
+    "﴿وَرَجُلا سَلَمًا لِرَجُلٍ﴾ أي: خالصا له، قد عرف مقصود سيده، وحصلت له الراحة التامة. ",
+    "﴿هَلْ يَسْتَوِيَانِ﴾ أي: هذان الرجلان ﴿مَثَلا﴾؟ لا يستويان.\n",
+    "كذلك المشرك، فيه شركاء متشاكسون، يدعو هذا، ثم يدعو هذا، فتراه لا يستقر له قرار، ولا يطمئن قلبه في موضع، والموحد مخلص لربه، قد خلصه الله من الشركة لغيره، فهو في أتم راحة وأكمل طمأنينة، فـ ﴿هَلْ يَسْتَوِيَانِ مَثَلا الْحَمْدُ لِلَّهِ﴾ على تبيين الحق من الباطل، وإرشاد الجهال. ",
+    "﴿بَلْ أَكْثَرُهُمْ لا يَعْلَمُونَ﴾\n",
+    "﴿إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ﴾ أي: كلكم لا بد أن يموت ﴿وَمَا جَعَلْنَا لِبَشَرٍ مِنْ قَبْلِكَ الْخُلْدَ أَفَإِنْ مِتَّ فَهُمُ الْخَالِدُونَ﴾\n",
+    "﴿ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾ فيما تنازعتم فيه، فيفصل بينكم بحكمه العادل، ويجازي كُلا ما عمله ﴿أَحْصَاهُ اللَّهُ وَنَسُوهُ﴾\n\n"
+   ],
+   "title_en": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman — Abd al-Rahman al-Sa'di, vol. 1, p. 723",
+   "title_ar": "تفسير السعدي = تيسير الكريم الرحمن — عبد الرحمن السعدي، ج 1، ص 723",
+   "url": "https://qaf.ai/passages/30a138d5-9424-54d1-a42b-0d03c95871f2",
+   "turath_url": "https://app.turath.io/book/42?print_page=1%2C723",
+   "book_id": "57a6ccc4-641b-5f18-ba1b-069ed6960d66",
+   "book_title": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman",
+   "book_title_ar": "تفسير السعدي = تيسير الكريم الرحمن",
+   "author_id": 128,
+   "author_name": "Abd al-Rahman al-Sa'di",
+   "author_name_ar": "عبد الرحمن السعدي",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 723
+    }
+   ],
+   "footnotes": null,
+   "neighbours": {
+    "before": [
+     {
+      "id": "02292feb-fadb-51c3-93bc-da07d0988cdb",
+      "text": "# ﴿٢٣﴾ ﴿اللَّهُ نَزَّلَ أَحْسَنَ الْحَدِيثِ كِتَابًا مُتَشَابِهًا مَثَانِيَ تَقْشَعِرُّ مِنْهُ جُلُودُ الَّذِينَ يَخْشَوْنَ رَبَّهُمْ ثُمَّ تَلِينُ جُلُودُهُمْ وَقُلُوبُهُمْ إِلَى ذِكْرِ اللَّهِ ذَلِكَ هُدَى اللَّهِ يَهْدِي بِهِ مَنْ يَشَاءُ وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ﴾ .\nيخبر تعالى عن كتابه الذي نزله أنه ﴿أَحْسَنَ الْحَدِيثِ﴾ على الإطلاق، فأحسن الحديث كلام الله، وأحسن الكتب المنزلة من كلام الله هذا القرآن، وإذا كان هو الأحسن، علم أن ألفاظه ⦗٧٢٣⦘ أفصح الألفاظ وأوضحها، وأن معانيه، أجل المعاني، لأنه أحسن الحديث في لفظه ومعناه، متشابها في الحسن والائتلاف وعدم الاختلاف، بوجه من الوجوه. حتى إنه كلما تدبره المتدبر، وتفكر فيه المتفكر، رأى من اتفاقه، حتى في معانيه الغامضة، ما يبهر الناظرين، ويجزم بأنه لا يصدر إلا من حكيم عليم، هذا المراد بالتشابه في هذا الموضع.\nوأما في قوله تعالى: ﴿هُوَ الَّذِي أَنزلَ عَلَيْكَ الْكِتَابَ مِنْهُ آيَاتٌ مُحْكَمَاتٌ هُنَّ أُمُّ الْكِتَابِ وَأُخَرُ مُتَشَابِهَاتٌ﴾ فالمراد بها، التي تشتبه على فهوم كثير من الناس، ولا يزول هذا الاشتباه إلا بردها إلى المحكم، ولهذا قال: ﴿مِنْهُ آيَاتٌ مُحْكَمَاتٌ هُنَّ أُمُّ الْكِتَابِ وَأُخَرُ مُتَشَابِهَاتٌ﴾ فجعل التشابه لبعضه، وهنا جعله كله متشابها، أي: في حسنه، لأنه قال: ﴿أَحْسَنَ الْحَدِيثِ﴾ وهو سور وآيات، والجميع يشبه بعضه بعضا كما ذكرنا.\n"
+     },
+     {
+      "id": "13fde2be-d0f9-5237-b681-cbab5069982c",
+      "text": "﴿مَثَانِيَ﴾ أي: تثنى فيه القصص والأحكام، والوعد والوعيد، وصفات أهل الخير، وصفات أهل الشر، وتثنى فيه أسماء الله وصفاته، وهذا من جلالته، وحسنه، فإنه تعالى، لما علم احتياج الخلق إلى معانيه المزكية للقلوب، المكملة للأخلاق، وأن تلك المعاني للقلوب، بمنزلة الماء لسقي الأشجار، فكما أن الأشجار كلما بعد عهدها بسقي الماء نقصت، بل ربما تلفت، وكلما تكرر سقيها حسنت وأثمرت أنواع الثمار النافعة، فكذلك القلب يحتاج دائما إلى تكرر معاني كلام الله تعالى عليه، وأنه لو تكرر عليه المعنى مرة واحدة في جميع القرآن، لم يقع منه موقعا، ولم تحصل النتيجة منه، ولهذا سلكت في هذا التفسير هذا المسلك الكريم، اقتداء بما هو تفسير له، فلا تجد فيه الحوالة على موضع من المواضع، بل كل موضع تجد تفسيره كامل المعنى، غير مراع لما مضى مما يشبهه، وإن كان بعض المواضع يكون أبسط من بعض وأكثر فائدة، وهكذا ينبغي للقارئ للقرآن، المتدبر لمعانيه، أن لا يدع التدبر في جميع المواضع منه، فإنه يحصل له بسبب ذلك خير كثير، ونفع غزير.\n"
+     },
+     {
+      "id": "9beb8cb7-12d6-5f14-bb65-180da01f208e",
+      "text": "ولما كان القرآن العظيم بهذه الجلالة والعظمة، أثَّر في قلوب أولي الألباب المهتدين، فلهذا قال تعالى: ﴿تَقْشَعِرُّ مِنْهُ جُلُودُ الَّذِينَ يَخْشَوْنَ رَبَّهُمْ﴾ لما فيه من التخويف والترهيب المزعج، ﴿ثُمَّ تَلِينُ جُلُودُهُمْ وَقُلُوبُهُمْ إِلَى ذِكْرِ اللَّهِ﴾ أي: عند ذكر الرجاء والترغيب، فهو تارة يرغبهم لعمل الخير، وتارة يرهبهم من عمل الشر.\n﴿ذَلِكَ﴾ الذي ذكره الله من تأثير القرآن فيهم ﴿هُدَى اللَّهِ﴾ أي: هداية منه لعباده، وهو من جملة فضله وإحسانه عليهم، ﴿يَهْدِي بِهِ﴾ أي: بسبب ذلك ﴿مَنْ يَشَاءُ﴾ من عباده. ويحتمل أن المراد بقوله: ﴿ذَلِكَ﴾ أي: القرآن الذي وصفناه لكم.\n﴿هُدَى اللَّهِ﴾ الذي لا طريق يوصل إلى الله إلا منه ﴿يَهْدِي بِهِ مَنْ يَشَاءُ مِنْ عِبَادِهِ﴾ ممن حسن قصده، كما قال تعالى ﴿يَهْدِي بِهِ اللَّهُ مَنِ اتَّبَعَ رِضْوَانَهُ سُبُلَ السَّلامِ﴾\n﴿وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ﴾ لأنه لا طريق يوصل إليه إلا توفيقه والتوفيق للإقبال على كتابه، فإذا لم يحصل هذا، فلا سبيل إلى الهدى، وما هو إلا الضلال المبين والشقاء.\n\n"
+     },
+     {
+      "id": "e142cfae-2174-5e49-8dd1-2f7ec0b18e9e",
+      "text": "# ﴿٢٤ - ٢٦﴾ ﴿أَفَمَنْ يَتَّقِي بِوَجْهِهِ سُوءَ الْعَذَابِ يَوْمَ الْقِيَامَةِ وَقِيلَ لِلظَّالِمِينَ ذُوقُوا مَا كُنْتُمْ تَكْسِبُونَ * كَذَّبَ الَّذِينَ مِنْ قَبْلِهِمْ فَأَتَاهُمُ الْعَذَابُ مِنْ حَيْثُ لا يَشْعُرُونَ * فَأَذَاقَهُمُ اللَّهُ الْخِزْيَ فِي الْحَيَاةِ الدُّنْيَا وَلَعَذَابُ الآخِرَةِ أَكْبَرُ لَوْ كَانُوا يَعْلَمُونَ﴾ .\nأي: أفيستوي هذا الذي هداه الله، ووفقه لسلوك الطريق الموصلة لدار كرامته، كمن كان في الضلال واستمر على عناده حتى قدم القيامة، فجاءه العذاب العظيم فجعل يتقي بوجهه الذي هو أشرف الأعضاء، وأدنى شيء من العذاب يؤثر فيه، فهو يتقي فيه سوء العذاب لأنه قد غلت يداه ورجلاه، ﴿وَقِيلَ لِلظَّالِمِينَ﴾ أنفسهم، بالكفر والمعاصي، توبيخا وتقريعا: ﴿ذُوقُوا مَا كُنْتُمْ تَكْسِبُونَ﴾\n﴿كَذَّبَ الَّذِينَ مِنْ قَبْلِهِمْ﴾ من الأمم كما كذب هؤلاء، ﴿فَأَتَاهُمُ الْعَذَابُ مِنْ حَيْثُ لا يَشْعُرُونَ﴾ جاءهم في غفلة أول نهار، أو هم قائلون.\n﴿فَأَذَاقَهُمُ اللَّهُ﴾ بذلك العذاب ﴿الْخِزْيَ فِي الْحَيَاةِ الدُّنْيَا﴾ فافتضحوا عند الله وعند خلقه ﴿وَلَعَذَابُ الآخِرَةِ أَكْبَرُ لَوْ كَانُوا يَعْلَمُونَ﴾ فليحذر هؤلاء من المقام على التكذيب، فيصيبهم ما أصاب أولئك من التعذيب.\n\n"
+     },
+     {
+      "id": "6d90657f-14fe-55e6-8113-77459d811197",
+      "text": "# ﴿٢٧ - ٣١﴾ ﴿وَلَقَدْ ضَرَبْنَا لِلنَّاسِ فِي هَذَا الْقُرْآنِ مِنْ كُلِّ مَثَلٍ لَعَلَّهُمْ يَتَذَكَّرُونَ * قُرْآنًا عَرَبِيًّا غَيْرَ ذِي عِوَجٍ لَعَلَّهُمْ يَتَّقُونَ * ضَرَبَ اللَّهُ مَثَلا رَجُلا فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ وَرَجُلا سَلَمًا لِرَجُلٍ هَلْ يَسْتَوِيَانِ مَثَلا الْحَمْدُ لِلَّهِ بَلْ أَكْثَرُهُمْ لا يَعْلَمُونَ * إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ * ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾ .\nيخبر تعالى أنه ضرب في القرآن من جميع الأمثال، أمثال أهل الخير وأمثال أهل الشر، وأمثال التوحيد والشرك، وكل مثل يقرب حقائق الأشياء، والحكمة في ذلك ﴿لَعَلَّهُمْ يَتَذَكَّرُونَ﴾ عندما نوضح لهم الحق فيعلمون ويعملون.\n﴿قُرآنًا عَرَبِيًّا غَيْرَ ذِي عِوَجٍ﴾ أي: جعلناه قرآنا عربيا، واضح الألفاظ، ⦗٧٢٤⦘ سهل المعاني، خصوصا على العرب. ﴿غَيْرَ ذِي عِوَجٍ﴾ أي: ليس فيه خلل ولا نقص بوجه من الوجوه، لا في ألفاظه ولا في معانيه، وهذا يستلزم كمال اعتداله واستقامته كما قال تعالى: ﴿الْحَمْدُ لِلَّهِ الَّذِي أَنزلَ عَلَى عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَلْ لَهُ عِوَجَا قَيِّمًا﴾\n﴿لَعَلَّهُمْ يَتَّقُونَ﴾ الله تعالى، حيث سهلنا عليهم طرق التقوى العلمية والعملية، بهذا القرآن العربي المستقيم، الذي ضرب الله فيه من كل مثل.\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "d6da37de-9428-58bf-8f7c-4e108ccb18a1",
+      "text": "# ﴿٣٢ - ٣٥﴾ ﴿فَمَنْ أَظْلَمُ مِمَّنْ كَذَبَ عَلَى اللَّهِ وَكَذَّبَ بِالصِّدْقِ إِذْ جَاءَهُ أَلَيْسَ فِي جَهَنَّمَ مَثْوًى لِلْكَافِرِينَ * وَالَّذِي جَاءَ بِالصِّدْقِ وَصَدَّقَ بِهِ أُولَئِكَ هُمُ الْمُتَّقُونَ * لَهُمْ مَا يَشَاءُونَ عِنْدَ رَبِّهِمْ ذَلِكَ جَزَاءُ الْمُحْسِنِينَ * لِيُكَفِّرَ اللَّهُ عَنْهُمْ أَسْوَأَ الَّذِي عَمِلُوا وَيَجْزِيَهُمْ أَجْرَهُمْ بِأَحْسَنِ الَّذِي كَانُوا يَعْمَلُونَ﴾ .\nيقول تعالى، محذرا ومخبرا: أنه لا أظلم وأشد ظلما ﴿مِمَّنْ كَذَبَ عَلَى اللَّهِ﴾ إما بنسبته إلى ما لا يليق بجلاله، أو بادعاء النبوة، أو الإخبار بأن الله تعالى قال كذا، أو أخبر بكذا، أو حكم بكذا وهو كاذب، فهذا داخل في قوله تعالى: ﴿وَأَنْ تَقُولُوا عَلَى اللَّهِ مَا لا تَعْلَمُونَ﴾ إن كان جاهلا وإلا فهو أشنع وأشنع.\n﴿وَكَذَّبَ بِالصِّدْقِ إِذْ جَاءَهُ﴾ (١) أي: ما أظلم ممن جاءه الحق المؤيد بالبينات فكذبه، فتكذيبه ظلم عظيم منه، لأنه رد الحق بعد ما تبين له، فإن كان جامعا بين الكذب على الله والتكذيب بالحق، كان ظلما على ظلم.\n﴿أَلَيْسَ فِي جَهَنَّمَ مَثْوًى لِلْكَافِرِينَ﴾ يحصل بها الاشتفاء منهم، وأخذ حق الله من كل ظالم وكافر. ﴿إِنَّ الشِّرْكَ لَظُلْمٌ عَظِيمٌ﴾\n"
+     },
+     {
+      "id": "d9640cc2-7c31-5037-82ce-1f9082711ba1",
+      "text": "ولما ذكر الكاذب المكذب وجنايته وعقوبته، ذكر الصادق المصدق وثوابه، فقال: ﴿وَالَّذِي جَاءَ بِالصِّدْقِ﴾ في قوله وعمله، فدخل في ذلك الأنبياء ومن قام مقامهم، ممن صدق فيما قاله عن خبر الله وأحكامه، وفيما فعله من خصال الصدق.\n﴿وَصَدَّقَ بِهِ﴾ أي: بالصدق لأنه قد يجيء الإنسان بالصدق، ولكن قد لا يصدق به، بسبب استكباره، أو احتقاره لمن قاله وأتى به، فلا بد في المدح من الصدق والتصديق، فصدقه يدل على علمه وعدله، وتصديقه يدل على تواضعه وعدم استكباره.\n﴿أُولَئِكَ﴾ أي: الذين وفقوا للجمع بين الأمرين ﴿هُمُ الْمُتَّقُونَ﴾ فإن جميع خصال التقوى ترجع إلى الصدق بالحق والتصديق به.\n﴿لَهُمْ مَا يَشَاءُونَ عِنْدَ رَبِّهِمْ﴾ من الثواب، مما لا عين رأت، ولا أذن سمعت، ولا خطر على قلب بشر. فكل ما تعلقت به إرادتهم ومشيئتهم، من أصناف اللذات والمشتهيات، فإنه حاصل لهم، معد مهيأ، ﴿ذَلِكَ جَزَاءُ الْمُحْسِنِينَ﴾ الذين يعبدون الله كأنهم يرونه، فإن لم يكونوا يرونه فإنه يراهم ﴿الْمُحْسِنِينَ﴾ إلى عباد الله.\n﴿لِيُكَفِّرَ اللَّهُ عَنْهُمْ أَسْوَأَ الَّذِي عَمِلُوا وَيَجْزِيَهُمْ أَجْرَهُمْ بِأَحْسَنِ الَّذِي كَانُوا يَعْمَلُونَ﴾ عمل الإنسان له ثلاث حالات: إما أسوأ، أو أحسن، أو لا أسوأ، ولا أحسن.\n\nوالقسم الأخير قسم المباحات وما لا يتعلق به ثواب ولا عقاب، والأسوأ، المعاصي كلها، والأحسن الطاعات كلها، فبهذا التفصيل، يتبين معنى الآية، وأن قوله: ﴿لِيُكَفِّرَ اللَّهُ عَنْهُمْ أَسْوَأَ الَّذِي عَمِلُوا﴾ أي: ذنوبهم الصغار، بسبب إحسانهم وتقواهم، ﴿وَيَجْزِيَهُمْ أَجْرَهُمْ بِأَحْسَنِ الَّذِي كَانُوا يَعْمَلُونَ﴾ أي: بحسناتهم كلها ﴿إِنَّ اللَّهَ لا يَظْلِمُ مِثْقَالَ ذَرَّةٍ وَإِنْ تَكُ حَسَنَةً يُضَاعِفْهَا وَيُؤْتِ مِنْ لَدُنْهُ أَجْرًا عَظِيمًا﴾\n⦗٧٢٥⦘\n\n"
+     },
+     {
+      "id": "280cf3ba-5a4e-549a-a8c4-6ea135ac32fb",
+      "text": "# ﴿٣٦ - ٣٧﴾ ﴿أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ وَيُخَوِّفُونَكَ بِالَّذِينَ مِنْ دُونِهِ وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ * وَمَنْ يَهْدِ اللَّهُ فَمَا لَهُ مِنْ مُضِلٍّ أَلَيْسَ اللَّهُ بِعَزِيزٍ ذِي انْتِقَامٍ﴾ .\n﴿أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ﴾ أي: أليس من كرمه وجوده، وعنايته بعبده، الذي قام بعبوديته، وامتثل أمره واجتنب نهيه، خصوصا أكمل الخلق عبودية لربه، وهو محمد ﷺ، فإن الله تعالى سيكفيه في أمر دينه ودنياه، ويدفع عنه من ناوأه بسوء.\n﴿وَيُخَوِّفُونَكَ بِالَّذِينَ مِنْ دُونِهِ﴾ من الأصنام والأنداد أن تنالك بسوء، وهذا من غيهم وضلالهم.\n﴿وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ وَمَنْ يَهْدِ اللَّهُ فَمَا لَهُ مِنْ مُضِلٍّ﴾ لأنه تعالى الذي بيده الهداية والإضلال، وهو الذي ما شاء كان وما لم يشأ لم يكن. ﴿أَلَيْسَ اللَّهُ بِعَزِيزٍ﴾ له العزة الكاملة التي قهر بها كل شيء، وبعزته يكفي عبده ويدفع عنه مكرهم. ﴿ذِي انْتِقَامٍ﴾ ممن عصاه، فاحذروا موجبات نقمته.\n\n"
+     },
+     {
+      "id": "aeecdf36-efe5-5fac-b5a7-015076b82631",
+      "text": "# ﴿٣٨﴾ ﴿وَلَئِنْ سَأَلْتَهُمْ مَنْ خَلَقَ السَّمَاوَاتِ وَالأرْضَ لَيَقُولُنَّ اللَّهُ قُلْ أَفَرَأَيْتُمْ مَا تَدْعُونَ مِنْ دُونِ اللَّهِ إِنْ أَرَادَنِيَ اللَّهُ بِضُرٍّ هَلْ هُنَّ كَاشِفَاتُ ضُرِّهِ أَوْ أَرَادَنِي بِرَحْمَةٍ هَلْ هُنَّ مُمْسِكَاتُ رَحْمَتِهِ قُلْ حَسْبِيَ اللَّهُ عَلَيْهِ يَتَوَكَّلُ الْمُتَوَكِّلُونَ﴾ .\nأي: ولئن سألت هؤلاء الضلال الذين يخوفونك بالذين من دونه، وأقمت عليهم دليلا من أنفسهم، فقلت: ﴿مَنْ خَلَقَ السَّمَاوَاتِ وَالأرْضَ﴾ لم يثبتوا لآلهتهم من خلقها شيئا. ﴿لَيَقُولُنَّ اللَّهُ﴾ الذي خلقها. وحده. ﴿قُلْ﴾ لهم مقررا عجز آلهتهم، بعد ما تبينت قدرة الله: ﴿أَفَرَأَيْتُمْ﴾ أي: أخبروني ﴿مَا تَدْعُونَ مِنْ دُونِ اللَّهِ إِنْ أَرَادَنِيَ اللَّهُ بِضُرٍّ﴾ أيَّ ضر كان.\n﴿هَلْ هُنَّ كَاشِفَاتُ ضُرِّهِ﴾ بإزالته بالكلية، أو بتخفيفه من حال إلى حال؟. ﴿أَوْ أَرَادَنِي بِرَحْمَةٍ﴾ يوصل إليَّ بها منفعة في ديني أو دنياي. ﴿هَلْ هُنَّ مُمْسِكَاتُ رَحْمَتِهِ﴾ ومانعاتها عني؟.سيقولون: لا يكشفون الضر ولا يمسكون الرحمة.\nقل لهم بعد ما تبين الدليل القاطع على أنه وحده المعبود، وأنه الخالق للمخلوقات، النافع الضار وحده، وأن غيره عاجز من كل وجه. عن الخلق والنفع والضر، مستجلبا كفايته، مستدفعا مكرهم وكيدهم: ﴿قُلْ حَسْبِيَ اللَّهُ عَلَيْهِ يَتَوَكَّلُ الْمُتَوَكِّلُونَ﴾ أي: عليه يعتمد المعتمدون في جلب مصالحهم ودفع مضارهم، فالذي بيده - وحده - الكفاية هو حسبي، سيكفيني كل ما أهمني وما لا أهتم به.\n"
+     },
+     {
+      "id": "00b7cf1f-af3e-5b43-b224-54086813fa3b",
+      "text": "# ﴿٣٩ - ٤٠﴾ ﴿قُلْ يَا قَوْمِ اعْمَلُوا عَلَى مَكَانَتِكُمْ إِنِّي عَامِلٌ فَسَوْفَ تَعْلَمُونَ * مَنْ يَأْتِيهِ عَذَابٌ يُخْزِيهِ وَيَحِلُّ عَلَيْهِ عَذَابٌ مُقِيمٌ﴾ .\nأي: ﴿قُلْ﴾ لهم يا أيها الرسول: ﴿يَا قَوْمِ اعْمَلُوا عَلَى مَكَانَتِكُمْ﴾ أي: على حالتكم التي رضيتموها لأنفسكم، من عبادة من لا يستحق من العبادة شيئا ولا له من الأمر شيء.\n﴿إِنِّي عَامِلٌ﴾ على ما دعوتكم إليه، من إخلاص الدين لله تعالى وحده. ﴿فَسَوْفَ تَعْلَمُونَ﴾ لمن العاقبة\nو﴿مَنْ يَأْتِيهِ عَذَابٌ يُخْزِيهِ﴾ في الدنيا. ﴿وَيَحِلُّ عَلَيْهِ﴾ في الأخرى ﴿عَذَابٌ مُقِيمٌ﴾ لا يحول عنه ولا يزول، وهذا تهديد عظيم لهم، وهم يعلمون أنهم المستحقون للعذاب المقيم، ولكن الظلم والعناد حال بينهم وبين الإيمان.\n\n"
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "905cd5d8-ff57-5d48-b39a-3add8219e757",
+   "text": "﴿وَوَهَبْنَا لِدَاوُودَ سُلَيْمَانَ نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ ۝٣٠ إِذْ عُرِضَ عَلَيْهِ بِالْعَشِيِّ الصَّافِنَاتُ الْجِيَادُ ۝٣١ فَقَالَ إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ عَنْ ذِكْرِ رَبِّي حَتَّى تَوَارَتْ بِالْحِجَابِ ۝٣٢ رُدُّوهَا عَلَيَّ فَطَفِقَ مَسْحًا بِالسُّوقِ وَالْأَعْنَاقِ ۝٣٣﴾.\nيقول تعالى: مخبرًا أنه وهب لداود سليمان؛ أي: نبيًا كما قال: ﴿وَوَرِثَ سُلَيْمَانُ دَاوُودَ﴾ [النمل: ١٦] أي: في النبوة وإلا فقد كان له بنون غيره فإنه قد كان عنده مائة امرأة حرائر.\nوقوله تعالى: ﴿نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ﴾ ثناء على سليمان بأنه كثير الطاعة والعبادة والإنابة إلى الله (عز وجل).\nقال ابن أبي حاتم: حدثنا أبي، حدثنا عمرو بن خالد، حدثنا الوليد، حدثنا ابن جابر، حدثنا مكحول، قال لمّا وهب الله تعالى لداود سليمان قال له: يا بني ما أحسن؟ قال: سكينة الله والإيمان؟ قال: فما أقبح؟ قال: كفر بعد إيمان. قال: فما أحلي؟ قال: روح الله بين عباده قال: فما أبرد؟ قال: عفو الله عن الناس وعفو الناس بعضهم عن بعض. قال داود (عليه السلام): فأنت نبي (١).\n\n",
+   "sentences": [
+    "﴿وَوَهَبْنَا لِدَاوُودَ سُلَيْمَانَ نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ ۝٣٠ إِذْ عُرِضَ عَلَيْهِ بِالْعَشِيِّ الصَّافِنَاتُ الْجِيَادُ ۝٣١ فَقَالَ إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ عَنْ ذِكْرِ رَبِّي حَتَّى تَوَارَتْ بِالْحِجَابِ ۝٣٢ رُدُّوهَا عَلَيَّ فَطَفِقَ مَسْحًا بِالسُّوقِ وَالْأَعْنَاقِ ۝٣٣﴾.\n",
+    "يقول تعالى: مخبرًا أنه وهب لداود سليمان؛ ",
+    "أي: نبيًا كما قال: ﴿وَوَرِثَ سُلَيْمَانُ دَاوُودَ﴾ [النمل: ١٦] أي: في النبوة وإلا فقد كان له بنون غيره فإنه قد كان عنده مائة امرأة حرائر.\n",
+    "وقوله تعالى: ﴿نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ﴾ ثناء على سليمان بأنه كثير الطاعة والعبادة والإنابة إلى الله (عز وجل).\n",
+    "قال ابن أبي حاتم: حدثنا أبي، حدثنا عمرو بن خالد، حدثنا الوليد، حدثنا ابن جابر، حدثنا مكحول، قال لمّا وهب الله تعالى لداود سليمان قال له: يا بني ما أحسن؟ ",
+    "قال: سكينة الله والإيمان؟ قال: فما أقبح؟ قال: كفر بعد إيمان. قال: فما أحلي؟ ",
+    "قال: روح الله بين عباده قال: فما أبرد؟ ",
+    "قال: عفو الله عن الناس وعفو الناس بعضهم عن بعض. ",
+    "قال داود (عليه السلام): فأنت نبي (١).\n\n"
+   ],
+   "title_en": "Tafsir Ibn Kathir — Ibn Kathir, vol. 6, p. 419",
+   "title_ar": "تفسير ابن كثير — ابن كثير، ج 6، ص 419",
+   "url": "https://qaf.ai/passages/905cd5d8-ff57-5d48-b39a-3add8219e757",
+   "turath_url": "https://app.turath.io/book/1503?print_page=6%2C419",
+   "book_id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+   "book_title": "Tafsir Ibn Kathir",
+   "book_title_ar": "تفسير ابن كثير",
+   "author_id": 3,
+   "author_name": "Ibn Kathir",
+   "author_name_ar": "ابن كثير",
+   "pages": [
+    {
+     "vol": "6",
+     "page": 419
+    }
+   ],
+   "footnotes": [
+    "(١) سنده مرسل.",
+    "(٢) أخرجه آدم بن أبي إياس والطبري بسند صحيح من طريق ابن أبي نجيح عن مجاهد.",
+    "(٣) أخرجه الطبري بسنده ومتنه، وسنده حسن، والخبر من الإسرائيليات.",
+    "(٤) الخبر من الإسرائيليات."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "aa7a72f7-c294-55c5-95d8-d1602e934e35",
+      "text": "قال ابن عباس: فرأيت النبي ﷺ قام فقرأ السجدة ثم سجد فسمعته يقول: وهو ساجد كما حكى الرجل عن كلام الشجرة (٤)، رواه الترمذي عن قتيبة وابن ماجه عن أبي بكر بن خلاد كلاهما عن محمد بن يزيد بن خنيس نحوه، وقال الترمذي غريب لا نعرفه إلا من هذا الوجه (٥).\nوقال البخاري عند تفسيرها أيضًا: حدثنا محمد بن عبد الله، حدثنا محمد بن عُبيد الطنافسي، عن العوام، قال سألت مجاهدًا عن سجدة ﴿ص﴾ فقال: سألت ابن عباس من أين سجدت فقال: أو ما تقرأ ﴿وَمِنْ ذُرِّيَّتِهِ دَاوُودَ وَسُلَيْمَانَ﴾ [الأنعام: ٨٤] ﴿أُولَئِكَ الَّذِينَ هَدَى اللَّهُ فَبِهُدَاهُمُ اقْتَدِهْ﴾ [الأنعام: ٩٠] فكان داود (عليه الصلاة والسلام) ممن أمر نبيكم ﷺ أن يقتدي به، فسجدها داود (عليه الصلاة والسلام) فسجدها رسول الله ﷺ (٦).\nوقال الإمام أحمد: حدثنا عفان، حدثنا يزيد بن زريع، حدثنا حميد، حدثنا بكر هو ابن عبد الله المزني أنه أخبره أن أبا سعيد الخدري (رضي الله عنه) رأى رؤيا أنه يكتب ﴿ص﴾ فلما بلغ إلى الآية التي يسجد بها رأى الدواة والقلم وكل شيء بحضرته انقلب ساجدًا قال: فقصَّها على النبي ﷺ فلم يزل يسجد بها بعد (٧)، تفرد به أحمد.\n\n"
+     },
+     {
+      "id": "f2942de5-ba42-5565-be64-c565733e5348",
+      "text": "وقال أبو داود: حدثنا أحمد بن صالح، حدثنا ابن وهب، أخبرني عمرو بن الحارث، عن سعيد بن أبي هلال، عن عياض بن عبد الله بن سعد بن أبي سرح، عن أبي سعيد الخدري (رضي الله عنه) قال: قرأ رسول الله ﷺ وهو على المنبر ﴿ص﴾ فلما بلغ السجدة نزل فسجد وسجد الناس معه، فلما كان يوم آخر قرأها، فلما بلغ السجدة تشزَّن الناس للسجود فقال ﷺ:»إنما هي توبة نبي، ولكني رأيتكم [تشزَّنتم«] (١) فنزل وسجد (٢). وتفرد به أبو داود وإسناده على شرط الصحيحين.\nوقوله تعالى: ﴿وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى وَحُسْنَ مَآبٍ﴾ أي: وإن له يوم القيامة لقربة يقربه الله (عز وجل) بها وحسن مرجع وهو الدرجات العالية في الجنة لتوبته وعدله التام في ملكه كما جاء في الصحيح:»المقسطون على منابر من نور عن يمين الرحمن وكلتا يديه يمين الذين يقسطون في أهليهم وما ولوا«(٣).\nوقال الإمام أحمد: حدثنا يحيى بن آدم، حدثنا فضيل، عن عطية، عن أبي سعيد الخدري قال: قال رسول الله ﷺ:»إن أحبَّ الناس إلى الله يوم القيامة وأقربهم منه مجلسًا إمام عادل، وإن أبغض الناس إلى الله يوم القيامة وأشدهم عذابًا إمام جائر«(٤). ورواه الترمذي من حديث فضيل وهو ابن مرزوق الأغر، عن عطية به، وقال: لا نعرفه مرفوعًا إلا من هذا الوجه (٥).\nوقال ابن أبي حاتم: حدثنا أبو زُرعة، حدثنا عبد الله بن أبي زياد، حدثنا سيار، حدثنا جعفر بن سليمان، سمعت مالك بن دينار في قوله تعالى: ﴿وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى وَحُسْنَ مَآبٍ﴾ قال: يقام داود يوم القيامة عند ساق العرش ثم يقول: يا داود مجدني اليوم بذلك الصوت الحسن الرخيم الذي كنت تمجدني به في الدنيا، فيقول وكيف وقد سلبته؟ فيقول: إني أردُّه عليك اليوم، قال: فيرفع داود (عليه الصلاة والسلام) بصوت يستفرغ نعيم أهل الجنان (٦).\n\n"
+     },
+     {
+      "id": "d0195aaa-3970-59e7-baac-d829ed34ddb8",
+      "text": "﴿يَادَاوُودُ إِنَّا جَعَلْنَاكَ خَلِيفَةً فِي الْأَرْضِ فَاحْكُمْ بَيْنَ النَّاسِ بِالْحَقِّ وَلَا تَتَّبِعِ الْهَوَى فَيُضِلَّكَ عَنْ سَبِيلِ اللَّهِ إِنَّ الَّذِينَ يَضِلُّونَ عَنْ سَبِيلِ اللَّهِ لَهُمْ عَذَابٌ شَدِيدٌ بِمَا نَسُوا يَوْمَ الْحِسَابِ ۝٢٦﴾.\nهذه وصية من الله (عز وجل) لولاة الأمور أن يحكموا بين الناس بالحق المنزل من عنده (تبارك وتعالى) ولا يعدلوا عنه فيضلوا عن سبيل الله، وقد توَعد (تبارك وتعالى) من ضلَّ عن سبيله وتناسى يوم الحساب بالوعيد الأكيد والعذاب الشديد.\nقال ابن أبي حاتم: حدثنا أبي، حدثنا هشام بن خالد، حدثنا الوليد، حدثنا مروان بن جناح، حدثني إبراهيم أبو زرعة: وكان قد قرأ الكتاب أن الوليد بن عبد الملك قال له: أيحاسب الخليفة؟ فإنك قد قرأت الكتاب الأول وقرأت القرآن وفقهت. فقلت: يا أمير المؤمنين أقول؟ قال: قل: في أمان الله، قلت: يا أمير المؤمنين أنت أكرم على الله أو داود (عليه الصلاة والسلام)، إن الله تعالى جمع له النبوة والخلافة ثم توَعَّده في كتابه فقال تعالى: ﴿يَادَاوُودُ إِنَّا جَعَلْنَاكَ خَلِيفَةً فِي الْأَرْضِ فَاحْكُمْ بَيْنَ النَّاسِ بِالْحَقِّ وَلَا تَتَّبِعِ الْهَوَى فَيُضِلَّكَ عَنْ سَبِيلِ اللَّهِ﴾ (١) الآية.\nوقال عكرمة: ﴿لَهُمْ عَذَابٌ شَدِيدٌ بِمَا نَسُوا يَوْمَ الْحِسَابِ﴾ هذا من المقدم والمؤخر لهم عذاب شديد يوم الحساب بما نسوا (٢).\n"
+     },
+     {
+      "id": "65e8e6da-89d8-5657-85ba-35b757eb203f",
+      "text": "وقال السدي: لهم عذاب شديد بما تركوا (٣) أن يعملوا ليوم الحساب، وهذا القول أمشى على ظاهر الآية. فالله أعلم.\n\n﴿وَمَا خَلَقْنَا السَّمَاءَ وَالْأَرْضَ وَمَا بَيْنَهُمَا بَاطِلًا ذَلِكَ ظَنُّ الَّذِينَ كَفَرُوا فَوَيْلٌ لِلَّذِينَ كَفَرُوا مِنَ النَّارِ ۝٢٧ أَمْ نَجْعَلُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ كَالْمُفْسِدِينَ فِي الْأَرْضِ أَمْ نَجْعَلُ الْمُتَّقِينَ كَالْفُجَّارِ ۝٢٨ كِتَابٌ أَنْزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِيَدَّبَّرُوا آيَاتِهِ وَلِيَتَذَكَّرَ أُولُو الْأَلْبَابِ ۝٢٩﴾.\nيخبر تعالى أنه ما خلق الخلق عبثًا وإنما خلقهم ليعبدوه ويوحدوه ثم [يجمعهم] (٤) يوم الجمع، فيثيب المطيع ويعذب الكافر ولهذا قال (تبارك وتعالى): ﴿وَمَا خَلَقْنَا السَّمَاءَ وَالْأَرْضَ وَمَا بَيْنَهُمَا بَاطِلًا ذَلِكَ ظَنُّ الَّذِينَ كَفَرُوا﴾ أي: الذين لا يرون بعثًا ولا معادًا وإنما يعتقدون هذه الدار فقط ﴿فَوَيْلٌ لِلَّذِينَ كَفَرُوا مِنَ النَّارِ﴾ أي: ويل لهم يوم معادهم ونشورهم من النار المعدة لهم.\n\n"
+     },
+     {
+      "id": "dd3c6bfb-f269-5e97-9d0b-18c658c378eb",
+      "text": "ثم بين تعالى أنه من عدله وحكمته لا يساوي بين المؤمنين والكافرين فقال تعالى: ﴿أَمْ نَجْعَلُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ كَالْمُفْسِدِينَ فِي الْأَرْضِ أَمْ نَجْعَلُ الْمُتَّقِينَ كَالْفُجَّارِ ۝٢٨﴾ أي: لا نفعل ذلك ولا يستوون عند الله وإذا كان الأمر كذلك فلا بدّ من دار أخرى يثاب فيها هذا المطيع ويعاقب فيها هذا الفاجر.\nوهذا الإرشاد يدل على العقول السليمة والفطر المستقيمة على أنه لا بدّ من معاد وجزاء فإنا نرى الظالم الباغي يزداد ماله وولده ونعيمه ويموت كذلك، ونرى المطيع المظلوم يموت بكمده فلا بدّ في حكمة الحكيم العليم العادل الذي لا يظلم مثقال ذرة من إنصاف هذا من هذا، وإذا لم يقع هذا في هذه الدار فتعيَّن أن هناك دارًا أخرى لهذا الجزاء والمواساة.\nولما كان القرآن يرشد إلى المقاصد الصحيحة والمآخذ العقلية الصريحة قال تعالى: ﴿كِتَابٌ أَنْزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِيَدَّبَّرُوا آيَاتِهِ وَلِيَتَذَكَّرَ أُولُو الْأَلْبَابِ ۝٢٩﴾ أي: ذوو العقول وهي الألباب جمع لب وهو العقل.\nقال الحسن البصري: والله ما تدبره بحفظ حروفه وإضاعة حدوده حتى إن أحدهم ليقول:\n\nقرأت القرآن كله ما يرى له القرآن في خلق ولا عمل، رواه ابن أبي حاتم.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "724bacd2-3bf8-5a4f-958e-64adc93c3f91",
+      "text": "وقوله تعالى: ﴿إِذْ عُرِضَ عَلَيْهِ بِالْعَشِيِّ الصَّافِنَاتُ الْجِيَادُ ۝٣١﴾ أي: إذ عُرض على سليمان (عليه الصلاة والسلام) في حال مملكته وسلطانه الخيل الصافنات.\nقال مجاهد: وهي التي تقف على ثلاث وطرف حافر الرابعة (٢) والجياد السراع، وكذا قال غير واحد من السلف.\nوقال ابن جرير: حدثنا محمد بن بشار، حدثنا مؤمل، حدثنا سفيان، عن أبيه: سعيد بن مسروق، عن إبراهيم التيمي في قوله: ﴿إِذْ عُرِضَ عَلَيْهِ بِالْعَشِيِّ الصَّافِنَاتُ الْجِيَادُ ۝٣١﴾ قال: كانت عشرين فرسًا ذات أجنحة (٣). كذا رواه ابن جرير.\nوقال ابن أبي حاتم: حدثنا أبو زرعة، حدثنا إبراهيم بن موسى، حدثنا ابن أبي زائدة، أخبرني إسرائيل، عن سعيد بن مسروق، عن إبراهيم التيمي قال: كانت الخيل التي شغلت سليمان (عليه الصلاة والسلام) عشرين ألف فرس فعقرها (٤). وهذا أشبه، والله أعلم.\nوقال أبو داود: حدثنا محمد بن عوف، حدثنا سعيد بن أبي مريم، أخبرنا يحيى بن أيوب، حدثنا عمارة بن غزية، أن محمد بن إبراهيم حدثه، عن أبي سلمة بن عبد الرحمن، عن عائشة (رضي الله عنها) قالت: قدم رسول الله ﷺ من غزوة تبوك أو خيبر وفي سهوتها ستر فهبَّت الريح فكشفت ناحية الستر عن بنات لعائشة (رضي الله عنها) لعب فقال ﷺ: «ما هذا يا عائشة؟» قالت: بناتي،\n\nورأى بينهنَّ فرسًا له جناحان من رقاع، فقال ﷺ:»ما هذا الذي أرى وسطهنَّ«قالت: فرس، قال رسول الله ﷺ:»ما هذا الذي عليه؟ «قالت (رضي الله عنها): جناحان قال رسول الله ﷺ:»فرس له جناحان؟ «قالت (رضي الله عنها): أما سمعت أن سليمان (عليه الصلاة والسلام) كانت له خيل لها أجنحة؟ قالت (رضي الله عنها): فضحك ﷺ حتى رأيت نواجذه (١).\n\n"
+     },
+     {
+      "id": "2979eea9-ae31-5e99-9905-f1c4655ca90c",
+      "text": "وقوله (تبارك وتعالى): ﴿فَقَالَ إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ عَنْ ذِكْرِ رَبِّي حَتَّى تَوَارَتْ بِالْحِجَابِ ۝٣٢﴾ ذكر غير واحد من السلف والمفسرين أنه اشتغل بعرضها حتى فات وقت صلاة العصر والذي يقطع به أنه لم يتركها عمدًا بل نسيانًا كما شغل النبي ﷺ يوم الخندق عن صلاة العصر حتى صلاها بعد الغروب، وذلك ثابت في الصحيحين من غير وجه من ذلك عن جابر (رضي الله عنه) قال: جاء عمر (رضي الله عنه) يوم الخندق بعدما غربت الشمس، فجعل يسبُّ كفار قريش ويقول: يا رسول الله ما كدت أصلي العصر حتى كادت الشمس تغرب. فقال رسول الله ﷺ:»والله ما صليتها\" فقال: فقمنا إلى بُطْحَان فتوضأ نبي الله ﷺ للصلاة وتوضأنا لها فصلى العصر بعد ما غربت الشمس ثم صلى بعدها المغرب (٢).\nويحتمل أنه كان سائغًا في ملتهم تأخير الصلاة لعذر الغزو والقتال، والخيل تراد للقتال، وقد ادعى طائفة من العلماء أن هذا كان مشروعًا فنسخ ذلك بصلاة الخوف، ومنهم من ذهب إلى ذلك في حال المسايفة والمضايقة حيث لا تمكن صلاة ولا ركوع ولا سجود كما فعل الصحابة (رضي الله عنهم) في فتح تُستَر، وهو منقول عن مكحول والأوزاعي وغيرهما.\nوالأول أقرب لأنه قال بعده: ﴿رُدُّوهَا عَلَيَّ فَطَفِقَ مَسْحًا بِالسُّوقِ وَالْأَعْنَاقِ ۝٣٣﴾.\n"
+     },
+     {
+      "id": "1d32adca-c087-5842-b28c-6d5b82498b27",
+      "text": "قال الحسن البصري: قال: لا، والله لا تشغليني عن عبادة ربي آخر ما عليك، ثم أمر بها فعُقرت (٣)، وكذا قال قتادة (٤).\nوقال السدي: ضرب أعناقها وعراقيبها بالسيوف (٥).\nوقال علي بن أبي طلحة، عن ابن عباس (رضي الله عنهما): جعل يمسح أعراف الخيل وعراقيبها حُبًّا لها (٦). وهذا القول اختاره ابن جرير قال: لأنه لم يكن ليعذب حيوانًا بالعرقبة ويهلك مالًا من ماله بلا سبب سوى أنه اشتغل عن صلاته بالنظر إليها ولا ذنب لها، وهذا الذي رجح به ابن جرير فيه نظر لأنه قد يكون في شرعهم جواز مثل هذا ولا سيما إذا كان غضبًا لله تعالى بسبب أنه اشتغل بها حتى خرج وقت الصلاة ولهذا لما خرج عنها لله تعالى عوضه الله تعالى بما هو خير منها، وهي الريح التي تجري بأمره رخاء حيث أصاب غدوها شهر ورواحها شهر، فهذا أسرع وخير من الخيل (١).\nقال الإمام أحمد: حدثنا إسماعيل، حدثنا سليمان بن المغيرة، عن حميد بن هلال، عن أبي قتادة وأبي الدهماء وكانا يكثران السفر نحو البيت قالا: أتينا على رجل من أهل البادية فقال لنا البدوي: أخذ بيدي رسول الله ﷺ فجعل يعلمني مما علمه الله تعالى وقال:»إنك لا تدع شيئًا اتقاء الله تعالى إلا أعطاك الله (عز وجل) خيرًا منه«(٢).\n\n"
+     },
+     {
+      "id": "92251889-01c9-52e5-af9a-f930fd291250",
+      "text": "﴿وَلَقَدْ فَتَنَّا سُلَيْمَانَ وَأَلْقَيْنَا عَلَى كُرْسِيِّهِ جَسَدًا ثُمَّ أَنَابَ ۝٣٤ قَالَ رَبِّ اغْفِرْ لِي وَهَبْ لِي مُلْكًا لَا يَنْبَغِي لِأَحَدٍ مِنْ بَعْدِي إِنَّكَ أَنْتَ الْوَهَّابُ ۝٣٥ فَسَخَّرْنَا لَهُ الرِّيحَ تَجْرِي بِأَمْرِهِ رُخَاءً حَيْثُ أَصَابَ ۝٣٦ وَالشَّيَاطِينَ كُلَّ بَنَّاءٍ وَغَوَّاصٍ ۝٣٧ وَآخَرِينَ مُقَرَّنِينَ فِي الْأَصْفَادِ ۝٣٨ هَذَا عَطَاؤُنَا فَامْنُنْ أَوْ أَمْسِكْ بِغَيْرِ حِسَابٍ ۝٣٩ وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى وَحُسْنَ مَآبٍ ۝٤٠﴾.\nيقول تعالى: ﴿وَلَقَدْ فَتَنَّا سُلَيْمَانَ﴾ أي: اختبرناه بأن سلبناه الملك ﴿وَأَلْقَيْنَا عَلَى كُرْسِيِّهِ جَسَدًا﴾ قال ابن عباس (رضي الله عنهما) ومجاهد وسعيد بن جبير والحسن وقتادة وغيرهم يعني: شيطانًا (٣) ﴿ثُمَّ أَنَابَ﴾ أي: رجع إلى ملكه وسلطانه وأُبهته.\nقال ابن جرير: وكان اسم ذلك الشيطان صخرًا، قاله ابن عباس وقتادة (٤).\nوقيل: آصف، قاله مجاهد (٥).\nوقيل: آصر، قاله مجاهد أيضًا (٦).\nوقيل: حبقيق، قاله السدي (٧)، وقد ذكروا هذه القصة مبسوطة ومختصرة.\nوقد قال سعيد بن أبي عروبة، عن قتادة قال: أمر سليمان (عليه الصلاة والسلام) ببناء بيت المقدس فقيل له: ابنه ولا يسمع فيه صوت حديد، قال: فطلب ذلك فلم يقدر عليه، فقيل: إن شيطانًا في البحر يقال له: صخر شبه المارد. قال: فطلبه وكانت في البحر عين يردها في كل سبعة أيام مرة فنزع ماءها وجعل فيها خمرًا فجاء يوم وروده فإذا هو بالخمر. فقال: إنك لشراب طيب، إلا أنكِ تُصبين (١) الحليم وتزيدين الجاهل جهلًا، قال: ثم رجع حتى عطش عطشًا شديدًا ثم أتاها فقال: إنك لشراب طيب إلا أنك تصبين الحليم وتزيدين الجاهل جهلًا، قال: ثم شربها حتى غلب على عقله قال: فأُري الخاتم أو ختم به بين كتفيه فذل، قال: وكان ملكه في خاتمه فأتى به سليمان (عليه الصلاة والسلام) فقال: إنَّا قد أمرنا ببناء هذا البيت.\n"
+     },
+     {
+      "id": "95e16b01-72bf-5857-9760-95994d70ec73",
+      "text": "وقيل لنا: لا يسمعن فيه صوت حديد. قال: فأتى ببيض الهدهد، فجعل عليه زجاجة فجاء الهدهد فدار حولها فجعل يرى بيضه ولا يقدر عليه فذهب فجاء بالماس فوضعه عليها فقطعها به حتى أفضى إلى بيضه فأخذ الماس فجعلوا يقطعون به الحجارة، وكان سليمان (عليه الصلاة والسلام) إذا أراد أن يدخل الخلاء أو الحمام لم يدخل بالخاتم فانطلق يومًا إلى الحمام، وذلك الشيطان صخر معه وذلك عند مقارفة قارف فيها بعض نسائه. قال: فدخل الحمام وأعطى الشيطان خاتمه فألقاه في البحر فالتقمته سمكة ونزع ملك سليمان منه، وألقي على الشيطان شبه سليمان قال: فجاء فقعد على كرسيه وسريره وسلط على ملك سليمان كله غير نسائه فجعل يقضي بينهم وجعلوا ينكرون منه أشياء حتى قالوا: فتن نبي الله، وكان فيهم رجل يشبهونه بعمر بن الخطاب (رضي الله عنه) في القوة فقال: والله لأجربنه قال: فقال: يا نبي الله وهو لا يرى إلا أنه نبي الله أحدنا تصيبه الجنابة في الليلة الباردة فيدع الغسل عمدًا حتى تطلع الشمس أترى عليه بأسًا؟ "
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "cda02383-3cc9-50f7-a897-1a43bdc720ec",
+   "text": "فـ ﴿قَالَ رَبِّ اغْفِرْ لِي وَهَبْ لِي مُلْكًا لا يَنْبَغِي لأحَدٍ مِنْ بَعْدِي إِنَّكَ أَنْتَ الْوَهَّابُ﴾ فاستجاب الله له وغفر له، ورد عليه ملكه، وزاده ملكا لم يحصل لأحد من بعده، وهو تسخير الشياطين له، يبنون ما يريد، ويغوصون له في البحر، يستخرجون الدر والحلي، ومن عصاه منهم قرنه في الأصفاد وأوثقه.\nوقلنا له: ﴿هَذَا عَطَاؤُنَا﴾ فَقَرَّ به عينا ﴿فَامْنُنْ﴾ على من شئت، ﴿أَوْ أَمْسِكْ﴾ من شئت ﴿بِغَيْرِ حِسَابٍ﴾ أي: لا حرج عليك في ذلك ولا حساب، لعلمه تعالى بكمال عدله، وحسن أحكامه، ولا تحسبن هذا لسليمان في الدنيا دون الآخرة، بل له في الآخرة خير عظيم.\nولهذا قال: ﴿وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى وَحُسْنَ مَآبٍ﴾ أي: هو من المقربين عند الله المكرمين بأنواع الكرامات لله.\nفصل فيما تبين لنا من الفوائد والحكم في قصة داود وسليمان (عليهما السلام)\nفمنها: أن الله تعالى يقص على نبيه محمد ﷺ أخبار من قبله، ليثبت فؤاده وتطمئن نفسه، ويذكر له من عباداتهم وشدة صبرهم وإنابتهم، ما يشوقه إلى منافستهم، والتقرب إلى الله الذي تقربوا له، والصبر على أذى قومه، ولهذا - في هذا الموضع - لما ذكر الله ما ذكر من أذية قومه وكلامهم فيه وفيما جاء به، أمره بالصبر، وأن يذكر عبده داود فيتسلى به.\n",
+   "sentences": [
+    "فـ ﴿قَالَ رَبِّ اغْفِرْ لِي وَهَبْ لِي مُلْكًا لا يَنْبَغِي لأحَدٍ مِنْ بَعْدِي إِنَّكَ أَنْتَ الْوَهَّابُ﴾ فاستجاب الله له وغفر له، ورد عليه ملكه، وزاده ملكا لم يحصل لأحد من بعده، وهو تسخير الشياطين له، يبنون ما يريد، ويغوصون له في البحر، يستخرجون الدر والحلي، ومن عصاه منهم قرنه في الأصفاد وأوثقه.\n",
+    "وقلنا له: ﴿هَذَا عَطَاؤُنَا﴾ فَقَرَّ به عينا ﴿فَامْنُنْ﴾ على من شئت، ﴿أَوْ أَمْسِكْ﴾ من شئت ﴿بِغَيْرِ حِسَابٍ﴾ أي: لا حرج عليك في ذلك ولا حساب، لعلمه تعالى بكمال عدله، وحسن أحكامه، ولا تحسبن هذا لسليمان في الدنيا دون الآخرة، بل له في الآخرة خير عظيم.\n",
+    "ولهذا قال: ﴿وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى وَحُسْنَ مَآبٍ﴾ أي: هو من المقربين عند الله المكرمين بأنواع الكرامات لله.\n",
+    "فصل فيما تبين لنا من الفوائد والحكم في قصة داود وسليمان (عليهما السلام)\n",
+    "فمنها: أن الله تعالى يقص على نبيه محمد ﷺ أخبار من قبله، ليثبت فؤاده وتطمئن نفسه، ويذكر له من عباداتهم وشدة صبرهم وإنابتهم، ما يشوقه إلى منافستهم، والتقرب إلى الله الذي تقربوا له، والصبر على أذى قومه، ولهذا - في هذا الموضع - لما ذكر الله ما ذكر من أذية قومه وكلامهم فيه وفيما جاء به، أمره بالصبر، وأن يذكر عبده داود فيتسلى به.\n"
+   ],
+   "title_en": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman — Abd al-Rahman al-Sa'di, vol. 1, p. 712",
+   "title_ar": "تفسير السعدي = تيسير الكريم الرحمن — عبد الرحمن السعدي، ج 1، ص 712",
+   "url": "https://qaf.ai/passages/cda02383-3cc9-50f7-a897-1a43bdc720ec",
+   "turath_url": "https://app.turath.io/book/42?print_page=1%2C712",
+   "book_id": "57a6ccc4-641b-5f18-ba1b-069ed6960d66",
+   "book_title": "Tafsir al-Sa'di = Taysir al-Karim al-Rahman",
+   "book_title_ar": "تفسير السعدي = تيسير الكريم الرحمن",
+   "author_id": 128,
+   "author_name": "Abd al-Rahman al-Sa'di",
+   "author_name_ar": "عبد الرحمن السعدي",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 712
+    }
+   ],
+   "footnotes": null,
+   "neighbours": {
+    "before": [
+     {
+      "id": "4b257678-fc3b-5cc3-af03-0bc8593a8050",
+      "text": "فقال داود - لما سمع كلامه - ومن المعلوم من السياق السابق من كلامهما، أن هذا هو الواقع، فلهذا لم يحتج أن يتكلم الآخر، فلا وجه للاعتراض بقول القائل: «لم حكم داود، قبل أن يسمع كلام الخصم الآخر»؟ ⦗٧١٢⦘ ﴿لَقَدْ ظَلَمَكَ بِسُؤَالِ نَعْجَتِكَ إِلَى نِعَاجِهِ﴾ وهذه عادة الخلطاء والقرناء الكثير منهم، فقال: ﴿وَإِنَّ كَثِيرًا مِنَ الْخُلَطَاءِ لَيَبْغِي بَعْضُهُمْ عَلَى بَعْضٍ﴾ لأن الظلم من صفة النفوس. ﴿إِلا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ﴾ فإن ما معهم من الإيمان والعمل الصالح، يمنعهم من الظلم. ﴿وَقَلِيلٌ مَا هُمْ﴾ كما قال تعالى ﴿وَقَلِيلٌ مِنْ عِبَادِيَ الشَّكُورُ﴾ ﴿وَظَنَّ دَاوُدُ﴾ حين حكم بينهما ﴿أَنَّمَا فَتَنَّاهُ﴾ أي: اختبرناه ودبرنا عليه هذه القضية ليتنبه ﴿فَاسْتَغْفَرَ رَبَّهُ﴾ لما صدر منه، ﴿وَخَرَّ رَاكِعًا﴾ أي: ساجدا ﴿وَأَنَابَ﴾ لله تعالى بالتوبة النصوح والعبادة.\n﴿فَغَفَرْنَا لَهُ ذَلِكَ﴾ الذي صدر منه، وأكرمه الله بأنواع الكرامات، فقال: ﴿وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى﴾ أي: منزلة عالية، وقربة منا، ﴿وَحُسْنَ مَآبٍ﴾ أي: مرجع.\nوهذا الذنب الذي صدر من داود (عليه السلام)، لم يذكره الله لعدم الحاجة إلى ذكره، فالتعرض له من باب التكلف، وإنما الفائدة ما قصه الله علينا من لطفه به وتوبته وإنابته، وأنه ارتفع محله، فكان بعد التوبة أحسن منه قبلها.\n﴿يَا دَاوُدُ إِنَّا جَعَلْنَاكَ خَلِيفَةً فِي الأرْضِ﴾ تنفذ فيها القضايا الدينية والدنيوية، ﴿فَاحْكُمْ بَيْنَ النَّاسِ بِالْحَقِّ﴾ أي: العدل، وهذا لا يتمكن منه، إلا بعلم بالواجب، وعلم بالواقع، وقدرة على تنفيذ الحق، ﴿وَلا تَتَّبِعِ الْهَوَى﴾ فتميل مع أحد، لقرابة أو صداقة أو محبة، أو بغض للآخر ﴿فَيُضِلَّكَ﴾ الهوى ﴿عَنْ سَبِيلِ اللَّهِ﴾ ويخرجك عن الصراط المستقيم، ﴿إِنَّ الَّذِينَ يَضِلُّونَ عَنْ سَبِيلِ اللَّهِ﴾ خصوصا المتعمدين منهم، ﴿لَهُمْ عَذَابٌ شَدِيدٌ بِمَا نَسُوا يَوْمَ الْحِسَابِ﴾ فلو ذكروه ووقع خوفه في قلوبهم، لم يميلوا مع الهوى الفاتن.\n\n"
+     },
+     {
+      "id": "50695bec-9c7f-56c8-847a-b73d3c76bfc6",
+      "text": "# ﴿٢٧ - ٢٩﴾ ﴿وَمَا خَلَقْنَا السَّمَاءَ وَالأرْضَ وَمَا بَيْنَهُمَا بَاطِلا ذَلِكَ ظَنُّ الَّذِينَ كَفَرُوا فَوَيْلٌ لِلَّذِينَ كَفَرُوا مِنَ النَّارِ * أَمْ نَجْعَلُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ كَالْمُفْسِدِينَ فِي الأرْضِ أَمْ نَجْعَلُ الْمُتَّقِينَ كَالْفُجَّارِ * كِتَابٌ أَنْزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِيَدَّبَّرُوا آيَاتِهِ وَلِيَتَذَكَّرَ أُولُو الألْبَابِ﴾ .\nيخبر تعالى عن تمام حكمته في خلقه السماوات والأرض، وأنه لم يخلقهما باطلا أي: عبثا ولعبا من غير فائدة ولا مصلحة.\n﴿ذَلِكَ ظَنُّ الَّذِينَ كَفَرُوا﴾ بربهم، حيث ظنوا ما لا يليق بجلاله. ﴿فَوَيْلٌ لِلَّذِينَ كَفَرُوا مِنَ النَّارِ﴾ فإنها التي تأخذ الحق منهم، وتبلغ منهم كل مبلغ.\nوإنما خلق الله السماوات والأرض بالحق وللحق، فخلقهما ليعلم العباد كمال علمه وقدرته وسعة سلطانه، وأنه تعالى وحده المعبود، دون من لم يخلق مثقال ذرة من السماوات والأرض، وأن البعث حق، وسيفصل الله بين أهل الخير والشر.\nولا يظن الجاهل بحكمة الله أن يسوي الله بينهما في حكمه، ولهذا قال: ﴿أَمْ نَجْعَلُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ كَالْمُفْسِدِينَ فِي الأرْضِ أَمْ نَجْعَلُ الْمُتَّقِينَ كَالْفُجَّارِ﴾ هذا غير لائق بحكمتنا وحكمنا.\n"
+     },
+     {
+      "id": "8ad700fb-bfbb-50f0-bc0c-88ff96a4078f",
+      "text": "﴿كِتَابٌ أَنزلْنَاهُ إِلَيْكَ مُبَارَكٌ﴾ فيه خير كثير، وعلم غزير، فيه كل هدى من ضلالة، وشفاء من داء، ونور يستضاء به في الظلمات، وكل حكم يحتاج إليه المكلفون، وفيه من الأدلة القطعية على كل مطلوب، ما كان به أجل كتاب طرق العالم منذ أنشأه الله.\n﴿لِيَدَّبَّرُوا آيَاتِهِ﴾ أي: هذه الحكمة من إنزاله، ليتدبر الناس آياته، فيستخرجوا علمها ويتأملوا أسرارها وحكمها، فإنه بالتدبر فيه والتأمل لمعانيه، وإعادة الفكر فيها مرة بعد مرة، تدرك بركته وخيره، وهذا يدل على الحث على تدبر القرآن، وأنه من أفضل الأعمال، وأن القراءة المشتملة على التدبر أفضل من سرعة التلاوة التي لا يحصل بها هذا المقصود.\n﴿وَلِيَتَذَكَّرَ أُولُو الألْبَابِ﴾ أي: أولو العقول الصحيحة، يتذكرون بتدبرهم لها كل علم ومطلوب، فدل هذا على أنه بحسب لب الإنسان وعقله يحصل له التذكر والانتفاع بهذا الكتاب.\n\n"
+     },
+     {
+      "id": "03f3f358-105d-56a6-ad8e-20c014aafd48",
+      "text": "# ﴿٣٠ - ٤٠﴾ ﴿وَوَهَبْنَا لِدَاوُدَ سُلَيْمَانَ نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ * إِذْ عُرِضَ عَلَيْهِ بِالْعَشِيِّ الصَّافِنَاتُ الْجِيَادُ * فَقَالَ إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ عَنْ ذِكْرِ رَبِّي حَتَّى تَوَارَتْ بِالْحِجَابِ * رُدُّوهَا عَلَيَّ فَطَفِقَ مَسْحًا بِالسُّوقِ وَالأعْنَاقِ * وَلَقَدْ فَتَنَّا سُلَيْمَانَ وَأَلْقَيْنَا عَلَى كُرْسِيِّهِ جَسَدًا ثُمَّ أَنَابَ * قَالَ رَبِّ اغْفِرْ لِي وَهَبْ لِي مُلْكًا لا يَنْبَغِي لأحَدٍ مِنْ بَعْدِي إِنَّكَ أَنْتَ الْوَهَّابُ * فَسَخَّرْنَا لَهُ الرِّيحَ تَجْرِي بِأَمْرِهِ رُخَاءً حَيْثُ أَصَابَ * وَالشَّيَاطِينَ كُلَّ بَنَّاءٍ وَغَوَّاصٍ * وَآخَرِينَ مُقَرَّنِينَ فِي الأصْفَادِ * هَذَا عَطَاؤُنَا فَامْنُنْ أَوْ أَمْسِكْ بِغَيْرِ حِسَابٍ * وَإِنَّ لَهُ عِنْدَنَا لَزُلْفَى وَحُسْنَ مَآبٍ﴾ .\nلما أثنى تعالى على داود، وذكر ما جرى له ومنه، أثنى على ابنه سليمان (عليهما السلام) فقال: ﴿وَوَهَبْنَا لِدَاوُدَ سُلَيْمَانَ﴾ أي: أنعمنا به عليه، وأقررنا به عينه.\n﴿نِعْمَ الْعَبْدُ﴾ سليمان (عليه السلام)، فإنه اتصف بما يوجب المدح، وهو ﴿إِنَّهُ أَوَّابٌ﴾ أي: رجَّاع إلى الله في جميع أحواله، بالتأله والإنابة، والمحبة والذكر والدعاء والتضرع، والاجتهاد في مرضاة الله، وتقديمها على كل شيء.\n"
+     },
+     {
+      "id": "a5d300c2-011e-551b-8bcc-880bec3ca038",
+      "text": "ولهذا، لما عرضت عليه الخيل الجياد السبق الصافنات أي: التي من وصفها الصفون، وهو رفع إحدى قوائمها عند الوقوف، وكان لها منظر رائق، وجمال معجب، خصوصا للمحتاج إليها كالملوك، فما زالت تعرض عليه حتى غابت الشمس في الحجاب، فألهته عن صلاة المساء وذكره.\nفقال ندما على ما مضى منه، وتقربا إلى الله بما ألهاه عن ذكره، وتقديما لحب الله على حب غيره: ﴿إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ﴾ وضمن ﴿أحببت﴾ معنى ﴿آثرت﴾ أي: آثرت حب الخير، الذي هو المال عموما، وفي هذا الموضع المراد الخيل ﴿عَنْ ذِكْرِ رَبِّي حَتَّى تَوَارَتْ بِالْحِجَابِ﴾\n⦗٧١٣⦘\n﴿رُدُّوهَا عَلَيَّ﴾ فردوها ﴿فَطَفِقَ﴾ فيها ﴿مَسْحًا بِالسُّوقِ وَالأعْنَاقِ﴾ أي: جعل يعقرها بسيفه، في سوقها وأعناقها.\n﴿وَلَقَدْ فَتَنَّا سُلَيْمَانَ﴾ أي: ابتليناه واختبرناه بذهاب ملكه وانفصاله عنه بسبب خلل اقتضته الطبيعة البشرية، ﴿وَأَلْقَيْنَا عَلَى كُرْسِيِّهِ جَسَدًا﴾ أي: شيطانا قضى الله وقدر أن يجلس على كرسي ملكه، ويتصرف في الملك في مدة فتنة سليمان، ﴿ثُمَّ أَنَابَ﴾ سليمان إلى الله تعالى وتاب.\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "febc3022-2421-5aff-97fb-ac7df1726185",
+      "text": "ومنها: أن الله تعالى يمدح ويحب القوة في طاعته، قوة القلب والبدن، فإنه يحصل منها من آثار الطاعة وحسنها وكثرتها، ما لا يحصل مع الوهن وعدم القوة، وأن العبد ينبغي له تعاطي أسبابها، وعدم الركون إلى الكسل والبطالة المخلة بالقوى المضعفة للنفس.\nومنها: أن الرجوع إلى الله في جميع الأمور، من أوصاف أنبياء الله وخواص خلقه، كما أثنى الله على داود وسليمان بذلك، فليقتد بهما المقتدون، وليهتد بهداهم السالكون ﴿أُولَئِكَ الَّذِينَ هَدَى اللَّهُ فَبِهُدَاهُمُ اقْتَدِهِ﴾\nومنها: ما أكرم الله به نبيه داود (عليه السلام)، من حسن الصوت العظيم، الذي جعل الله بسببه الجبال الصم، والطيور البهم، يجاوبنه إذا رجَّع صوته بالتسبيح، ويسبحن معه بالعشي والإشراق.\nومنها: أن من أكبر نعم الله على عبده، أن يرزقه العلم النافع، ويعرف الحكم والفصل بين الناس، كما امتن الله به على عبده داود (عليه السلام).\nومنها: اعتناء الله تعالى بأنبيائه وأصفيائه عندما يقع منهم بعض الخلل بفتنته إياهم وابتلائهم بما به يزول عنهم المحذور، ويعودون إلى أكمل من حالتهم الأولى، كما جرى لداود وسليمان (عليهما السلام).\n"
+     },
+     {
+      "id": "c5210e8e-5b72-5491-b03d-d57eb154b7f1",
+      "text": "ومنها: أن الأنبياء صلوات الله وسلامه عليهم معصومون من الخطأ فيما يبلغون عن الله تعالى، لأن مقصود الرسالة لا يحصل إلا بذلك، وأنه قد يجري منهم بعض مقتضيات الطبيعة من المعاصي، ولكن الله يتداركهم ويبادرهم بلطفه.\nومنها: أن داود (عليه السلام)، [كان] في أغلب أحواله ملازما محرابه لخدمة ربه، ولهذا تسور الخصمان عليه المحراب، لأنه كان إذا خلا في محرابه لا يأتيه أحد، فلم يجعل كل وقته للناس، مع كثرة ما يرد عليه من الأحكام، بل جعل له وقتا يخلو فيه بربه، وتقر عينه بعبادته، وتعينه على الإخلاص في جميع أموره.\nومنها: أنه ينبغي استعمال الأدب في الدخول على الحكام وغيرهم، فإن الخصمين لما دخلا على داود في حالة غير معتادة ومن غير الباب المعهود، فزع منهم، واشتد عليه ذلك، ورآه غير لائق بالحال.\nومنها: أنه لا يمنع الحاكم من الحكم بالحق سوء أدب الخصم وفعله ما لا ينبغي.\nومنها: كمال حلم داود (عليه السلام)، فإنه ما غضب عليهما حين جاءاه بغير استئذان، وهو الملك، ولا انتهرهما، ولا وبخهما.\nومنها: جواز قول المظلوم لمن ظلمه»أنت ظلمتني«أو»يا ظالم«ونحو ذلك أو باغ علي لقولهما: ﴿خَصْمَانِ بَغَى بَعْضُنَا عَلَى بَعْضٍ﴾\n"
+     },
+     {
+      "id": "7511b2de-0eb3-56de-80a1-7542ddc00dbb",
+      "text": "ومنها: أن الموعوظ والمنصوح، ولو كان كبير القدر، جليل العلم، إذا نصحه أحد، أو وعظه، لا يغضب، ولا يشمئز، بل يبادره بالقبول والشكر، فإن الخصمين نصحا داود فلم يشمئز ولم يغضب ولم يثنه ذلك عن الحق، بل حكم بالحق الصرف.\nومنها: أن المخالطة بين الأقارب والأصحاب، وكثرة التعلقات الدنيوية المالية، موجبة للتعادي بينهم، وبغي بعضهم على بعض، وأنه لا يرد عن ذلك إلا استعمال تقوى الله، والصبر على الأمور، بالإيمان والعمل الصالح، وأن هذا من أقل شيء في الناس.\nومنها: أن الاستغفار والعبادة، خصوصا الصلاة، من مكفرات الذنوب، فإن الله، رتب مغفرة ذنب داود على استغفاره وسجوده.\nومنها: إكرام الله لعبده داود وسليمان، بالقرب منه، وحسن الثواب، وأن لا يظن أن ما جرى لهما منقص لدرجتهما عند الله تعالى، وهذا من تمام لطفه بعباده المخلصين، أنه إذا غفر لهم وأزال أثر ذنوبهم، أزال الآثار المترتبة عليه كلها، حتى ما يقع في ⦗٧١٤⦘ قلوب الخلق، فإنهم إذا علموا ببعض ذنوبهم، وقع في قلوبهم نزولهم عن درجتهم الأولى، فأزال الله تعالى هذه الآثار، وما ذاك بعزيز على الكريم الغفار.\n"
+     },
+     {
+      "id": "4f4f7dd9-c4a8-55c7-ad74-b7994f5151f0",
+      "text": "ومنها: أن الحكم بين الناس مرتبة دينية، تولاها رسل الله وخواص خلقه، وأن وظيفة القائم بها الحكم بالحق ومجانبة الهوى، فالحكم بالحق يقتضي العلم بالأمور الشرعية، والعلم بصورة القضية المحكوم بها، وكيفية إدخالها في الحكم الشرعي، فالجاهل بأحد الأمرين لا يصلح للحكم، ولا يحل له الإقدام عليه.\nومنها: أنه ينبغي للحاكم أن يحذر الهوى، ويجعله منه على بال، فإن النفوس لا تخلو منه، بل يجاهد نفسه بأن يكون الحق مقصوده، وأن يلقي عنه وقت الحكم كل محبة أو بغض لأحد الخصمين.\nومنها: أن سليمان (عليه السلام) من فضائل داود، ومن منن الله عليه حيث وهبه له، وأن من أكبر نعم الله على عبده، أن يهب له ولدا صالحا، فإن كان عالما، كان نورا على نور.\nومنها: ثناء الله تعالى على سليمان ومدحه في قوله ﴿نِعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ﴾\nومنها: كثرة خير الله وبره بعبيده، أن يمن عليهم بصالح الأعمال ومكارم الأخلاق، ثم يثني عليهم بها، وهو المتفضل الوهاب.\nومنها: تقديم سليمان محبة الله تعالى على محبة كل شيء.\nومنها: أن كل ما أشغل العبد عن الله، فإنه مشئوم مذموم، فَلْيُفَارِقْه ولْيُقْبِلْ على ما هو أنفع له.\n"
+     },
+     {
+      "id": "b8b9332c-df54-5bd7-9c94-2357efa081ba",
+      "text": "ومنها: القاعدة المشهورة»من ترك شيئا لله عوضه الله خيرا منه\" فسليمان (عليه السلام) عقر الجياد الصافنات المحبوبة للنفوس، تقديما لمحبة الله، فعوضه الله خيرا من ذلك، بأن سخر له الريح الرخاء اللينة، التي تجري بأمره إلى حيث أراد وقصد، غدوها شهر، ورواحها شهر، وسخر له الشياطين، أهل الاقتدار على الأعمال التي لا يقدر عليها الآدميون.\nومنها: أن تسخير الشياطين لا يكون لأحد بعد سليمان (عليه السلام).\nومنها: أن سليمان (عليه السلام)، كان ملكا نبيا، يفعل ما أراد، ولكنه لا يريد إلا العدل، بخلاف النبي العبد، فإنه تكون إرادته تابعة لأمر الله، فلا يفعل ولا يترك إلا بالأمر، كحال نبينا محمد ﷺ، وهذه الحال أكمل.\n\n"
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "da814a9e-5dfb-57eb-a752-1ffccf44030a",
+   "text": "وقوله: ﴿قُرْآنًا عَرَبِيًّا غَيرَ ذِي عِوَجٍ لَعَلَّهُمْ يَتَّقُونَ ۝٢٨﴾ أي: هو قرآن بلسان عربي مبين، لا اعوجاج فيه ولا انحراف ولا لبس، بل هو بيان ووضوح وبرهان، وإنما جعله الله كذلك، وأنزله بذلك، ﴿لَعَلَّهُمْ يَتَّقُونَ﴾ أي: يحذرون ما فيه من الوعيد، ويعملون بما [¬١] فيه من الوعد.\nثم قال: ﴿ضَرَبَ اللَّهُ مَثَلًا رَجُلًا فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ﴾ أي: يتنازعون في ذلك العبد المشترك بينهم، ﴿وَرَجُلًا سَلَمًا [¬٢] لِرَجُلٍ﴾ أي: خالصًا لرجل لا يملكه أحد غيره ﴿هَلْ يَسْتَويَانِ مَثَلًا﴾ أي: لا يستوي هذا وهذا. كذلك لا يستوي المشرك الذي يعبد آلهة مع الله، والمؤمن المخلص الذي لا يعبد إلا الله وحده لا شريك له، فأين هذا من هذا؟\nقال ابن عباس ومجاهد وغير واحد: هذه الآية ضربت مثلًا للمشرك والمخلص، ولما كان هذا المثل ظاهرًا بَيِّنًا جليًّا، قال: ﴿الْحَمْدُ لِلَّهِ﴾ أي: على إقامة الحجة عليهم، ﴿بَلْ أَكْثَرُهُمْ لَا يَعْلَمُونَ﴾ أي: فلهذا يشركون بالله.\nوقوله: ﴿إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ﴾، هذه الآية من الآيات التي استشهد بها الصديق عند موت الرسول ﷺ، حتى تحقق الناس موته، مع قوله: ﴿وَمَا مُحَمَّدٌ إلا رَسُولٌ قَدْ خَلَتْ مِنْ قَبْلِهِ الرُّسُلُ أَفَإِنْ مَاتَ أَوْ قُتِلَ انْقَلَبْتُمْ عَلَى أَعْقَابِكُمْ وَمَنْ يَنْقَلِبْ عَلَى عَقِبَيهِ فَلَنْ يَضُرَّ اللَّهَ شَيئًا وَسَيَجْزِي اللَّهُ الشَّاكِرِينَ﴾ ومعنى هذه الآية: ستنقلون من هذه الدار لا محالة، وستجتمعون عند الله في الدار الآخرة، وتختصمون فيما أنتم فيه في الدنيا من التوحيد والشرك بين يدي الله (عز وجل) فيفصل بينكم، ويفتح بالحق وهو الفتاح العليم. فينجي المؤمنين المخلصين الموحدين، ويعذب الكافرين الجاحدين المشركين المكذبين.\nثم إن هذه الآية وإن كان سياقها في المؤمنين والكافرين، وذكر الخصومة بينهم في الدار الآخرة، فإنها شاملة لكل متنازعين في الدنيا، فإنه تعاد عليهم الخصومة في الدار الآخرة.\n\n",
+   "sentences": [
+    "وقوله: ﴿قُرْآنًا عَرَبِيًّا غَيرَ ذِي عِوَجٍ لَعَلَّهُمْ يَتَّقُونَ ۝٢٨﴾ أي: هو قرآن بلسان عربي مبين، لا اعوجاج فيه ولا انحراف ولا لبس، بل هو بيان ووضوح وبرهان، وإنما جعله الله كذلك، وأنزله بذلك، ﴿لَعَلَّهُمْ يَتَّقُونَ﴾ أي: يحذرون ما فيه من الوعيد، ويعملون بما [¬١] فيه من الوعد.\n",
+    "ثم قال: ﴿ضَرَبَ اللَّهُ مَثَلًا رَجُلًا فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ﴾ أي: يتنازعون في ذلك العبد المشترك بينهم، ﴿وَرَجُلًا سَلَمًا [¬٢] لِرَجُلٍ﴾ أي: خالصًا لرجل لا يملكه أحد غيره ﴿هَلْ يَسْتَويَانِ مَثَلًا﴾ أي: لا يستوي هذا وهذا. ",
+    "كذلك لا يستوي المشرك الذي يعبد آلهة مع الله، والمؤمن المخلص الذي لا يعبد إلا الله وحده لا شريك له، فأين هذا من هذا؟\n",
+    "قال ابن عباس ومجاهد وغير واحد: هذه الآية ضربت مثلًا للمشرك والمخلص، ولما كان هذا المثل ظاهرًا بَيِّنًا جليًّا، قال: ﴿الْحَمْدُ لِلَّهِ﴾ أي: على إقامة الحجة عليهم، ﴿بَلْ أَكْثَرُهُمْ لَا يَعْلَمُونَ﴾ أي: فلهذا يشركون بالله.\n",
+    "وقوله: ﴿إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ﴾، هذه الآية من الآيات التي استشهد بها الصديق عند موت الرسول ﷺ، حتى تحقق الناس موته، مع قوله: ﴿وَمَا مُحَمَّدٌ إلا رَسُولٌ قَدْ خَلَتْ مِنْ قَبْلِهِ الرُّسُلُ أَفَإِنْ مَاتَ أَوْ قُتِلَ انْقَلَبْتُمْ عَلَى أَعْقَابِكُمْ وَمَنْ يَنْقَلِبْ عَلَى عَقِبَيهِ فَلَنْ يَضُرَّ اللَّهَ شَيئًا وَسَيَجْزِي اللَّهُ الشَّاكِرِينَ﴾ ومعنى هذه الآية: ستنقلون من هذه الدار لا محالة، وستجتمعون عند الله في الدار الآخرة، وتختصمون فيما أنتم فيه في الدنيا من التوحيد والشرك بين يدي الله (عز وجل) فيفصل بينكم، ويفتح بالحق وهو الفتاح العليم. ",
+    "فينجي المؤمنين المخلصين الموحدين، ويعذب الكافرين الجاحدين المشركين المكذبين.\n",
+    "ثم إن هذه الآية وإن كان سياقها في المؤمنين والكافرين، وذكر الخصومة بينهم في الدار الآخرة، فإنها شاملة لكل متنازعين في الدنيا، فإنه تعاد عليهم الخصومة في الدار الآخرة.\n\n"
+   ],
+   "title_en": "Tafsir Ibn Kathir — Ibn Kathir, vol. 12, p. 126",
+   "title_ar": "تفسير ابن كثير — ابن كثير، ج 12، ص 126",
+   "url": "https://qaf.ai/passages/da814a9e-5dfb-57eb-a752-1ffccf44030a",
+   "turath_url": "https://app.turath.io/book/1509?print_page=12%2C126",
+   "book_id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+   "book_title": "Tafsir Ibn Kathir",
+   "book_title_ar": "تفسير ابن كثير",
+   "author_id": 3,
+   "author_name": "Ibn Kathir",
+   "author_name_ar": "ابن كثير",
+   "pages": [
+    {
+     "vol": "12",
+     "page": 126
+    }
+   ],
+   "footnotes": [
+    "[¬١]- في ز: «لما».",
+    "[¬٢]- في ش: «سالمًا»."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "8afcc9fd-a4b0-5ca4-b245-d9eb2bab6e8b",
+      "text": "وقال سعيد بن جبير، عن ابن عبَّاس: ﴿مَثَانِيَ﴾ قال: القرآن يشبه بعضه بعضًا، ويرد بعضه على بعض.\nوقال بعض العلماء: ويُرْوى عن سفيان بن عيينة معنى قوله: ﴿مُتَشَابِهًا مَثَانِيَ﴾: أن سياقات القرآن تارةً تكونُ في معنى واحد، فهذا من المتشابه، وتارة تكونُ بذكر الشيء وضده، كذكر المؤمنين ثم الكافرين، [¬٣] كصفة الجنَّة ثم صفة النار، وما أشبه هذا، فهذا من المثاني، كقوله تعالى: ﴿إِنَّ الْأَبْرَارَ لَفِي نَعِيمٍ ۝١٣ وَإِنَّ الْفُجَّارَ لَفِي جَحِيمٍ﴾ وكقوله: ﴿كَلَّا إِنَّ كِتَابَ الْفُجَّارِ لَفِي سِجِّينٍ﴾ إلى أن قال: ﴿كَلَّا إِنَّ كِتَابَ الْأَبْرَارِ لَفِي عِلِّيِّينَ﴾ ﴿هَذَا ذِكْرٌ وَإِنَّ لِلْمُتَّقِينَ لَحُسْنَ مَآبٍ﴾ إلى أن قال: ﴿هَذَا وَإِنَّ لِلطَّاغِينَ لَشَرَّ مَآبٍ﴾ ونحو هذا من السياقات، فهذا كله من المثاني، أي: في معنيين اثنين [¬٤]، وأما إذا كان السياق كله في معنى واحد يشبه بعضه بعضًا، فهو المتشابه. وليس هذا من المتشابه المذكور في قوله: ﴿مِنْهُ آيَاتٌ مُحْكَمَاتٌ هُنَّ أُمُّ الْكِتَابِ وَأُخَرُ مُتَشَابِهَاتٌ﴾، ذلك معنى آخر.\n"
+     },
+     {
+      "id": "8c7eb7b3-f2c0-5808-8a8c-f168fa7c90d0",
+      "text": "وقوله: ﴿تَقْشَعِرُّ مِنْهُ جُلُودُ الَّذِينَ يَخْشَوْنَ رَبَّهُمْ ثُمَّ تَلِينُ جُلُودُهُمْ وَقُلُوبُهُمْ إِلَى ذِكْرِ اللَّهِ﴾ أي: هذه صفة الأبرار، عند سماع كلام الجبار، [المهيمن العزيز الغفار] [¬١]، لما يفهمون منه من الوعد والوعيد، والتخويف والتهديد، تقشعر منه جلودهم من الخشية والخوف. ﴿ثُمَّ تَلِينُ جُلُودُهُمْ وَقُلُوبُهُمْ إِلَى ذِكْرِ اللَّهِ﴾، لما يرجون ويُؤمِّلون من رحمته ولطفه، فهم مخالفون لغيرهم من الكفار من وجوه:\nأحدها: أن سماع هؤلاء هو تلاوة الآيات، وسماع أولئك نغمات الأبيات [¬٢] من أصوات القينات.\nالثاني: أنهم إذا تليت عليهم آيات الرحمن خروا سجدًا وَبُكيًّا، بأدب وخشية، ورجاء ومحبة، وفهم وعلم، كما قال: ﴿إِنَّمَا الْمُؤْمِنُونَ الَّذِينَ إِذَا ذُكِرَ اللَّهُ وَجِلَتْ قُلُوبُهُمْ وَإِذَا تُلِيَتْ عَلَيهِمْ آيَاتُهُ زَادَتْهُمْ إِيمَانًا وَعَلَى رَبِّهِمْ يَتَوَكَّلُونَ ۝٢ الَّذِينَ يُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنْفِقُونَ ۝٣ أُولَئِكَ هُمُ الْمُؤْمِنُونَ حَقًّا لَهُمْ دَرَجَاتٌ عِنْدَ رَبِّهِمْ وَمَغْفِرَةٌ وَرِزْقٌ كَرِيمٌ﴾ وقال تعالى: ﴿وَالَّذِينَ إِذَا ذُكِّرُوا بِآيَاتِ رَبِّهِمْ لَمْ يَخِرُّوا عَلَيهَا صُمَّا وَعُمْيَانًا﴾ أي: لم يكونوا عند سماعها متشاغلين لاهين عنها؛ بل مصغين إليها، فاهمين بصيرين بمعانيها، فلهذا إنما يعملون بها، ويسجدون عندها عن بصيرة لا عن جهل ومتابعة لغيرهم.\n"
+     },
+     {
+      "id": "6a3f42d1-158a-5ae0-979f-d513e1cf5520",
+      "text": "الثالث: أنهم يلزمون الأدب عند سماعها، كما كان الصحابة (رضي الله عنهم) عند سماعهم كلام الله من تلاوة رسول الله ﷺ تقشعر جلودهم، ثم تلين مع قلوبهم إلى ذكر الله. لم [¬٣] يكونوا يتصارخُون ولا يتكلّفون ما [¬٤] ليس فيهم، بل عندهم من الثبات والسكون والأدب والخشية ما لا يلحقهم أحد في ذلك، ولهذا فازوا بالقدح المُعَلَّى في الدنيا والآخرة.\nقال عبد الرزاق: حدَّثنا معمر قال: تلا قَتَادة (رحمه الله): ﴿تَقْشَعِرُّ مِنْهُ جُلُودُ الَّذِينَ يَخْشَوْنَ رَبَّهُمْ ثُمَّ تَلِينُ جُلُودُهُمْ وَقُلُوبُهُمْ إِلَى ذِكْرِ اللَّهِ﴾ قال: هذا نعت أولياء الله، نعتهم الله بأن تقشعر جلودهم، وتبكي أعينهم، وتطمئن قلوبهم إلى ذكر الله، ولم ينعتهم بذهاب عقولهم والغشيان عليهم، إنما هذا في أهل البدع، وهذا من الشيطان.\nوقال السدي: ﴿ثُمَّ تَلِينُ جُلُودُهُمْ وَ] [¬٥] قُلُوبُهُمْ إِلَى ذِكْرِ اللَّهِ﴾ أي: إلى وعد الله.\n\n"
+     },
+     {
+      "id": "b40eebff-0168-5287-a3fe-737239f7bb0d",
+      "text": "وقوله: ﴿ذَلِكَ هُدَى اللَّهِ يَهْدِي بِهِ مَنْ يَشَاءُ عِبَادِهِ﴾ أي: هذه صفة من هداه الله، ومن كان على خلاف ذلك نهو ممن أضله الله، ﴿وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ هَادٍ﴾.\n﴿أَفَمَنْ يَتَّقِي بِوَجْهِهِ سُوءَ الْعَذَابِ يَوْمَ الْقِيَامَةِ وَقِيلَ لِلظَّالِمِينَ ذُوقُوا مَا كُنْتُمْ تَكْسِبُونَ ۝٢٤ كَذَّبَ الَّذِينَ مِنْ قَبْلِهِمْ فَأَتَاهُمُ الْعَذَابُ مِنْ حَيثُ لَا يَشْعُرُونَ ۝٢٥ فَأَذَاقَهُمُ اللَّهُ الْخِزْيَ فِي الْحَيَاةِ الدُّنْيَا وَلَعَذَابُ الْآخِرَةِ أَكْبَرُ لَوْ كَانُوا يَعْلَمُونَ ۝٢٦﴾\nيقول تعالى: ﴿أَفَمَنْ يَتَّقِي بِوَجْهِهِ سُوءَ الْعَذَابِ يَوْمَ الْقِيَامَةِ﴾، ويُقْرَعُ فيقال له ولأمثاله من الظالمين: ﴿ذُوقُوا مَا كُنْتُمْ تَكْسِبُونَ﴾، كمن يأتي آمنًا يوم القيامة؟! كما قال تعالى: ﴿أَفَمَنْ يَمْشِي مُكِبًّا عَلَى وَجْهِهِ أَهْدَى أَمَّنْ يَمْشِي سَويًّا عَلَى صِرَاطٍ مُسْتَقِيمٍ﴾. وقال [¬١]: ﴿يَوْمَ يُسْحَبُونَ فِي النَّارِ عَلَى وُجُوهِهِمْ ذُوقُوا مَسَّ سَقَرَ﴾ وقال: ﴿أَفَمَنْ يُلْقَى فِي النَّارِ خَيرٌ أَمْ مَنْ يَأْتِي آمِنًا يَوْمَ الْقِيَامَةِ﴾ في هذه الآية بأحد القسمين عن [¬٢] الآخر كقول الشاعر:\nفَمَا أَدْري إذَا يَمَّمْتُ أَرْضًا … أريدُ الخيرَ أيُّهما يَلِيني؟\n[يعني: الخير والشر] [¬٣].\nوقوله: ﴿كَذَّبَ الَّذِينَ مِنْ قَبْلِهِمْ فَأَتَاهُمُ الْعَذَابُ مِنْ حَيثُ لَا يَشْعُرُونَ﴾ يعني: القرون الماضية المكذبة للرسل، أهلكهم الله بذنوبهم، وما كان لهم من الله من واق.\n"
+     },
+     {
+      "id": "edddec17-6203-57a7-939b-93b8169ba1fa",
+      "text": "وقوله: ﴿فَأَذَاقَهُمُ اللَّهُ الْخِزْيَ فِي الْحَيَاةِ الدُّنْيَا﴾ أي: بما أنزل بهم من العذاب والنكال وتشفي المؤمنين بهم، فليحذر المخاطبون من ذلك، فإنهم قد كذبوا أشرف الرسل، وخاتم الأنبياء، والذي أعده الله لهم في الآخرة من العذاب الشديد أعظمُ مما أصابهم في الدنيا؛ ولهذا قال: ﴿وَلَعَذَابُ الْآخِرَةِ أَكْبَرُ لَوْ كَانُوا يَعْلَمُونَ﴾.\n﴿وَلَقَدْ ضَرَبْنَا لِلنَّاسِ فِي هَذَا الْقُرْآنِ مِنْ كُلِّ مَثَلٍ لَعَلَّهُمْ يَتَذَكَّرُونَ (٢٧) قُرْآنًا عَرَبِيًّا غَيرَ ذِي عِوَجٍ لَعَلَّهُمْ يَتَّقُونَ (٢٨) ضَرَبَ اللَّهُ مَثَلًا رَجُلًا فِيهِ شُرَكَاءُ مُتَشَاكِسُونَ وَرَجُلًا سَلَمًا لِرَجُلٍ هَلْ يَسْتَويَانِ مَثَلًا الْحَمْدُ لِلَّهِ بَلْ أَكْثَرُهُمْ لَا يَعْلَمُونَ (٢٩) إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ (٣٠) ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ (٣١)﴾\nيقول تعالى: ﴿وَلَقَدْ ضَرَبْنَا لِلنَّاسِ فِي هَذَا الْقُرْآنِ مِنْ كُلِّ﴾ أي: بينا للناس فيه بضرب الأمثال، ﴿لَعَلَّهُمْ يَتَذَكَّرُونَ﴾ فإان المثل يُقَرِّب المعنى إلى الأذهان، كما قال تعالى: ﴿ضَرَبَ لَكُمْ مَثَلًا مِنْ أَنْفُسِكُمْ﴾ أي: تعلمونه من أنفسكم، وقال: ﴿وَتِلْكَ الْأَمْثَالُ نَضْرِبُهَا لِلنَّاسِ وَمَا يَعْقِلُهَا إلا الْعَالِمُونَ﴾.\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "ac703cc3-c5ec-50f8-be1d-53c0b0964286",
+      "text": "قال ابن أبي حاتم (رحمه الله): حدثنا محمد بن عبد الله بن يزيد المقرئ، حدثنا سفيان، عن محمد بن عمرو، عن ابن حاطب -يعني يحيى بن عبد الرحمن-[عن ابن الزبير] [¬١]، عن الزبير قال: لما نزلت: ﴿ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾، قال الزبير: يا رسول الله؟ أتكرر علينا الخصومة؟ قال:»نعم«. قال: إن الأمر إذًا لشديد.\nوكذا رواه الإمام أحمد (١٣) [عن سفيان] [¬٢]، وعنده زيادة: ولما نزلت: ﴿ثُمَّ لَتُسْأَلُنَّ يَوْمَئِذٍ عَنِ النَّعِيمِ﴾، قال الزبير: أي رسول الله؟ أيُّ نعيم نُسألُ عنه وإنما -يعني- هما [¬٣] الأسودان: التمر والماء؟ قال»أما إن ذلك سيكون«.\nوقد روى هذه الزيادةَ الترمذي وابن ماجة من حديث سفيان به. وقال الترمذي:»حسن«.\nوقال الإِمام أحمد أيضًا (١٤): حدثنا ابن نمير، حدثنا محمد -يعني ابن عمرو- عن يحيى بن عبد الرحمن بن حاطب، عن عبد الله بن الزبير، عن الزبير بن العوام؛ قال: لما نزلت هذه السورة على رسول الله ﷺ: ﴿إِنَّكَ مَيِّتٌ وَإِنَّهُمْ مَيِّتُونَ ۝٣٠ ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾، قال الزبير: أيّ رسول الله، أيكرر علينا ما كان بيننا في الدنيا مع [¬٤] خواص الذنوب؟ قال:»نعم، ليكررَن [¬٥] عليكم، حتى [يُؤدِّي إلى] [¬٦] كل ذي حق حقه«. قال الزبير: والله إن الأمر لشديد.\n"
+     },
+     {
+      "id": "db27a5e5-93cb-57ee-909a-a8139a1a2993",
+      "text": "ورواه الترمذي من حديث محمد بن عمرو، به وقال:»حسن صحيح«.\nوقال الإِمام أحمد (١٥): حدثنا قتيبة بن سعيد، حدثنا ابن لهيعة، عن أبي عُشَّانَة، عن عقبة بن عامر قال؛ قال رسول الله ﷺ:»أول الخصمين يوم القيامة جاران«. تفرد به أحمد.\nوقال الإمام أحمد (١٦): حدثنا حسن بن موسى، حدثنا ابن لهيعة، حدثنا دَرّاج، عن أبي الهيثم، عن أبي سعيد قال: قال رسول الله ﷺ:»والذي نفس بيده، إنه ليختصم [¬١]، حتى الشاتان فيما انتطحتا«. تفرد به أحمد.\nوفي المسند عن أبي ذر (١٧) (رضي الله عنه) قال: رأى رسول الله ﷺ شاتين ينتطحان، فقال [¬٢]:»أتدري فيم ينتطحان يا أبا ذر؟«. قلت: لا. قال:»لكن الله يدري وسيحكم بينهما«.\nوقال الحافظ أبو بكر البزار: حدثنا سهل بن بحر، حدثنا حيان بن أغلب، حدثنا أبي، حدثنا ثابت، عن أنس قال: قال رسول الله ﷺ:»يجاء بالإِمام الخائن يوم القيامة، فتخاصمه الرعية فَيُفْلَجُون عليه، فيقال له: سُدَّ ركنًا من أركان جهنم«.\nثم قال: الأغلب بن تميم ليس بالحافظ.\nوقال علي بن أبي طلحة: عن ابن عباس (رضي الله عنهما): ﴿ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾ يقول: يخاصم الصادقُ الكاذبَ، والمظلوم الظالمَ، والمهديُّ الضالُّ، والضعيفُ المستكبرَ.\n"
+     },
+     {
+      "id": "ccd45041-855b-5297-aa1c-5e3a71ae5f08",
+      "text": "وقد روى ابن مَنْده [¬٣] في كتاب»الروح«، عن ابن عباس أنه قال: يختصم الناس يوم القيامة، حتى تختصم الروح مع الجسد، فتقول الروح للجسد: أنتَ فعلت. ويقول الجسد للروح: أنت أمرت، وأنت سولت. فيبعث الله مَلَكًا يفصل بينهما، فيقول: إن مَثَلكما كمثل رجل مُقعَد بصير وآخر ضرير، دخلا بستانًا، فقال المقعد للضرير: إني أرى هاهنا ثمارًا، ولكن لا أصل إليها. فقال له الضرير: اركبني فتناولها. فركبه فتناولها، فأيهما المعتدي؟ فيقولان: كلاهما. فيقول لهما الملك: فإنكما [¬٤] قد حكمتما على أنفسكما. يعني أن الجسدَ للروح كالمطية، وهو راكبه.\nوقال ابن أبي حاتم: حدثنا جعفر بن أحمد بن [¬٥] عوسجة، حدثنا ضرار، حدثنا أبو سلمة\nyyy الخزاعي منصور بن سلمة، حدثنا القُمّي -يعني يعقوب بن عبد الله- عن جعفر بن المغيرة، عن سعيد بن جُبَير، عن ابن عمر قال: نزلت هذه الآية، وما نعلم في أيّ شيء نزلت: ﴿ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾ قلنا: من نخاصم؟ ليس بيننا وبين أهل الكتاب خصومة، فمن نخاصم؟ حتى وقعت الفتنة، فقال ابن عمر: هذا الذي وَعَدنا ربُّنا (عز وجل) نختصم فيه.\nورواه النسائي (١٨) عن محمد بن عامر عن منصور بن سلمة، به.\n"
+     },
+     {
+      "id": "c5a6fa6c-e64e-589d-983d-616af29bbd89",
+      "text": "وقال أبو العالية: ﴿ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ عِنْدَ رَبِّكُمْ تَخْتَصِمُونَ﴾ قال: يعني أهل القبلة.\nوقال ابن زيد: يعني أهل الإسلام وأهل الكفر. وقد قدمنا أن الصحيح العموم، والله أعلم.\n﴿فَمَنْ أَظْلَمُ مِمَّنْ كَذَبَ عَلَى اللَّهِ وَكَذَّبَ بِالصِّدْقِ إِذْ جَاءَهُ أَلَيسَ فِي جَهَنَّمَ مَثْوًى لِلْكَافِرِينَ ۝٣٢ وَالَّذِي جَاءَ بِالصِّدْقِ وَصَدَّقَ بِهِ أُولَئِكَ هُمُ الْمُتَّقُونَ ۝٣٣ لَهُمْ مَا يَشَاءُونَ عِنْدَ رَبِّهِمْ ذَلِكَ جَزَاءُ الْمُحْسِنِينَ ۝٣٤ لِيُكَفِّرَ اللَّهُ عَنْهُمْ أَسْوَأَ الَّذِي عَمِلُوا وَيَجْزِيَهُمْ أَجْرَهُمْ بِأَحْسَنِ الَّذِي كَانُوا يَعْمَلُونَ ۝٣٥﴾\nيقول تعالى مخاطبًا للمشركين الذين افتروا على الله، وجعلوا معه آلهة أخرى، وادّعوا أن الملائكة بناتُ الله، وجعلوا لله ولدًا -تعالى الله عن قولهم علوًّا كبيرًا- ومع هذا كذبوا بالحق إذ جاءهم على ألسنة رسل الله - صلوات الله عليهم أجمعين - ولهذا قال: ﴿فَمَنْ أَظْلَمُ مِمَّنْ كَذَبَ عَلَى اللَّهِ وَكَذَّبَ بِالصِّدْقِ إِذْ جَاءَهُ﴾ أي: لا أحد أظلم من هذا؛ لأنه جمع بين طَرَفي الباطل، كَذَب على الله، وكَذّب رسول الله، قالوا الباطل وردوا الحق، ولهذا قال متوعدًا لهم: ﴿أَلَيسَ فِي جَهَنَّمَ مَثْوًى لِلْكَافِرِينَ﴾، وهم الجاحدون المكذبون.\nثم قال: ﴿وَالَّذِي جَاءَ بِالصِّدْقِ وَصَدَّقَ بِهِ﴾ قال مجاهد، وقتادة، والربيع بن أنس، وابن زيد: الذي جاء بالصدق هو الرسول.\n\n"
+     },
+     {
+      "id": "b9bd9683-c4ef-51e9-ba83-d6cbd57e560b",
+      "text": "وقال السدي: هو جبريل (عليه السلام) ﴿وَصَدَّقَ [¬١] بِهِ﴾ يعني: محمدًا ﷺ\nوقال علي بن أبي طلحة عن ابن عباس: ﴿وَالَّذِي جَاءَ بِالصِّدْقِ﴾ قال: من جاء بلا إله إلا الله، ﴿وَصَدَّقَ﴾ يعني: رسول الله ﷺ.\nوقرأ الربيع بن أنس: ﴿والذين جاءوا بالصدق﴾، يعني: الأنبياء، ﴿وَصَدَّقَ بِهِ﴾ يعني: الأتباع.\nوقال ليث بن أبي سليم عن مجاهد: ﴿وَالَّذِي جَاءَ بِالصِّدْقِ وَصَدَّقَ بِهِ﴾ قال: أصحابُ القرآن المؤمنون يجيئون يوم القيامة، فيقولون: هذا ما أعطيتمونا، فعملنا فيه بما أمرتمونا.\nوهذا القول عن مجاهد يشمل كل المؤمنين؛ فإن المؤمن يقول الحق ويعمل به، والرسول ﷺ أولى الناس بالدخول في هذه الآية على هذا التفسير، فإنه جاء بالصدق، وصدَّق الموسلين، وآمن بما أنزل إليه من ربه والمؤمنون، كل آمن بالله وملائكته وكتبه ورسله.\nوقال عبد الرحمن بن زيد بن أسلم: ﴿وَالَّذِي جَاءَ بِالصِّدْقِ﴾: هو رسول الله ﷺ، ﴿وَصَدَّقَ بِهِ﴾ المسلمون.\n"
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "fc5fb22e-56df-5880-8e18-3054aece08c2",
+   "text": "# [سورة يس (٣٦): الآيات ٨١ إلى ٨٣]\n\n﴿أَوَلَيْسَ الَّذِي خَلَقَ السَّماواتِ وَالْأَرْضَ بِقادِرٍ عَلى أَنْ يَخْلُقَ مِثْلَهُمْ بَلى وَهُوَ الْخَلاّقُ الْعَلِيمُ ۝٨١ إِنَّما أَمْرُهُ إِذا أَرادَ شَيْئًا أَنْ يَقُولَ لَهُ كُنْ فَيَكُونُ ۝٨٢ فَسُبْحانَ الَّذِي بِيَدِهِ مَلَكُوتُ كُلِّ شَيْءٍ وَإِلَيْهِ تُرْجَعُونَ ۝٨٣﴾\nيقول تعالى مخبرا منبها على قدرته العظيمة في خلق السموات السبع بما فيها من الكواكب السيارة والثوابت والأرضين السبع، وما فيه من جبال ورمال وبحار وقفار، وما بين ذلك، ومرشدا إلى الاستدلال على إعادة الأجساد بخلق هذه الأشياء العظيمة، كقوله تعالى: ﴿لَخَلْقُ السَّماواتِ وَالْأَرْضِ أَكْبَرُ مِنْ خَلْقِ النّاسِ﴾ [غافر: ٥٧] وقال (عز وجل) هاهنا: ﴿أَوَلَيْسَ الَّذِي خَلَقَ السَّماواتِ وَالْأَرْضَ بِقادِرٍ عَلى أَنْ يَخْلُقَ مِثْلَهُمْ﴾ أي مثل البشر، فيعيدهم كما بدأهم، قاله ابن جرير.\nوهذه الآية الكريمة كقوله (عز وجل): ﴿أَوَلَمْ يَرَوْا أَنَّ اللهَ الَّذِي خَلَقَ السَّماواتِ وَالْأَرْضَ وَلَمْ يَعْيَ بِخَلْقِهِنَّ بِقادِرٍ عَلى أَنْ يُحْيِيَ الْمَوْتى بَلى إِنَّهُ عَلى كُلِّ شَيْءٍ قَدِيرٌ﴾ [الأحقاف: ٣٣] وقال (تبارك وتعالى) هاهنا ﴿بَلى وَهُوَ الْخَلاّقُ الْعَلِيمُ إِنَّما أَمْرُهُ إِذا أَرادَ شَيْئًا أَنْ يَقُولَ لَهُ كُنْ فَيَكُونُ﴾ أي إنما يأمر بالشيء أمرا واحدا لا يحتاج إلى تكرار أو تأكيد:\nإذا ما أراد الله أمرا فإنما … ﴿يَقُولَ لَهُ كُنْ فَيَكُونُ﴾\n",
+   "sentences": [
+    "# [سورة يس (٣٦): الآيات ٨١ إلى ٨٣]\n\n",
+    "﴿أَوَلَيْسَ الَّذِي خَلَقَ السَّماواتِ وَالْأَرْضَ بِقادِرٍ عَلى أَنْ يَخْلُقَ مِثْلَهُمْ بَلى وَهُوَ الْخَلاّقُ الْعَلِيمُ ۝٨١ إِنَّما أَمْرُهُ إِذا أَرادَ شَيْئًا أَنْ يَقُولَ لَهُ كُنْ فَيَكُونُ ۝٨٢ فَسُبْحانَ الَّذِي بِيَدِهِ مَلَكُوتُ كُلِّ شَيْءٍ وَإِلَيْهِ تُرْجَعُونَ ۝٨٣﴾\n",
+    "يقول تعالى مخبرا منبها على قدرته العظيمة في خلق السموات السبع بما فيها من الكواكب السيارة والثوابت والأرضين السبع، وما فيه من جبال ورمال وبحار وقفار، وما بين ذلك، ومرشدا إلى الاستدلال على إعادة الأجساد بخلق هذه الأشياء العظيمة، كقوله تعالى: ﴿لَخَلْقُ السَّماواتِ وَالْأَرْضِ أَكْبَرُ مِنْ خَلْقِ النّاسِ﴾ [غافر: ٥٧] وقال (عز وجل) هاهنا: ﴿أَوَلَيْسَ الَّذِي خَلَقَ السَّماواتِ وَالْأَرْضَ بِقادِرٍ عَلى أَنْ يَخْلُقَ مِثْلَهُمْ﴾ أي مثل البشر، فيعيدهم كما بدأهم، قاله ابن جرير.\n",
+    "وهذه الآية الكريمة كقوله (عز وجل): ﴿أَوَلَمْ يَرَوْا أَنَّ اللهَ الَّذِي خَلَقَ السَّماواتِ وَالْأَرْضَ وَلَمْ يَعْيَ بِخَلْقِهِنَّ بِقادِرٍ عَلى أَنْ يُحْيِيَ الْمَوْتى بَلى إِنَّهُ عَلى كُلِّ شَيْءٍ قَدِيرٌ﴾ [الأحقاف: ٣٣] وقال (تبارك وتعالى) هاهنا ﴿بَلى وَهُوَ الْخَلاّقُ الْعَلِيمُ إِنَّما أَمْرُهُ إِذا أَرادَ شَيْئًا أَنْ يَقُولَ لَهُ كُنْ فَيَكُونُ﴾ أي إنما يأمر بالشيء أمرا واحدا لا يحتاج إلى تكرار أو تأكيد:\n",
+    "إذا ما أراد الله أمرا فإنما … ﴿يَقُولَ لَهُ كُنْ فَيَكُونُ﴾\n"
+   ],
+   "title_en": "Tafsir Ibn Kathir — Ibn Kathir, vol. 6, p. 531",
+   "title_ar": "تفسير ابن كثير — ابن كثير، ج 6، ص 531",
+   "url": "https://qaf.ai/passages/fc5fb22e-56df-5880-8e18-3054aece08c2",
+   "turath_url": "https://app.turath.io/book/23604?print_page=6%2C531",
+   "book_id": "cd1ff48a-10ae-54b3-9657-3ec0636709a4",
+   "book_title": "Tafsir Ibn Kathir",
+   "book_title_ar": "تفسير ابن كثير",
+   "author_id": 3,
+   "author_name": "Ibn Kathir",
+   "author_name_ar": "ابن كثير",
+   "pages": [
+    {
+     "vol": "6",
+     "page": 531
+    }
+   ],
+   "footnotes": [
+    "(١) المسند ٥/ ١٧٧."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "cceeb59d-b37a-5e2b-b5ce-52404ba7081f",
+      "text": "# [سورة يس (٣٦): الآيات ٧٤ إلى ٧٦]\n\n﴿وَاِتَّخَذُوا مِنْ دُونِ اللهِ آلِهَةً لَعَلَّهُمْ يُنْصَرُونَ ۝٧٤ لا يَسْتَطِيعُونَ نَصْرَهُمْ وَهُمْ لَهُمْ جُنْدٌ مُحْضَرُونَ ۝٧٥ فَلا يَحْزُنْكَ قَوْلُهُمْ إِنّا نَعْلَمُ ما يُسِرُّونَ وَما يُعْلِنُونَ ۝٧٦﴾\nيقول تعالى منكرا على المشركين في اتخاذهم الأنداد آلهة مع الله يبتغون بذلك أن تنصرهم تلك الآلهة وترزقهم وتقربهم إلى الله زلفى، قال الله تعالى: ﴿لا يَسْتَطِيعُونَ نَصْرَهُمْ﴾ أي لا تقدر الآلهة على نصر عابديها بل هي أضعف من ذلك وأقل وأحقر وأدحر، بل لا تقدر على الاستنصار لأنفسها، ولا الانتقام ممن أرادها بسوء، لأنها جماد لا تسمع ولا تعقل.\nوقوله (تبارك وتعالى): ﴿وَهُمْ لَهُمْ جُنْدٌ مُحْضَرُونَ﴾ قال مجاهد: يعني عند الحساب يريد أن هذه الأصنام محشورة مجموعة يوم القيامة محضرة عند حساب عابديها، ليكون ذلك أبلغ في حزنهم وأدل عليهم في إقامة الحجة عليهم. وقال قتادة ﴿لا يَسْتَطِيعُونَ نَصْرَهُمْ﴾ يعني الآلهة ﴿وَهُمْ لَهُمْ جُنْدٌ مُحْضَرُونَ﴾ والمشركون يغضبون للآلهة في الدنيا، وهي لا تسوق إليهم خيرا ولا تدفع عنهم شرا، إنما هي أصنام، وهكذا قال الحسن البصري، وهذا القول حسن، وهو اختيار ابن جرير رحمه الله تعالى. وقوله تعالى: ﴿فَلا يَحْزُنْكَ قَوْلُهُمْ﴾ أي تكذيبهم لك وكفرهم بالله ﴿إِنّا نَعْلَمُ ما يُسِرُّونَ وَما يُعْلِنُونَ﴾ أي نحن نعلم جميع ما هم فيه، وسنجزيهم وصفهم ونعاملهم على ذلك يوم لا يفقدون من أعمالهم جليلا ولا حقيرا ولا صغيرا ولا كبيرا بل يعرض عليهم جميع ما كانوا يعملون قديما وحديثا.\n\n"
+     },
+     {
+      "id": "a08fc4a4-d902-519d-9d21-a6348c6744d1",
+      "text": "# [سورة يس (٣٦): الآيات ٧٧ إلى ٨٠]\n\n﴿أَوَلَمْ يَرَ الْإِنْسانُ أَنّا خَلَقْناهُ مِنْ نُطْفَةٍ فَإِذا هُوَ خَصِيمٌ مُبِينٌ ۝٧٧ وَضَرَبَ لَنا مَثَلًا وَنَسِيَ خَلْقَهُ قالَ مَنْ يُحْيِ الْعِظامَ وَهِيَ رَمِيمٌ ۝٧٨ قُلْ يُحْيِيهَا الَّذِي أَنْشَأَها أَوَّلَ مَرَّةٍ وَهُوَ بِكُلِّ خَلْقٍ عَلِيمٌ ۝٧٩ الَّذِي جَعَلَ لَكُمْ مِنَ الشَّجَرِ الْأَخْضَرِ نارًا فَإِذا أَنْتُمْ مِنْهُ تُوقِدُونَ ۝٨٠﴾\nقال مجاهد وعكرمة وعروة بن الزبير والسدي وقتادة: جاء أبي بن خلف لعنه الله إلى رسول الله ﷺ وفي يده عظم رميم، وهو يفته ويذروه في الهواء، وهو يقول: يا محمد أتزعم أن الله يبعث هذا؟ قال ﷺ: «نعم يميتك الله تعالى، ثم يبعثك، ثم يحشرك إلى النار» ونزلت هذه الآيات من آخر يس ﴿أَوَلَمْ يَرَ الْإِنْسانُ أَنّا خَلَقْناهُ مِنْ نُطْفَةٍ﴾ إلى آخرهن. وقال ابن أبي حاتم: حدثنا علي بن الحسين بن الجنيد، حدثنا محمد بن العلاء، حدثنا عثمان بن سعيد الزيات عن هشيم عن أبي بشر عن سعيد بن جبير عن ابن عباس (رضي الله عنهما) قال: إن العاص بن وائل أخذ عظما من البطحاء ففته بيده، ثم قال لرسول الله ﷺ: أيحيي الله هذا ما بعد أرى؟ "
+     },
+     {
+      "id": "a2a6b1fa-18de-5f62-92c0-f6cc57936a9b",
+      "text": "فقال رسول الله ﷺ: «نعم يميتك الله، ثم يحييك، ثم يدخلك جهنم» قال:\nونزلت الآيات من آخر يس، ورواه ابن جرير عن يعقوب بن إبراهيم عن هشيم عن أبي بشر عن سعيد بن جبير فذكر هو ولم يذكر ابن عباس (رضي الله عنهما).\nوروي من طريق العوفي عن ابن عباس (رضي الله عنهما) قال: جاء عبد الله بن أبي بعظم ففته وذكر نحو ما تقدم، وهذا منكر، لأن السورة مكية وعبد الله بن أبي ابن سلول إنما كان بالمدينة، وعلى كل تقدير سواء كانت هذه الآيات قد نزلت في أبي بن خلف أو العاص بن وائل أو فيهما، فهي عامة في كل من أنكر البعث، والألف واللام في قوله تعالى: ﴿أَوَلَمْ يَرَ الْإِنْسانُ﴾ للجنس يعم كل منكر للبعث ﴿أَنّا خَلَقْناهُ مِنْ نُطْفَةٍ فَإِذا هُوَ خَصِيمٌ مُبِينٌ﴾ أي أو لم يستدل من أنكر البعث بالبدء على الإعادة، فإن الله ابتدأ خلق الإنسان من سلالة من ماء مهين، فخلقه من شيء حقير ضعيف مهين، كما قال (عز وجل): ﴿أَلَمْ نَخْلُقْكُمْ مِنْ ماءٍ مَهِينٍ فَجَعَلْناهُ فِي قَرارٍ مَكِينٍ إِلى قَدَرٍ مَعْلُومٍ﴾ [المرسلات: ٢٠ - ٢٢] وقال تعالى: ﴿إِنّا خَلَقْنَا الْإِنْسانَ مِنْ نُطْفَةٍ أَمْشاجٍ﴾ [الإنسان: ٢] أي من نطفة من أخلاط متفرقة، فالذي خلقه من هذه النطفة الضعيفة أليس بقادر على إعادته بعد موته.\n"
+     },
+     {
+      "id": "b34b1873-34ac-56d6-82ac-9d54a726891d",
+      "text": "كما قال الإمام أحمد (١) في مسنده: حدثنا أبو المغيرة، حدثنا حريز، حدثني عبد الرحمن بن ميسرة عن جبير بن نفير عن بشر بن جحاش قال: إن رسول الله ﷺ: بصق يوما في كفه، فوضع عليها إصبعه، ثم قال رسول الله ﷺ «قال الله تعالى: ابن آدم أنى تعجزني وقد خلقتك من مثل هذه، حتى إذا سويتك وعدلتك مشيت بين برديك وللأرض منك وئيد، فجمعت ومنعت حتى إذا بلغت التراقي قلت أتصدق وأنى أوان الصدقة؟» ورواه ابن ماجة (١) عن أبي بكر بن أبي شيبة عن يزيد بن هارون عن جرير بن عثمان به، ولهذا قال تعالى:\n﴿وَضَرَبَ لَنا مَثَلًا وَنَسِيَ خَلْقَهُ قالَ مَنْ يُحْيِ الْعِظامَ وَهِيَ رَمِيمٌ﴾ أي استبعد إعادة الله تعالى ذي القدرة العظيمة التي خلقت السموات والأرض للأجسام والعظام الرميمة، ونسي نفسه، وأن الله تعالى خلقه من العدم إلى الوجود، فعلم من نفسه ما هو أعظم مما استبعده وأنكره وجحده، ولهذا قال (عز وجل): ﴿قُلْ يُحْيِيهَا الَّذِي أَنْشَأَها أَوَّلَ مَرَّةٍ وَهُوَ بِكُلِّ خَلْقٍ عَلِيمٌ﴾ أي يعلم العظام في سائر أقطار الأرض وأرجائها، أين ذهبت وأين تفرقت وتمزقت."
+     },
+     {
+      "id": "4a585eea-9fa7-5532-b26d-545ce7a79ca6",
+      "text": "قال الإمام أحمد (٢): حدثنا عفان، حدثنا أبو عوانة عن عبد الملك بن عمير عن ربعي قال:\nقال عقبة بن عمرو لحذيفة (رضي الله عنهما): ألا تحدثنا ما سمعت من رسول الله ﷺ؟ فقال:\nسمعته ﷺ يقول: «إن رجلا حضره الموت فلما يئس من الحياة أوصى أهله إذا أنا مت فاجمعوا لي حطبا كثيرا جزلا، ثم أوقدوا فيه نارا حتى إذ أكلت لحمي وخلصت إلى عظمي فامتحشت، فخذوها فدقوها فذروها في اليم، ففعلوا، فجمعه الله تعالى إليه ثم قال له: لم فعلت ذلك؟ قال: من خشيتك، فغفر الله (عز وجل) له» فقال عقبة بن عمرو: وأنا سمعته ﷺ يقول ذلك وكان نباشا.\nوقد أخرجاه في الصحيحين من حديث عبد الملك بن عمير بألفاظ كثيرة منها أنه أمر بنيه أن يحرقوه ثم يسحقوه ثم يذروا نصفه في البر، ونصفه في البحر في يوم رائح، أي كثير الهواء، ففعلوا ذلك، فأمر الله تعالى البحر، فجمع ما فيه وأمر البر فجمع ما فيه، ثم قال له: كن، فإذا هو رجل قائم، فقال له: ما حملك على ما صنعت؟ قال: مخافتك وأنت أعلم، فما تلافاه أن غفر له (٣).\nوقوله تعالى: ﴿الَّذِي جَعَلَ لَكُمْ مِنَ الشَّجَرِ الْأَخْضَرِ نارًا فَإِذا أَنْتُمْ مِنْهُ تُوقِدُونَ﴾ أي الذي بدأ.\nخلق هذا الشجر من ماء حتى صار خضرا نضرا ذا ثمر وينع، ثم أعاده إلى أن صار حطبا يابسا توقد به النار، كذلك هو فعال لما يشاء، قادر على ما يريد لا يمنعه شيء. قال قتادة في قوله ﴿الَّذِي جَعَلَ لَكُمْ مِنَ الشَّجَرِ الْأَخْضَرِ نارًا فَإِذا أَنْتُمْ مِنْهُ تُوقِدُونَ﴾ يقول الذي أخرج هذه النار من هذا الشجر قادر على أن يبعثه، وقيل: المراد بذلك شجر المرخ والعفار ينبت في أرض الحجاز، فيأتي من أراد قدح نار وليس معه زناد، فيأخذ منه عودين أخضرين، ويقدح أحدهما بالآخر، فتتولد النار من بينهما، كالزناد سواء، وروي هذا عن ابن عباس (رضي الله عنهما). وفي المثل: لكل شجر نار واستمجد المرخ والعفار. وقال الحكماء: في كل شجر نار إلا الغاب.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "fd6f0b6c-ca73-5ea1-bf5a-1598ce0b96c8",
+      "text": "وقال الإمام أحمد (١): حدثنا محمد بن نمير، حدثنا موسى بن المسيب عن شهر عن عبد الرحمن بن غنم عن أبي ذر (رضي الله عنه) قال: إن رسول الله ﷺ قال: «إن الله تعالى يقول: يا عبادي كلكم مذنب إلا من عافيت، فاستغفروني أغفر لكم، وكلكم فقير إلا من أغنيت، إني جواد ماجد واجد أفعل ما أشاء، عطائي كلام وعذابي كلام، إذا أردت شيئا فإنما أقول له كن فيكون».\nوقوله تعالى: ﴿فَسُبْحانَ الَّذِي بِيَدِهِ مَلَكُوتُ كُلِّ شَيْءٍ وَإِلَيْهِ تُرْجَعُونَ﴾ أي تنزيه وتقديس وتبرئة من السوء للحي القيوم الذي بيده مقاليد السموات والأرض، وإليه يرجع الأمر كله، وله الخلق والأمر وإليه يرجع العباد يوم المعاد، فيجازي كل عامل بعمله وهو العادل المنعم المتفضل. ومعنى قوله (سبحانه وتعالى): ﴿فَسُبْحانَ الَّذِي بِيَدِهِ مَلَكُوتُ كُلِّ شَيْءٍ﴾ [المؤمنون:٨٨] كقوله (عز وجل) ﴿قُلْ مَنْ بِيَدِهِ مَلَكُوتُ كُلِّ شَيْءٍ﴾ وكقوله تعالى: ﴿تَبارَكَ الَّذِي بِيَدِهِ الْمُلْكُ﴾ [الملك: ١] فالملك والملكوت واحد في المعنى كرحمة ورحموت، ورهبة ورهبوت، وجبر وجبروت، ومن الناس من زعم أن الملك هو عالم الأجساد، والملكوت هو عالم الأرواح، والصحيح الأول، وهو الذي عليه الجمهور من المفسرين وغيرهم.\nقال الإمام أحمد (١): حدثنا سريج بن النعمان، حدثنا حماد عن عبد الملك بن عمير، حدثني ابن عم لحذيفة عن حذيفة وهو ابن اليمان-(رضي الله عنه)، قال: قمت مع رسول الله ﷺ ذات ليلة، فقرأ السبع الطوال في سبع ركعات، وكان ﷺ إذا رفع رأسه، من الركوع قال: سمع الله لمن حمده ثم قال: «الحمد لله ذي الملكوت والجبروت والكبرياء والعظمة» وكان ركوعه مثل قيامه، وسجوده مثل ركوعه، فأنصرف وقد كادت تنكسر رجلاي.\n"
+     },
+     {
+      "id": "a1ea4099-cf09-539c-8c0b-ccc8a32b01a3",
+      "text": "وقد روى أبو داود والترمذي في الشمائل والنسائي من حديث شعبة عن عمرو بن مرة عن أبي حمزة مولى الأنصار، عن رجل من بني عبس عن حذيفة (رضي الله عنه) أنه رأى رسول الله ﷺ يصلي من الليل، وكان يقول: «الله أكبر-ثلاثا-ذي الملكوت والجبروت والكبرياء والعظمة» ثم استفتح فقرأ البقرة، ثم ركع فكان ركوعه نحوا من قيامه، وكان يقول في ركوعه «سبحانه ربي العظيم» ثم رفع رأسه من الركوع، فكان قيامه نحوا من ركوعه وكان يقول في قيامه «لربي الحمد» ثم سجد فكان سجوده نحوا من قيامه، وكان يقول في سجوده: «سبحان ربي الأعلى» ثم رفع رأسه من السجود وكان يقعد فيما بين السجدتين نحوا من سجوده، وكان يقول «رب اغفر لي، رب اغفر لي» فصلى أربع ركعات فقرأ فيهن البقرة، وآل عمران، والنساء والمائدة أو الأنعام-شك شعبة (٢) -هذا لفظ أبي داود وقال النسائي: أبو حمزة عندنا طلحة بن يزيد، وهذا الرجل يشبه أن يكون صلة، كذا قال، والأشبه أن يكون ابن عم حذيفة، كما تقدم في رواية الإمام أحمد، والله أعلم. وأما رواية صلة بن زفر عن حذيفة (رضي الله عنه)، فإنها في صحيح مسلم، ولكن ليس فيها ذكر الملكوت والجبروت والكبرياء والعظمة.\n"
+     },
+     {
+      "id": "477d6ee1-0ac7-55ac-8d5c-29cab6cae586",
+      "text": "وقال أبو داود (٣): حدثنا أحمد بن صالح، حدثنا ابن وهب، حدثني معاوية بن صالح عن عمرو بن قيس عن عاصم بن حميد عن عوف بن مالك الأشجعي (رضي الله عنه) قال: قمت مع رسول الله ﷺ ليلة، فقام فقرأ سورة البقرة لا يمر بآية رحمة إلا وقف وسأل، ولا يمر بآية عذاب إلا وقف وتعوذ، قال: ثم ركع بقدر قيامه يقول في ركوعه «سبحان ذي الجبروت والملكوت والكبرياء والعظمة» ثم سجد بقدر قيامه، ثم قال في سجوده مثل ذلك، ثم قام فقرأ بآل عمران، ثم قرأ سورة سورة، ورواه الترمذي في الشمائل والنسائي من حديث معاوية بن صالح به. آخر تفسير سورة يس ولله الحمد والمنة.\n\n(تم الجزء السادس ويليه الجزء السابع وأوله سورة الصافات)\n\n# تفسير سورة الصافات\n\nوهي مكية\nقال النسائي أخبرنا إسماعيل بن مسعود حدثنا خالد-يعني ابن الحارث-عن ابن أبي ذئب قال أخبرنا الحارث بن عبد الرحمن عن سالم بن عبد الله عن عبد الله بن عمر (رضي الله عنهما) قال: كان رسول الله ﷺ يأمرنا بالتخفيف ويؤمنا بالصافات، تفرد به النسائي (١).\n﴿بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ﴾\n\n"
+     },
+     {
+      "id": "bd5feb5d-b9b4-5415-93a3-280ec84c943f",
+      "text": "# [سورة الصافات (٣٧): الآيات ١ إلى ٥]\n\n﴿وَالصَّافّاتِ صَفًّا ۝١ فَالزّاجِراتِ زَجْرًا ۝٢ فَالتّالِياتِ ذِكْرًا ۝٣ إِنَّ إِلهَكُمْ لَواحِدٌ ۝٤ رَبُّ السَّماواتِ وَالْأَرْضِ وَما بَيْنَهُما وَرَبُّ الْمَشارِقِ ۝٥﴾\nقال سفيان الثوري عن الأعمش عن أبي الضحى عن مسروق عن عبد الله بن مسعود (رضي الله عنه) أنه قال: ﴿وَالصَّافّاتِ صَفًّا﴾ وهي الملائكة ﴿فَالزّاجِراتِ زَجْرًا﴾ هي الملائكة ﴿فَالتّالِياتِ ذِكْرًا﴾ هي الملائكة، وكذا قال ابن عباس (رضي الله عنهما) ومسروق وسعيد بن جبير وعكرمة ومجاهد والسدي وقتادة والربيع بن أنس قال قتادة: الملائكة صفوف في السماء.\nوقال مسلم (٢) حدثنا أبو بكر بن أبي شيبة حدثنا محمد بن فضيل عن أبي مالك الأشجعي عن ربعي عن حذيفة (رضي الله عنه) قال: قال رسول الله ﷺ: «فضلنا على الناس بثلاث: جعلت صفوفنا كصفوف الملائكة وجعلت لنا الأرض كلها مسجدا وجعل لنا ترابها طهورا إذا لم نجد الماء» وقد روى مسلم أيضا وأبو داود والنسائي وابن ماجة من حديث الأعمش عن المسيب بن رافع عن تميم بن طرفة عن جابر بن سمرة (رضي الله عنه) قال: قال رسول الله ﷺ: «ألا تصفون كما تصف الملائكة عند ربهم؟» قلنا وكيف تصف الملائكة عند ربهم؟ قال ﷺ «يتمون الصفوف المتقدمة ويتراصون في الصف» (٣) وقال السدي وغيره معنى قوله تعالى:\n﴿فَالزّاجِراتِ زَجْرًا﴾ أنها تزجر السحاب، وقال الربيع بن أنس ﴿فَالزّاجِراتِ زَجْرًا﴾ ما زجر الله تعالى عنه في القرآن، وكذا روى مالك عن زيد بن أسلم ﴿فَالتّالِياتِ ذِكْرًا﴾ قال السدي الملائكة يجيئون بالكتاب والقرآن من عند الله إلى الناس وهذه الآية كقوله تعالى: ﴿فَالْمُلْقِياتِ ذِكْرًا عُذْرًا أَوْ نُذْرًا﴾ [المرسلات: ٥]. "
+     },
+     {
+      "id": "3c3ef234-75bf-54c7-a75f-7d81bbd89f9e",
+      "text": "وقوله (عز وجل): ﴿إِنَّ إِلهَكُمْ لَواحِدٌ رَبُّ السَّماواتِ وَالْأَرْضِ﴾ هذا هو المقسم عليه أنه تعالى لا إله إلا هو رب السموات والأرض ﴿وَما بَيْنَهُما﴾ أي من المخلوقات ﴿وَرَبُّ الْمَشارِقِ﴾ أي هو المالك المتصرف في الخلق بتسخيره بما فيه من كواكب ثوابت وسيارات تبدو من المشرق وتغرب من المغرب. واكتفى بذكر المشارق عن المغارب لدلالتها عليه وقد صرح بذلك في قوله (عز وجل): ﴿فَلا أُقْسِمُ بِرَبِّ الْمَشارِقِ وَالْمَغارِبِ إِنّا لَقادِرُونَ﴾ [المعارج: ٤٠] وقال تعالى في الآية الأخرى: ﴿رَبُّ الْمَشْرِقَيْنِ وَرَبُّ الْمَغْرِبَيْنِ﴾ [الرحمن: ١٧] يعني في الشتاء والصيف للشمس والقمر.\n\n"
+     }
+    ]
+   }
+  }
+ ],
+ "verses": [],
+ "chapters": []
+}
