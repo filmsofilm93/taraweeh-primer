@@ -1,14 +1,26 @@
 # Things that must not be shown, one ID per line. Everything after a "#" is a note.
-# Six kinds of thing can be hidden, and an ID is the same in English and Urdu,
-# so one line hides it in both:
+# Eight kinds of thing can be hidden. An ID of the first six kinds is the same in
+# English and Urdu, so one line hides the thing in both:
 #   a quiz question:                    quiz-<surah>-<ayah>-<8 letters and digits>
 #   one paragraph of a longer summary:  para-<surah>-<ayah>-<8 letters and digits>
 #   a night's whole in-depth summary:   detail-<first surah>-<ayah>-<last surah>-<ayah>
 #   a night's lesson:                   lesson-<surah>-<ayah>-<8 letters and digits>
 #   one quote "From the scholars":      deeper-<surah>-<ayah>-<surah>-<ayah>-<8 letters and digits>
 #   one verse on the list of du'as:     dua-<surah>-<ayah>        (dua-20-45 is verse 20:45)
-# To see every question, summary, paragraph, lesson, quote and du'a verse with
-# its ID (the ones this file hides are marked HIDDEN):
+# The last two kinds are for ONE LANGUAGE each. Nothing is stored that ties an
+# English sentence to its Urdu translation, so these IDs are built from the words
+# themselves: the English wording has one ID and the Urdu wording another. A line
+# hides the wording it names and leaves the other language as it is. To hide a
+# thing in both languages, list both IDs:
+#   one sentence of a night's short summary (the Summary card):
+#                                       brief-<first surah>-<ayah>-<last surah>-<ayah>-<8 letters and digits>
+#                                       (the night's first and last verse)
+#   one theme's gist (the line under a theme's title):
+#                                       gist-<first surah>-<ayah>-<last surah>-<ayah>-<8 letters and digits>
+#                                       (the theme's own first and last verse)
+# To see every question, summary, paragraph, lesson, quote, du'a verse, sentence
+# of a short summary and gist with its ID (the ones this file hides are marked
+# HIDDEN):
 #     python scripts/check_bundles.py --parts
 # A hidden question is left out of the quiz and of its count. If hiding leaves a
 # night with fewer than three questions, that night has no quiz.
@@ -37,6 +49,24 @@
 # One more use: a line that names an occasion report (occasion-...) or a
 # dictionary entry (word-...) keeps it hidden even when data/approved.txt
 # approves it. Hidden wins.
+# A hidden sentence of a short summary (a brief- line) is left out of its
+# paragraph, on the Summary card and on the large-print sheet, and the sentences
+# that are left close up. A paragraph with no sentence left is not shown. There is
+# no lower limit: a line hides the one sentence it names and nothing else. If every
+# sentence of a night's short summary is hidden in one language, that language's
+# page has no Summary card, and the longer summary, which is opened from that
+# card, cannot be opened there either. Before hiding a sentence, read the one
+# after it in the same language: if it opens with "They", "This", "But" or the
+# like and cannot stand without the one being hidden, it wants hiding too. On the
+# 30 stored nights the Urdu summary has as many sentences as the English in each
+# paragraph, so in the --parts list the Urdu sentence that goes with an English
+# one has the same paragraph and sentence number: read it before listing it.
+# A hidden gist (a gist- line): the theme keeps its title, its verses and its
+# quotes "From the scholars", and shows no line under its title, on the Themes
+# card, the large-print sheet and the imam's prep sheet.
+# A brief- or gist- ID is built from the words, so a summary or a gist that is
+# written again has new IDs and is shown until someone reads it; check_bundles.py
+# lists a line that no longer matches anything.
 # The app reads this file when it starts. To show a thing again, take its line out.
 
 # ---- 10 Dec 2026, late: nights 1 to 8 built again with the final rules ---------
@@ -491,3 +521,42 @@ para-65-1-ec9b0718
 # called "lost"; the stored Urdu translation of 93:7 does not use that word.
 # Part 5 keeps one paragraph (the Night of Decree).
 para-93-1-13b33ff8
+
+# ---- 11 Dec 2026: nights 9 to 30, the overview (the short summary and the themes) ----
+# Three things in the overview that two readers of nights 9 to 30 (agents RB,
+# RC) would not show could not be hidden until now: a sentence of the short
+# summary and a theme's gist had no ID. They have one now, built from the words
+# in one language, so each line below hides one wording in one language. None
+# was edited: a line here only hides. Qasim decides; nothing here is his
+# approval or refusal, and he can take any line out.
+
+# Night 18 (23:1 to 25:20), the short summary: the second sentence of its first
+# paragraph, the English line and then the Urdu one. The English reads "It tells
+# of Noah, later messengers, and Moses and Aaron, whose peoples rejected them
+# and were destroyed." In the stored 23:45 to 23:48 Moses and Aaron are sent "To
+# Pharaoh and his establishment" (23:46), and it is those who denied them and
+# were destroyed (23:48); the people of Moses and Aaron are the ones held in
+# servitude (23:47). Read plainly, the sentence says that their own peoples
+# rejected them and were destroyed, and the Urdu says the same
+# ("جن کی قوموں نے انہیں جھٹلایا اور وہ ہلاک کر دی گئیں"). The reader called it
+# mild. The sentence after it ("It then describes people who ignore warnings",
+# "پھر ان لوگوں کا حال بیان ہوتا ہے جو تنبیہات کو نظر انداز کرتے ہیں") does not
+# lean on it in either language: the paragraph reads on without it.
+brief-23-1-25-20-1c4cfc7f
+brief-23-1-25-20-5ddf7abf
+
+# Night 21 (29:46 to 33:30), the gist of theme 2 (30:1 to 30:60), Urdu only. The
+# Urdu gist opens "رومیوں سے وعدہ", a promise to the Romans. The stored 30:6
+# calls it the promise of Allah, in both translations, and the verses do not say
+# that a promise was made to the Romans (30:2 to 30:6). The English gist
+# ("Byzantine promise ...") is not hidden. The reader called it mild.
+gist-30-1-30-60-d2941cb6
+
+# Night 30 (78:1 to 114:6), the gist of theme 4 (93:1 to 104:9), the English
+# line and then the Urdu one: "Comfort, first revelation, earthquake, wealth
+# warned". Here for the rule only. "First revelation" is in no stored file: not
+# in the verses of surahs 93 to 104, not in a translator's bracket or footnote,
+# in English or in Urdu. Nothing in it is known to be wrong. These two are the
+# first lines to take out.
+gist-93-1-104-9-3d2bf399
+gist-93-1-104-9-8422d60c
