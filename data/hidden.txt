@@ -367,3 +367,127 @@ dua-71-5
 dua-71-6
 dua-71-7
 dua-71-21
+
+# ---- 11 Dec 2026: nights 9 to 30, the in-depth summaries -----------------------
+# The in-depth summaries of nights 9 to 30 were read sentence by sentence, in
+# English and Urdu, beside the stored translation by four readers (agents SA, SB,
+# SC, SD). These are the paragraphs they would not show. None was edited: a line
+# here only hides, in both languages. Qasim decides; nothing here is his approval
+# or refusal. With these hidden every night of 9 to 30 still shows its summary;
+# night 10 is the closest to the limit (8 of its 11 paragraphs are left, and one
+# more hidden line there would take its whole summary away).
+
+# Night 9, on 7:157. The English is sound, but the Urdu calls the Prophet "ان
+# پڑھ نبی" with no honorific; the stored Urdu of 7:157 uses another, respectful
+# word and gives the honorific. A word about the Prophet that may not be fit:
+# hidden until Qasim has read it.
+para-7-142-f0b127ca
+
+# Night 10, on 8:75. "blood relatives come first in inheritance" is a ruling in
+# the summary's own voice; in the stored English of 8:75 the words for blood and
+# for inheritance stand only in the translator's square brackets, and the stored
+# Urdu does not name inheritance.
+para-8-55-7a25cd98
+
+# Night 10, on 9:29. "Fighting those who were given the Scripture and do not
+# believe is set out, with the jizyah": the verse speaks of those among them who
+# fit three descriptions and says until when; the sentence drops both, and its
+# Urdu reads as if of all who were given the Scripture. Also "Believers are
+# scolded" (9:38). The nearest of my lines to a judgment call.
+para-9-17-509eeab8
+
+# Night 10, on 9:53 and 9:54. "Their spending is not accepted, since they
+# disbelieved and prayed lazily" comes straight after a sentence about the
+# believers (9:51), so it reads as said of the believers; the verses say it of
+# the hypocrites. The Urdu reads the same way.
+para-9-41-1895dd98
+
+# Night 11, part 1 (9:93 to 9:110). Nothing is wrong in its one sentence, but it
+# is all that is left under the heading "Excuses, groups and a harmful mosque",
+# which then stands over the first Muhajireen and Ansar (9:100) and names three
+# things the part no longer tells. A heading cannot be hidden alone; hiding this
+# paragraph takes the part off the page.
+para-9-93-6423d84a
+
+# Night 11, on 9:117. "Allah forgave the Prophet, the Muhajireen and the Ansar",
+# and the Urdu says "معاف کر دیا" of the Prophet. The stored English of 9:117
+# does say forgiven, but the stored Urdu says only that Allah turned to him in
+# kindness. A word that lays a fault on the Prophet is not for the summary's own
+# voice.
+para-9-111-e2b6d362
+
+# Night 13, on 12:53. "Joseph says the soul urges evil except where his Lord
+# shows mercy": both stored translations give these words to the wife of
+# al-Azeez (the English keeps her quotation open from 12:51 to the end of 12:53
+# and its footnote says others differ; the stored Urdu uses the feminine). A
+# saying laid on a prophet that the stored text gives to someone else.
+para-12-53-38df19c0
+
+# Night 13, on 12:58 to 12:68 (the second paragraph of part 1). No fault of its
+# own: it opens "His brothers come for food" and leans on the paragraph above,
+# which is hidden. With both hidden, part 1 of night 13 is not shown.
+para-12-53-f05a4078
+
+# Night 14, on 16:20. "Those who invoke others create nothing": the verse says
+# this of the ones who are invoked, not of the people who invoke them. The Urdu
+# has the same slip.
+para-16-1-e83ca3cc
+
+# Night 18, on 24:2 and 24:4 to 24:5. A penalty stated as a ruling: "a hundred
+# lashes for an unmarried man or woman found guilty of sexual intercourse, and
+# eighty lashes for those who accuse chaste women without four witnesses, except
+# those who repent". The word [unmarried] is the translator's bracket in 24:2,
+# not the verse's; and the summary ties the exception of 24:5 to the lashes,
+# where the verse sets it after three things (the lashes, the testimony never
+# accepted again, and what it calls such people). The Urdu summary says the
+# same, and the stored Urdu translation of 24:2 has no word for "unmarried" at
+# all.
+para-24-1-16c54803
+
+# Night 18, on 24:35 and 24:36. "His light is found in houses where men are not
+# distracted from remembering Him by commerce": the verse does not say that His
+# light is found in houses; 24:36 opens with the translator's bracket [Such
+# niches are], and the summary builds a saying about Allah's light on it. The
+# sentence before it says the Light is "shown by the picture of a lamp in a
+# niche", where 24:35 gives an example of His light. The same in Urdu, though
+# the stored Urdu translation fills the opening of 24:36 with a different
+# bracket (those guided to His light, not the light itself).
+para-24-35-cffec00c
+
+# Night 19, on 25:35 to 25:39: "Moses, Noah, Aad, Thamud and others who denied
+# are recalled as destroyed" reads as if Moses and Noah denied and were
+# destroyed (the Urdu says so plainly); the verses say it of the people Moses
+# and Aaron were sent to and of the people of Noah.
+para-25-21-24c262c6
+
+# Night 19, on 26:216: the Prophet is told to "disown those who disobey"; the
+# verse has him say he is free of what they are doing (their deed, not the
+# people), and only if they disobey him.
+para-26-192-2b57bdb1
+
+# Night 20, on 28:62 to 28:65: "Allah will ask the partners and the messengers'
+# answers" (Urdu: Allah will question the partners); in the verses He asks the
+# people where the partners they used to claim are, and what they answered the
+# messengers.
+para-28-44-d52979ea
+
+# Night 27, on 51:35 and 51:36. The summary has Abraham's guests say "that Allah
+# brought out the believers there, finding only one house of Muslims". In the
+# stored translation their words end at 51:34; from 51:35 it is Allah who speaks
+# ("So We brought out ..."). Words of Allah are told as the words of the
+# messengers (the Urdu does the same). Part 1 keeps its second paragraph.
+para-51-31-34fb5aba
+
+# Night 28, on 66:1. "The Prophet is asked why he prohibits what Allah made
+# lawful." The stored verse asks why he prohibits "[yourself from] what Allāh
+# has made lawful for you": the summary leaves out "for you", so it reads as if
+# the Prophet forbade what Allah allows (the Urdu says the same). It is the last
+# paragraph of part 7, which keeps its first.
+para-65-1-ec9b0718
+
+# Night 30, on 93:6 to 93:8. "He was found an orphan, lost, and poor": each of
+# the three verses goes on to say what Allah then gave him (refuge, guidance,
+# sufficiency), and the summary leaves all three out, so the Prophet is simply
+# called "lost"; the stored Urdu translation of 93:7 does not use that word.
+# Part 5 keeps one paragraph (the Night of Decree).
+para-93-1-13b33ff8
