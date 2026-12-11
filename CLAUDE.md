@@ -73,10 +73,11 @@ python main.py            # http://localhost:5000
 | `app/quran_store.py` | The stored Quran: QUL import, API gap-filling, reads |
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
+| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list; an occasion report or dictionary quote named there stays hidden even when approved |
 | `app/strings/` | Interface strings: `common`, `reader`, `lead` |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
-| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, checks; `replies.py` makes a failed build forget its cached model replies |
+| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), the wording rules both must pass (`wording.py`), checks; `replies.py` makes a failed build forget its cached model replies |
 | `app/generation.py` | Queue, caps, worker, seed loading |
 | `app/security.py` | Edit PIN, lead session, CSRF, lockout |
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
@@ -90,8 +91,9 @@ python main.py            # http://localhost:5000
 | `tests/fixtures/` | Real API responses (`qf/`, `qaf/`) saved to files |
 | `data/primers/` | Pre-generated primers, upserted at start-up |
 | `data/review.md` | Quotes waiting for Qasim's approval (written by `generate.py`) |
+| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out |
 | `data/cost_report.md` | What the model and Qaf searches really cost (written by `cost_report.py --write`) |
-| `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, `check_bundles.py`, helpers |
+| `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, `check_bundles.py`, `check_quotes.py`, helpers |
 | `docs/` | `submission-checklist.md` |
 
 ## Conventions
@@ -104,6 +106,41 @@ python main.py            # http://localhost:5000
   A stored night loads only while its key matches, so a raised number orphans
   every bundle in `data/primers/`: run `python scripts/check_bundles.py` after.
 - Before submitting or after touching the pipeline, `python scripts/check_bundles.py`
-  must end with "every shipped bundle is sound".
+  must end with "every shipped bundle is sound" and list no ID in
+  `data/hidden.txt` that matches nothing.
+- All 30 nights of the one-juz plan are stored in `data/primers/` (11 Dec 2026).
+  What the model wrote in them was read by AI readers beside the stored
+  translation, not yet by Qasim. Never hand-edit a bundle, and do not build a
+  night again without need: a part that is written again has new IDs, so the
+  lines that hid its faults match nothing and the new text is shown unread.
+  After any rebuild, read the new parts and run both check scripts.
+- To keep something from readers, add its ID to `data/hidden.txt` with the
+  reason in plain words. `app/hidden.py` owns what is hidden, and the view
+  model asks it before anything reaches the page. IDs: `quiz-...`, `para-...`
+  (one paragraph of an in-depth summary), `detail-<range>` (a whole summary),
+  `lesson-...`, `deeper-...`, and `dua-<surah>-<ayah>` (written from the verse
+  key; nothing is stored for it). `python scripts/check_bundles.py --parts`
+  prints every ID and marks the hidden ones.
+- A paragraph of an in-depth summary has an ID that code builds from its
+  English words (`checks.paragraph_id`). A bundle stores `paragraph_ids` beside
+  `paragraphs`, the Urdu primer carries the English IDs, and a bundle whose IDs
+  do not match its words is refused.
+- `detail_cut` in `versions.STAGE_VERSIONS` names no prompt. Raise it when the
+  code that takes sentences out of a summary or builds its IDs changes what a
+  stored night could hold. The stage string must fit `Primer.stage_versions`
+  (200 characters; it is 181).
+- A du'a on a page is an entry, not a verse: listed verses that follow one
+  another in one surah are one entry (`viewmodel.dua_runs`), and the counts
+  count entries. Each verse keeps its own Arabic element, its own stored
+  translation and its own audio; never join two verses' text.
+- After bundles change, run `python scripts/check_quotes.py`. It compares, by
+  letters, every piece of Quran quoted inside a shown book quote with the
+  stored Quran and prints what differs. It is a report, never a gate, and it
+  cannot check vowel marks. A miswritten quote is hidden by ID; a reading the
+  book names is Qasim's call.
+- `scripts/generate.py` loads the shipped nights into its database before it
+  plans, so a ready night is never written again unless `--force` is given.
+  `--saved-searches` builds from the Qaf answers in the git-ignored
+  `data/cache/` and sends no search.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.
