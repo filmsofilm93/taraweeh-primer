@@ -55,7 +55,7 @@ go in the submission form for the judges, and nowhere else.
 | `data/sources.json` | The named sources: translations, reciter, the books quoted |
 | `data/review.md` | Quotes waiting for your approval, with their IDs |
 | `data/approved.txt` | The IDs you have approved |
-| `data/hidden.txt` | The IDs of things that must not be shown: a quiz question, a longer summary or one paragraph of it, a night's lesson, a quote "From the scholars", a verse on the du'a list. A line there hides one in both languages; the file's own first lines say how |
+| `data/hidden.txt` | The IDs of things that must not be shown: a quiz question, a longer summary or one paragraph of it, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, the short line under a theme. A line there hides one in both languages, except a line of the last two kinds, which hides the words of one language only; the file's own first lines say how |
 | `data/verse_test.md` | The result of the last verse test |
 | `data/cost_report.md` | What the model and the Qaf searches really cost while the app was built |
 | `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
@@ -331,8 +331,9 @@ chose is still ahead.
 **To see all 30 nights on your Mac**, set up one more test mosque in the same
 way and give it a first night 31 days ago or earlier. Its recitation is then
 over: its page says "Khatm complete" and lists every night from 30 down to 1,
-and each one opens. (The demo mosque cannot show them: it is fixed on night 8
-and lists nights 1 to 7.)
+and each one opens. (The demo mosque is fixed on night 8 and its "Past
+nights" lists nights 1 to 7 only. It opens nights 9 to 30 as later nights:
+[The demo mosque](#the-demo-mosque) says how.)
 
 A night that has not been written yet says so on the page. Without the keys it
 cannot be written on your Mac; that is expected. If you save a range on the
@@ -876,6 +877,30 @@ its count change, and a night with no verse left on the list has no du'a
 list. A line there also keeps an occasion report or a dictionary entry hidden
 even when its ID is in `data/approved.txt`: hidden wins.
 
+Since 11 Dec 2026 two parts of the overview can be taken away as well: one
+sentence of the short summary (the card "Tonight in brief"), and the short
+line under a theme on the themes card. These two work differently from all
+the others: **a line hides the words of one language only.** Nothing is
+stored that ties an English sentence to its Urdu translation, so code builds
+each ID from the words themselves, and the English wording and the Urdu
+wording have different IDs. To hide a thing in both languages, list both.
+
+- A sentence of the short summary has an ID that starts `brief-`, then the
+  night's first and last verse, then 8 characters, for example
+  `brief-23-1-25-20-1c4cfc7f`. The sentences left in its paragraph close up
+  and read on. A paragraph with no sentence left is not shown.
+- A theme's short line has an ID that starts `gist-`, then the theme's own
+  first and last verse, then 8 characters. A theme whose line is hidden keeps
+  its title, its verses and its quotes.
+- There is no lower limit here. If every sentence of a night's short summary
+  is hidden in one language, that night has no Summary card in that language,
+  and the button **Read the longer summary** goes with the card.
+- Before hiding a sentence, read the one after it. If it opens with "They",
+  "This", "But" or the like, it leans on the one being hidden.
+- Never type one of these IDs by hand: copy it from the list that
+  `python scripts/check_bundles.py --parts` prints. A sentence or a line that
+  is written again gets a new ID, so its old line no longer hides it.
+
 On the du'a list, verses that follow one another in the same surah are one
 du'a: they are shown together on one panel, each verse with its own
 translation (and its own Play button where the verse has audio), under one
@@ -901,10 +926,23 @@ select **Republish**. If the PIN is not 6 to 12 digits, the Logs say
 
 On 11 Dec 2026 all 30 nights of the one-juz-a-night plan are written, in
 English and in Urdu. The demo's tonight page opens on night 8 and "Past
-nights" lists nights 1 to 7. Nights 9 to 30 are in the app but cannot be
-reached from the demo mosque;
-[Step 10 of the Mac part](#step-10-set-up-a-test-mosque) says how to see
-them.
+nights" lists nights 1 to 7. Nights 9 to 30 open at the demo too, in two
+ways:
+
+- from the demo's edit page: the list **Preview a night** there links every
+  night from 1 to 30;
+- by the address: the public address followed by `/m/demo/night/12` opens
+  night 12, and so on for any night up to 30.
+
+No reader's page of the demo links to a night after night 8, so a judge who
+does not open the edit page or type the address sees nights 1 to 8. A night
+after tonight says what it is: the pill on its cover reads "A later night",
+the line under its range reads "Range from the mosque's plan: one juz a
+night", and its last card says, for example, "Night 12 is still to come".
+Only the demo opens such a night, because its night is fixed. At any other
+mosque a night that has not been reached answers "That night is not open
+yet". To see all 30 nights listed as past nights, set up a test mosque as in
+[Step 10 of the Mac part](#step-10-set-up-a-test-mosque).
 
 Every night was written under the rules described in
 [What a reader gets](#what-a-reader-gets): the older parts of nights 9 to 30
@@ -924,15 +962,18 @@ reason, for you to decide. As the primers and that file stood on 11 Dec
 So on the demo's tonight page a judge finds both the quiz and the longer
 summary.
 
-Four more things were true on that date:
+Five more things were true on that date:
 
 - `data/hidden.txt` hid 19 quiz questions; that is what leaves the four
   nights in the table's first row without a quiz.
-- "Written" is not yet "shown whole". Eleven paragraphs of the longer
-  summaries of nights 1 to 6 were hidden. The longer summaries of nights 9
-  to 30 were still being read, and lines for their paragraphs were still
-  being added, so this guide gives no count for them: the command below
-  prints it.
+- "Written" is not yet "shown whole". 28 paragraphs of the longer summaries
+  were hidden: 11 on nights 1 to 6, and 17 on nights 9, 10, 11, 13, 14, 18,
+  19, 20, 27, 28 and 30. No night lost its longer summary to those lines.
+- Five lines hid words of the overview, each in one language: one sentence
+  of night 18's short summary in English and the same sentence in Urdu, the
+  Urdu short line of theme 2 on night 21, and the short line of theme 4 on
+  night 30 in English and in Urdu. The last two are there for the rule only
+  (the reason is above their lines in the file).
 - The Urdu longer summary of nights 18 and 29 has one paragraph fewer than
   the English, taken out by code when it was built.
 - Nights 19, 23 and 24 have no lesson card, because their lesson is hidden.
@@ -1261,9 +1302,11 @@ To read what the AI wrote for the two newer parts, add `--parts`:
 python scripts/check_bundles.py --parts
 ```
 
-Under each night it then also lists the lesson with its ID, every quote
-"From the scholars" with its ID, the du'a list (how many du'as the verses are
-shown as, and every verse with its ID), the longer summary with its ID,
+Under each night it then also lists the short summary sentence by sentence
+and each theme's short line (which it calls the gist), each with its ID, the
+lesson with its ID, every quote "From the scholars" with its ID, the du'a
+list (how many du'as the verses are shown as, and every verse with its ID),
+the longer summary with its ID,
 every one of its headings and, under each heading, every paragraph in full
 with its own ID, and every quiz question with its ID, the verse it points to
 and its three answers, the right one marked `RIGHT`. Anything that
@@ -1277,14 +1320,18 @@ To take one away, open `data/hidden.txt`, add its ID on a line of its own
 (with a `#` and your reason after it, if you like), save, and start the app
 again. To bring it back, take the line out. A lesson and a quote have an ID
 that the list prints; a verse on the du'a list is written `dua-<surah>-<ayah>`,
-so `dua-20-45` takes verse 20:45 off the list on every night. The summary
-lines near the end of the plain `python scripts/check_bundles.py` say how
-many questions, summaries, paragraphs, lessons, quotes and du'a verses the
-file hides, how many primers that leaves without a quiz, without a longer
-summary or without a du'a list, and any ID in the file that matches nothing.
-Before hiding a paragraph, read the one after it in the same part: if it
-opens with "They", "This", "But" or the like, it leans on the one being
-hidden and wants hiding too.
+so `dua-20-45` takes verse 20:45 off the list on every night. A sentence of
+a short summary (`brief-...`) and a theme's short line (`gist-...`) have an
+ID for each language: copy the one beside the wording you mean, and copy
+both to hide it in English and in Urdu. The summary lines near the end of
+the plain `python scripts/check_bundles.py` say how many questions,
+summaries, paragraphs, lessons, quotes, du'a verses, sentences of a short
+summary and theme lines the file hides, how many primers that leaves without
+a quiz, without a longer summary, without a du'a list or without a short
+summary, and any ID in the file that matches nothing. Before hiding a
+paragraph, read the one after it in the same part: if it opens with "They",
+"This", "But" or the like, it leans on the one being hidden and wants hiding
+too. The same goes for a sentence of a short summary.
 
 **The Quran quoted inside the book quotes.** The books the app quotes
 themselves quote the Quran, and the copy of a book can be wrong.

@@ -19,9 +19,13 @@ gives a count, `python scripts/check_bundles.py` prints today's.
 - All 30 nights of the one-juz-a-night plan are written, in English and in
   Urdu: 60 files in `data/primers/`. The brief asks for all 30. The demo
   mosque is fixed on night 8: its tonight page opens, and its "Past nights"
-  lists nights 1 to 7. Nights 9 to 30 cannot be reached from the demo. To see
-  them, set up a test mosque whose first night was 31 days ago or earlier
-  (README, Step 10, "To see all 30 nights on your Mac").
+  lists nights 1 to 7. Nights 9 to 30 open at the demo in two ways: from the
+  list "Preview a night" on its edit page, which links every night from 1 to
+  30, and by the address ending `/m/demo/night/12` for night 12 (checked on
+  a running copy of the app on 11 Dec 2026). No reader's page of the demo
+  links to them. Each says "A later night" on its cover. To see all 30
+  listed as past nights, set up a test mosque whose first night was 31 days
+  ago or earlier (README, Step 10, "To see all 30 nights on your Mac").
 - Every night's file holds a quiz, and every one holds a longer summary
   except night 30 in Urdu. Both parts are written by AI from the named
   translation and checked by code and by a second AI pass (README, "What a
@@ -29,30 +33,41 @@ gives a count, `python scripts/check_bundles.py` prints today's.
   four times and failed the code's checks each time, so that night has its
   longer summary in English only.
 - A reader is shown less than was written, because of `data/hidden.txt`. AI
-  agents read the quiz and the longer summaries of nights 1 to 8, and the
-  quiz, the lessons, the scholars' quotes and the du'a lists of nights 9 to
-  30, beside the stored translation. What they would not show is on that
-  list, each line with its reason. You have not read any of it yet, and no
-  line there is your approval or your refusal: that is part 4. When this was
-  written the list held:
+  agents read the quiz and the longer summaries of all 30 nights, and the
+  lessons, the scholars' quotes and the du'a lists of nights 9 to 30, beside
+  the stored translation. What they would not show is on that list, each
+  line with its reason. You have not read any of it yet, and no line there
+  is your approval or your refusal: that is part 4. When this was last
+  brought up to date the list held 83 IDs:
   - 19 quiz questions: 4 on nights 1 to 8 and 15 on nights 9 to 30. They
     leave nights 7, 12, 14 and 24 with two questions each, and a quiz needs
     three, so those four nights show no quiz.
-  - 11 paragraphs of the longer summaries of nights 1 to 6. The longer
-    summaries of nights 9 to 30 were still being read, and lines for their
-    paragraphs were still being added, so no count is given for them here.
+  - 28 paragraphs of the longer summaries: 11 on nights 1 to 6, and 17 on
+    nights 9, 10, 11, 13, 14, 18, 19, 20, 27, 28 and 30. No night lost its
+    longer summary to them. Night 10 is the closest: 8 of its 11 paragraphs
+    are left, and one more hidden there would take its longer summary away.
   - 3 lessons, on nights 19, 23 and 24. Those nights have no lesson card.
   - 6 quotes "From the scholars": one each on nights 11, 15, 19 and 28, and
     two on night 26.
   - 22 verses taken off the du'a lists of nights 9, 10, 11, 12, 16, 19, 20,
     28 and 29. Night 10 is left with no du'a list. (Nights 14, 21, 22 and 25
     never had one.)
+  - 5 lines for the overview, each hiding the words of one language: one
+    sentence of night 18's short summary (2 lines, English and Urdu), the
+    Urdu short line of theme 2 on night 21 (1 line), and the short line of
+    theme 4 on night 30 (2 lines, English and Urdu).
 - The Urdu longer summary of nights 18 and 29 has one paragraph fewer than
   the English. Code took it out when the night was built.
-- Three things that the AI readers flagged are on a page and cannot be
-  hidden by any line, because the short summary and the theme lines have no
-  ID: night 18's short summary, night 21's Urdu line for theme 2, and night
-  30's line for theme 4. They are in part 4, C.
+- Three things that the AI readers flagged in the overview could not be
+  hidden at first, because the short summary and the theme lines had no ID:
+  a sentence of night 18's short summary, night 21's Urdu line for theme 2,
+  and night 30's line for theme 4. Since 11 Dec 2026 every sentence of a
+  short summary and every theme line has an ID, one for its English wording
+  and another for its Urdu wording, and the five lines above hide these
+  three. Such a line hides one language only. The rest of night 18's short
+  summary reads on without the sentence; a theme whose line is hidden keeps
+  its title, its verses and its quotes. They are still yours to decide
+  (part 4, C).
 - `python scripts/check_quotes.py` compares the Quran quoted inside the book
   quotes with the stored Quran, letter by letter. On 11 Dec 2026 it read 150
   quotes and 261 pieces of quoted Quran: 258 match and 3 differ. Two of the
@@ -107,7 +122,7 @@ letters given here.
    approve in `data/approved.txt` (part 4, B).
 3. **Make the choices that are yours** (part 4, C): the books and the
    reciter, harsh wording, what belongs on a du'a list, and the three things
-   on a page that no line can hide.
+   in the overview that are hidden for now.
 4. **Production keys or QUL files, and the rebuild that follows them** (part
    4, D). Whether to do this before you submit at all is the first thing to
    decide there.
@@ -213,11 +228,13 @@ Replit.
       wherever that range is not written yet, which costs about 77 cents a
       night on average (`data/cost_report.md`) and takes a few minutes. The
       daily limits are in the README, "Set up the first mosque".
-- [ ] See that nights 9 to 30 are on the live app, which the demo cannot
-      show. Set up a second mosque in the same way, with a first night 31
-      days ago or earlier: its page says "Khatm complete" and lists every
-      night from 30 down to 1. Open three or four of them. (This was tried
-      on a copy of the app on 11 Dec 2026, not on Replit.)
+- [ ] See that nights 9 to 30 are on the live app. On the demo's edit page,
+      the list "Preview a night" links every night: open three or four
+      after night 8. Each says "A later night" on its cover. Then set up a
+      second mosque in the same way, with a first night 31 days ago or
+      earlier: its page says "Khatm complete" and lists every night from 30
+      down to 1. Open three or four of them. (Both were tried on a copy of
+      the app on 11 Dec 2026, not on Replit.)
 - [ ] Nothing unfinished is visible anywhere: no placeholder text, no dead
       link, no feature that is half there.
 - [ ] In Replit's Publishing pane, the Logs of the last start say
@@ -239,12 +256,13 @@ languages. Whatever you have not read when you submit is on the page on the
 strength of the AI readings alone, and that belongs under "Limitations" in
 the written note (part 6).
 
-`python scripts/check_bundles.py --parts` prints, night by night, the
-lesson, the scholars' quotes, the du'a list, the longer summary paragraph by
-paragraph and the quiz, each with its ID, and marks `HIDDEN` what the hide
-list keeps back (README, "Check the shipped primers"). The short summary and
-the themes are not in that list: read those on the page. To read the nights
-as pages, use the test mosque that lists all 30 (README, Step 10).
+`python scripts/check_bundles.py --parts` prints, night by night, the short
+summary sentence by sentence, each theme's short line, the lesson, the
+scholars' quotes, the du'a list, the longer summary paragraph by paragraph
+and the quiz, each with its ID, and marks `HIDDEN` what the hide list keeps
+back (README, "Check the shipped primers"). A theme's title has no ID and
+is not in that list: read the titles on the page. To read the nights as
+pages, use the test mosque that lists all 30 (README, Step 10).
 
 ### A. The hide list
 
@@ -262,8 +280,13 @@ as pages, use the test mosque that lists all 30 (README, Step 10).
   - Three lines hide a thing in both languages for a fault in the Urdu
     alone, and want someone who reads Urdu: `quiz-11-75-2449c99c`,
     `quiz-49-7-b1d1b6bc` and `deeper-26-192-26-227-a2fbe0a6`.
-  - Lines for paragraphs of the longer summaries of nights 9 to 30 were
-    still being added on 11 Dec 2026. Read the file as it is on the day.
+  - Seventeen lines hide paragraphs of the longer summaries of nights 9 to
+    30. Night 10 is one hidden paragraph away from losing its longer
+    summary.
+  - The five lines at the end of the file (they start `brief-` or `gist-`)
+    hide words of the overview in one language each. Taking one out brings
+    back that language's wording only. They are the three things in part
+    C below.
 - [ ] Read every English summary and theme list.
 - [ ] Read each night's longer summary on its page, in English and in Urdu.
 - [ ] Read every quiz question, with its three answers, on each night's page,
@@ -271,7 +294,9 @@ as pages, use the test mosque that lists all 30 (README, Step 10).
       answer what the verse says, and could a wrong answer mislead or give
       offence? To keep a question, a paragraph or a whole longer summary
       from readers, put its ID on a line of its own in `data/hidden.txt`;
-      the first lines of that file say how.
+      the first lines of that file say how. A sentence of a short summary
+      and a theme's short line can be kept back in the same way, with one
+      line for each language.
 - [ ] Read each night's lesson, every quote "From the scholars" and the list
       of du'as, in English and in Urdu. The `--parts` list gives the lesson
       and each quote with its ID, and the du'a list verse by verse (verses
@@ -328,26 +353,35 @@ Nothing here has been decided for you. Each line says what is known.
       belongs on the list (night 29: 71:24 and 71:26 to 71:28 are still on
       it). `data/hidden.txt` records no such reading of the du'a lists of
       nights 1 to 8.
-- [ ] **Three things on a page that no line can hide.** They are in the
-      short summary and the theme lines, which have no ID. Short of writing
-      the night again, nothing in the app can hide or change them; ask
-      Claude Code what that would take before you decide. For each: leave
-      it, or have it changed.
+- [ ] **Three things in the overview, hidden for now.** They are in the
+      short summary and the theme lines. Each is hidden by a line at the end
+      of `data/hidden.txt`, one line for each language it is hidden in. For
+      each: leave it hidden, or take its line out so that it shows again. A
+      line only hides. Short of writing the night again, nothing in the app
+      can change the wording; ask Claude Code what that would take before
+      you decide.
   - Night 18, the short summary, in English and in Urdu. It says of Noah,
     of later messengers and of Moses and Aaron that their peoples rejected
     them and were destroyed. Read 23:45 to 23:48 beside it. The AI reader
     found that the stored translation says this of "Pharaoh and his
-    establishment" (23:46), not of the people of Moses and Aaron.
+    establishment" (23:46), not of the people of Moses and Aaron. That one
+    sentence is hidden in both languages (`brief-23-1-25-20-1c4cfc7f` is
+    the English, `brief-23-1-25-20-5ddf7abf` the Urdu). The sentence after
+    it does not lean on it, and the summary reads on.
   - Night 21, theme 2 (30:1 to 30:60), in Urdu only. The AI reader found
     that its short line begins with words that mean "a promise to the
     Romans", where the English has "Byzantine promise". Read 30:2 to 30:6
     beside it: the reader's point is that the verses give Allah's promise of
     what will happen, and do not say a promise was made to them. It wants
-    someone who reads Urdu.
+    someone who reads Urdu. The Urdu line is hidden
+    (`gist-30-1-30-60-d2941cb6`); the English line is shown.
   - Night 30, theme 4 (93:1 to 104:9), in English and in Urdu. Its short
     line includes the words "first revelation". That phrase is nowhere in
     the stored English translation, so it comes from outside it. The AI
-    reader knew of nothing wrong in it and listed it for the rule only.
+    reader knew of nothing wrong in it and listed it for the rule only. It
+    is hidden in both languages (`gist-93-1-104-9-3d2bf399` is the English,
+    `gist-93-1-104-9-8422d60c` the Urdu). If you find nothing wrong in it,
+    these two are the first lines to take out.
 - [ ] **A reading inside the lesson of night 12**
       (`lesson-11-41-55cd4fa1`). The book's sentence quotes verse 11:41 as
       stored and then gives a second reading of two words. It is shown.

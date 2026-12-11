@@ -73,7 +73,7 @@ python main.py            # http://localhost:5000
 | `app/quran_store.py` | The stored Quran: QUL import, API gap-filling, reads |
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
-| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list; an occasion report or dictionary quote named there stays hidden even when approved |
+| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last two from the words of one language (`brief_sentences`, `brief_id`, `gist_id`) |
 | `app/strings/` | Interface strings: `common`, `reader`, `lead` |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
@@ -91,7 +91,7 @@ python main.py            # http://localhost:5000
 | `tests/fixtures/` | Real API responses (`qf/`, `qaf/`) saved to files |
 | `data/primers/` | Pre-generated primers, upserted at start-up |
 | `data/review.md` | Quotes waiting for Qasim's approval (written by `generate.py`) |
-| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out |
+| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out. A `brief-` or `gist-` line hides the words of one language; every other line hides in both |
 | `data/cost_report.md` | What the model and Qaf searches really cost (written by `cost_report.py --write`) |
 | `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, `check_bundles.py`, `check_quotes.py`, helpers |
 | `docs/` | `submission-checklist.md` |
@@ -118,9 +118,19 @@ python main.py            # http://localhost:5000
   reason in plain words. `app/hidden.py` owns what is hidden, and the view
   model asks it before anything reaches the page. IDs: `quiz-...`, `para-...`
   (one paragraph of an in-depth summary), `detail-<range>` (a whole summary),
-  `lesson-...`, `deeper-...`, and `dua-<surah>-<ayah>` (written from the verse
-  key; nothing is stored for it). `python scripts/check_bundles.py --parts`
-  prints every ID and marks the hidden ones.
+  `lesson-...`, `deeper-...`, `dua-<surah>-<ayah>` (written from the verse
+  key; nothing is stored for it), `brief-<night's range>-<8 hex>` (one
+  sentence of a night's short summary) and `gist-<theme's range>-<8 hex>`
+  (one theme's gist). `python scripts/check_bundles.py --parts` prints every
+  ID and marks the hidden ones.
+- A `brief-` or `gist-` ID is for one language. Nothing stored ties an
+  English sentence to its Urdu one, so `app/hidden.py` builds the ID from the
+  words themselves (`brief_id`, `gist_id`; `brief_sentences` splits a
+  paragraph in either language) and the two languages have different IDs: to
+  hide both, list both. Copy these IDs from `--parts`, never write one by
+  hand. There is no floor: a language with every sentence hidden has no
+  Summary card, and with it no way in to the in-depth summary. Before hiding
+  a sentence, read the one after it.
 - A paragraph of an in-depth summary has an ID that code builds from its
   English words (`checks.paragraph_id`). A bundle stores `paragraph_ids` beside
   `paragraphs`, the Urdu primer carries the English IDs, and a bundle whose IDs
