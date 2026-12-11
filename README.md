@@ -1123,9 +1123,10 @@ the files in `data/primers/`. If the app has never been started in this
 folder, a first line says "Dry run: there is no database with primers yet, so
 every night counts as not built", and the plan lists all six as still to
 build. Start the app once (Step 9), stop it (Step 11) and run the dry run
-again. **Never run the script without `--dry-run` in a folder where the app
-has not been started.** It would count the nights that came with the code as
-not built, write them again at full cost, and replace their files.
+again. A run without `--dry-run` does not make that mistake: its first step
+is to load the nights that came with the code into the database, as the app
+does when it starts, so it says "Nothing to build" for them and writes
+nothing again. Only `--force` writes a ready night again.
 
 To see what writing nights again would cost, add `--force`, which counts a
 ready night as one to build:

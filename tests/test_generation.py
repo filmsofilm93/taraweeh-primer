@@ -1045,6 +1045,38 @@ def test_a_dry_run_of_the_generate_script_writes_nothing(script_env, tmp_path, m
     assert review_file.read_text(encoding="utf-8") == "[the review list as it was]"
 
 
+def test_a_real_run_loads_the_shipped_nights_before_it_plans(script_env, tmp_path, monkeypatch, capsys):
+    """In a folder where the app never started, a shipped night must not be written again."""
+    from scripts import generate
+
+    review_file = tmp_path / "review.md"
+    monkeypatch.setattr(generate, "REVIEW_FILE", review_file)
+    monkeypatch.setattr(bundles, "PRIMERS_DIR", tmp_path / "primers")
+    night = nights.compute_nights("juz", {}, {})[0]
+    ran = []
+
+    def shipped(session) -> int:
+        """Stands in for generation.load_seeds: night 1 arrives ready in both languages."""
+        ran.append("seeds")
+        for language in versions.LANGUAGES:
+            session.add(Primer(
+                primer_key=current_primer_key(night.from_key, night.to_key, language),
+                from_key=night.from_key, to_key=night.to_key, language=language, translation_id=1,
+                status=Primer.READY, content={"summary": "[summary placeholder]"},
+            ))
+        return len(versions.LANGUAGES)
+
+    monkeypatch.setattr(generation, "load_seeds", shipped)
+    fresh = script_env("fresh.db")
+    assert not fresh.exists()
+    # No key is set: had the plan held a night to build, the run would have asked for one.
+    assert generate.main(["--nights", "1"]) == 0
+    said = capsys.readouterr().out
+    assert ran == ["seeds"]
+    assert "Loaded 2 primer(s) shipped in data/primers/" in said
+    assert "To build: 0 primer(s); 2 already ready." in said and "Nothing to build." in said
+
+
 def test_a_dry_run_cannot_write_to_the_database_it_opened(script_env):
     from sqlalchemy.exc import OperationalError
 

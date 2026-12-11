@@ -84,11 +84,13 @@ COST_REPORT_FILE = DATA_DIR / "cost_report.md"
 #: whole night's translation given to the quiz's second reader), cost about
 #: $0.30 to $0.40 more in English and $0.05 to $0.08 more in Urdu. The cost
 #: report, which takes each stage from its fullest run, says $0.66 and $0.14
-#: for a night. Nights 9 to 30 were not measured. The two figures below come
-#: to $0.90 a night, so nights 9 to 30 in both languages come to $19.80, just
-#: under the limit; all thirty at once come to $27.00, over it, and are to be
-#: built in two runs. Once a real run is in this database's call log, its
-#: measured average is used instead.
+#: for a night. Nights 9 to 30 were measured on 11 Dec 2026, when they were
+#: written: about $0.78 a night for both languages, and over all 30 nights the
+#: cost report says $0.64 and $0.14. The two figures below stay above that on
+#: purpose and come to $0.90 a night, so nights 9 to 30 in both languages come
+#: to $19.80, just under the limit; all thirty at once come to $27.00, over it,
+#: and are to be built in two runs. Once a real run is in this database's call
+#: log, its measured average is used instead.
 ESTIMATED_DOLLARS = {"en": 0.72, "ur": 0.18}
 
 #: One line of "Average for one build of a night" in data/cost_report.md, as
@@ -238,6 +240,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         db.init_engine()
         db.create_all()
+        # A night shipped in data/primers/ is ready in the app from its first
+        # start, and it must be ready here too. In a folder where the app has
+        # never been started this database is new: without this step every
+        # shipped night would count as not built and be written again, at full
+        # cost, over a bundle that was read and checked.
+        with db.session_scope() as session:
+            shipped = generation.load_seeds(session)
+        if shipped:
+            print(f"Loaded {shipped} primer(s) shipped in data/primers/ into this database.")
     started = datetime.now(timezone.utc)
 
     # -- the plan and its projected cost --------------------------------------
