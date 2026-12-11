@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "6c0b0656955e98a0123dc3c109a4f2661372e5df3d51bddfb5440180d91ae22d",
+  "primer_key": "0f2695a749d694ff6cfc2166c0aae728a63996ad2d1b4450e816dda154d68b38",
   "from_key": "4:148",
   "to_key": "5:81",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:20:38",
+  "created_at": "2026-12-11T00:37:19",
   "content": {
    "range": {
     "from": "4:148",
@@ -142,6 +142,10 @@
       "paragraphs": [
        "The passage opens by saying Allah dislikes public mention of evil, except from one who has been wronged, and it speaks of pardon. Those who accept some messengers and reject others are called disbelievers, while those who make no such distinction are promised rewards.",
        "Then the People of the Scripture are addressed: they asked Moses for something greater than a book from heaven, and their wrongdoing, covenant-breaking and slander of Mary are recounted. The claim that they killed Jesus is denied. Certain foods were made unlawful for the Jews, but the firm in knowledge among them and the believers are promised a great reward."
+      ],
+      "paragraph_ids": [
+       "para-4-148-cdf6717e",
+       "para-4-148-bdab490d"
       ]
      },
      {
@@ -151,6 +155,10 @@
       "paragraphs": [
        "Revelation to Muhammad is likened to that given to Noah and the prophets after him, named in a list, with Moses spoken to directly. Messengers came as bearers of good news and warners, so that people would have no argument against Allah.",
        "The People of the Scripture are told not to go to excess about Jesus, a messenger of Allah. Mankind is told a clear proof and light have come. The section ends with the ruling given on the inheritance of a man who leaves no child."
+      ],
+      "paragraph_ids": [
+       "para-4-163-d9568252",
+       "para-4-163-7149949f"
       ]
      },
      {
@@ -160,6 +168,10 @@
       "paragraphs": [
        "Believers are told to fulfill their contracts. The passage sets out which animals are lawful, rules for the sacred rites and hunting during ihram, and a call to cooperate in righteousness, not in sin. It lists foods that are prohibited, and says the religion has been perfected and Islam approved.",
        "It then allows good foods and the food of the People of the Scripture, sets out the steps of washing for prayer, with earth as a substitute in named cases, and tells believers to stand firm for justice even toward those they dislike."
+      ],
+      "paragraph_ids": [
+       "para-5-1-bab940d5",
+       "para-5-1-2be4e943"
       ]
      },
      {
@@ -169,6 +181,10 @@
       "paragraphs": [
        "Allah took a covenant from the Children of Israel, promising forgiveness and gardens if they kept it. Because they broke it, their hearts were hardened. The People of the Scripture are told a messenger has come with light, and those who call Christ divine are said to have disbelieved.",
        "Moses told his people to enter the blessed land, but they refused and were made to wander forty years. Then comes the story of Adam's two sons: one offering was accepted, and the other son killed his brother, then regretted it. A decree for the Children of Israel follows on the gravity of taking a life."
+      ],
+      "paragraph_ids": [
+       "para-5-12-0c892244",
+       "para-5-12-ace8bdd1"
       ]
      },
      {
@@ -178,6 +194,10 @@
       "paragraphs": [
        "The passage sets out the punishments for those who fight against Allah and His Messenger and spread corruption on earth, with an exception for those who return in repentance before they are caught. Believers are told to fear Allah and strive. A penalty for theft is also set out, and repentance is again met with forgiveness.",
        "The Messenger is told how to treat those who distort words and seek judgment from him. The Torah and Gospel are described as guidance, and the Book given to Muhammad confirms them. The People of the Gospel are told to judge by what Allah revealed in it, Muhammad is told to judge between them by what Allah revealed, and people are told to race to good."
+      ],
+      "paragraph_ids": [
+       "para-5-33-db277982",
+       "para-5-33-781e26b7"
       ]
      },
      {
@@ -187,6 +207,10 @@
       "paragraphs": [
        "Believers are told not to take the Jews and the Christians as allies. Those with disease in their hearts are described hurrying toward them. Allah will bring a people He loves, and believers are told their ally is Allah, His Messenger and the believers.",
        "Believers are told not to take as allies those who mock their prayer call. Some Jews are shown speaking falsely of Allah's hand, and the rabbis are blamed for not forbidding wrong. The passage says that if the People of the Scripture had believed, they would have been forgiven."
+      ],
+      "paragraph_ids": [
+       "para-5-51-b18a6ef7",
+       "para-5-51-39c60103"
       ]
      },
      {
@@ -196,6 +220,10 @@
       "paragraphs": [
        "The Messenger is told to announce what was revealed and promised that Allah will protect him from the people. The People of the Scripture are told they stand on nothing until they uphold the Torah, the Gospel and what was revealed to them. A promise of no fear is given to those who believe in Allah and the Last Day and do righteousness.",
        "The claims that Allah is the Messiah, or one of three, are called disbelief. The Messiah is described as a messenger whose mother supported truth. The passage ends by recalling those cursed among the Children of Israel for not stopping wrongdoing."
+      ],
+      "paragraph_ids": [
+       "para-5-67-56d4825a",
+       "para-5-67-d6d48799"
       ]
      }
     ]
@@ -428,7 +456,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:30:23+00:00",
+    "generated_at": "2026-12-11T00:37:19+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

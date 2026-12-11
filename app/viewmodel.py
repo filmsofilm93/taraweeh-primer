@@ -33,7 +33,10 @@ Rules from the build brief that live here:
 - A quiz question whose id is in data/hidden.txt is never shown, and neither
   the count on the last card nor the quiz's key knows of it. When hiding
   leaves fewer than three questions, the night has no quiz (``app/hidden.py``).
-  An in-depth summary whose range is listed there is not shown at all.
+  A paragraph of the in-depth summary whose id is listed there is not shown,
+  a section left with no paragraph goes with it, and the parts are numbered
+  from what is shown; when too little is left, or the summary's range is
+  listed itself, the summary is not offered at all.
 
 There is no request handling in this module.
 """
@@ -1136,7 +1139,9 @@ def _detail_shape(raw, meta: QuranMeta, night: Night) -> list[dict] | None:
     and two real verse keys, and together the sections cover the night's
     range exactly, in recitation order (the first starts on the night's first
     verse, each next one on the verse after the one before, the last ends on
-    the night's last verse).
+    the night's last verse). When a section carries the ids of its
+    paragraphs there is one for each paragraph. (The hide list may then take
+    paragraphs out: ``hidden.shown_detail``.)
     """
     sections = _record(raw).get("sections")
     if not isinstance(sections, list) or not sections:
@@ -1159,12 +1164,26 @@ def _detail_shape(raw, meta: QuranMeta, night: Night) -> list[dict] | None:
             return None  # a gap, an overlap, or out of order
         if not meta.in_range(end, start, night.to_key):
             return None
+        # The id of each paragraph, beside it: what a line of data/hidden.txt
+        # names. A summary stored without them is shown as it is (none of its
+        # paragraphs can be hidden alone); ids that do not pair with the
+        # paragraphs are not the agreed shape.
+        ids = item.get("paragraph_ids")
+        if ids is None:
+            ids = ()
+        elif (
+            not isinstance(ids, list)
+            or len(ids) != len(paragraphs)
+            or any(not isinstance(own_id, str) or not own_id.strip() for own_id in ids)
+        ):
+            return None
         shaped.append(
             {
                 "heading": heading,
                 "from_key": meta.normalize(start),
                 "to_key": meta.normalize(end),
                 "paragraphs": tuple(p.strip() for p in paragraphs),
+                "paragraph_ids": tuple(own_id.strip() for own_id in ids),
             }
         )
         expected = meta.next_key(end)
@@ -1380,8 +1399,10 @@ def _fill_from_primer(
     dua_keys = list(dict.fromkeys(dua_keys))  # keep order, drop repeats
     listed_duas = dua_keys if max_duas is None else dua_keys[: max(max_duas, 0)]
 
-    # A summary or a question marked in data/hidden.txt is taken out here, before
-    # anything is built from it: no page, count or key downstream ever sees one.
+    # A summary, one of its paragraphs or a question marked in data/hidden.txt is
+    # taken out here, before anything is built from it: no page, count or key
+    # downstream ever sees one. A section whose every paragraph is hidden goes
+    # with them, and the parts are numbered below from what is left.
     detail_shape = hidden.shown_detail(
         _detail_shape(content.get("detail"), meta, night),
         meta.normalize(night.from_key),
@@ -1463,7 +1484,7 @@ def _fill_from_primer(
     # Word of the night.
     view.word = builder.word(word_raw) if word_raw else None
 
-    # The in-depth summary: every section, or none of it.
+    # The in-depth summary: every section the hide list left, or none of it.
     if detail_shape:
         sections = []
         for number, item in enumerate(detail_shape, start=1):

@@ -7,12 +7,16 @@ opposite directions: a quote that needs approval stays hidden until its id
 is in the approved list, while a quiz question or an in-depth summary is
 shown until its id is in this one.
 
-Two kinds of id can stand here, and ``python scripts/check_bundles.py
---parts`` prints both:
+Three kinds of id can stand here, and ``python scripts/check_bundles.py
+--parts`` prints all of them:
 
 - a quiz question: ``quiz-<surah>-<ayah>-<8 hex>``;
-- a night's in-depth summary: ``detail-<surah>-<ayah>-<surah>-<ayah>``, the
-  first and the last verse of the range it was written for
+- one paragraph of a night's in-depth summary: ``para-<surah>-<ayah>-<8 hex>``
+  (the first verse of the paragraph's section, then a short hash of the
+  section's verses and the paragraph's English words:
+  ``app.pipeline.checks.paragraph_id``);
+- a night's whole in-depth summary: ``detail-<surah>-<ayah>-<surah>-<ayah>``,
+  the first and the last verse of the range it was written for
   (``detail_id``).
 
 An id is the same in the English and the Urdu primer, so one line hides the
@@ -31,11 +35,33 @@ The rule for a quiz (``shown_questions``)
 
 The rule for an in-depth summary (``shown_detail``)
 ---------------------------------------------------
-A summary is shown whole or not at all (half of one would read as the whole
-night), so it is hidden whole: when the id of a range is listed, a night on
-that range has no in-depth summary, in either language. The id names the
-range and not the wording, so a summary written again for the same range
-stays hidden until the line is taken out: someone reads the new one first.
+Until 11 Dec 2026 a summary could only be hidden whole, and one wrong
+sentence cost a night its summary. Now a reader who finds a wrong sentence
+hides the paragraph it stands in:
+
+1. A paragraph whose id is listed is not shown, in either language. Its id
+   is built from its English words, so the line hides exactly the words that
+   were read: a paragraph that is written again has another id and is shown
+   until somebody reads it and lists it.
+2. A section left with no paragraph is not shown, heading and all. The page
+   numbers its parts from what is shown ("Part 2 of 5"), and each part still
+   says which verses it covers, so a reader can see that a stretch of the
+   night is not told.
+3. When too little is left the summary is not offered at all: fewer than
+   three sections (``DETAIL_LEAST_SECTIONS``, the fewest a summary is ever
+   written with), or fewer than two thirds of its paragraphs
+   (``DETAIL_LEAST_SHARE``). What is left then is a few remarks, not "what
+   was recited tonight".
+4. A ``detail-...`` line still hides the whole summary of that range, in
+   either language. That id names the range and not the wording, so a
+   summary written again for the same range stays hidden until the line is
+   taken out: someone reads the new one first.
+5. A summary that no listed id touches is left exactly as it is.
+
+A hidden paragraph may leave the next one starting in mid-thought ("They
+are told ..."). Code does not judge that here (it could not in Urdu):
+whoever hides a paragraph reads the one after it, and hides that too when
+it leans on the hidden one.
 
 Nothing is changed in a stored primer or in a bundle: the list only decides
 what is shown. Taking a line out of the file shows the thing again the next
@@ -92,8 +118,64 @@ def detail_id(from_key: str, to_key: str) -> str:
     return "detail-" + "-".join(str(key).strip().replace(":", "-") for key in (from_key, to_key))
 
 
+#: The fewest sections an in-depth summary may be left with by this list and still be offered.
+DETAIL_LEAST_SECTIONS = 3
+#: The least share of its paragraphs that must be left: two thirds.
+DETAIL_LEAST_SHARE = (2, 3)
+
+
 def shown_detail(sections: list[dict] | None, from_key: str, to_key: str) -> list[dict] | None:
-    """A range's in-depth summary as the hide list leaves it: the same sections, or None when it is listed."""
+    """A range's in-depth summary as the hide list leaves it.
+
+    ``sections`` are dicts with ``"paragraphs"`` and, beside them,
+    ``"paragraph_ids"`` (one id for each paragraph; a section without
+    them cannot lose a paragraph). Returned: the same list when no listed
+    id touches it; None when the range's own ``detail-...`` id is listed;
+    otherwise the sections with the listed paragraphs taken out, a
+    section left empty taken out with them, or None when too little is
+    left (``DETAIL_LEAST_SECTIONS``, ``DETAIL_LEAST_SHARE``).
+    """
     if not sections:
         return sections
-    return None if is_hidden(detail_id(from_key, to_key)) else sections
+    if is_hidden(detail_id(from_key, to_key)):
+        return None
+    listed = hidden_ids()
+    left: list[dict] = []
+    total = kept_count = 0
+    touched = False
+    for section in sections:
+        paragraphs = tuple(section.get("paragraphs") or ())
+        ids = tuple(section.get("paragraph_ids") or ())
+        total += len(paragraphs)
+        if len(ids) != len(paragraphs) or not any(own_id in listed for own_id in ids):
+            left.append(section)
+            kept_count += len(paragraphs)
+            continue
+        touched = True
+        kept = [(paragraph, own_id) for paragraph, own_id in zip(paragraphs, ids) if own_id not in listed]
+        kept_count += len(kept)
+        if kept:
+            left.append(
+                {
+                    **section,
+                    "paragraphs": tuple(paragraph for paragraph, _ in kept),
+                    "paragraph_ids": tuple(own_id for _, own_id in kept),
+                }
+            )
+    if not touched:
+        return sections
+    least, of = DETAIL_LEAST_SHARE
+    if len(left) < DETAIL_LEAST_SECTIONS or kept_count * of < total * least:
+        return None
+    return left
+
+
+def hidden_paragraphs(sections: list[dict] | None) -> list[str]:
+    """The ids of a summary's paragraphs that the hide list names, in reading order."""
+    listed = hidden_ids()
+    return [
+        own_id
+        for section in sections or []
+        for own_id in section.get("paragraph_ids") or ()
+        if own_id in listed
+    ]

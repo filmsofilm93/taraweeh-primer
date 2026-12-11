@@ -14,6 +14,7 @@ asked again and what is dropped.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -578,6 +579,9 @@ DETAIL_WORDS_MOST = {"en": 750, "ur": 1200}
 #: A paragraph is short: Prompt 8 asks for up to three in a section.
 DETAIL_PARAGRAPH_WORDS = {"en": 170, "ur": 280}
 
+#: The id of one paragraph of an in-depth summary, built by code (``paragraph_id``).
+PARAGRAPH_ID = re.compile(r"^para-(\d{1,3})-(\d{1,3})-[0-9a-f]{8}$")
+
 #: The contract: 3 to 5 questions, three options each, a run of at most 3 verses.
 QUIZ_QUESTIONS = (3, 5)
 QUIZ_OPTIONS = 3
@@ -765,6 +769,75 @@ def detail_problems(
         problems.append(
             f"the paragraphs come to {total} words, {least - total} under the least of {least}"
         )
+    return problems
+
+
+def paragraph_id(from_key: str, to_key: str, paragraph: str) -> str:
+    """A paragraph's id: ``para-<surah>-<ayah>-<8 hex>``.
+
+    It names the first verse of the paragraph's section and ends with a
+    short hash of the section's two verse keys and the paragraph's English
+    words (spacing and letter case aside). So the same paragraph has the
+    same id in every language, and a paragraph whose words change, even by
+    one, gets another id: a line of data/hidden.txt can only ever hide the
+    words that somebody read. Built the way a quiz question's id is
+    (``quiz.quiz_id``).
+    """
+    words = " ".join(str(paragraph).split()).casefold()
+    digest = hashlib.sha1(f"para|{from_key}|{to_key}|{words}".encode("utf-8")).hexdigest()[:8]
+    return f"para-{str(from_key).replace(':', '-')}-{digest}"
+
+
+def paragraph_ids(section: dict) -> list[str]:
+    """The ids of a section's paragraphs, in order, from its English text."""
+    return [
+        paragraph_id(section["from_key"], section["to_key"], paragraph) for paragraph in section["paragraphs"]
+    ]
+
+
+def paragraph_ids_problems(detail, *, language: str = "en") -> list[str]:
+    """What is wrong with the paragraph ids of a stored in-depth summary (an empty list when they are sound).
+
+    Every section holds ``paragraph_ids``, a list beside ``paragraphs``:
+    one id for each paragraph, each of the agreed form and naming the
+    section's first verse, no id twice in the summary. In English, the
+    language the ids are built from, each must be exactly the id of the
+    paragraph beside it: a paragraph that was changed by hand, or an id
+    carried over from other words, is refused. In another language the
+    paragraphs are translations, so the ids can only be held to their form
+    here; ``scripts/check_bundles.py`` compares them with the English
+    bundle of the same range.
+    """
+    sections = detail.get("sections") if isinstance(detail, dict) else None
+    problems: list[str] = []
+    seen: set[str] = set()
+    for number, section in enumerate(sections if isinstance(sections, list) else [], start=1):
+        if not isinstance(section, dict):
+            continue
+        paragraphs, ids = section.get("paragraphs"), section.get("paragraph_ids")
+        if not isinstance(paragraphs, list):
+            continue  # reported by detail_problems
+        if not isinstance(ids, list) or len(ids) != len(paragraphs):
+            count = len(ids) if isinstance(ids, list) else 0
+            problems.append(
+                f"section {number} has {count} paragraph ids for {len(paragraphs)} paragraphs; "
+                "every paragraph has an id that code builds from its English words"
+            )
+            continue
+        start = str(section.get("from_key")).replace(":", "-")
+        for place, (paragraph, own_id) in enumerate(zip(paragraphs, ids), start=1):
+            where = f"section {number}, paragraph {place}"
+            match = PARAGRAPH_ID.match(own_id) if isinstance(own_id, str) else None
+            if not match or f"{match.group(1)}-{match.group(2)}" != start:
+                problems.append(f"{where}: its id is not of the form para-{start}-<8 hex>")
+            elif own_id in seen:
+                problems.append(f"{where}: its id {own_id} stands twice in the summary")
+            elif language == "en" and isinstance(paragraph, str) and own_id != paragraph_id(
+                section.get("from_key"), section.get("to_key"), paragraph
+            ):
+                problems.append(f"{where}: its id {own_id} was not built from these words")
+            if isinstance(own_id, str):
+                seen.add(own_id)
     return problems
 
 
@@ -989,6 +1062,11 @@ CONTENT_SCHEMA = {
                                 "type": "array",
                                 "items": {"type": "string", "minLength": 1},
                             },
+                            # One id for each paragraph, in the same order (``paragraph_ids_problems``).
+                            "paragraph_ids": {
+                                "type": "array",
+                                "items": {"type": "string", "minLength": 1},
+                            },
                         },
                     },
                 },
@@ -1142,6 +1220,10 @@ def part_problems(
         if content.get(name) is None:
             continue
         found = judges[name](content[name], from_key, to_key, language=language, meta=meta)
+        if name == "detail":
+            # A stored summary carries the ids of its paragraphs (the stage's
+            # own checks run before they are made, so they are held here).
+            found = found + paragraph_ids_problems(content[name], language=language)
         problems += [f"{name}: {problem}" for problem in found]
     return problems
 

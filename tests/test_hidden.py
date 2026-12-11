@@ -102,11 +102,13 @@ DETAIL_ID = re.compile(r"^detail-(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})$")
 
 
 def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
-    """Every line of the real data/hidden.txt that is not a note has the form of one of the two ids."""
+    """Every line of the real data/hidden.txt that is not a note has the form of one of the three ids."""
     lines = hidden.HIDDEN_FILE.read_text(encoding="utf-8").splitlines()
     ids = [line.split("#", 1)[0].strip() for line in lines if line.split("#", 1)[0].strip()]
     assert ids, "the list ships with at least the question hidden on 10 Dec 2026"
-    assert all(checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) for item in ids)
+    assert all(
+        checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) or checks.PARAGRAPH_ID.match(item) for item in ids
+    )
     assert len(ids) == len(set(ids))
     # A summary's id names a real range: its first verse is not after its last.
     for item in ids:
@@ -365,6 +367,9 @@ def test_the_bundle_check_reports_the_real_list_and_ends_sound(capsys, monkeypat
     out = capsys.readouterr().out
     assert code == 0 and "RESULT: every shipped bundle is sound." in out
     assert "Kept from readers by data/hidden.txt" in out
-    assert "Ids in data/hidden.txt that match no quiz question and no in-depth summary in any bundle:" in out
+    assert "Ids in data/hidden.txt that match no quiz question, no paragraph and no in-depth summary in any bundle:" in out
     assert "Quiz questions kept from readers by data/hidden.txt:" in out
-    assert "In-depth summaries kept from readers by data/hidden.txt:" in out
+    assert "In-depth summaries kept whole from readers by data/hidden.txt:" in out
+    assert "paragraphs hidden:" in out
+    # Nothing in the shipped list is left over from words that were written again.
+    assert "ids in data/hidden.txt that match nothing: 0." in out

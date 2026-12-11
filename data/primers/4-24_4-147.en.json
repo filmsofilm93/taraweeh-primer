@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "b58d920b2953fa6eaa1a7b3f996e256c1b1bbf04b227071ab365ec38d750c753",
+  "primer_key": "09035b994fb1bd7f647ba543740588952c79c9e80212856127a38b1136e2c346",
   "from_key": "4:24",
   "to_key": "4:147",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:18:53",
+  "created_at": "2026-12-11T00:36:30",
   "content": {
    "range": {
     "from": "4:24",
@@ -130,6 +130,94 @@
      "quote_translation": "His saying, may He be exalted: يَا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ ... the verse. [135]. (371 - Asbat reported from al-Suddi, who said: It was revealed about the Prophet ﷺ. A rich man and a poor man brought a dispute to him, and his inclination was with the poor man, thinking that the poor man would not wrong the rich man. But Allah, may He be exalted, refused anything except that he stand for justice between the rich and the poor, so He said: يا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ until it reached إِنْ يَكُنْ غَنِيًّا أَوْ فَقِيرًا فَاللَّهُ أَوْلى بِهِما.)"
     }
    ],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "4:24",
+      "to_key": "4:42",
+      "heading": "Marriage, wealth and kindness",
+      "paragraphs": [
+       "The passage speaks of which women are prohibited to marry and which others are lawful when sought with gifts from one's property, and it tells believers to give wives their due compensation as an obligation. Allah is said to want to make matters clear, accept repentance and lighten difficulties, while those who follow passions want deviation.",
+       "Believers are told not to take one another's wealth unjustly, and to avoid major sins. Men are described as in charge of women, and arbitrators are sent when a couple is in dissension.",
+       "Worship of Allah and kindness to parents, relatives, orphans, neighbors and others are commanded. Stinginess and showing off are condemned, and Allah is said to wrong no one even by an atom's weight. A witness is brought from every nation, and Muhammad against these people."
+      ],
+      "paragraph_ids": [
+       "para-4-24-1876ac63",
+       "para-4-24-b228a80c",
+       "para-4-24-442a7664"
+      ]
+     },
+     {
+      "from_key": "4:43",
+      "to_key": "4:57",
+      "heading": "Purity in prayer and the Scripture people",
+      "paragraphs": [
+       "Believers are told not to approach prayer while intoxicated or in a state of janabah, and the passage gives clean earth as the means when water is not found. Allah is said to be Pardoning and Forgiving.",
+       "Attention turns to some of those given the Scripture, among them Jews who twist words. They are told to believe in what was sent down. Allah forgives what is less than association with Him for whom He wills, but not association itself. Those who disbelieve face the fire, and believers are promised gardens."
+      ],
+      "paragraph_ids": [
+       "para-4-43-af3b468b",
+       "para-4-43-367f3ebd"
+      ]
+     },
+     {
+      "from_key": "4:58",
+      "to_key": "4:70",
+      "heading": "Trusts, authority and the Messenger",
+      "paragraphs": [
+       "Believers are commanded to return trusts to those due them and to judge with justice. They are told to obey Allah, the Messenger and those in authority, and to refer disagreement to Allah and the Messenger.",
+       "The passage then describes hypocrites who turn away from what Allah revealed and seek judgment elsewhere. The Messenger is told to turn from them yet admonish them. It says they will not truly believe until they accept his judgment, and whoever obeys Allah and the Messenger is promised to be with those Allah has favored: the prophets, those who were truthful and true to their word, those who died for the faith, and the good."
+      ],
+      "paragraph_ids": [
+       "para-4-58-1d98132d",
+       "para-4-58-1b5184a7"
+      ]
+     },
+     {
+      "from_key": "4:71",
+      "to_key": "4:104",
+      "heading": "Fighting, emigration and travel prayer",
+      "paragraphs": [
+       "Believers are told to take precaution and go forth. The passage describes one who lingers behind, and urges those who sell this life for the Hereafter to fight in the cause of Allah, including for the oppressed men, women and children.",
+       "Hypocrites are rebuked, the Qur'an is said to hold no contradiction, and a good greeting is to be answered with a better one. Rules are set out for killing by mistake and for intentional killing, and believers are told to investigate before judging someone.",
+       "Allah is said to prefer the mujahideen by degrees. Those who wronged themselves by not emigrating are warned, while the oppressed who cannot find a way are excepted. Shortening prayer on journeys and prayer in fear are described."
+      ],
+      "paragraph_ids": [
+       "para-4-71-08b562d5",
+       "para-4-71-901a0793",
+       "para-4-71-5aef646f"
+      ]
+     },
+     {
+      "from_key": "4:105",
+      "to_key": "4:134",
+      "heading": "Honest judgment and forgiveness",
+      "paragraphs": [
+       "Muhammad is told that the Book was revealed so he may judge between people, and not to argue for the deceitful. Allah is said to be Forgiving to whoever seeks forgiveness after doing wrong. Blaming an innocent person for one's own sin is called a slander. Association with Allah is again said not to be forgiven, and Satan's promises are called delusion.",
+       "Believers who do righteous deeds, male or female, are promised Paradise. Abraham is named as taken by Allah as an intimate friend.",
+       "Questions about women and orphans are answered. A wife may settle terms with her husband, and the passage says equal feeling between wives cannot be achieved. Allah is said to enrich both if they separate."
+      ],
+      "paragraph_ids": [
+       "para-4-105-7c0a83f4",
+       "para-4-105-5ce3e4c6",
+       "para-4-105-7b4f8bc6"
+      ]
+     },
+     {
+      "from_key": "4:135",
+      "to_key": "4:147",
+      "heading": "Standing for justice and the hypocrites",
+      "paragraphs": [
+       "Believers are told to stand firm in justice as witnesses for Allah, even against themselves, parents or relatives, whether rich or poor. They are told that whoever rejects Allah, His angels, His books, His messengers and the Last Day has gone far astray.",
+       "Hypocrites are given tidings of painful punishment. They take disbelievers as allies, stand lazily in prayer and waver between two sides, and believers are told not to sit with those who ridicule the verses of Allah. The hypocrites are said to be in the deepest bottom of the Fire, except those who repent and are sincere. Allah is said to be Appreciative and Knowing."
+      ],
+      "paragraph_ids": [
+       "para-4-135-830564da",
+       "para-4-135-dcd3db1e"
+      ]
+     }
+    ]
+   },
    "quiz": [
     {
      "id": "quiz-4-32-eaaaa795",
@@ -184,14 +272,22 @@
       ]
      },
      {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "section 3's paragraph 2: it repeats 13 words in a row from the translation ('of the prophets the steadfast affirmers of truth the martyrs and the righteous'); say it in your own words",
+       "section 6's paragraph 1: it repeats 12 words in a row from the translation ('in allah his angels his books his messengers and the last day'); say it in your own words",
+       "section 6's paragraph 2: it repeats 11 words in a row from the translation ('the hypocrites will be in the lowest depths of the fire'); say it in your own words"
+      ]
+     },
+     {
       "stage": "detail_check",
       "item": "in-depth summary",
       "attempt": 1,
       "problems": [
-       "section 1: 'arbitrators from both families are to be sent when a couple fear a split': it gives a command, a ruling or a judgment in the summary's own voice",
-       "section 2: 'accused of twisting words and mocking the Messenger': it says something the section's verses do not say, or the opposite",
-       "section 4: 'Believers are told to shorten prayer when traveling': it widens, narrows or drops a condition, an exception or whom the verse speaks of",
-       "section 5: 'husbands are told they cannot be equal in feeling between wives': it says something the section's verses do not say, or the opposite"
+       "section 1: 'The passage sets out who may be married and tells believers to give wives their due compensation.': it widens, narrows or drops a condition, an exception or whom the verse speaks of",
+       "section 6: 'They are told to believe in Allah, His angels, His books, His messengers and the Last Day.': it says something the section's verses do not say, or the opposite"
       ]
      },
      {
@@ -246,11 +342,6 @@
       "passage_id": "021b4beb-fb90-54d9-9fc8-9e3bd090255b"
      },
      {
-      "stage": "detail_check",
-      "item": "in-depth summary",
-      "reason": "still at fault after its sections were written again: section 1: 'when a couple fear a split, the passage tells them to send an arbitrator from his people and one from hers': it widens, narrows or drops a condition, an exception or whom the verse speaks of; section 1: 'Believers are told to worship Allah alone and do good to parents, relatives, orphans, the needy and neighbors.': it says something"
-     },
-     {
       "stage": "quiz",
       "item": "a question",
       "reason": "question 3 (on 4:69): a wrong answer puts a word of harm or fault ('oppressed') beside a revered name ('obey Allah'); it repeats 12 words in a row from the translation ('the prophets the steadfast affirmers of truth the martyrs and the righteous'); say it in your own words"
@@ -297,23 +388,23 @@
      },
      {
       "stage": "detail_check",
-      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 2: 'the passage gives clean earth as the means when water is not found': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
+      "note": "kept after it was written again: section 6 still has 12 words in a row as the translation has them ('allah his angels his books his messengers and the last day has')"
      },
      {
       "stage": "detail_check",
-      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 4: 'Believers are told to take precautions and go forth in the cause of Allah.': it says something the section's verses do not say, or the opposite"
+      "note": "section(s) 1, 3, 6 were written again once and then passed the second reader"
      },
      {
       "stage": "detail_check",
-      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 5: 'Those who do wrong and then seek forgiveness will find Allah Forgiving.': it says something the section's verses do not say, or the opposite"
+      "note": "copied out by the second reader, which named no fault in it: section 4: 'Hypocrites are rebuked'"
      },
      {
       "stage": "detail_check",
-      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 5: 'Satan is described as an enemy who gives only delusion': it says something the section's verses do not say, or the opposite"
+      "note": "copied out by the second reader, which named no fault in it: section 1: 'and Muhammad against these people'"
      },
      {
       "stage": "detail_check",
-      "note": "not counted, in a sentence the first reading had passed and the mending left as it was: section 5: 'Believers who do righteous deeds, male or female, are promised Paradise.': it says something the section's verses do not say, or the opposite"
+      "note": "copied out by the second reader, which named no fault in it: section 6: 'believers are told not to sit with those who ridicule the verses of Allah'"
      },
      {
       "stage": "quiz",
@@ -325,7 +416,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:27:23+00:00",
+    "generated_at": "2026-12-11T00:36:30+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

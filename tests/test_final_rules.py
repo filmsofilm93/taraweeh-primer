@@ -518,6 +518,8 @@ def test_a_saved_reply_of_an_older_stage_is_still_named_as_before():
 def test_the_new_stages_are_in_the_primer_key():
     assert {"detail_check", "detail_rewrite"} <= set(versions.STAGE_VERSIONS)
     assert "detail_check1" in versions.stage_versions_string()
+    # 11 Dec 2026: the summary's last step (code only) has a name of its own in the key.
+    assert "detail_cut1" in versions.stage_versions_string()
 
 
 # -- the in-depth summary after its one mending ------------------------------------------------------------------
@@ -550,9 +552,13 @@ def test_a_short_run_still_there_after_the_mending_is_kept_and_reported():
     assert any("kept after it was written again" in note and "10 words in a row" in note for note in report.notes)
 
 
-def test_a_long_run_still_there_after_the_mending_costs_the_summary():
+def test_a_long_run_still_there_after_the_mending_is_never_kept():
+    # Since 11 Dec 2026 the sentence that holds it is taken out and the rest of the summary is kept
+    # (tests/test_summary_cut.py has that on a summary long enough to lose a sentence). This summary
+    # is four sentences long, so losing one is more than a fifth, and it is left out as before.
     made, report = _summary(_mended_with(FOURTEEN_IN_A_ROW))
-    assert made is None and "14 words in a row" in report.drops[0]
+    assert made is None and "more than 1 in 5" in report.drops[0]
+    assert not any("kept after it was written again" in note for note in report.notes)
 
 
 def test_words_that_report_what_someone_is_told_are_not_the_summarys_own_voice():

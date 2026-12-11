@@ -1,15 +1,25 @@
 # Things that must not be shown, one ID per line. Everything after a "#" is a note.
-# Two kinds of thing can be hidden, and an ID is the same in English and Urdu,
+# Three kinds of thing can be hidden, and an ID is the same in English and Urdu,
 # so one line hides it in both:
-#   a quiz question:              quiz-<surah>-<ayah>-<8 letters and digits>
-#   a night's in-depth summary:   detail-<first surah>-<ayah>-<last surah>-<ayah>
-# To see every question and every summary with its ID:
+#   a quiz question:                    quiz-<surah>-<ayah>-<8 letters and digits>
+#   one paragraph of a longer summary:  para-<surah>-<ayah>-<8 letters and digits>
+#   a night's whole in-depth summary:   detail-<first surah>-<ayah>-<last surah>-<ayah>
+# To see every question, every summary and every paragraph with its ID:
 #     python scripts/check_bundles.py --parts
 # A hidden question is left out of the quiz and of its count. If hiding leaves a
-# night with fewer than three questions, that night has no quiz. A hidden summary
-# is not offered at all, and stays hidden if it is written again, until its line
-# is taken out (app/hidden.py). The app reads this file when it starts.
-# To show a thing again, take its line out.
+# night with fewer than three questions, that night has no quiz.
+# A hidden paragraph is left out of its part of the summary. A part with no
+# paragraph left is not shown, and the parts are numbered from what is shown. If
+# hiding leaves a summary with fewer than three parts, or with fewer than two
+# thirds of its paragraphs, that night has no summary. A paragraph's ID is built
+# from its English words, so a paragraph that is written again has a new ID and
+# is shown until someone reads it; check_bundles.py lists a line that no longer
+# matches anything. Before hiding a paragraph, read the one after it in the same
+# part: if it opens with "They", "This", "But" or the like, it leans on the one
+# being hidden and wants hiding too.
+# A hidden summary (a detail- line) is not offered at all, and stays hidden if it
+# is written again, until its line is taken out (app/hidden.py).
+# The app reads this file when it starts. To show a thing again, take its line out.
 
 # ---- 10 Dec 2026, late: nights 1 to 8 built again with the final rules ---------
 # Every question and every summary of nights 1 to 8 was read again beside the
@@ -46,27 +56,71 @@ quiz-6-76-ae10ac71
 # the same religion. Night 8 keeps three questions, so its quiz is shown.
 quiz-6-161-8b25f6c8
 
-# Night 2, the in-depth summary of 2:142 to 2:252. It says "Saul tested his
-# soldiers at a river"; in 2:249 Saul says that Allah will test them. It says
-# "If they fear an enemy, they may pray on foot or riding": a permission in the
-# summary's own voice, resting on words the translator added in brackets (2:239).
-# The Urdu ends one sentence with "should not" where the English reports. Small
-# things; the first to look at if Qasim wants a summary back.
-detail-2-142-2-252
+# ---- 11 Dec 2026: the summaries are hidden by the paragraph ---------------------
+# A sentence of a summary that is still at fault after its part was written again
+# is now taken out by code when the night is built, and one line here can hide
+# one paragraph. The summaries of nights 1 to 8 were built again with that rule
+# (nights 2, 4, 6 and 8 came out word for word as before) and read again beside
+# the stored translation, English and Urdu (agent Q7). The three summaries that
+# were hidden whole (nights 2, 4 and 6: the lines detail-2-142-2-252,
+# detail-3-93-4-23 and detail-4-148-5-81) are shown again without the paragraphs
+# that hold what Q6 named, and the lines below are every paragraph that reader
+# would not show. None was edited: a line here only hides, in English and Urdu
+# alike. Qasim decides; nothing here is his approval or refusal.
 
-# Night 4, the in-depth summary of 3:93 to 4:23. On 4:15 and 4:16 it says "four
-# witnesses are required, and they are confined to houses. Two who commit it are
-# punished": a ruling stated bare, without the verse's "until death takes them or
-# Allah ordains for them another way". It also says of 3:118 "their hatred is
-# concealed", where the verse says it has already appeared and that what is
-# concealed is greater.
-detail-3-93-4-23
+# Night 1, part 4 (2:40 to 2:83), its second paragraph. It says of the Children
+# of Israel "they are charged with distorting the words of Allah"; 2:75 says this
+# of "a party of them". The Urdu says the same. The rest of the paragraph is sound.
+para-2-40-3991f606
 
-# Night 6, the in-depth summary of 4:148 to 5:81 (written again; the old reason,
-# a name for the washing in 5:6, is gone). It says "Allah will bring a people He
-# loves" without the condition 5:54 opens with (whoever of you should revert from
-# his religion). It says the son of Adam "regretted it"; 5:31 says he became of
-# the regretful after he saw the crow, and does not say of what. It says a
-# messenger "has come with light"; 5:15 says the Messenger came, and that a light
-# and a clear Book came from Allah.
-detail-4-148-5-81
+# Night 2, part 5 (2:221 to 2:242), its second paragraph. "If they fear an enemy,
+# they may pray on foot or riding": a permission in the summary's own voice,
+# resting on words the translator added in brackets (2:239). Named by Q6.
+para-2-221-5d9a1f84
+
+# Night 2, part 6 (2:243 to 2:252), its second paragraph. "Saul tested his
+# soldiers at a river"; in 2:249 Saul says that Allah will test them. Named by
+# Q6. With it hidden, the part headed "Saul, Goliath and David" stops at the
+# sign of Saul's kingship, before Goliath and David.
+para-2-243-7dffd5ba
+
+# Night 3, part 4 (3:1 to 3:32), its second paragraph. "Believers are told not to
+# take disbelievers as allies, except in precaution": 3:28 says "rather than
+# believers", and the summary leaves those words out, which widens what is told.
+para-3-1-c6717550
+
+# Night 4, part 1 (3:93 to 3:120), its second paragraph. It says of 3:118 "their
+# hatred is concealed", where the verse says it has already appeared and that
+# what is concealed is greater. Named by Q6.
+para-3-93-cc060bab
+
+# Night 4, part 5 (4:15 to 4:19), its first paragraph. "four witnesses are
+# required, and they are confined to houses. Two who commit it are punished": a
+# ruling stated bare, without the verse's "until death takes them or Allah
+# ordains for them another way" (4:15 and 4:16). Named by Q6.
+para-4-15-469d4737
+
+# Night 5, part 4 (4:71 to 4:104), its second paragraph. "a good greeting is to
+# be answered with a better one": 4:86 says with one better "or [at least] return
+# it", so the summary asks more than the verse. It also turns 4:94 into
+# "investigate before judging someone", which is wider than the verse.
+para-4-71-901a0793
+
+# Night 5, part 5 (4:105 to 4:134), its third paragraph. "A wife may settle terms
+# with her husband": a permission in the summary's own voice, without the case
+# 4:128 gives it for (a woman who fears contempt or evasion from her husband).
+para-4-105-7b4f8bc6
+
+# Night 6, part 4 (5:12 to 5:32), both of its paragraphs, so that part is not
+# shown and the night's summary has six parts. The first says a messenger "has
+# come with light"; 5:15 says the Messenger came, and that a light and a clear
+# Book came from Allah. The second says the son of Adam "regretted it"; 5:31 says
+# he became of the regretful after he saw the crow, and does not say of what.
+# Both named by Q6.
+para-5-12-0c892244
+para-5-12-ace8bdd1
+
+# Night 6, part 6 (5:51 to 5:66), its first paragraph. "Allah will bring a people
+# He loves" without the condition 5:54 opens with (whoever of you should revert
+# from his religion). Named by Q6.
+para-5-51-b18a6ef7

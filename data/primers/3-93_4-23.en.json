@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "06ec4cbe8d6f47a5295d01c6f4ab1ae6a4e25d0f3d11257c397dbdb8ece1523f",
+  "primer_key": "b366f64a6a6aeae597d66962c324194f5d949b7cecd24dfa5e7e1a5427bfa88c",
   "from_key": "3:93",
   "to_key": "4:23",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:22:10",
+  "created_at": "2026-12-11T00:37:20",
   "content": {
    "range": {
     "from": "3:93",
@@ -167,6 +167,10 @@
       "paragraphs": [
        "The passage opens with food lawful to the Children of Israel and a challenge to bring the Torah. It names the first House established for mankind, at Bakkah, and a pilgrimage owed to Allah by those able to make the way. The People of the Scripture are questioned for rejecting Allah's verses.",
        "Believers are told to fear Allah, hold firmly to His rope together and not divide. Some faces will turn white and some black on that Day. The believers are called the best nation, and are warned against taking outsiders as intimates, since their hatred is concealed."
+      ],
+      "paragraph_ids": [
+       "para-3-93-b6ede699",
+       "para-3-93-cc060bab"
       ]
      },
      {
@@ -176,6 +180,10 @@
       "paragraphs": [
        "The passage recalls the morning the Prophet posted believers for battle, and the earlier victory at Badr. Believers are told to be patient and conscious of Allah, and to avoid usury. They are urged to hasten to forgiveness and a garden prepared for the righteous, who spend, restrain anger and pardon people.",
        "After the setback, believers are told not to weaken or grieve. Some lost courage and disputed the order, yet Allah forgave them. The Prophet is told to consult them and then rely on Allah. Those killed in Allah's cause are described as alive with their Lord, and the believers who answered the call said Allah is sufficient for them."
+      ],
+      "paragraph_ids": [
+       "para-3-121-8784486a",
+       "para-3-121-39e2667c"
       ]
      },
      {
@@ -185,6 +193,10 @@
       "paragraphs": [
        "Those who hasten into disbelief will never harm Allah, and extra time given to disbelievers brings them a humiliating punishment. The passage condemns those who withhold what Allah gave them, and those who killed prophets. Every soul will taste death, and the life of this world is called the enjoyment of delusion.",
        "Believers will be tested and will hear abuse, and patience is called a matter of resolve. In the creation of the heavens and earth are signs for those of understanding, who pray to their Lord. He answers that no worker's deed is lost, male or female. Believers are told to persevere, endure and remain stationed."
+      ],
+      "paragraph_ids": [
+       "para-3-176-54da5f7c",
+       "para-3-176-423815b2"
       ]
      },
      {
@@ -194,6 +206,10 @@
       "paragraphs": [
        "Mankind is told to fear their Lord, who created them from one soul. The passage then turns to orphans: believers are told to give them their properties, not swap good for defective, and not consume it. Guardians test orphans, release property when sound judgement appears, and bring witnesses. The passage also speaks of marrying, with a warning about justice, and of bridal gifts for women.",
        "Men and women both have a share of what parents and relatives leave. The passage sets out portions for children, parents, spouses and siblings, after any bequest or debt. Those who devour orphans' property consume fire. These are called Allah's limits: obedience brings gardens, and transgressing them brings the Fire."
+      ],
+      "paragraph_ids": [
+       "para-4-1-be87f431",
+       "para-4-1-f8225c06"
       ]
      },
      {
@@ -203,6 +219,10 @@
       "paragraphs": [
        "The passage sets out how to deal with women who commit immorality: four witnesses are required, and they are confined to houses. Two who commit it are punished, but if they repent and correct themselves, they are to be left alone. Allah is Accepting of Repentance.",
        "Repentance is for those who do wrong in ignorance and repent soon after, not for those who delay until death arrives. Believers are told they may not inherit women by compulsion or make difficulties for them to take back gifts, except in clear immorality. They are told to live with them in kindness."
+      ],
+      "paragraph_ids": [
+       "para-4-15-469d4737",
+       "para-4-15-6574cd60"
       ]
      },
      {
@@ -212,6 +232,10 @@
       "paragraphs": [
        "If a man wants to replace one wife with another, he is told not to take back anything he gave, even a great amount. The passage asks how he could, since they have gone in unto each other and the wives took a solemn covenant from him.",
        "Believers are told not to marry women their fathers married, except what already occurred. The passage then lists women prohibited for marriage: mothers, daughters, sisters, aunts, nieces, milk relations, wives' mothers, step-daughters, sons' wives, and two sisters together. It ends noting Allah is Forgiving and Merciful."
+      ],
+      "paragraph_ids": [
+       "para-4-20-9d004410",
+       "para-4-20-ca983fae"
       ]
      }
     ]
@@ -460,7 +484,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:32:28+00:00",
+    "generated_at": "2026-12-11T00:37:20+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

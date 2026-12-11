@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "6548bc6c789db964826487b91fc91d53b61e9b9ca512a2962fc7e1b02a76c35a",
+  "primer_key": "37c304e0ea942d4e0eccfc8a71a9dc98ee2a9a2963724728fae28a4fff4c8a75",
   "from_key": "2:142",
   "to_key": "2:252",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:19:52",
+  "created_at": "2026-12-11T00:37:12",
   "content": {
    "range": {
     "from": "2:142",
@@ -139,6 +139,10 @@
       "paragraphs": [
        "The passage opens with objections to the change of prayer direction. Allah says the east and west belong to Him. The believers are called a median community and told to turn toward al-Masjid al-Haram wherever they are.",
        "They are told to remember Allah, be grateful, and seek help through patience and prayer. Trials of fear, hunger and loss are announced, with good news for the patient. The passage then points to signs in the heavens and earth, and warns of those who set up equals to Allah."
+      ],
+      "paragraph_ids": [
+       "para-2-142-6de338d9",
+       "para-2-142-325cbbe8"
       ]
      },
      {
@@ -148,6 +152,10 @@
       "paragraphs": [
        "Mankind is told to eat what is lawful and good and not to follow Satan, who is called a clear enemy. Some refuse revelation and follow their fathers. Believers are told to eat good things and a few foods are named as forbidden, with allowance for necessity.",
        "The passage describes true righteousness as faith and good deeds. It sets out retribution and bequests, then fasting in Ramadan, with ease for the ill and travelers. Allah is near to those who call, and wealth is not to be taken unjustly."
+      ],
+      "paragraph_ids": [
+       "para-2-168-88c35fcb",
+       "para-2-168-65bee70e"
       ]
      },
      {
@@ -157,6 +165,10 @@
       "paragraphs": [
        "Asked about the crescent moons, the Prophet is told they are measures of time and for hajj. Believers are told to fight those who fight them, without transgressing, and to stop if the others cease. They are also told to spend in Allah's way and do good.",
        "The passage then sets out rules for hajj and umrah, including offerings and fasting in certain cases. Pilgrims are told to take provisions, avoid disputing, remember Allah, and ask forgiveness. A prayer for good in this world and the Hereafter is given."
+      ],
+      "paragraph_ids": [
+       "para-2-189-c292c24a",
+       "para-2-189-55fe1c1f"
       ]
      },
      {
@@ -166,6 +178,10 @@
       "paragraphs": [
        "The passage describes a man whose speech pleases but who spreads corruption, and another who gives himself seeking Allah's approval. Believers are told to enter Islam completely and not follow Satan.",
        "Earlier communities were tested until they asked when Allah's help would come, and it is near. Believers are told what to spend and on whom. Battle is enjoined though disliked, and questions follow about the sacred month, wine and gambling, and orphans."
+      ],
+      "paragraph_ids": [
+       "para-2-204-38fff41c",
+       "para-2-204-2d659dbe"
       ]
      },
      {
@@ -175,6 +191,10 @@
       "paragraphs": [
        "The passage sets out rules on marriage to polytheists, menstruation, oaths, and the waiting periods and terms for divorce. It speaks of nursing children, provision for mothers, and the waiting time for widows. Husbands and wives are told to keep within Allah's limits.",
        "Believers are told to guard the prayers, especially the middle prayer, and to stand devoutly. If they fear an enemy, they may pray on foot or riding. Provision is mentioned for widows and divorced women."
+      ],
+      "paragraph_ids": [
+       "para-2-221-2264109c",
+       "para-2-221-5d9a1f84"
       ]
      },
      {
@@ -184,6 +204,10 @@
       "paragraphs": [
        "Believers are told to fight in Allah's cause and to lend Allah a goodly loan. The Children of Israel asked their prophet for a king so they could fight. Saul was named king, though they questioned him, and a sign of his kingship was given.",
        "Saul tested his soldiers at a river, and only a few stayed with him. Those certain of meeting Allah spoke of small companies overcoming large ones. They prayed for patience, defeated Goliath's army, and David killed Goliath. Allah gave David kingship and wisdom."
+      ],
+      "paragraph_ids": [
+       "para-2-243-4f8c89a2",
+       "para-2-243-7dffd5ba"
       ]
      }
     ]
@@ -350,7 +374,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:27:53+00:00",
+    "generated_at": "2026-12-11T00:37:12+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

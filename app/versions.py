@@ -31,6 +31,14 @@ STAGE_VERSIONS: dict[str, int] = {
     "detail": 3,  # Prompt 8, the in-depth summary
     "detail_check": 1,  # Prompt 12, the second reader of the in-depth summary
     "detail_rewrite": 1,  # Prompt 13, the sections that reader faulted, written again once
+    # Added on 11 Dec 2026. No prompt and no model call bears this name, so
+    # no saved reply has it in its key and none was orphaned by it: it stands
+    # for what code does with a summary after its mending (a sentence still
+    # at fault is taken out instead of the whole summary being left out, and
+    # every paragraph is stored with an id). A night stored before that could
+    # hold other content, so the primer key had to change; the three stages
+    # above, and the nine older ones and the quiz's, keep their numbers.
+    "detail_cut": 1,  # no prompt: the summary's last step, done by code
     "quiz": 3,  # Prompt 9, the quiz
     "quiz_check": 3,  # Prompt 10, the blind second pass over the quiz
     "translate_detail": 2,  # Prompt 11, the in-depth summary in another language

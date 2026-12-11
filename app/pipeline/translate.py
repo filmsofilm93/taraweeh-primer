@@ -37,6 +37,7 @@ import re
 from ..models import Passage
 from ..providers.types import LLM, LLMError
 from . import arabic, checks, prompts, wording
+from . import detail as detail_stage
 from . import quiz as quiz_stage
 from .errors import PipelineError
 from .quoting import Report, quote_arabic
@@ -418,6 +419,11 @@ def own_words_problems(texts: list[tuple[str, str, bool]], language: str, readin
     return problems
 
 
+#: The least share of its paragraphs a translated summary must keep: two thirds
+#: (the same share the hide list asks for, ``app.hidden.DETAIL_LEAST_SHARE``).
+DETAIL_KEPT_LEAST = (2, 3)
+
+
 def translate_detail(
     llm: LLM,
     detail: dict,
@@ -431,8 +437,11 @@ def translate_detail(
 ) -> dict | None:
     """The in-depth summary in another language, or None when no sound translation came back.
 
-    The sections and their verse keys are copied by code from the English
-    part; the translator returns the heading and the paragraphs only. The
+    The sections, their verse keys and the id of every paragraph (built
+    from the English words: ``checks.paragraph_id``) are copied by code
+    from the English part, so one line of data/hidden.txt hides a paragraph
+    in both languages; the translator returns the heading and the
+    paragraphs only, and never sees an id. The
     result must pass the same check a stored summary passes
     (``checks.detail_problems``), which for Urdu means: no Latin letters,
     no small honorific sign, no ornate bracket and no word written with its
@@ -440,16 +449,27 @@ def translate_detail(
     translation) no line may repeat that translation word for word, and
     an Urdu line may not use a term of fiqh that the translation of the
     night does not (``own_words_problems``). A reply that fails is asked
-    for once more with the reasons; a second failure leaves the part out.
+    for once more with the reasons.
+
+    When the second reply still fails, the paragraphs at fault are taken
+    out of this language's summary and the rest is kept
+    (``without_paragraphs_at_fault``; 11 Dec 2026: until then one line cost
+    the whole translated summary, and two of the first eight nights had
+    none in Urdu, each for nine words in a row). The English summary keeps
+    those paragraphs. The part is left out whole, as before, when a
+    heading is at fault, when the reply is unsound in another way, or
+    when too little would be left.
     """
     items = detail_strings(detail)
     problems: list[str] = []
+    last: dict | None = None  # the second reply as a summary, when only its own words are at fault
     for attempt in (1, 2):
         try:
             texts, rejected = _part_texts(llm, "detail", DETAIL_STAGE, items, language, problems, label)
         except LLMError as exc:
             report.note(DETAIL_STAGE, f"the in-depth summary could not be translated ({exc})")
             return None
+        last = None
         if texts is None:
             problems = [rejected]
         else:
@@ -463,11 +483,14 @@ def translate_detail(
                             texts[f"s{number}.p{place}"]
                             for place in range(1, len(section["paragraphs"]) + 1)
                         ],
+                        "paragraph_ids": checks.paragraph_ids(section),
                     }
                     for number, section in enumerate(detail["sections"], start=1)
                 ]
             }
             problems = checks.detail_problems(translated, from_key, to_key, language=language)
+            if not problems:
+                last = translated
             problems += own_words_problems(
                 [
                     (f"section {number}", text, False)
@@ -479,8 +502,70 @@ def translate_detail(
             if not problems:
                 return translated
         report.failed(DETAIL_STAGE, "in-depth summary", problems, attempt)
+    if last is not None:
+        kept = without_paragraphs_at_fault(last, detail, language, reading, report)
+        if kept is not None:
+            return kept
     report.drop(DETAIL_STAGE, "in-depth summary", "failed its checks twice: " + "; ".join(problems[:6]))
     return None
+
+
+def without_paragraphs_at_fault(
+    translated: dict, english: dict, language: str, reading: list[str] | None, report: Report
+) -> dict | None:
+    """A translated summary without the paragraphs whose own words are still at fault, or None.
+
+    ``translated`` is sound in its shape; what is wrong with it is what
+    ``own_words_problems`` finds in single lines. A paragraph with such a
+    line is taken out, and so is the paragraph after it in the same
+    section when its English opens by pointing back (``detail.leans``):
+    code can read that in the English, which stands paragraph for
+    paragraph beside the translation. Each one taken out is written in the
+    report. None (and nothing in the report) when a heading is at fault, a
+    section would be left with no paragraph, or fewer than two thirds of
+    the paragraphs would be left (``DETAIL_KEPT_LEAST``): then the part is
+    left out whole.
+    """
+    sections: list[dict] = []
+    gone: list[str] = []
+    total = kept = 0
+    for number, (section, source) in enumerate(zip(translated["sections"], english["sections"]), start=1):
+        if own_words_problems([(f"section {number}'s heading", section["heading"], False)], language, reading):
+            return None
+        left: list[tuple[str, str]] = []
+        before_gone = False
+        for place, paragraph in enumerate(section["paragraphs"], start=1):
+            total += 1
+            where = f"section {number}, paragraph {place}"
+            found = own_words_problems([(where, paragraph, False)], language, reading)
+            opening = (detail_stage.sentences(source["paragraphs"][place - 1]) or [""])[0]
+            if not found and before_gone and detail_stage.leans(opening, head_only=True):
+                found = [f"{where}: no fault of its own; its English opens by pointing back at the paragraph taken out before it"]
+            before_gone = bool(found)
+            if found:
+                gone += found
+            else:
+                left.append((paragraph, section["paragraph_ids"][place - 1]))
+        if not left:
+            return None
+        kept += len(left)
+        sections.append(
+            {**section, "paragraphs": [text for text, _ in left], "paragraph_ids": [own_id for _, own_id in left]}
+        )
+    least, of = DETAIL_KEPT_LEAST
+    if not gone or kept * of < total * least:
+        return None
+    for line in gone:
+        report.drop(
+            DETAIL_STAGE, "a paragraph of the in-depth summary",
+            "taken out of this language's summary by code, still at fault after it was asked for again: " + line,
+        )
+    report.note(
+        DETAIL_STAGE,
+        f"{total - kept} of the summary's {total} paragraphs were taken out of this language's summary by code, "
+        "and the rest is kept; the English summary keeps them",
+    )
+    return {"sections": sections}
 
 
 def translate_quiz(

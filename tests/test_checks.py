@@ -764,7 +764,12 @@ def test_a_sound_summary_and_quiz_pass_and_a_primer_without_them_has_nothing_to_
     content = {"range": {"from": FROM_KEY, "to": TO_KEY}}
     assert checks.part_problems(content) == []  # a bundle written before the two parts existed
     content["detail"], content["quiz"] = good_detail(), _questions()
+    # A stored summary carries the id of each paragraph beside it (tests/test_summary_cut.py).
+    for section in content["detail"]["sections"]:
+        section["paragraph_ids"] = checks.paragraph_ids(section)
     assert checks.part_problems(content) == []
+    del content["detail"]["sections"][0]["paragraph_ids"]
+    assert any("paragraph ids" in problem for problem in checks.part_problems(content))
 
 
 def test_sections_must_cover_the_range_exactly_and_in_order():

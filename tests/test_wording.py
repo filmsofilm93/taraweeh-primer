@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.pipeline import detail, prompts, quiz, wording
+from app.pipeline import checks, detail, prompts, quiz, wording
 from app.providers.types import LLMError
 from app.quran_meta import get_meta
 from tests.helpers_pipeline import detail_check_reply, detail_rewrite_reply, good_detail, good_quiz
@@ -361,9 +361,18 @@ def _make(llm, report):
     )
 
 
+def _words_of(made: dict) -> dict:
+    """A summary as the writer gave it: without the paragraph ids code stores beside the paragraphs."""
+    return {"sections": [{k: v for k, v in section.items() if k != "paragraph_ids"} for section in made["sections"]]}
+
+
 def test_a_sound_summary_is_kept_as_it_came_once_the_second_reader_has_read_it():
     llm, report = Scripted(good_detail()), Lines()
-    assert _make(llm, report) == good_detail()
+    made = _make(llm, report)
+    assert _words_of(made) == good_detail()
+    # Stored beside each paragraph: the id code builds from its words.
+    assert made == detail.with_paragraph_ids(good_detail())
+    assert [s["paragraph_ids"] for s in made["sections"]] == [checks.paragraph_ids(s) for s in good_detail()["sections"]]
     assert len(llm.prompts) == 1 and len(llm.read) == 1 and not llm.mends
     assert not report.failures and not report.notes
     assert "sentence" in llm.prompts[0] and "case" in llm.prompts[0]
@@ -387,7 +396,7 @@ def test_a_fault_in_one_sections_words_has_that_section_written_again_and_no_oth
     assert len(llm.prompts) == 1 and len(llm.mends) == 1 and len(llm.read) == 2
     assert f"Section {section}\n" in llm.mends[0] and said in llm.mends[0]
     assert [n for n in (1, 2, 3) if f"Section {n}\nHeading" in llm.mends[0]] == [section]
-    for number, (was, now) in enumerate(zip(bad["sections"], made["sections"]), start=1):
+    for number, (was, now) in enumerate(zip(bad["sections"], _words_of(made)["sections"]), start=1):
         assert (was == now) is (number != section)
         assert (was["from_key"], was["to_key"]) == (now["from_key"], now["to_key"])
     assert "mended" in made["sections"][section - 1]["heading"]
@@ -398,7 +407,7 @@ def test_a_fault_in_one_sections_words_has_that_section_written_again_and_no_oth
 def test_headings_in_title_case_are_asked_for_again_with_the_reason():
     bad = _headed("The First Part", "The Second Part", "The Third Part")
     llm, report = Scripted(bad, good_detail()), Lines()
-    assert _make(llm, report) == good_detail()
+    assert _words_of(_make(llm, report)) == good_detail()
     assert len(llm.prompts) == 2 and "Title Case" in llm.prompts[1] and not llm.mends
 
 
@@ -406,7 +415,7 @@ def test_the_religions_name_is_asked_only_of_the_section_whose_verses_write_it()
     # Section 1's verses (surah 1) do not write the name, so its paragraph may say "submitted".
     fine = _headed(s1="He submitted to the one who made him.")
     llm, report = Scripted(fine), Lines()
-    assert _make(llm, report) == fine and not report.failures
+    assert _words_of(_make(llm, report)) == fine and not report.failures
 
 
 def test_headings_in_title_case_twice_are_written_in_sentence_case_by_code():
@@ -419,13 +428,16 @@ def test_headings_in_title_case_twice_are_written_in_sentence_case_by_code():
     assert title["sections"][0]["heading"] == "The First Part"  # the reply itself is not changed
 
 
-def test_a_name_from_outside_that_the_mending_keeps_costs_the_summary():
+def test_a_name_from_outside_that_the_mending_keeps_in_a_sections_only_sentence_costs_the_summary():
+    # The mended section is one sentence long: with it taken out the section would have
+    # nothing under its heading, and a section cannot go (the sections cover the range).
     bad = _headed(s1="Then comes the Throne Verse.")
-    again = {1: {"paragraphs": ["[mended] and still the Throne Verse. " + "word " * 40]}}
+    again = {1: {"paragraphs": ["[mended] and still the Throne Verse " + "word " * 40]}}
     llm, report = Scripted(bad, mended=again), Lines()
     assert _make(llm, report) is None
     assert len(llm.prompts) == 1 and len(llm.mends) == 1  # mended once, never twice
-    assert report.drops and "Throne" in report.drops[0]
+    assert len(llm.read) == 1  # and the second reader is not paid to read what cannot be kept
+    assert report.drops and "nothing under its heading" in report.drops[0]
 
 
 # -- the second reader (Prompt 12) and the one mending (Prompt 13) ----------------------------
@@ -466,25 +478,28 @@ def test_words_the_reader_copies_out_have_their_section_written_again(kind):
     assert "2:3|[translation 2:3]" in llm.mends[0] and "1:7|" not in llm.mends[0]
     # The second reading is of the mended section alone.
     assert "Section 2\n" in llm.read[1] and "Section 1\n" not in llm.read[1]
-    assert made["sections"][0] == good_detail()["sections"][0]
-    assert made["sections"][2] == good_detail()["sections"][2]
+    assert _words_of(made)["sections"][0] == good_detail()["sections"][0]
+    assert _words_of(made)["sections"][2] == good_detail()["sections"][2]
     assert "mended" in made["sections"][1]["heading"]
     assert report.failures and "[words at fault]" in report.failures[0][1][0]
 
 
-def test_a_summary_still_at_fault_after_the_one_mending_is_left_out():
+def test_a_section_whose_only_sentence_is_still_at_fault_after_the_one_mending_costs_the_summary():
+    # What is still at fault is taken out (tests/test_summary_cut.py). Here that would leave
+    # section 2 with nothing, so the summary is left out as it was before 11 Dec 2026.
     fault = {"2.1": {"words": "[words at fault]", "kind": "not_said"}}
     still = {"2.1": {"words": "[other words]", "kind": "condition"}}
     llm, report = Scripted(good_detail(), readings=[fault, still]), Lines()
     assert _make(llm, report) is None
     assert len(llm.mends) == 1 and len(llm.read) == 2
     assert report.drops and "still at fault" in report.drops[0] and "[other words]" in report.drops[0]
+    assert "would not leave a summary" in report.drops[0] and "nothing under its heading" in report.drops[0]
 
 
 def test_what_the_reader_calls_slight_is_let_pass_with_a_line_in_the_report():
     slight = {"1.1": {"words": "[a word of emphasis]", "kind": "slight"}}
     llm, report = Scripted(good_detail(), readings=[slight]), Lines()
-    assert _make(llm, report) == good_detail() and not llm.mends
+    assert _words_of(_make(llm, report)) == good_detail() and not llm.mends
     assert any("slight" in note and "[a word of emphasis]" in note for note in report.notes)
 
 
@@ -538,7 +553,7 @@ def test_a_paragraph_that_repeats_the_translation_word_for_word_is_mended():
     llm, report = Scripted(bad), Lines()
     made = _make(llm, report)
     assert len(llm.mends) == 1 and "word for word" in llm.mends[0]
-    assert "mended" in made["sections"][0]["heading"] and made["sections"][1] == bad["sections"][1]
+    assert "mended" in made["sections"][0]["heading"] and _words_of(made)["sections"][1] == bad["sections"][1]
 
 
 def test_a_summary_that_cannot_be_written_is_left_out_without_an_error():

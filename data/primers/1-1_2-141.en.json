@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "8d39a95676962b9e9d8dc40229c41bfd4017fabaea64a9ddcdefafe2ffed518c",
+  "primer_key": "ffa9fd36db35b679922b12797c17910d140fc8ed6fe80b0eabeaa56c1e35672e",
   "from_key": "1:1",
   "to_key": "2:141",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:18:15",
+  "created_at": "2026-12-11T01:02:49",
   "content": {
    "range": {
     "from": "1:1",
@@ -151,6 +151,88 @@
     "quote_translation": "A person's uprightness (istiqāma) is his adherence to the straight course, as in His saying: إِنَّ الَّذِينَ قالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقامُوا"
    },
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "1:1",
+      "to_key": "1:7",
+      "heading": "Praise and a request for guidance",
+      "paragraphs": [
+       "The opening begins by naming Allah, who is full of mercy in the fullest and most special ways. It praises Allah as Lord of the worlds and Sovereign of the Day of Recompense.",
+       "The speakers then say that they worship Allah alone and ask Him alone for help. They ask to be guided to the straight path, the path of those He has favored, not of those who earned anger or who are astray."
+      ],
+      "paragraph_ids": [
+       "para-1-1-4b7a18f9",
+       "para-1-1-bb9539aa"
+      ]
+     },
+     {
+      "from_key": "2:1",
+      "to_key": "2:20",
+      "heading": "Three kinds of people",
+      "paragraphs": [
+       "The Book is described as free of doubt and a guidance for those conscious of Allah. They believe in the unseen, establish prayer, spend from what they were given, and are certain of the Hereafter. They are called successful.",
+       "Those who disbelieve will not believe, whether warned or not. Then come people who say they believe but do not, and who think to deceive Allah. Two examples of fire and storm describe them in darkness and confusion."
+      ],
+      "paragraph_ids": [
+       "para-2-1-efb11762",
+       "para-2-1-f19e7a2b"
+      ]
+     },
+     {
+      "from_key": "2:21",
+      "to_key": "2:39",
+      "heading": "Worship, Paradise and Adam",
+      "paragraphs": [
+       "Mankind is told to worship the Lord who created them, made the earth and sky, and sent rain. They are told to set up no equals to Allah. Those in doubt about the revelation are challenged to produce a surah like it. Believers who do righteous deeds are promised gardens.",
+       "Allah tells the angels He will place a successive authority on earth, and Adam is taught the names. The angels prostrate, but Iblees refuses. Adam and his wife slip, Adam repents and is accepted, and guidance is promised to those who follow it."
+      ],
+      "paragraph_ids": [
+       "para-2-21-0f30427f",
+       "para-2-21-f678bda0"
+      ]
+     },
+     {
+      "from_key": "2:40",
+      "to_key": "2:83",
+      "heading": "Favors to the Children of Israel",
+      "paragraphs": [
+       "The Children of Israel are told to remember Allah's favor, keep His covenant, and not mix truth with falsehood. They are told to establish prayer, give zakah, and seek help through patience and prayer. They are reminded of rescue from Pharaoh's people, the parting of the sea, the calf, and forgiveness.",
+       "They are also reminded of manna and quails, the springs from the stone, and the mount raised over them. The story of the cow follows, with their many questions. Their hearts are said to be hardened, and they are charged with distorting the words of Allah. Allah also took their covenant to worship Him alone and to do good to parents and others."
+      ],
+      "paragraph_ids": [
+       "para-2-40-790472ce",
+       "para-2-40-3991f606"
+      ]
+     },
+     {
+      "from_key": "2:84",
+      "to_key": "2:123",
+      "heading": "Covenants broken, the Book received",
+      "paragraphs": [
+       "They are rebuked for shedding blood and evicting one another after taking a covenant, and for believing in part of the Scripture only. Messengers came after Moses, including Jesus, son of Mary, and some of them were denied or killed. When a Book came from Allah confirming what they had, those who had known it disbelieved in it.",
+       "Their claim that Paradise is only for Jews or Christians is answered by a call for proof. Whoever submits to Allah while doing good will have a reward."
+      ],
+      "paragraph_ids": [
+       "para-2-84-3ceacb33",
+       "para-2-84-1b9a9065"
+      ]
+     },
+     {
+      "from_key": "2:124",
+      "to_key": "2:141",
+      "heading": "Abraham and his religion",
+      "paragraphs": [
+       "Abraham is tried with commands and fulfills them, and Allah makes him a leader. He and Ishmael are charged to purify the House and raise its foundations. They ask Allah to accept their work, to make them Muslims, and to send a messenger from their descendants.",
+       "Abraham instructed his sons, and Jacob did too, to die only as Muslims."
+      ],
+      "paragraph_ids": [
+       "para-2-124-d3cb6f7e",
+       "para-2-124-2573da67"
+      ]
+     }
+    ]
+   },
    "quiz": [
     {
      "id": "quiz-1-6-5bf9cc88",
@@ -233,8 +315,24 @@
       "item": "in-depth summary",
       "attempt": 1,
       "problems": [
-       "section 1's paragraph 1: it repeats 11 words in a row from the translation ('in the name of allah the entirely merciful the especially merciful'); say it in your own words",
-       "section 6's paragraph 2 uses a name that the translation of this range does not use (Jewish); call things only what the translation calls them, and name no verse or surah"
+       "the paragraphs come to 668 words, 18 over the limit of 650"
+      ]
+     },
+     {
+      "stage": "detail",
+      "item": "in-depth summary",
+      "attempt": 2,
+      "problems": [
+       "section 1's paragraph 1: it repeats 11 words in a row from the translation ('in the name of allah the entirely merciful the especially merciful'); say it in your own words"
+      ]
+     },
+     {
+      "stage": "detail_check",
+      "item": "in-depth summary",
+      "attempt": 1,
+      "problems": [
+       "section 5: 'many disbelieved it': it widens, narrows or drops a condition, an exception or whom the verse speaks of",
+       "section 6: 'Abraham and Jacob instruct their sons to die as Muslims': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
       ]
      },
      {
@@ -281,8 +379,23 @@
      },
      {
       "stage": "detail_check",
-      "item": "in-depth summary",
-      "reason": "its sections at fault were written again and failed the checks: section 1's paragraph 1: it holds a whole verse of the translation word for word ('sovereign of the day of recompense'); say it in your own words"
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code, still at fault after its section was written again: section 5, paragraph 2: \"The passage says Allah's guidance is the only guidance, and repeats the warning about a Day when no soul can suffice for another.\": 'repeats the warning about a Day when no soul can suffice for another': it says something the section's verses do not say, or the opposite"
+     },
+     {
+      "stage": "detail_check",
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code, still at fault after its section was written again: section 6, paragraph 2: 'Believers are told to say they believe in what was revealed to all the prophets, making no distinction between them.': 'all the prophets': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
+     },
+     {
+      "stage": "detail_check",
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code with the sentence before it that it points back at: section 6, paragraph 2: 'Those who claim Abraham was a Jew or Christian are asked whether they know better than Allah.': no fault of its own; it points back at a sentence that was taken out"
+     },
+     {
+      "stage": "detail_check",
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code with the sentence before it that it points back at: section 6, paragraph 2: 'A nation that has passed on has what it earned.': no fault of its own; it points back at a sentence that was taken out"
      },
      {
       "stage": "quiz",
@@ -313,6 +426,14 @@
      {
       "stage": "occasions",
       "note": "2:127: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "detail_check",
+      "note": "kept after it was written again: section 1 still has 6 words in a row as the translation has them ('sovereign of the day of recompense')"
+     },
+     {
+      "stage": "detail_check",
+      "note": "section(s) 1, 5, 6 were written again once; after that, code took out 4 of the summary's 37 sentences (2 still at fault, 2 that pointed back at one of those), and the rest is kept"
      }
     ],
     "searches": {
@@ -321,7 +442,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:27:25+00:00",
+    "generated_at": "2026-12-11T01:02:49+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

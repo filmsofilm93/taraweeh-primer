@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "41e4704fc48c49f298c64abc66221fc5ab5187aab90af1839dbfaec9bd372ed8",
+  "primer_key": "8cf6af91d61250fabfaae6179b62147e4e3ab95c4fd4e5de7273cd7aee48e514",
   "from_key": "2:253",
   "to_key": "3:92",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:20:01",
+  "created_at": "2026-12-11T00:36:34",
   "content": {
    "range": {
     "from": "2:253",
@@ -145,6 +145,86 @@
     "quote_translation": "نَفَقَ الشَّيْءُ: it passed and was used up, yanfuqu, either through sale, as in: nafaqa al-bay' nafāqan (the sale went briskly), and from it comes nafāq al-ayyim (the demand for a widow); and nafaqa al-qawm when their market is brisk; or through death, as in: nafaqat al-dābba nufūqan (the animal died); or through running out, as in: nafiqat al-darāhim (the dirhams ran out), tunfaqu (they are spent), and anfaqtuhā (I spent them)."
    },
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "2:253",
+      "to_key": "2:260",
+      "heading": "Messengers, Allah's might and signs of life",
+      "paragraphs": [
+       "The passage speaks of messengers, some raised above others, and of Jesus, son of Mary, who was given clear proofs. Believers are told to spend before a Day with no ransom, friendship or intercession. Allah is described as Ever-Living, Self-Sustaining, with a Kursi extending over the heavens and the earth.",
+       "Religion has no compulsion; whoever rejects taghut and believes has grasped a firm handhold. Then come accounts of Abraham answering a king, of a man revived after a hundred years beside a ruined township, and of Abraham asking to see how Allah gives life to the dead."
+      ],
+      "paragraph_ids": [
+       "para-2-253-b5c95929",
+       "para-2-253-7edf3437"
+      ]
+     },
+     {
+      "from_key": "2:261",
+      "to_key": "2:283",
+      "heading": "Spending, interest and written debts",
+      "paragraphs": [
+       "Spending in Allah's way is compared to a seed yielding many grains and to a garden giving double fruit. Believers are told not to follow gifts with reminders or injury, and to give from good things, not defective ones. Satan is said to threaten with poverty, while Allah promises forgiveness and bounty.",
+       "Those who consume interest are rebuked, and believers are told to give up what remains due, keeping their principal. A debtor in hardship is to be given time. The passage then sets out the writing down of debts for a term, with a scribe and witnesses, and a deposit on a journey."
+      ],
+      "paragraph_ids": [
+       "para-2-261-fd8b445a",
+       "para-2-261-c85f144b"
+      ]
+     },
+     {
+      "from_key": "2:284",
+      "to_key": "2:286",
+      "heading": "Belief and a closing prayer",
+      "paragraphs": [
+       "Whatever is in the heavens and the earth belongs to Allah, who brings people to account for what they show or hide. The Messenger and the believers are described as believing in Allah, His angels, books and messengers, making no distinction among the messengers. The passage ends with a prayer for pardon, forgiveness and mercy, noting that Allah charges no soul beyond its capacity."
+      ],
+      "paragraph_ids": [
+       "para-2-284-036ffd82"
+      ]
+     },
+     {
+      "from_key": "3:1",
+      "to_key": "3:32",
+      "heading": "The Book, worldly desires and the Day of return",
+      "paragraphs": [
+       "After the letters Alif, Lam, Meem, Allah is declared Ever-Living, Self-Sustaining. He sent down the Book confirming what came before, including the Torah and the Gospel. Its verses are precise or unspecific; those with deviation in their hearts follow the unspecific, while those firm in knowledge say all of it is from their Lord.",
+       "Those who disbelieve are told that wealth and children will not help them, as with the people of Pharaoh. Love of worldly desires is made attractive, yet Allah has a better return for those who fear Him. Believers are told not to take disbelievers as allies, except in precaution, and to follow the Messenger."
+      ],
+      "paragraph_ids": [
+       "para-3-1-9a7a3f36",
+       "para-3-1-c6717550"
+      ]
+     },
+     {
+      "from_key": "3:33",
+      "to_key": "3:63",
+      "heading": "Mary, Zechariah and Jesus",
+      "paragraphs": [
+       "Allah chose Adam, Noah and the families of Abraham and Imran. The wife of Imran pledges what is in her womb and bears a girl, naming her Mary. Zechariah cares for her and finds provision with her. He prays for offspring and is given news of John, though he is old and his wife barren.",
+       "Angels tell Mary that Allah chose her and give her news of a word from Him, the Messiah, Jesus, who will speak in the cradle. He is to be a messenger to the Children of Israel, bringing signs by Allah's permission. The passage compares Jesus to Adam, created from dust."
+      ],
+      "paragraph_ids": [
+       "para-3-33-644721b7",
+       "para-3-33-7328f073"
+      ]
+     },
+     {
+      "from_key": "3:64",
+      "to_key": "3:92",
+      "heading": "Abraham, the covenant and spending what is loved",
+      "paragraphs": [
+       "The People of the Scripture are invited to a common word: worship Allah alone. They are asked why they argue about Abraham, described as neither a Jew nor a Christian but a Muslim. A faction of them is said to mix truth with falsehood and to alter the Scripture with their tongues.",
+       "Allah took a covenant from the prophets, and believers say they make no distinction among them. Whoever desires other than Islam will not have it accepted. Those who disbelieve after belief face a curse, except those who repent. The passage ends by saying the good is not attained until one spends from what one loves."
+      ],
+      "paragraph_ids": [
+       "para-3-64-c85e0dbb",
+       "para-3-64-81acd9b1"
+      ]
+     }
+    ]
+   },
    "quiz": [
     {
      "id": "quiz-2-259-a4b3a305",
@@ -247,14 +327,6 @@
       ]
      },
      {
-      "stage": "detail_check",
-      "item": "in-depth summary",
-      "attempt": 1,
-      "problems": [
-       "section 4: 'tells believers to follow the Messenger if they love Allah': it widens, narrows or drops a condition, an exception or whom the verse speaks of"
-      ]
-     },
-     {
       "stage": "quiz",
       "item": "quiz",
       "attempt": 1,
@@ -333,11 +405,6 @@
       "passage_id": "2f8a5ae0-9f17-54cf-b57b-58b28c700ee3"
      },
      {
-      "stage": "detail_check",
-      "item": "in-depth summary",
-      "reason": "still at fault after its sections were written again: section 4: 'if people love Allah, they should follow him': it gives a command, a ruling or a judgment in the summary's own voice"
-     },
-     {
       "stage": "quiz",
       "item": "a question",
       "reason": "question 1 (on 2:253): it rests on a word the translator added in brackets ('Gabriel'); ask only about the verse's own words"
@@ -375,6 +442,14 @@
      {
       "stage": "occasions",
       "note": "3:92: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 1: 'signs of life'"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 6: 'believers say they make no distinction among them'"
      }
     ],
     "searches": {
@@ -383,7 +458,7 @@
      "word": 1,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:32:27+00:00",
+    "generated_at": "2026-12-11T00:40:18+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

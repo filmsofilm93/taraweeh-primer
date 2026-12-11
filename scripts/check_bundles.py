@@ -5,7 +5,7 @@ submitting or after anything in data/ or a prompt has changed:
 
     python scripts/check_bundles.py
     python scripts/check_bundles.py --quotes     # also list every quote, one per line
-    python scripts/check_bundles.py --parts      # also list every summary heading, and every quiz question with its options
+    python scripts/check_bundles.py --parts      # also list every paragraph of every summary and every quiz question, each with its id
 
 It reads every bundle in data/primers/ (the pre-generated primers the app
 loads when it starts) and says, for each one:
@@ -25,10 +25,14 @@ Then, for all of them together:
 
 - which quotes are hidden until Qasim approves them (their ids are not in
   data/approved.txt), and which ids in data/approved.txt match no quote;
-- which quiz questions and which in-depth summaries data/hidden.txt keeps
-  from readers, which nights that leaves without a quiz (fewer than three
-  questions left: app/hidden.py), and which ids in data/hidden.txt match
-  nothing;
+- which quiz questions, which paragraphs of an in-depth summary and which
+  whole summaries data/hidden.txt keeps from readers, which nights that
+  leaves without a quiz (fewer than three questions left) or without a
+  summary (too little left: app/hidden.py), and which ids in
+  data/hidden.txt match nothing;
+- whether the paragraphs of each Urdu summary carry the ids of the English
+  summary of the same range (an id is built from the English words, so one
+  line of data/hidden.txt hides a paragraph in both languages);
 - which nights of the one-juz preset have no bundle yet, in each language;
 - whether data/review.md still says what the bundles hold.
 
@@ -120,17 +124,23 @@ def parts_meta():
 
 
 def part_lines(result: Checked) -> list[str]:
-    """One bundle's in-depth summary and quiz, a line for each heading and each question."""
+    """One bundle's in-depth summary and quiz: every heading, every paragraph and every question, each with its id."""
     lines: list[str] = []
     if result.detail:
         mark = "  (HIDDEN by data/hidden.txt)" if detail_hidden(result) else ""
         lines.append(f"summary  {result.from_key} to {result.to_key} [{detail_id_of(result)}]{mark}")
         for section in result.detail.get("sections") or []:
-            words = sum(len(str(text).split()) for text in section.get("paragraphs") or [])
+            paragraphs = section.get("paragraphs") or []
+            ids = section.get("paragraph_ids") or []
+            words = sum(len(str(text).split()) for text in paragraphs)
             lines.append(
                 f"summary  {section.get('from_key')} to {section.get('to_key')}: {section.get('heading')} "
-                f"({len(section.get('paragraphs') or [])} paragraph(s), {words} words)"
+                f"({len(paragraphs)} paragraph(s), {words} words)"
             )
+            for place, paragraph in enumerate(paragraphs):
+                own_id = ids[place] if place < len(ids) else "(no id)"
+                mark = "  (HIDDEN by data/hidden.txt)" if hidden.is_hidden(own_id) else ""
+                lines.append(f"  paragraph [{own_id}]{mark}: {paragraph}")
     for question in result.quiz or []:
         options = question.get("options") or []
         answer = question.get("answer")
@@ -154,8 +164,27 @@ def detail_id_of(result: Checked) -> str:
 
 
 def detail_hidden(result: Checked) -> bool:
-    """Whether this bundle has an in-depth summary that data/hidden.txt keeps from readers."""
+    """Whether this bundle has an in-depth summary that data/hidden.txt keeps whole from readers by its range."""
     return bool(result.detail) and hidden.is_hidden(detail_id_of(result))
+
+
+def detail_sections(result: Checked) -> list[dict]:
+    return [s for s in (result.detail or {}).get("sections") or [] if isinstance(s, dict)]
+
+
+def paragraph_ids_of(result: Checked) -> list[str]:
+    """Every paragraph id of a bundle's in-depth summary, in reading order."""
+    return [own_id for section in detail_sections(result) for own_id in section.get("paragraph_ids") or []]
+
+
+def paragraphs_hidden(result: Checked) -> list[str]:
+    """The ids of this bundle's paragraphs that data/hidden.txt names."""
+    return hidden.hidden_paragraphs(detail_sections(result))
+
+
+def detail_shown(result: Checked) -> list[dict]:
+    """The sections of a bundle's in-depth summary as a reader is offered them (none: it is not offered)."""
+    return list(hidden.shown_detail(detail_sections(result), result.from_key, result.to_key) or [])
 
 
 def hidden_count(result: Checked) -> int:
@@ -171,12 +200,18 @@ def quiz_shown(result: Checked) -> int:
 def parts_summary(result: Checked) -> str:
     """ "in-depth summary: 6 sections, 555 words; quiz: 5 questions" for one bundle."""
     if result.detail:
-        summary = (
-            f"{len(result.detail.get('sections') or [])} sections, "
-            f"{checks.detail_words(result.detail)} words"
-        )
+        sections = detail_sections(result)
+        paragraphs = sum(len(section.get("paragraphs") or []) for section in sections)
+        summary = f"{len(sections)} sections, {paragraphs} paragraphs, {checks.detail_words(result.detail)} words"
+        gone = paragraphs_hidden(result)
+        shown = detail_shown(result)
         if detail_hidden(result):
             summary += " (hidden, so readers are offered NO in-depth summary)"
+        elif gone and shown:
+            left = sum(len(section.get("paragraphs") or []) for section in shown)
+            summary += f" ({len(gone)} paragraph(s) hidden; {len(shown)} sections and {left} paragraphs shown)"
+        elif gone:
+            summary += f" ({len(gone)} paragraph(s) hidden; too little left, so readers are offered NO in-depth summary)"
     else:
         summary = "none"
     quiz = f"{len(result.quiz)} questions" if result.quiz else "none"
@@ -188,6 +223,45 @@ def parts_summary(result: Checked) -> str:
             else f"fewer than {hidden.QUIZ_LEAST} left, so readers are offered NO quiz)"
         )
     return f"in-depth summary: {summary}; quiz: {quiz}"
+
+
+def paragraph_ids_across(results: list[Checked]) -> None:
+    """Hold each translated summary's paragraph ids to the English summary of the same range.
+
+    An id is built from the English words, so only the English bundle can
+    be checked against its own text (``checks.paragraph_ids_problems``). A
+    translation must carry the same ids, section by section and in the
+    same order; it may lack some, because a translated paragraph still at
+    fault after its one retry is taken out of that language alone
+    (``translate.without_paragraphs_at_fault``).
+    """
+    english = {
+        (r.from_key, r.to_key): r for r in results if r.language == versions.SOURCE_LANGUAGE and r.bundle is not None
+    }
+    for result in results:
+        if result.language == versions.SOURCE_LANGUAGE or not result.detail:
+            continue
+        source = english.get((result.from_key, result.to_key))
+        if source is None:
+            continue  # a translation with no English bundle beside it is noted further down
+        ours = [list(section.get("paragraph_ids") or []) for section in detail_sections(result)]
+        theirs = [list(section.get("paragraph_ids") or []) for section in detail_sections(source)]
+        if len(ours) != len(theirs) or not all(_in_order(a, b) for a, b in zip(ours, theirs)):
+            result.faults.append(
+                "the paragraph ids of its in-depth summary are not those of the English bundle of the same range"
+            )
+        elif ours != theirs:
+            fewer = sum(len(b) - len(a) for a, b in zip(ours, theirs))
+            result.notes.append(
+                f"its in-depth summary has {fewer} paragraph(s) fewer than the English one "
+                "(taken out of this language when it was built: see the bundle's report)"
+            )
+
+
+def _in_order(ours: list[str], theirs: list[str]) -> bool:
+    """Whether ``ours`` is ``theirs`` with nothing added and nothing moved (some may be left out)."""
+    rest = iter(theirs)
+    return all(any(own_id == other for other in rest) for own_id in ours)
 
 
 def book_names() -> dict[str, str]:
@@ -320,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check the shipped primers in data/primers/. Changes nothing.")
     parser.add_argument("--quotes", action="store_true", help="also list every quote with its book and length")
     parser.add_argument("--parts", action="store_true",
-                        help="also list every heading of the in-depth summary and every quiz question")
+                        help="also list every paragraph of the in-depth summary and every quiz question, each with its id")
     args = parser.parse_args(argv)
 
     files = sorted(bundles.PRIMERS_DIR.glob("*.json"))
@@ -338,6 +412,7 @@ def main(argv: list[str] | None = None) -> int:
     db.Base.metadata.create_all(engine)
     with Session(engine) as session:
         results = [check_file(path, session) for path in files]
+        paragraph_ids_across(results)
         loaded = {
             language: count
             for language, count in session.execute(
@@ -416,28 +491,52 @@ def main(argv: list[str] | None = None) -> int:
     listed = hidden.hidden_ids()
     question_ids = {q.get("id") for r in readable for q in r.quiz or []}
     detail_ids = {detail_id_of(r) for r in readable if r.detail}
+    paragraph_ids = {own_id for r in readable for own_id in paragraph_ids_of(r)}
     hidden_here = sorted(listed & question_ids)
     hidden_details = sorted(listed & detail_ids)
-    hidden_orphans = sorted(listed - question_ids - detail_ids)
+    hidden_paragraphs = sorted(listed & paragraph_ids)
+    hidden_orphans = sorted(listed - question_ids - detail_ids - paragraph_ids)
     quizless = sorted(
         (r for r in readable if r.quiz and not quiz_shown(r)), key=order
     )
+    # A summary that is not hidden whole, and that the hidden paragraphs leave too little of.
+    too_little = sorted(
+        (r for r in readable if r.detail and not detail_hidden(r) and paragraphs_hidden(r) and not detail_shown(r)),
+        key=order,
+    )
+
+    def night_name(r: Checked) -> str:
+        number = number_of.get((r.from_key, r.to_key))
+        return f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
+
     print("\nKept from readers by data/hidden.txt (to show one again, take its line out):")
     for question_id in hidden_here:
         print(f"  {question_id}")
     for r in sorted((r for r in readable if detail_hidden(r)), key=order):
-        number = number_of.get((r.from_key, r.to_key))
-        where = f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
-        print(f"  {detail_id_of(r)}  (the in-depth summary of {where}, "
+        print(f"  {detail_id_of(r)}  (the in-depth summary of {night_name(r)}, "
               f"{LANGUAGE_NAMES.get(r.language, r.language)}: not offered)")
-    if not hidden_here and not hidden_details:
+    for r in sorted((r for r in readable if paragraphs_hidden(r)), key=order):
+        gone = paragraphs_hidden(r)
+        shown = detail_shown(r)
+        sections = detail_sections(r)
+        total = sum(len(section.get("paragraphs") or []) for section in sections)
+        state = (
+            "the summary is hidden whole as well" if detail_hidden(r)
+            else f"{len(shown)} of {len(sections)} sections and {total - len(gone)} of {total} paragraphs shown" if shown
+            else "too little left: not offered"
+        )
+        print(f"  {', '.join(gone)}  ({len(gone)} paragraph(s) of the in-depth summary of {night_name(r)}, "
+              f"{LANGUAGE_NAMES.get(r.language, r.language)}: {state})")
+    if not hidden_here and not hidden_details and not hidden_paragraphs:
         print("  none")
     for r in quizless:
-        number = number_of.get((r.from_key, r.to_key))
-        where = f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
-        print(f"  note: {where} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
+        print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
               f"{hidden.QUIZ_LEAST} questions, so its quiz is not offered")
-    print("Ids in data/hidden.txt that match no quiz question and no in-depth summary in any bundle:")
+    for r in too_little:
+        print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
+              f"{hidden.DETAIL_LEAST_SECTIONS} sections or fewer than {hidden.DETAIL_LEAST_SHARE[0]} in "
+              f"{hidden.DETAIL_LEAST_SHARE[1]} of its paragraphs, so its in-depth summary is not offered")
+    print("Ids in data/hidden.txt that match no quiz question, no paragraph and no in-depth summary in any bundle:")
     for question_id in hidden_orphans:
         print(f"  {question_id}")
     if not hidden_orphans:
@@ -502,9 +601,12 @@ def main(argv: list[str] | None = None) -> int:
           f"({sum(hidden_count(r) for r in readable)} question(s) across the bundles); "
           f"shown: {sum(quiz_shown(r) for r in readable)}; bundles left without a quiz by it: {len(quizless)}; "
           f"ids in data/hidden.txt that match nothing: {len(hidden_orphans)}.")
-    print(f"  In-depth summaries kept from readers by data/hidden.txt: {len(hidden_details)} id(s) "
+    print(f"  In-depth summaries kept whole from readers by data/hidden.txt: {len(hidden_details)} id(s) "
           f"({sum(1 for r in readable if detail_hidden(r))} bundle(s)); "
-          f"shown: {sum(1 for r in readable if r.detail and not detail_hidden(r))}.")
+          f"paragraphs hidden: {len(hidden_paragraphs)} id(s) "
+          f"({sum(len(paragraphs_hidden(r)) for r in readable)} paragraph(s) across the bundles); "
+          f"bundles left without a summary by hidden paragraphs: {len(too_little)}; "
+          f"summaries shown: {sum(1 for r in readable if detail_shown(r))}.")
     print("  Nights with no bundle yet: "
           + "; ".join(f"{LANGUAGE_NAMES.get(k, k)} {len(v)}" for k, v in missing.items()) + ".")
     if not results:

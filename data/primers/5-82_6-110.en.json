@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "ee61dcf2b2e207d20a42cfd2336dc4351387459d8f2e51bb1f63d5cc3df3e1e8",
+  "primer_key": "3d8c9f89ef38ea9177ce1695be8129d03f431e8a58015761d8691a7b756f1f76",
   "from_key": "5:82",
   "to_key": "6:110",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:18:10",
+  "created_at": "2026-12-11T01:02:52",
   "content": {
    "range": {
     "from": "5:82",
@@ -116,6 +116,88 @@
    ],
    "word": null,
    "occasions": [],
+   "detail": {
+    "sections": [
+     {
+      "from_key": "5:82",
+      "to_key": "5:86",
+      "heading": "Tears and the nearest in affection",
+      "paragraphs": [
+       "The passage describes two groups. The strongest enmity toward the believers is found among the Jews and the polytheists, who set up partners with Allah. Those who say they are Christians are called the nearest in affection, because among them are priests and monks and they are not arrogant.",
+       "When these hear what was revealed to the Messenger, their eyes overflow with tears and they ask to be counted among the witnesses. Allah rewards them with gardens beneath which rivers flow. Those who deny His signs are named companions of Hellfire."
+      ],
+      "paragraph_ids": [
+       "para-5-82-83cac5c3",
+       "para-5-82-98169bac"
+      ]
+     },
+     {
+      "from_key": "5:87",
+      "to_key": "5:108",
+      "heading": "Lawful food, oaths and witnesses",
+      "paragraphs": [
+       "Believers are told not to prohibit the good things Allah has made lawful, and to eat what is lawful and good. The passage sets out how a broken oath is made up: feeding ten needy people, clothing them, or freeing a slave, and three days of fasting for one who cannot. Intoxicants, gambling, stone altars and divining arrows are called defilement from Satan.",
+       "Rules follow about game while in the state of ihram, with penalties, and game from the sea is said to be lawful. Believers are told not to ask about things that would distress them. Those who follow their fathers blindly are criticised, and the passage sets out how witnesses are taken when death approaches at a bequest."
+      ],
+      "paragraph_ids": [
+       "para-5-87-e3e4db6e",
+       "para-5-87-b13a3213"
+      ]
+     },
+     {
+      "from_key": "5:109",
+      "to_key": "5:120",
+      "heading": "Jesus questioned and the table",
+      "paragraphs": [
+       "Allah will gather the messengers and ask what response they received; they say they have no knowledge. Then He tells Jesus, son of Mary, to remember His favors: support by the Pure Spirit, teaching of writing, wisdom, the Torah and the Gospel, and healing of the blind and the leper by His permission. The disciples ask for a table from heaven, and Allah says He will send it, with a severe warning for any who disbelieve afterwards.",
+       "Allah asks Jesus whether he told people to take him and his mother as deities. Jesus answers that he said only what he was commanded: to worship Allah. Allah says the truthful will benefit from their truthfulness, and they will have gardens beneath which rivers flow, where they abide forever, with Allah pleased with them and they with Him."
+      ],
+      "paragraph_ids": [
+       "para-5-109-f086d9de",
+       "para-5-109-963b2d39"
+      ]
+     },
+     {
+      "from_key": "6:1",
+      "to_key": "6:73",
+      "heading": "Allah the Creator and the deniers",
+      "paragraphs": [
+       "All praise belongs to Allah, who brought the heavens and the earth into being and made darkness and light, yet the disbelievers equate others with their Lord. No sign of their Lord comes to them without their turning away from it. The Messenger is told to say that those addressed should travel through the land and observe how the deniers ended, and that Allah has decreed mercy upon Himself and will assemble people for the Day of Resurrection.",
+       "The deniers will stand before the Fire and before their Lord, and the worldly life is called amusement and diversion. The Messenger is reminded that earlier messengers were denied yet were patient until Allah's victory came to them. Allah holds the keys of the unseen, takes souls by night, sends guardian-angels, and is the swiftest of accountants."
+      ],
+      "paragraph_ids": [
+       "para-6-1-2c42994e",
+       "para-6-1-6d1adf43"
+      ]
+     },
+     {
+      "from_key": "6:74",
+      "to_key": "6:94",
+      "heading": "Abraham and the guided prophets",
+      "paragraphs": [
+       "Abraham tells his father Azar that taking idols as deities is manifest error. He looks at a star, the moon and the sun, and each one sets.",
+       "The passage names many whom Allah guided, among them Isaac, Jacob, Noah, David, Joseph, Moses and Jesus, and says association would make deeds worthless. The Messenger is told to ask no payment. The Book is called blessed and confirming what came before; wrongdoers meet a harsh end."
+      ],
+      "paragraph_ids": [
+       "para-6-74-1000bbec",
+       "para-6-74-8761aad9"
+      ]
+     },
+     {
+      "from_key": "6:95",
+      "to_key": "6:110",
+      "heading": "Signs in creation and following",
+      "paragraphs": [
+       "Allah is described as the one who cleaves grain and date seeds, brings the living out of the dead, cleaves daybreak, and made the night for rest. He made the sun and moon for calculation and the stars for guidance. He sends rain, producing grains, palm clusters, grapevines, olives and pomegranates, as signs for those who believe.",
+       "The passage rejects partners and sons for Allah, saying vision does not perceive Him. The Messenger is told to follow what was revealed and turn away from those who associate others. Believers are told not to insult what others invoke, and those who swear they would believe if a sign came are described as having their hearts turned away."
+      ],
+      "paragraph_ids": [
+       "para-6-95-3daed9f5",
+       "para-6-95-233e1b37"
+      ]
+     }
+    ]
+   },
    "quiz": [
     {
      "id": "quiz-6-38-5b2e8083",
@@ -224,9 +306,8 @@
       "item": "in-depth summary",
       "attempt": 1,
       "problems": [
-       "the paragraphs come to 666 words, 16 over the limit of 650",
-       "section 2's paragraph 2 uses a name that the translation of this range does not use (Kaabah); call things only what the translation calls them, and name no verse or surah",
-       "section 7's paragraph 1 uses a name that the translation of this range does not use (One); call things only what the translation calls them, and name no verse or surah"
+       "the paragraphs come to 803 words, 153 over the limit of 650",
+       "section 2's paragraph 2 uses a name that the translation of this range does not use (Kaabah); call things only what the translation calls them, and name no verse or surah"
       ]
      },
      {
@@ -234,7 +315,9 @@
       "item": "in-depth summary",
       "attempt": 2,
       "problems": [
-       "section 1's paragraph 1: it repeats 9 words in a row from the translation ('the jews and those who associate others with allah'); say it in your own words"
+       "the paragraphs come to 658 words, 8 over the limit of 650",
+       "section 4's paragraph 1 turns to the reader ('people should'); say what the passage tells those it addresses, and give no advice of your own",
+       "section 5's paragraph 1 uses a name that the translation of this range does not use (One); call things only what the translation calls them, and name no verse or surah"
       ]
      },
      {
@@ -242,7 +325,9 @@
       "item": "in-depth summary",
       "attempt": 1,
       "problems": [
-       "section 5: 'The Prophet is told to be patient as earlier messengers were.': it puts on Allah, a prophet, an angel, Mary or a revealed Book something the verses do not, or has a harm fall on someone the verses say was saved"
+       "section 3: 'with gardens and His pleasure': it widens, narrows or drops a condition, an exception or whom the verse speaks of",
+       "section 4: 'They turn away from every sign.': it widens, narrows or drops a condition, an exception or whom the verse speaks of",
+       "section 4: 'The Messenger is told to be patient as earlier messengers were.': it says something the section's verses do not say, or the opposite"
       ]
      },
      {
@@ -298,8 +383,8 @@
      },
      {
       "stage": "detail_check",
-      "item": "in-depth summary",
-      "reason": "still at fault after its sections were written again: section 1: 'are promised gardens': it widens, narrows or drops a condition, an exception or whom the verse speaks of; section 5: 'Those who mock the verses are to be avoided': it gives a command, a ruling or a judgment in the summary's own voice"
+      "item": "a sentence of the in-depth summary",
+      "reason": "taken out by code, still at fault after its section was written again: section 5, paragraph 1: 'He then declares himself free of what his people associate with Allah and turns his face toward the One who created the heavens and the earth.': section 5's paragraph 1 uses a name that the translation of this range does not use (One); call things only what the translation calls them, and name no verse "
      },
      {
       "stage": "quiz",
@@ -367,6 +452,18 @@
       "note": "6:79: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
      },
      {
+      "stage": "detail",
+      "note": "kept outside its length: 658 words; 350 to 650 are asked of a range this size"
+     },
+     {
+      "stage": "detail_check",
+      "note": "section(s) 1, 3, 4, 5 were written again once; after that, code took out 1 of the summary's 36 sentences (1 still at fault, 0 that pointed back at one of those), and the rest is kept"
+     },
+     {
+      "stage": "detail_check",
+      "note": "copied out by the second reader, which named no fault in it: section 5: 'wrongdoers meet a harsh end'"
+     },
+     {
       "stage": "quiz",
       "note": "no question falls in the first third of the range"
      }
@@ -376,7 +473,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:40:14+00:00",
+    "generated_at": "2026-12-11T01:02:52+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",

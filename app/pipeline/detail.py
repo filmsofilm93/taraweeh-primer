@@ -37,12 +37,28 @@ own voice, put something on Allah or a prophet that the verses do not, or
 use a name the translation does not. Code decides from what was copied
 (``faults_found``). The sections at fault are written again once (Prompt
 13), the others are left exactly as they were, and the new sections go
-through the code checks and the second reader again. A summary still at
-fault is left out, as an optional part may be: what nobody has read
-against its verses is not shown.
+through the code checks and the second reader again.
+
+What is still at fault after that one mending is taken out by code, and
+the rest of the summary is kept (11 Dec 2026; until then one sentence cost
+a night its whole summary, and seven of the first eight nights had none).
+A sentence the second reader still faults, one it found no verse for, and
+one that still holds a run of the translation's words long enough to
+refuse, is removed from its paragraph, and so is a later sentence that
+points back at it (``leans``); a paragraph left empty is removed. A heading
+still at fault leaves the whole summary out, because a section cannot go
+without its heading, and so does a cut that leaves too little
+(``cut_problem``): a section with nothing left, more than a fifth of the
+sentences gone, or fewer words than a summary of this range may have.
+Every sentence taken out is written in the report with its reason. Nothing
+is reworded by code, and no sentence is shown that the second reader did
+not read and pass.
 
 The stored part is ``{"sections": [{"from_key", "to_key", "heading",
-"paragraphs"}]}``: keys and the model's own English, and no verse text.
+"paragraphs", "paragraph_ids"}]}``: keys, the model's own English, an id
+for each paragraph that code builds from its words
+(``checks.paragraph_id``; a line of data/hidden.txt can name it), and no
+verse text.
 """
 
 from __future__ import annotations
@@ -164,6 +180,7 @@ class Fault:
     words: str  # the words themselves
     kind: str  # one of prompts.DETAIL_FAULTS
     told_as: str = ""  # the full line for a retry note and the report, when code found it
+    at: str = ""  # the number of the line the second reader was given ("3.4"; "3.0" is the heading)
 
     def reason(self) -> str:
         return prompts.DETAIL_FAULTS.get(self.kind, prompts.DETAIL_FAULTS["not_said"])
@@ -356,9 +373,9 @@ def faults_found(checks_: list[dict], lines: dict[str, tuple[int, str]]) -> tupl
                 f"what someone is told: section {section}: {words!r}"
             )
         elif kind in prompts.DETAIL_FAULT_KINDS:
-            faults.append(Fault(section, text, words or text, kind))
+            faults.append(Fault(section, text, words or text, kind, at=item["line"]))
         elif not str(item.get("verses") or "").strip() and not item["line"].endswith(".0"):
-            faults.append(Fault(section, text, words or text, "not_said"))
+            faults.append(Fault(section, text, words or text, "not_said", at=item["line"]))
         elif words:
             passed.append(f"copied out by the second reader, which named no fault in it: section {section}: {words!r}")
     return faults, passed
@@ -464,6 +481,161 @@ def _short_run(detail: dict, fault: Fault, translation: wording.Translation) -> 
     return wording.lifted_problem(_piece(detail, fault), translation, least=wording.LIFTED_REFUSED) is None
 
 
+# -- what is still at fault after the one mending is taken out by code --------------------
+
+#: The most of a summary's sentences that may be taken out, those at fault
+#: and those that leaned on them counted together: one in five. Seen on
+#: 10 and 11 Dec 2026: a summary has 34 to 39 sentences, and what was still
+#: at fault after the mending was one to three of them a night. A summary
+#: that loses more than a fifth is one the writer and the reader disagree
+#: about, and it is left out as before.
+CUT_MOST = (1, 5)
+
+#: Words that point back at what was said before, wherever they stand in a sentence.
+_POINTS_BACK = re.compile(
+    r"\b(?:they|them|their|theirs|themselves|he|him|his|himself|she|her|hers|herself|it|its|itself"
+    r"|this|these|such|both|another|others?|the same|the former|the latter"
+    r"|those(?! (?:who|whom|whose|with|of|in|among)\b))\b",
+    re.IGNORECASE,
+)
+#: Words that join a sentence to the one before it when they stand at its head.
+_JOINS = re.compile(
+    r"(?:but|yet|so|still|instead|however|otherwise|and|or|nor|because|therefore|thus|hence|that|rather"
+    r"|nevertheless|likewise|similarly|even so|in return|in turn|as a result|after (?:that|this)|for (?:that|this))\b",
+    re.IGNORECASE,
+)
+_NAMES_ALLAH = re.compile(r"\b(?:Allah|Lord)\b")
+_HIS_OWN = re.compile(r"\b(?:He|Him|His|Himself)\b")
+
+
+def leans(sentence: str, *, head_only: bool = False) -> bool:
+    """Whether a sentence needs the one before it to be understood, as far as its words show.
+
+    It does when it opens with a joining word ("But", "So", "Instead"), or
+    holds a word that points back ("they", "his", "this", "such") anywhere:
+    with the sentence before it gone, such a word would point at nothing,
+    or at the wrong people. A capital "He" or "His" after the sentence
+    itself has named Allah points nowhere else and is not counted. With
+    ``head_only`` only the first word or two are read (for the sentence
+    that opens the next paragraph, which as a rule names its own subject).
+
+    The test is wide on purpose: it takes many sentences that would have
+    stood alone ("Believers are told to keep their oaths"), and costs a
+    sentence each time; what it must not do is leave "They are promised a
+    reward" standing after the people it spoke of are gone.
+    """
+    text = " ".join(str(sentence).split())
+    if head_only:
+        return bool(_JOINS.match(text) or _POINTS_BACK.match(text))
+    named = _NAMES_ALLAH.search(text)
+    if named:
+        text = text[: named.end()] + _HIS_OWN.sub(" ", text[named.end():])
+    return bool(_JOINS.match(text) or _POINTS_BACK.search(text))
+
+
+@dataclass(frozen=True)
+class Cut:
+    """One sentence that code took out of a summary, and why."""
+
+    section: int  # from 1
+    paragraph: int  # from 1, as the paragraphs stood when it was taken out
+    sentence: str
+    reason: str
+    leaned: bool = False  # taken out for leaning on a sentence taken out before it, not for a fault of its own
+
+    def told(self) -> str:
+        why = f"no fault of its own; {self.reason}" if self.leaned else self.reason
+        return f"section {self.section}, paragraph {self.paragraph}: {self.sentence!r}: {why}"
+
+
+def places(section: dict, number: int) -> dict[str, tuple[int, int]]:
+    """Where each numbered line of a section stands: its paragraph and its sentence there, both from 0.
+
+    The same numbers as ``numbered_lines`` gives; the heading (``<n>.0``) is not in it.
+    """
+    found: dict[str, tuple[int, int]] = {}
+    for p, paragraph in enumerate(section["paragraphs"]):
+        for s in range(len(sentences(paragraph))):
+            found[f"{number}.{len(found) + 1}"] = (p, s)
+    return found
+
+
+def take_out(detail: dict, at_fault: dict[tuple[int, int, int], str]) -> tuple[dict, list[Cut]]:
+    """The summary without the sentences at fault, and without those that lean on them.
+
+    ``at_fault`` maps (section from 1, paragraph from 0, sentence from 0)
+    to the reason. Once a sentence has gone from a paragraph, every later
+    sentence of that paragraph is read (``leans``) and goes too when it
+    points back; one that points at nothing stays. When a paragraph loses
+    its last sentence, the next paragraph of the section goes the same way
+    if its opening words point back. A paragraph left empty is removed; a
+    section is never removed here, and may be left with no paragraph
+    (``cut_problem`` then refuses the summary). A paragraph that lost
+    nothing is returned exactly as it was written, and nothing is reworded.
+    """
+    cuts: list[Cut] = []
+    sections = []
+    for number, section in enumerate(detail["sections"], start=1):
+        paragraphs: list[str] = []
+        tail_gone = False  # the paragraph before this one lost its last sentence
+        for p, paragraph in enumerate(section["paragraphs"]):
+            left: list[str] = []
+            lost = False
+            for s, sentence in enumerate(sentences(paragraph)):
+                reason, leaned = at_fault.get((number, p, s)), False
+                if reason is None and lost and leans(sentence):
+                    reason, leaned = "it points back at a sentence that was taken out", True
+                elif reason is None and s == 0 and tail_gone and leans(sentence, head_only=True):
+                    reason, leaned = "it opens by pointing back at a sentence that was taken out", True
+                tail_gone = reason is not None
+                if reason is None:
+                    left.append(sentence)
+                else:
+                    lost = True
+                    cuts.append(Cut(number, p + 1, sentence, reason, leaned))
+            if not lost:
+                paragraphs.append(paragraph)
+            elif left:
+                paragraphs.append(" ".join(left))
+        sections.append({**section, "paragraphs": paragraphs})
+    return {**detail, "sections": sections}, cuts
+
+
+def sentence_count(detail: dict) -> int:
+    return sum(len(sentences(paragraph)) for section in detail["sections"] for paragraph in section["paragraphs"])
+
+
+def cut_problem(written: dict, left: dict, cuts: list[Cut]) -> str | None:
+    """Why what is left after sentences were taken out is not a summary any more, or None.
+
+    A section with nothing left: the sections must still cover the range,
+    and a heading with no words under it says nothing. More than a fifth of
+    the sentences gone (``CUT_MOST``). The third limit, too few words left
+    for a range of this size, is the length check every summary passes
+    (``word_bands``, the tolerated band) and is made by the caller.
+    """
+    for number, section in enumerate(left["sections"], start=1):
+        if not section["paragraphs"]:
+            return f"taking out what is still at fault would leave section {number} with nothing under its heading"
+    total = sentence_count(written)
+    if len(cuts) * CUT_MOST[1] > total * CUT_MOST[0]:
+        return (
+            f"{len(cuts)} of its {total} sentences would have to be taken out, "
+            f"more than {CUT_MOST[0]} in {CUT_MOST[1]}"
+        )
+    return None
+
+
+def with_paragraph_ids(detail: dict) -> dict:
+    """The summary as it is stored: each section with the ids of its paragraphs beside them."""
+    return {
+        **detail,
+        "sections": [
+            {**section, "paragraph_ids": checks.paragraph_ids(section)} for section in detail["sections"]
+        ],
+    }
+
+
 def make_detail(
     llm: LLM,
     *,
@@ -476,11 +648,14 @@ def make_detail(
     report: Report,
     meta: QuranMeta | None = None,
 ) -> dict | None:
-    """Ask for the in-depth summary, check it, have it read beside its verses, mend it once.
+    """Ask for the in-depth summary, check it, have it read beside its verses, mend it once, take out what is still at fault.
 
-    Returns ``{"sections": [...]}``, or None when the range is too short,
-    no sound reply came back, or the second reader still found a fault
-    after the one mending (each with a line in the report).
+    Returns ``{"sections": [...]}`` with the ids of its paragraphs, or None
+    when the range is too short, no sound reply came back, the second
+    reader could not be used, a heading is still at fault after the one
+    mending, or taking out the sentences still at fault would leave too
+    little (each with a line in the report). Every sentence taken out is
+    in the report as a dropped item with its reason.
     """
     meta = meta or get_meta()
     verses = meta.count(from_key, to_key)
@@ -508,6 +683,49 @@ def make_detail(
         """The faults code finds in its words, each in one section (Title Case is put right first)."""
         return wording_faults(detail, names, texts, meta, translation)[0]
 
+    def refused(detail: dict) -> list[Fault]:
+        """The faults in its words that are not let stand: all but a short run of the translation's words."""
+        return [
+            fault for fault in worded(detail)
+            if not (fault.kind == "lifted" and _short_run(detail, fault, translation))
+        ]
+
+    def alone(sentence: str, fault: Fault, section: dict) -> bool:
+        """Whether one sentence, read by itself, holds the fault code found in its paragraph."""
+        if fault.kind == "name":
+            return bool(wording.names_not_in(sentence, names))
+        if fault.kind == "reader":
+            return bool(wording.speaks_to_reader(sentence))
+        if fault.kind == "lifted":
+            return wording.lifted_problem(sentence, translation, least=wording.LIFTED_REFUSED) is not None
+        if fault.kind == "gloss":
+            own = "\n".join(texts.get(key, "") for key in meta.keys(section["from_key"], section["to_key"]))
+            return bool(wording.religion_glossed(sentence, own))
+        return False
+
+    def marked(detail: dict, faults: list[Fault]) -> tuple[dict[tuple[int, int, int], str], list[str]]:
+        """Which sentences hold the faults code found, and the faults no sentence can be taken out for (a heading's)."""
+        marks: dict[tuple[int, int, int], str] = {}
+        headings: list[str] = []
+        for fault in faults:
+            if fault.line == "heading":
+                headings.append(fault.told())
+                continue
+            section = detail["sections"][fault.section - 1]
+            p = int(fault.line.rsplit(" ", 1)[-1]) - 1
+            parts = sentences(section["paragraphs"][p])
+            held = [s for s, sentence in enumerate(parts) if alone(sentence, fault, section)]
+            # When no one sentence holds it (a run of words across two of them), the paragraph goes.
+            for s in held or range(len(parts)):
+                marks.setdefault((fault.section, p, s), fault.told())
+        for number, section in enumerate(detail["sections"], start=1):
+            for p, paragraph in enumerate(section["paragraphs"]):
+                for s, sentence in enumerate(sentences(paragraph)):
+                    bad = checks.model_text_problem(sentence, "en")
+                    if bad:
+                        marks.setdefault((number, p, s), bad)
+        return marks, headings
+
     written = _write(llm, base, shape, bands, per_section, names, texts, translation, label, report, meta)
     if written is None:
         return None
@@ -533,47 +751,90 @@ def make_detail(
             mended = in_sentence_case(mended, names)
         mended, again_respelled = in_own_spelling(mended, names)
         respelled += [line for line in again_respelled if line not in respelled]
-        # A run of the translation's words was a reason to write the section
-        # again; what is still there is refused only when it is long
+
+        # From here on nothing is written again. What code still faults in
+        # the mended sections is taken out, sentence by sentence, before the
+        # second reader is asked (it then reads what could be shown). A run
+        # of the translation's words was a reason to write the section
+        # again; what is still there is taken out only when it is long
         # (``wording.LIFTED_REFUSED``), and otherwise kept and reported.
-        after = worded(mended)
-        kept = [fault for fault in after if fault.kind == "lifted" and _short_run(mended, fault, translation)]
-        left = shape(mended, bands.tolerated) + [fault.told() for fault in after if fault not in kept]
+        marks, headings = marked(mended, refused(mended))
+        trimmed, cuts = take_out(mended, marks)
+        too_little = cut_problem(mended, trimmed, cuts)
+        left = headings + ([too_little] if too_little else [])
+        left = left or shape(trimmed, bands.tolerated) + [fault.told() for fault in refused(trimmed)]
         if left:
             report.drop(
                 CHECK_STAGE, "in-depth summary",
                 "its sections at fault were written again and failed the checks: " + "; ".join(left[:6]),
             )
             return None
-        faults, slight_again = read_detail(llm, mended, only=at_fault, **reading)
+        faults, slight_again = read_detail(llm, trimmed, only=at_fault, **reading)
         if faults is None:
             report.drop(CHECK_STAGE, "in-depth summary", "; ".join(slight_again))
             return None
-        if faults:
+        told = "; ".join(fault.told() for fault in faults[:6])
+        if any(fault.at.endswith(".0") for fault in faults):
+            # A section cannot go without its heading, and code writes no heading.
             report.drop(
                 CHECK_STAGE, "in-depth summary",
-                "still at fault after its sections were written again: "
-                + "; ".join(fault.told() for fault in faults[:6]),
+                "a heading is still at fault after its section was written again: " + told,
+            )
+            return None
+        marks = {}
+        for fault in faults:
+            p, s = places(trimmed["sections"][fault.section - 1], fault.section)[fault.at]
+            marks.setdefault((fault.section, p, s), f"{fault.words!r}: {fault.reason()}")
+        final, more = take_out(trimmed, marks)
+        cuts = cuts + more
+        too_little = cut_problem(mended, final, cuts)
+        left = [too_little] if too_little else shape(final, bands.tolerated) + [f.told() for f in refused(final)]
+        if left:
+            report.drop(
+                CHECK_STAGE, "in-depth summary",
+                "still at fault after its sections were written again"
+                + (": " + told if told else "")
+                + "; taking those sentences out would not leave a summary: " + "; ".join(left[:3]),
             )
             return None
         slight = slight + slight_again
-        written = mended
-        for fault in kept:
+        written = final
+        for fault in worded(final):  # only short runs are left: see ``refused``
             report.note(
                 CHECK_STAGE,
                 f"kept after it was written again: section {fault.section} still has {len(fault.words.split())} "
                 f"words in a row as the translation has them ({fault.words!r})",
             )
-        report.note(
-            CHECK_STAGE,
-            f"section(s) {', '.join(str(number) for number in sorted(at_fault))} were written again "
-            "once and then passed the second reader",
-        )
+        for cut in cuts:
+            report.drop(
+                CHECK_STAGE, "a sentence of the in-depth summary",
+                (
+                    "taken out by code with the sentence before it that it points back at: "
+                    if cut.leaned
+                    else "taken out by code, still at fault after its section was written again: "
+                )
+                + cut.told(),
+            )
+        sections_told = ", ".join(str(number) for number in sorted(at_fault))
+        if cuts:
+            own_fault = sum(1 for cut in cuts if not cut.leaned)
+            report.note(
+                CHECK_STAGE,
+                f"section(s) {sections_told} were written again once; after that, code took out {len(cuts)} "
+                f"of the summary's {sentence_count(mended)} sentences ({own_fault} still at fault, "
+                f"{len(cuts) - own_fault} that pointed back at one of those), and the rest is kept",
+            )
+        else:
+            report.note(
+                CHECK_STAGE,
+                f"section(s) {sections_told} were written again "
+                "once and then passed the second reader",
+            )
     for line in slight:
         report.note(CHECK_STAGE, line)
     if respelled:
         report.note(STAGE, "a name written as the translation spells it: " + ", ".join(respelled))
-    return written
+    return with_paragraph_ids(written)
 
 
 def _write(llm: LLM, base: str, shape, bands: WordBands, per_section: int, names: wording.Names,

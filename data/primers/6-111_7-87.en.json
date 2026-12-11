@@ -1,15 +1,15 @@
 {
  "format": 1,
  "primer": {
-  "primer_key": "df06ace6b95f71fb19ec2302d908d20f162231dead8d470a5462587d32c7fab6",
+  "primer_key": "eea7bdf5269a2f9fed2d2d6037f8cd0c44fadfbcb55e7b4bc12530e702453ef5",
   "from_key": "6:111",
   "to_key": "7:87",
   "language": "en",
   "translation_id": 193,
   "author_set": "1,3,35,128",
-  "stage_versions": "deeper5.detail3.detail_check1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
+  "stage_versions": "deeper5.detail3.detail_check1.detail_cut1.detail_rewrite1.dictionary1.duas2.lesson5.occasions5.outline2.phrases1.quiz3.quiz_check3.translate4.translate_detail2.translate_quiz2.word5",
   "model": "claude-sonnet-5-5",
-  "created_at": "2026-12-10T23:19:30",
+  "created_at": "2026-12-11T00:37:50",
   "content": {
    "range": {
     "from": "6:111",
@@ -142,6 +142,10 @@
       "paragraphs": [
        "The passage says that even angels, speaking dead people and every created thing gathered before them would not bring belief unless Allah willed. Every prophet has enemies who inspire one another with decorative speech. The Prophet is told to leave them, and that Allah is the judge and the Book is explained in detail.",
        "Believers are told to eat what Allah's name was mentioned on and to leave open and hidden sin. Allah expands the breast of those He guides. The passage describes the Day jinn and mankind are gathered, asked about messengers, and witness against themselves."
+      ],
+      "paragraph_ids": [
+       "para-6-111-0d19afce",
+       "para-6-111-10ebb0b1"
       ]
      },
      {
@@ -151,6 +155,10 @@
       "paragraphs": [
        "The polytheists are described setting aside shares of crops and livestock for partners, forbidding certain animals, and killing their children. The passage calls this an invention about Allah. It mentions gardens and livestock, and says to eat of them, give the due at harvest and avoid excess.",
        "The Prophet is told to say what Allah has prohibited, including partners with Him, harm to children and parents, unjust killing, and cheating in measure. Moses and the Qur'an are mentioned, along with the way of Abraham. A good deed is repaid tenfold, and no soul bears another's burden."
+      ],
+      "paragraph_ids": [
+       "para-6-136-4235a82b",
+       "para-6-136-607ff640"
       ]
      },
      {
@@ -160,6 +168,10 @@
       "paragraphs": [
        "A Book is revealed to warn and remind believers. The passage tells of cities destroyed whose people admitted wrongdoing, and of deeds weighed, where heavy scales mean success. Angels are told to prostrate to Adam, and Iblees refuses, saying he is better because he was made of fire.",
        "Allah sends him down, and he vows to come at people from every side. Adam and his wife are told to avoid one tree, but Satan deceives them. They ask forgiveness and are sent to earth. The children of Adam are told about clothing, eating without excess, and what Allah has prohibited."
+      ],
+      "paragraph_ids": [
+       "para-7-1-8b269872",
+       "para-7-1-a02147fb"
       ]
      },
      {
@@ -169,6 +181,10 @@
       "paragraphs": [
        "Every nation has a set term. Those who deny the verses and are arrogant are told they will be companions of the Fire, while believers who do righteous deeds are companions of Paradise. In the Fire, followers and leaders blame one another.",
        "The people of Paradise and the Fire call across to each other, and men on the Elevations speak to both groups. Then the passage turns to Allah, the Lord who made the heavens and the earth over a span of six days. Believers are told to call on Him humbly, and rain bringing dead land to life is given as a sign."
+      ],
+      "paragraph_ids": [
+       "para-7-34-ba6fcb3a",
+       "para-7-34-31e5672f"
       ]
      },
      {
@@ -178,6 +194,10 @@
       "paragraphs": [
        "Noah calls his people to worship Allah alone, and the eminent ones say he is in error. He and those with him in the ship are saved, and the deniers are drowned. Hud is sent to the Aad and is called foolish. He and those with him are saved, and the deniers are eliminated.",
        "Salih is sent to Thamud with a she-camel as a sign. They hamstring her, and an earthquake seizes them. Lot's people are rebuked for their immorality. He and his family are saved except his wife, and a rain falls on the rest. Shuayb tells Madyan to give full measure and be patient until Allah judges."
+      ],
+      "paragraph_ids": [
+       "para-7-59-10410689",
+       "para-7-59-78373541"
       ]
      }
     ]
@@ -388,7 +408,7 @@
      "deeper": 5,
      "occasions": 3
     },
-    "generated_at": "2026-12-10T23:38:32+00:00",
+    "generated_at": "2026-12-11T00:37:50+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
