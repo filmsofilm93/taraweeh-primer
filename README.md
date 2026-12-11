@@ -1431,7 +1431,9 @@ it prints every verse's result and "10 of 10 verses passed". On a fresh
 download there are no saved answers, because `data/cache/` is not in the
 repository: each verse is listed as "Not searched", and the result line says
 "The test did not finish". That is expected, and it does not change the
-result kept in `data/verse_test.md`.
+result kept in `data/verse_test.md`. (In a folder where the app has never
+been started it prints instead that the stored Quran is not in the database
+yet: start the app once, as in Step 9, and run it again.)
 
 To run it for real, for example after changing the pinned tafsir, leave both
 options off. It needs `QAF_API_KEY` in `.env`. It sends 10 Qaf searches, or 20
