@@ -84,7 +84,7 @@ from .versions import SOURCE_LANGUAGE
 # The states a night's page can be in.
 BEFORE = "before"  # taraweeh has not started at this mosque
 TONIGHT = "tonight"  # tonight's primer, ready to read
-PAST = "past"  # an earlier night's primer, ready to read
+PAST = "past"  # another night's primer, ready to read: an earlier night, or on the demo a later one
 COMPLETE = "complete"  # the khatm is done; there is no tonight
 PREPARING = "preparing"  # the primer is queued or being generated
 FAILED = "failed"  # the primer failed, or there is none
@@ -391,6 +391,10 @@ class NightView:
     night: int | None = None
     night_label: str = ""
     is_tonight: bool = False
+    #: A night after tonight, which the mosque has not reached. Only the demo
+    #: opens one (its night is fixed; a real mosque's page answers 404), and
+    #: the page then says "a later night", never "a past night".
+    is_later: bool = False
     range: RangeView | None = None
     progress: Progress | None = None
     moon: moon.MoonRing | None = None
@@ -715,14 +719,23 @@ def _local(moment: datetime, mosque: Mosque) -> datetime:
 
 
 def trust_line(
-    mosque: Mosque, language: str, *, is_tonight: bool = True, now_utc: datetime | None = None
+    mosque: Mosque,
+    language: str,
+    *,
+    is_tonight: bool = True,
+    is_later: bool = False,
+    now_utc: datetime | None = None,
 ) -> str:
     """The cover's trust line: "Range set by the mosque today, [time]".
 
     Set on an earlier day, it gives the date; never set, it names the
     mosque's plan; for a past night it says the range is the one the mosque
-    set for that night.
+    set for that night. A later night has not been set by anyone: its range
+    is what the plan gives, and the line names the plan.
     """
+    if is_later:
+        plan = t(language, f"reader_preset_{mosque.preset}")
+        return t(language, "reader_trust_plan", plan=plan)
     if not is_tonight:
         return t(language, "reader_trust_past")
     set_at = mosque.range_set_at
@@ -1401,6 +1414,8 @@ def build_night(
     view.night = night.number
     view.night_label = night_label(night.number, language)
     view.is_tonight = schedule.state == schedule_rules.ACTIVE and night.number == schedule.tonight
+    # A night the mosque has not reached (before the first night, every night is one).
+    view.is_later = night.number > schedule.tonight
     view.range = builder.range(night.from_key, night.to_key)
     view.progress = _progress(meta, night.from_key, night.to_key, language)
     view.moon = moon.moon_ring(
@@ -1410,7 +1425,9 @@ def build_night(
         show_dots=_shows_dots(mosque),
     )
     view.last_ten_odd = moon.is_last_ten_odd(night.number)
-    view.trust_line = trust_line(mosque, language, is_tonight=view.is_tonight, now_utc=now_utc)
+    view.trust_line = trust_line(
+        mosque, language, is_tonight=view.is_tonight, is_later=view.is_later, now_utc=now_utc
+    )
 
     primer = find_primer(session, night.from_key, night.to_key, language)
     status = _primer_state(primer)
@@ -1465,7 +1482,11 @@ def nearest_ready_night(
 def _next_label(view: NightView, language: str) -> str:
     """The Share card's closing line: tomorrow's range, or that the khatm ends here."""
     if view.next_range is None:
-        key = "reader_closing_last_tonight" if view.is_tonight else "reader_closing_last"
+        if view.is_tonight:
+            key = "reader_closing_last_tonight"
+        else:
+            # A later night has not completed anything yet: "completes", not "completed".
+            key = "reader_closing_last_later" if view.is_later else "reader_closing_last"
         return t(language, key)
     return t(language, "reader_closing_tomorrow" if view.is_tonight else "reader_closing_next")
 

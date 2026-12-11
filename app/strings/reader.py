@@ -34,6 +34,8 @@ STRINGS: dict[str, dict[str, str]] = {
         # Cover
         "reader_night": "Night {n}",
         "reader_past_night_tag": "A past night",
+        # A night the mosque has not reached. Only the demo opens one: its night is fixed.
+        "reader_later_night_tag": "A later night",
         # The juz line. "Juz 8 of 30" says the night is exactly that juz; the
         # "In juz" pair is for a night that is only part of the juz it names.
         "reader_juz_one": "Juz {n} of {total}",
@@ -114,10 +116,12 @@ STRINGS: dict[str, dict[str, str]] = {
         # Share
         "reader_share_heading": "See you at taraweeh",
         "reader_share_heading_past": "That was {night}",
+        "reader_share_heading_later": "{night} is still to come",
         "reader_closing_tomorrow": "Tomorrow night",
         "reader_closing_next": "The night after",
         "reader_closing_last_tonight": "Tonight completes the khatm at this mosque.",
         "reader_closing_last": "This night completed the khatm at this mosque.",
+        "reader_closing_last_later": "This night completes the khatm at this mosque.",
         "reader_share": "Share tonight's primer",
         "reader_share_past": "Share this night",
         "reader_share_text": "{night} at {mosque}: what we'll hear in taraweeh, in 2 minutes.",
@@ -290,6 +294,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # Cover
         "reader_night": "رات {n}",
         "reader_past_night_tag": "گزشتہ رات",
+        "reader_later_night_tag": "آئندہ رات",
         "reader_juz_one": "پارہ {n}، کل {total}",
         "reader_juz_span": "پارہ {first} تا {last}، کل {total}",
         "reader_juz_in_one": "پارہ {n} کا حصہ، کل {total}",
@@ -368,10 +373,12 @@ STRINGS: dict[str, dict[str, str]] = {
         # Share
         "reader_share_heading": "تراویح میں ملتے ہیں",
         "reader_share_heading_past": "یہ تھی {night}",
+        "reader_share_heading_later": "{night} ابھی آنی ہے",
         "reader_closing_tomorrow": "کل رات",
         "reader_closing_next": "اس سے اگلی رات",
         "reader_closing_last_tonight": "آج رات اس مسجد میں ختمِ قرآن مکمل ہوگا۔",
         "reader_closing_last": "اس رات اس مسجد میں ختمِ قرآن مکمل ہوا۔",
+        "reader_closing_last_later": "اس رات اس مسجد میں ختمِ قرآن مکمل ہوگا۔",
         "reader_share": "آج رات کا پرائمر شیئر کریں",
         "reader_share_past": "یہ رات شیئر کریں",
         "reader_share_text": "{mosque} میں {night}: تراویح میں کیا سنیں گے، دو منٹ میں۔",

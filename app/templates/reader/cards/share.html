@@ -4,7 +4,7 @@
 <section class="card card--share" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
   <div class="card-body">
     {{ eyebrow(n, total, card.title) }}
-    <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_share_heading_past', night=view.night_label) if past else t(lang, 'reader_share_heading') }}</h2>
+    <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_share_heading_later' if view.is_later else 'reader_share_heading_past', night=view.night_label) if past else t(lang, 'reader_share_heading') }}</h2>
 
     <div class="closing">
       {% if view.next_range %}
