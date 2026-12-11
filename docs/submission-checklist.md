@@ -173,7 +173,10 @@ Replit.
 
 - [ ] The live link opens the home page.
 - [ ] The live link followed by `/healthz` shows
-      `{"database":"postgresql","ok":true}`.
+      `{"database":"postgresql","ok":true}`. (Just after a start it can show
+      `{"ok": true, "starting": true}` instead, and a page can say "Taraweeh
+      Primer is starting": the app is still loading. Wait a few seconds and
+      load it again.)
 - [ ] Paste the live link into a chat (WhatsApp or iMessage) without sending
       it. A preview should appear with the app's name and a picture of a moon
       in a ring. If the picture is missing, check that `BASE_URL` in the
@@ -482,6 +485,12 @@ The longer summary and the quiz shipped after the brief's outline was written.
 If you show them, they fit after step 2; say that AI wrote them from the named
 translation, as the page itself does. On 11 Dec 2026 both are on the demo's
 tonight, night 8 (see "Where things stood").
+
+A shot-by-shot draft of this video, with the button to tap at each step and
+words you could say, is the Claude Doc "Taraweeh Primer: demo video script
+(draft)": https://claude.ai/artifact/18p7QGP4gUZyGcD2yyw5EE . Its button names
+were checked against the demo's pages on 11 Dec 2026. Check them again on the
+published app before you record.
 
 - [ ] The video is 4 minutes or less.
 - [ ] It shows the problem first.
