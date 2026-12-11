@@ -167,6 +167,13 @@ Replit.
       verse says, and could a wrong answer mislead or give offence? To keep a
       question or a longer summary from readers, put its ID on a line of its
       own in `data/hidden.txt`; the first lines of that file say how.
+- [ ] Read each night's lesson, every quote "From the scholars" and the list
+      of du'as, in English and in Urdu. The same `--parts` list gives the
+      lesson and each quote with its ID, and the du'a list verse by verse
+      (verses that follow one another in one surah are shown and counted as
+      one du'a). A line in `data/hidden.txt` keeps a lesson or a quote from
+      readers by its ID, and a line `dua-<surah>-<ayah>` takes that verse off
+      the du'a list on every night.
 - [ ] Read `data/hidden.txt` itself. Each line there was put in by an AI
       agent, with its reason above it. At the end of 10 Dec 2026 four lines
       hid one quiz question each and three hid a whole longer summary (nights
