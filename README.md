@@ -36,6 +36,19 @@ On 11 Dec 2026, after all 30 nights had been written, the commands of Steps 9,
 again on a fresh copy, with Python 3.13, and the parts of this guide that name
 nights, counts or costs were brought up to that date.
 
+The same day the published app's start was rehearsed on that Linux machine:
+the start command Replit will use, Python 3.11, and a PostgreSQL 16 database
+placed a short network hop away (each question to the database took about 12
+thousandths of a second to come back, as it does when the database is not on
+the same machine). All 60 stored nights loaded. A mosque was created, its lead
+signed in and tonight's range was changed. The very first start took about 16
+seconds and a later one under 2, and from its first second the app answered
+"starting", which is what Replit's check needs (see
+[Replit step 6](#replit-step-6-publish)). The tests were also run with
+Python 3.11, and once more with every database they use swapped for
+PostgreSQL: none failed except those that are about SQLite itself (its files,
+or the word "sqlite" in an answer).
+
 **One rule before anything else.** Never paste a key, a PIN or the setup code
 into a chat, an email, a screenshot or this repository. They go in the `.env`
 file on your Mac and in Replit's Secrets. The setup code and the demo PIN also
@@ -47,6 +60,7 @@ go in the submission form for the judges, and nowhere else.
 | Path | What it is |
 | --- | --- |
 | `main.py` | Starts the app. This is the file you run |
+| `boot.py` | Lets the published app answer "starting" from its first second, while it loads the Quran into its database. You never run it yourself |
 | `app/` | The app itself: pages, the night rules, the checks, the page designs |
 | `app/pipeline/` | The steps that write a primer, and the checks every primer must pass |
 | `app/static/fonts/` | The fonts the pages use, with their licences |
@@ -147,8 +161,8 @@ To check you are in the right place, list the files:
 ls
 ```
 
-You should see `CLAUDE.md`, `README.md`, `app`, `data`, `docs`, `main.py`,
-`requirements-dev.txt`, `requirements.txt`, `scripts` and `tests`.
+You should see `CLAUDE.md`, `README.md`, `app`, `boot.py`, `data`, `docs`,
+`main.py`, `requirements-dev.txt`, `requirements.txt`, `scripts` and `tests`.
 
 If you see `No such file or directory`, the folder has another name or place.
 Type `cd ` (with a space after it), drag the folder from Finder into the
@@ -506,7 +520,9 @@ makes sure the app is using Replit's database and not a temporary file.
 
 1. Select **Run** at the top of the Project Editor. This runs
    `python3 main.py`, the same command as on your Mac.
-2. Look at the **Console**. Within a few seconds you should see:
+2. Look at the **Console**. The first time, the app loads the whole Quran into
+   the new database, which can take a minute. After that a start takes a few
+   seconds. You should see:
 
    ```
    INFO main: Database: PostgreSQL, from DATABASE_URL.
@@ -575,13 +591,23 @@ This is the step that starts costing money.
 Replit now provisions, runs security checks, builds, bundles and promotes the
 app. Keep the project open until it finishes. It takes a few minutes.
 
-If it fails at the last stage (promote) the first time: Replit checks that the
-home page answers within five seconds, and on its very first start the app is
-busy loading the whole Quran into the new, empty database. Select **Publish**
-once more; the second start has almost nothing to load. If it fails twice,
-open the **Logs** in the Publishing pane, copy the last twenty lines (check
-that no key is in them; the app never prints one) and bring them to Claude
-Code.
+Replit lets an app go live only if its home page answers within five seconds.
+The app is built for that. From its first second it answers every page with
+"Taraweeh Primer is starting", and behind that it loads the whole Quran and
+the ready-made primers into the new, empty database. In the rehearsal that
+first load took about 16 seconds; allow a minute or two on Replit. The page
+reloads by itself and turns into the real one when the load is done. Later
+starts take a few seconds.
+
+Stop and bring the last twenty lines of the **Logs** in the Publishing pane to
+Claude Code (check that no key is in them; the app never prints one) if any of
+these happens:
+
+- publishing fails at the last stage (promote);
+- a page still says "starting" after five minutes;
+- a page says "Taraweeh Primer could not start". Most often that means the
+  app cannot reach its database. It tries again every 15 seconds by itself, so
+  look once more after a minute before you stop.
 
 ### Replit step 7. Open the public link in a private window
 
@@ -602,7 +628,9 @@ Then check four more things:
 1. Add `/healthz` to the end of the address. You should see
    `{"database":"postgresql","ok":true}`. If it says `"sqlite"` instead, the
    live app is not using Replit's database: go to
-   [Replit step 5](#replit-step-5-check-the-database).
+   [Replit step 5](#replit-step-5-check-the-database). If it says
+   `{"ok": true, "starting": true}`, the app is still loading: look again in a
+   minute.
 2. In the **Publishing** pane, open the **Logs** and find these lines from the
    app's last start:
    - `Database: PostgreSQL, from DATABASE_URL.` If you see a warning about "no

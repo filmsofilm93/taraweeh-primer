@@ -20,6 +20,9 @@ channel = "stable-24_05"
 deploymentTarget = "vm"
 # One server process with several threads. Do not add "--preload": the
 # background thread that makes primers would not survive it.
+# "main:app" answers "starting" from its first second and builds the app
+# behind that (boot.py). Replit lets an app go live only if its home page
+# answers within five seconds, and a first start loads the whole Quran.
 run = ["python3", "-m", "gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "8", "--timeout", "120", "main:app"]
 
 # The app creates its own tables and loads the Quran and the ready-made

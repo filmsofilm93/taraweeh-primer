@@ -61,6 +61,8 @@ python main.py            # http://localhost:5000
 
 | Path | What it is |
 | --- | --- |
+| `main.py` | The entry point. Run directly (`python main.py`) it builds the app, then serves it. Loaded by a server program (the published app: `gunicorn main:app`) it hands over `boot.Starting`, which builds the app in a background thread |
+| `boot.py` | The stand-in that answers "starting" at once while the app is built, so a host's five-second check passes on a first start (the whole Quran into an empty database). Standard library only, and nothing from `app` at the top of `main.py` either: a test checks both |
 | `app/__init__.py` | `create_app()`: database, blueprints, start-up steps |
 | `app/config.py` | `get_settings()`: every environment variable |
 | `app/models.py` | The tables |

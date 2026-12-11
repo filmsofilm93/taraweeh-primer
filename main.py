@@ -6,12 +6,21 @@ This file is used in three ways (README.md walks through each):
 - On Replit, "Run":   python3 main.py       (set in the .replit file)
 - The published app:  gunicorn ... main:app (set in .replit, under [deployment])
 
-Run directly, it listens on every network interface (0.0.0.0), which a host
-such as Replit needs, on port 5000 unless the PORT variable names another.
+Run directly, it builds the app first and then listens on every network
+interface (0.0.0.0), which a host such as Replit needs, on port 5000 unless
+the PORT variable names another.
+
+For the published app, the server program is given a stand-in (``boot.py``)
+that answers "starting" at once and builds the real app in the background. A
+first start loads the whole Quran into a new database, which can take longer
+than the five seconds Replit allows a home page before it lets an app go live.
 
 At start-up it writes a few lines to the terminal (on Replit: the Console
 and the published app's Logs) saying where the data is kept and which
 settings are missing. It names settings; it never shows a value.
+
+Nothing from the ``app`` package is loaded at the top of this file, so that a
+server program can load the file in an instant. ``build`` loads it.
 """
 
 from __future__ import annotations
@@ -19,15 +28,12 @@ from __future__ import annotations
 import logging
 import os
 
-from app import create_app, db
-from app.config import get_settings
+import boot
 
 # Show the app's own notes (start-up steps, a primer that failed) in the
 # terminal and in the host's logs.
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("main")
-
-app = create_app()
 
 #: The settings a complete installation has, by the name used in ".env" and
 #: in the host's secrets store, with what each one is needed for.
@@ -46,6 +52,9 @@ _SETTINGS = (
 
 def start_notes() -> list[tuple[int, str]]:
     """What to say at start-up, as (logging level, line) pairs. No line holds a secret."""
+    from app import db
+    from app.config import get_settings
+
     settings = get_settings()
     notes: list[tuple[int, str]] = []
 
@@ -94,8 +103,20 @@ def start_notes() -> list[tuple[int, str]]:
     return notes
 
 
-for _level, _line in start_notes():
-    log.log(_level, _line)
+def build():
+    """Build the real app and write the start-up notes. Slow the first time: see boot.py."""
+    from app import create_app
+
+    built = create_app()
+    for level, line in start_notes():
+        log.log(level, line)
+    return built
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
+    # On your computer, and Replit's Run button: build first, then serve.
+    build().run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
+else:
+    # A server program loaded this file (the published app): answer at once
+    # and build the real app in the background.
+    app = boot.Starting(build)
