@@ -379,8 +379,9 @@ def test_the_bundle_check_reports_the_real_list_and_ends_sound(capsys, monkeypat
     assert "Kept from readers by data/hidden.txt" in out
     assert (
         "Ids in data/hidden.txt that match no quiz question, no paragraph, no in-depth summary, no lesson, "
-        "no quote and no du'a verse in any bundle:"
+        "no quote, no du'a verse, no sentence of a short summary and no theme's gist in any bundle:"
     ) in out
+    assert "Short-summary sentences kept from readers by data/hidden.txt:" in out
     assert "Lessons kept from readers by data/hidden.txt:" in out
     assert "Quiz questions kept from readers by data/hidden.txt:" in out
     assert "In-depth summaries kept whole from readers by data/hidden.txt:" in out

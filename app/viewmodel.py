@@ -42,6 +42,12 @@ Rules from the build brief that live here:
   taken out before anything is built from it, so no card, sheet, count,
   "Read on in Arabic" link or audio line ever knows of it. A dictionary
   quote or an occasion report named there stays hidden even when approved.
+- It can also name one sentence of the short summary and one theme's gist,
+  by ids built from the words in the page's own language. A listed
+  sentence is left out of its paragraph and a listed gist leaves its theme
+  without a gist line, before the cards, the large-print sheet's plan or
+  the prep sheet see them. A summary no line names is the stored
+  paragraphs, untouched.
 - The du'a stage stores verse keys. Verses of that list that follow one
   another in one surah (ayah n, n+1, ...) are shown as one du'a: one entry
   with one reference for the span, each verse still on its own with its
@@ -1318,6 +1324,19 @@ def dua_runs(keys: list[str], meta: QuranMeta) -> list[list[str]]:
     return runs
 
 
+def theme_id_keys(theme: dict, meta: QuranMeta) -> tuple[str, str]:
+    """A stored theme's first and last verse as its gist's id spells them (``hidden.gist_id``).
+
+    Evened out when it is a real verse key, else as it is written, so that
+    the page and ``scripts/check_bundles.py`` always build the same id.
+    """
+    keys = []
+    for name in ("from_key", "to_key"):
+        key = _text(theme.get(name))
+        keys.append(meta.normalize(key) if meta.is_valid(key) else key)
+    return keys[0], keys[1]
+
+
 # -- The night -----------------------------------------------------------------
 
 
@@ -1511,8 +1530,16 @@ def _fill_from_primer(
         {i for i in passage_ids if isinstance(i, str)},
     )
 
-    # Summary: two short paragraphs, split at the blank line.
-    view.summary = tuple(p.strip() for p in re.split(r"\n\s*\n", _text(content.get("summary"))) if p.strip())
+    # Summary: two short paragraphs, split at the blank line. A sentence that
+    # data/hidden.txt names is left out of its paragraph; with none named the
+    # paragraphs are the stored ones, untouched (``hidden.shown_brief``).
+    view.summary = tuple(
+        hidden.shown_brief(
+            hidden.brief_paragraphs(_text(content.get("summary"))),
+            meta.normalize(night.from_key),
+            meta.normalize(night.to_key),
+        )
+    )
 
     # Themes, each with up to two quotes "From the scholars".
     themes = []
@@ -1525,7 +1552,10 @@ def _fill_from_primer(
         start, end = builder.ref(raw.get("from_key")), builder.ref(raw.get("to_key"))
         if start is None or end is None:
             start = end = None
-        themes.append(ThemeView(len(themes) + 1, title, _text(raw.get("gist")), start, end, shown))
+        # The gist, unless data/hidden.txt names it: the theme then keeps its
+        # title, its verses and its quotes, and has no gist line anywhere.
+        gist = hidden.shown_gist(_text(raw.get("gist")), *theme_id_keys(raw, meta))
+        themes.append(ThemeView(len(themes) + 1, title, gist, start, end, shown))
     view.themes = tuple(themes)
 
     # Occasion reports: only with the mosque's switch on, and only once approved.
@@ -1912,5 +1942,6 @@ __all__ = [
     "nearest_ready_night",
     "night_label",
     "plan_print",
+    "theme_id_keys",
     "trust_line",
 ]

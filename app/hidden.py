@@ -7,7 +7,7 @@ opposite directions: a quote that needs approval stays hidden until its id
 is in the approved list, while everything named below is shown until its id
 is in this one. Where both lists name the same id, hidden wins.
 
-Six kinds of id can stand here, and ``python scripts/check_bundles.py
+Eight kinds of id can stand here, and ``python scripts/check_bundles.py
 --parts`` prints all of them:
 
 - a quiz question: ``quiz-<surah>-<ayah>-<8 hex>``;
@@ -25,7 +25,14 @@ Six kinds of id can stand here, and ``python scripts/check_bundles.py
   hex>``, the id stored with it (its theme's verses, then the same kind of
   hash);
 - one verse's place on the du'a list: ``dua-<surah>-<ayah>`` (``dua_id``).
-  Nothing is stored for it: the id is built from the verse key.
+  Nothing is stored for it: the id is built from the verse key;
+- one sentence of a night's short summary (the two paragraphs on the
+  Summary card): ``brief-<first surah>-<ayah>-<last surah>-<ayah>-<8 hex>``,
+  the night's range, then a short hash of the range and the sentence's own
+  words (``brief_id``);
+- one theme's gist (the line under its title): ``gist-<first surah>-<ayah>-
+  <last surah>-<ayah>-<8 hex>``, the theme's verses, then a short hash of
+  them and the gist's own words (``gist_id``).
 
 A seventh use needs no new kind: the id of a report on why a verse was
 revealed (``occasion-...``) or of the dictionary quote under the word of
@@ -33,8 +40,13 @@ the night (``word-...``) may stand here too. Such a quote is shown only
 once its id is in ``data/approved.txt``; a line here keeps it hidden even
 then (``is_hidden`` is asked beside ``approvals.is_approved``).
 
-An id is the same in the English and the Urdu primer, so one line hides the
-thing in both.
+An id of the first six kinds is the same in the English and the Urdu
+primer, so one line hides the thing in both. The last two kinds are **per
+language**: nothing is stored for a sentence of the short summary or for a
+gist, so its id is built from the words as they stand in that language, and
+the English wording and the Urdu wording each have an id of their own. A
+fault in one language is hidden there alone; hiding it in both takes two
+lines.
 
 The rule for a quiz (``shown_questions``)
 -----------------------------------------
@@ -109,6 +121,40 @@ summary's fold-out stays where it is. The pages show verses of the list
 that follow one another in one surah as one du'a (``app/viewmodel.py``); a
 hidden verse in the middle of such a run leaves two.
 
+The rule for the short summary (``shown_brief``)
+------------------------------------------------
+The short summary is stored as one string: two paragraphs with a blank line
+between them (``brief_paragraphs``). A paragraph is read as sentences
+(``brief_sentences``), and each sentence has its id (``brief_id``).
+
+1. A sentence whose id is listed is left out of its paragraph, on every
+   page that shows the summary: the Summary card and the large-print sheet
+   (whose length is planned from what is shown). The sentences that are
+   left are joined by one space, in their order.
+2. A paragraph with no sentence left is not shown.
+3. A summary with nothing left gives no Summary card and no "In brief" on
+   the large-print sheet, exactly as a primer stored without a summary.
+   There is no floor short of that: a line hides the one sentence it names
+   and nothing else, so what is shown never shrinks by more than was
+   asked. The way in to the in-depth summary stands on the Summary card,
+   so a language whose every sentence is hidden loses that way in too.
+4. A summary that no listed id touches is left exactly as it is stored: the
+   very same paragraphs, not split and joined again.
+5. The id is built from the sentence's own words, so it names the words in
+   one language only, and a summary that is written again has other ids:
+   it is shown until somebody reads it.
+
+Code does not judge whether the next sentence leans on a hidden one ("It
+then ...", "They ..."): whoever hides a sentence reads the one after it,
+in that language, and hides that too when it cannot stand alone.
+
+The rule for a theme's gist (``shown_gist``)
+--------------------------------------------
+A theme whose gist is listed keeps its title, its verses and its quotes
+"From the scholars" and shows no gist line, on the Themes card, the
+large-print sheet and the imam's prep sheet. Like a sentence of the short
+summary, the id names the words in one language.
+
 Nothing is changed in a stored primer or in a bundle: the list only decides
 what is shown. Taking a line out of the file shows the thing again the next
 time the app starts.
@@ -116,6 +162,8 @@ time the app starts.
 
 from __future__ import annotations
 
+import hashlib
+import re
 from functools import lru_cache
 
 from .config import DATA_DIR
@@ -272,3 +320,131 @@ def shown_duas(verse_keys: list | None) -> list:
         return []
     left = [key for key in verse_keys if not (isinstance(key, str) and is_hidden(dua_id(key)))]
     return verse_keys if len(left) == len(verse_keys) else left
+
+
+# -- the short summary and the themes' gists (an id for each language) ------------
+#
+# Nothing is stored for a sentence of the short summary or for a gist, and no
+# bundle may be changed to give them ids. So an id is built here, from the
+# range and the words themselves, the way a paragraph's is
+# (``pipeline.checks.paragraph_id``): spacing and letter case aside, a
+# changed word gives another id.
+
+_BLANK_LINE = re.compile(r"\n\s*\n")
+
+#: Where a sentence ends: a full stop, an exclamation mark or a question
+#: mark (the Latin ones, the Urdu full stop U+06D4, the Arabic question
+#: mark U+061F), with any closing bracket or quotation mark after it, when
+#: white space follows and the next word does not begin with a small Latin
+#: letter ("e.g. the" is not two sentences). The repository's two other
+#: splitters do not serve: ``pipeline.detail.sentences`` needs a capital
+#: letter after the stop, which Urdu does not have, and
+#: ``quotes.split_sentences`` is made for Arabic book passages (it does not
+#: know the Urdu full stop and joins short pieces) and must not change,
+#: because stored quotes are sentence numbers into what it returns. On the
+#: English summaries shipped on 11 Dec 2026 this one and
+#: ``pipeline.detail.sentences`` return the same sentences (a test holds
+#: them to that).
+#:
+#: Changing this pattern changes what a sentence is, and so the ids: every
+#: ``brief-`` line of data/hidden.txt would have to be made again.
+_SENTENCE_END = re.compile("[.!?\u06d4\u061f]+[\"'\u201d\u2019\u00bb)\\]]*(?=\\s+(?![a-z\\s]))")
+
+
+def _range_words(from_key: str, to_key: str) -> tuple[str, str]:
+    return str(from_key).strip(), str(to_key).strip()
+
+
+def _own_words_id(kind: str, from_key: str, to_key: str, text: str) -> str:
+    """``<kind>-<surah>-<ayah>-<surah>-<ayah>-<8 hex>`` for a range and the words said about it."""
+    first, last = _range_words(from_key, to_key)
+    words = " ".join(str(text).split()).casefold()
+    digest = hashlib.sha1(f"{kind}|{first}|{last}|{words}".encode("utf-8")).hexdigest()[:8]
+    return f"{kind}-{first.replace(':', '-')}-{last.replace(':', '-')}-{digest}"
+
+
+def brief_paragraphs(summary: str | None) -> tuple[str, ...]:
+    """A stored short summary as the paragraphs a page shows: split at the blank line."""
+    if not isinstance(summary, str):
+        return ()
+    return tuple(part.strip() for part in _BLANK_LINE.split(summary.strip()) if part.strip())
+
+
+def brief_sentences(paragraph: str) -> list[str]:
+    """The sentences of one paragraph of a short summary, in order: what ``brief_id`` is built from.
+
+    English and Urdu alike. Each sentence keeps its own closing mark; the
+    white space between two sentences belongs to neither.
+    """
+    text = paragraph if isinstance(paragraph, str) else ""
+    sentences: list[str] = []
+    last = 0
+    for match in _SENTENCE_END.finditer(text):
+        sentences.append(text[last : match.end()])
+        last = match.end()
+    sentences.append(text[last:])
+    return [sentence.strip() for sentence in sentences if sentence.strip()]
+
+
+def brief_id(from_key: str, to_key: str, sentence: str) -> str:
+    """The id of one sentence of a night's short summary: ``brief-23-1-25-20-<8 hex>`` for 23:1 to 25:20.
+
+    ``from_key`` and ``to_key`` are the night's first and last verse, evened
+    out by the caller (``QuranMeta.normalize``). The hash is of the range
+    and the sentence's own words, so the English sentence and its Urdu
+    translation have different ids.
+    """
+    return _own_words_id("brief", from_key, to_key, sentence)
+
+
+def gist_id(from_key: str, to_key: str, gist: str) -> str:
+    """The id of one theme's gist: ``gist-30-1-30-60-<8 hex>`` for the theme on 30:1 to 30:60.
+
+    ``from_key`` and ``to_key`` are the theme's own first and last verse.
+    Built like ``brief_id``, so it too names the words in one language.
+    """
+    return _own_words_id("gist", from_key, to_key, gist)
+
+
+def shown_brief(paragraphs, from_key: str, to_key: str):
+    """A night's short summary (its paragraphs, in order) as the hide list leaves it.
+
+    The same object when no listed id names one of its sentences.
+    Otherwise a tuple: each paragraph without its listed sentences (the
+    rest joined by one space; an untouched paragraph as it was), and a
+    paragraph left with no sentence left out. An empty tuple when nothing
+    is left: the night then has no short summary.
+    """
+    if not paragraphs:
+        return paragraphs
+    listed = hidden_ids()
+    left: list[str] = []
+    touched = False
+    for paragraph in paragraphs:
+        sentences = brief_sentences(paragraph)
+        kept = [sentence for sentence in sentences if brief_id(from_key, to_key, sentence) not in listed]
+        if len(kept) == len(sentences):
+            left.append(paragraph)
+            continue
+        touched = True
+        if kept:
+            left.append(" ".join(kept))
+    return tuple(left) if touched else paragraphs
+
+
+def hidden_brief(paragraphs, from_key: str, to_key: str) -> list[str]:
+    """The ids of a short summary's sentences that the hide list names, in reading order."""
+    listed = hidden_ids()
+    ids = [
+        brief_id(from_key, to_key, sentence)
+        for paragraph in paragraphs or ()
+        for sentence in brief_sentences(paragraph)
+    ]
+    return [own_id for own_id in ids if own_id in listed]
+
+
+def shown_gist(gist: str, from_key: str, to_key: str) -> str:
+    """A theme's gist, or "" when the hide list names it (a theme without a gist shows no gist line)."""
+    if not isinstance(gist, str) or not gist.strip():
+        return ""
+    return "" if is_hidden(gist_id(from_key, to_key, gist)) else gist

@@ -6,7 +6,8 @@ submitting or after anything in data/ or a prompt has changed:
     python scripts/check_bundles.py
     python scripts/check_bundles.py --quotes     # also list every quote, one per line
     python scripts/check_bundles.py --parts      # also list every paragraph of every summary, every quiz question,
-                                                 # the lesson, every quote "From the scholars" and every du'a verse,
+                                                 # the lesson, every quote "From the scholars", every du'a verse,
+                                                 # every sentence of the short summary and every theme's gist,
                                                  # each with the id a line of data/hidden.txt would name
 
 It reads every bundle in data/primers/ (the pre-generated primers the app
@@ -35,6 +36,10 @@ Then, for all of them together:
   list it keeps from readers, which nights that leaves without a lesson or
   without a du'a list, and how many du'as each list then shows (verses that
   follow one another in one surah are shown as one);
+- which sentences of a short summary and which themes' gists it keeps from
+  readers (these two kinds of id are built from the words in one language,
+  so the English and the Urdu bundle of a night have different ids), and
+  which bundles that leaves without a short summary;
 - which ids in data/hidden.txt match nothing in any bundle (a ``dua-`` line
   matches when some bundle's du'a list holds that verse);
 - whether the paragraphs of each Urdu summary carry the ids of the English
@@ -74,7 +79,7 @@ from app.pipeline import bundles, checks, review  # noqa: E402
 from app.pipeline.build import approval_ids  # noqa: E402
 from app.pipeline.keys import current_primer_key  # noqa: E402
 from app.sources import get_sources  # noqa: E402
-from app.viewmodel import dua_runs  # noqa: E402
+from app.viewmodel import dua_runs, theme_id_keys  # noqa: E402
 
 REVIEW_FILE = DATA_DIR / "review.md"
 LANGUAGE_NAMES = {"en": "English", "ur": "Urdu"}
@@ -124,6 +129,8 @@ class Checked:
     detail: dict | None = None  # the in-depth summary, when the bundle has one
     quiz: list | None = None  # the quiz, when the bundle has one
     duas: list = field(default_factory=list)  # the du'a list's verse keys, as stored
+    summary: str = ""  # the short summary, as stored: two paragraphs with a blank line between
+    themes: list = field(default_factory=list)  # the themes, as stored (each with its gist)
     key_current: bool = False
     loads: bool = False
     bundle: dict | None = None
@@ -294,6 +301,99 @@ def older_part_lines(result: Checked) -> list[str]:
     return lines
 
 
+# -- the short summary and the themes' gists ------------------------------------------
+#
+# Neither has a stored id: ``app/hidden.py`` builds one from the range and the
+# words in the bundle's own language, and the page builds the same one
+# (``app/viewmodel.py``). What follows spells each id exactly as the page does.
+
+
+def _even(key: str) -> str:
+    """A stored verse key as an id spells it: evened out when it is a real key."""
+    meta = parts_meta()
+    key = str(key or "").strip()
+    return meta.normalize(key) if meta.is_valid(key) else key
+
+
+def brief_range(result: Checked) -> tuple[str, str]:
+    """The range a short-summary id is built from: the bundle's first and last verse."""
+    return _even(result.from_key), _even(result.to_key)
+
+
+def brief_parts(result: Checked) -> list[tuple[int, int, str, str]]:
+    """Every sentence of a bundle's short summary: (paragraph, sentence, id, words), both counted from 1."""
+    first, last = brief_range(result)
+    return [
+        (p, n, hidden.brief_id(first, last, sentence), sentence)
+        for p, paragraph in enumerate(hidden.brief_paragraphs(result.summary), start=1)
+        for n, sentence in enumerate(hidden.brief_sentences(paragraph), start=1)
+    ]
+
+
+def brief_hidden(result: Checked) -> list[str]:
+    """The ids of this bundle's short-summary sentences that data/hidden.txt names, in reading order."""
+    return hidden.hidden_brief(hidden.brief_paragraphs(result.summary), *brief_range(result))
+
+
+def brief_shown(result: Checked) -> tuple[str, ...]:
+    """The short summary's paragraphs as a reader is shown them (none: no Summary card)."""
+    return tuple(hidden.shown_brief(hidden.brief_paragraphs(result.summary), *brief_range(result)))
+
+
+def gist_parts(result: Checked) -> list[tuple[int, str, str, str, str, str]]:
+    """Every theme that has a gist: (theme number, first verse, last verse, id, title, gist)."""
+    parts = []
+    for number, theme in enumerate(result.themes, start=1):
+        if not isinstance(theme, dict):
+            continue
+        gist = str(theme.get("gist") or "").strip()
+        if not gist:
+            continue
+        first, last = theme_id_keys(theme, parts_meta())
+        parts.append((number, first, last, hidden.gist_id(first, last, gist), str(theme.get("title") or ""), gist))
+    return parts
+
+
+def gists_hidden(result: Checked) -> list[str]:
+    """The ids of this bundle's gists that data/hidden.txt names, in the order of its themes."""
+    return [own_id for _, _, _, own_id, _, _ in gist_parts(result) if hidden.is_hidden(own_id)]
+
+
+def overview_summary(result: Checked) -> str:
+    """ "short summary: 7 sentences (1 hidden, 6 shown in 2 paragraphs); theme gists: 5 (1 hidden)" for one bundle."""
+    sentences = brief_parts(result)
+    if not sentences:
+        brief = "none"
+    else:
+        brief = f"{len(sentences)} sentence(s)"
+        gone = brief_hidden(result)
+        if gone:
+            shown = brief_shown(result)
+            brief += f" ({len(gone)} hidden; " + (
+                f"{len(sentences) - len(gone)} shown in {len(shown)} paragraph(s))" if shown
+                else "none left, so readers get NO short summary)"
+            )
+    gists = gist_parts(result)
+    gone = gists_hidden(result)
+    said = str(len(gists)) + (f" ({len(gone)} hidden, {len(gists) - len(gone)} shown)" if gone else "")
+    return f"short summary: {brief}; theme gists: {said}"
+
+
+def overview_part_lines(result: Checked) -> list[str]:
+    """One bundle's short summary, sentence by sentence, and its themes' gists, each with its id."""
+    lines: list[str] = []
+    first, last = brief_range(result)
+    for paragraph, sentence, own_id, words in brief_parts(result):
+        mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
+        lines.append(
+            f"brief    {first} to {last}, paragraph {paragraph}, sentence {sentence} [{own_id}]{mark}: {words}"
+        )
+    for number, start, end, own_id, title, gist in gist_parts(result):
+        mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
+        lines.append(f"gist     theme {number}, {start} to {end} ({title}) [{own_id}]{mark}: {gist}")
+    return lines
+
+
 def parts_summary(result: Checked) -> str:
     """ "in-depth summary: 6 sections, 555 words; quiz: 5 questions" for one bundle."""
     if result.detail:
@@ -425,6 +525,8 @@ def check_file(path: Path, session: Session) -> Checked:
     result.detail = content.get("detail") or None
     result.quiz = content.get("quiz") or None
     result.duas = [key for key in content.get("duas") or [] if isinstance(key, str)]
+    result.summary = content.get("summary") if isinstance(content.get("summary"), str) else ""
+    result.themes = [theme for theme in content.get("themes") or [] if isinstance(theme, dict)]
     for part, name in review.OPTIONAL_PART_NAMES.items():
         if not content.get(part):
             result.notes.append(f"it has no {name} (the part is optional)")
@@ -501,7 +603,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--quotes", action="store_true", help="also list every quote with its book and length")
     parser.add_argument("--parts", action="store_true",
                         help="also list every paragraph of the in-depth summary, every quiz question, the lesson, "
-                             "every quote from the scholars and every du'a verse, each with its id")
+                             "every quote from the scholars, every du'a verse, every sentence of the short summary "
+                             "and every theme's gist, each with its id")
     args = parser.parse_args(argv)
 
     files = sorted(bundles.PRIMERS_DIR.glob("*.json"))
@@ -551,6 +654,7 @@ def main(argv: list[str] | None = None) -> int:
         if result.bundle is not None:
             print(f"      {parts_summary(result)}")
             print(f"      {older_summary(result)}")
+            print(f"      {overview_summary(result)}")
         for fault in result.faults:
             print(f"      FAULT: {fault}")
         for note in result.notes:
@@ -564,7 +668,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"        {quote.kind:<9}{quote.id}: {quote.book}{'' if quote.pinned else ' (NOT PINNED)'}; "
                       f"{length}{state}")
         if args.parts:
-            for line in older_part_lines(result) + part_lines(result):
+            for line in overview_part_lines(result) + older_part_lines(result) + part_lines(result):
                 print(f"        {line}")
 
     # -- approvals ---------------------------------------------------------------
@@ -613,8 +717,14 @@ def main(argv: list[str] | None = None) -> int:
     hidden_scholars = sorted(i for i in listed if quote_kinds.get(i) == "deeper")
     hidden_approvable = sorted(i for i in listed if quote_kinds.get(i) in ("word", "occasion"))
     hidden_duas = sorted(listed & dua_ids, key=lambda i: tuple(int(n) for n in i.split("-")[1:]))
+    # The short summary's sentences and the themes' gists: ids built from the words of one language.
+    brief_ids = {own_id for r in readable for _, _, own_id, _ in brief_parts(r)}
+    gist_ids = {own_id for r in readable for _, _, _, own_id, _, _ in gist_parts(r)}
+    hidden_brief = sorted(listed & brief_ids)
+    hidden_gists = sorted(listed & gist_ids)
+    briefless = sorted((r for r in readable if brief_parts(r) and not brief_shown(r)), key=order)
     hidden_orphans = sorted(
-        listed - question_ids - detail_ids - paragraph_ids - set(quote_kinds) - dua_ids
+        listed - question_ids - detail_ids - paragraph_ids - set(quote_kinds) - dua_ids - brief_ids - gist_ids
     )
     lessonless = sorted((r for r in readable if lesson_hidden(r)), key=order)
     dualess = sorted((r for r in readable if dua_keys_of(r) and not dua_entries(r)), key=order)
@@ -668,8 +778,21 @@ def main(argv: list[str] | None = None) -> int:
     for quote_id in hidden_approvable:
         kind_name = "word of the night" if quote_kinds[quote_id] == "word" else "why it was revealed"
         print(f"  {quote_id}  ({kind_name}: kept hidden even if its id is in data/approved.txt)")
+    for r in sorted((r for r in readable if brief_hidden(r)), key=order):
+        gone, total, shown = brief_hidden(r), len(brief_parts(r)), brief_shown(r)
+        state = (
+            f"{total - len(gone)} of {total} sentences shown, in {len(shown)} paragraph(s)" if shown
+            else f"none of {total} sentence(s) left: no short summary"
+        )
+        print(f"  {', '.join(gone)}  ({len(gone)} sentence(s) of the short summary of {night_name(r)}, "
+              f"{LANGUAGE_NAMES.get(r.language, r.language)} only: {state})")
+    for r in sorted((r for r in readable if gists_hidden(r)), key=order):
+        for number, start, end, own_id, _title, _gist in gist_parts(r):
+            if hidden.is_hidden(own_id):
+                print(f"  {own_id}  (the gist of theme {number}, {start} to {end}, of {night_name(r)}, "
+                      f"{LANGUAGE_NAMES.get(r.language, r.language)} only: the theme shows no gist line)")
     if not (hidden_here or hidden_details or hidden_paragraphs or hidden_lessons or hidden_scholars
-            or hidden_duas or hidden_approvable):
+            or hidden_duas or hidden_approvable or hidden_brief or hidden_gists):
         print("  none")
     for r in quizless:
         print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
@@ -678,8 +801,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
               f"{hidden.DETAIL_LEAST_SECTIONS} sections or fewer than {hidden.DETAIL_LEAST_SHARE[0]} in "
               f"{hidden.DETAIL_LEAST_SHARE[1]} of its paragraphs, so its in-depth summary is not offered")
+    for r in briefless:
+        print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) has every sentence of its "
+              "short summary hidden, so it has no Summary card (and no way in to its in-depth summary)")
     print("Ids in data/hidden.txt that match no quiz question, no paragraph, no in-depth summary, no lesson, "
-          "no quote and no du'a verse in any bundle:")
+          "no quote, no du'a verse, no sentence of a short summary and no theme's gist in any bundle:")
     for question_id in hidden_orphans:
         print(f"  {question_id}")
     if not hidden_orphans:
@@ -759,6 +885,14 @@ def main(argv: list[str] | None = None) -> int:
           f"bundles left without a du'a list by it: {len(dualess)}); "
           f"dictionary quotes and occasion reports kept hidden whatever data/approved.txt says: "
           f"{len(hidden_approvable)} id(s).")
+    print(f"  Short-summary sentences kept from readers by data/hidden.txt: {len(hidden_brief)} id(s) "
+          f"({sum(1 for r in readable if brief_hidden(r))} bundle(s); an id names the words of one language); "
+          f"bundles left without a short summary by it: {len(briefless)}; "
+          f"theme gists: {len(hidden_gists)} id(s) ({sum(1 for r in readable if gists_hidden(r))} bundle(s)); "
+          f"sentences shown: {sum(len(brief_parts(r)) - len(brief_hidden(r)) for r in readable)} of "
+          f"{sum(len(brief_parts(r)) for r in readable)}; gists shown: "
+          f"{sum(len(gist_parts(r)) - len(gists_hidden(r)) for r in readable)} of "
+          f"{sum(len(gist_parts(r)) for r in readable)}.")
     print(f"  Du'a lists: {sum(1 for r in readable if dua_entries(r))} bundle(s) show one; "
           f"{sum(len(hidden.shown_duas(dua_keys_of(r))) for r in readable)} verse(s) shown as "
           f"{sum(len(dua_entries(r)) for r in readable)} du'a(s) across the bundles "
