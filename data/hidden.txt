@@ -124,3 +124,105 @@ para-5-12-ace8bdd1
 # He loves" without the condition 5:54 opens with (whoever of you should revert
 # from his religion). Named by Q6.
 para-5-51-b18a6ef7
+
+# ---- 11 Dec 2026: nights 9 to 30, the quiz ------------------------------------
+# The questions of nights 9 to 30 were read in English and Urdu beside the stored
+# translation by three readers (agents RA, RB, RC). These are the ones they would
+# not show. None was edited: a line here only hides, in both languages. Qasim
+# decides; nothing here is his approval or refusal. With these hidden, nights 12,
+# 14 and 24 are left with two questions each and so have no quiz (a quiz needs
+# three).
+
+# Night 11, on 10:24: the answer and its explanation stop at "then a harvest"
+# and leave out the verse's own "as if it had not flourished yesterday", so the
+# parable reads as a good crop; the Urdu answer says "پھر فصل بنتی ہے" where the
+# stored Urdu has "کٹا ہوا". Night 11 keeps 3 questions.
+quiz-10-24-fe08f228
+
+# Night 12, on 11:75: the Urdu question calls Abraham "غمگین"; the stored Urdu
+# of the verse has "نرم دل" there, and the English footnote explains "grieving"
+# as "sighing or moaning during supplication". Two other prophets are its wrong
+# answers. The English is sound: the first line to take out if Qasim accepts the
+# Urdu word. With it hidden night 12 keeps 2 questions, so no quiz.
+quiz-11-75-2449c99c
+
+# Night 14, on 15:19: the question says the mountains were "set down to give it
+# stability"; the verse it cites does not say what they are for (16:15, later
+# the same night, has "lest it shift with you"). The Urdu reader could not
+# settle it, so it is in the English quiz only.
+quiz-15-19-08081c6a
+
+# Night 14, on 16:97: the right answer is "A good life in this world"; the verse
+# says "We will surely cause him to live a good life", and "in this world"
+# stands only in the Urdu translator's brackets, "(دُنیا میں)". With this and
+# the line above hidden night 14 keeps 2 questions, so no quiz.
+quiz-16-97-e6c7e43d
+
+# Night 15, on 17:70: "The angels" is a wrong answer to whom Allah honored and
+# preferred "over much of His creation"; the stored 21:26 says "honored
+# servants" and its footnote names the angels, and the three options (angels,
+# the children of Adam, the jinn) make it a question of rank that the verse
+# leaves open ("over much of what We have created"). Night 15 keeps 4 questions.
+quiz-17-70-152f67f4
+
+# Night 22, on 34:10. The question says "with mountains and birds joining his
+# praise", which can be read as the mountains and birds praising David; the
+# stored verse has them told to repeat praises "with him". English only (the
+# Urdu was already left out).
+quiz-34-10-a1e9d26c
+
+# night 24, 41:39: asks "which sign shows that Allah can give life to the dead"
+# with nothing tying it to this verse; its two wrong answers (stars adorning the
+# nearest sky, mountains set firmly) are things the stored 50:6-11 and 46:33
+# give in the Quran's own case for raising the dead, so a well-read reader could
+# defend them
+quiz-41-39-5a8c852a
+
+# night 26, 49:7: the Urdu explanation turns the verse around ("Allah made them
+# the beloved of faith"); the stored Urdu says Allah made faith beloved to them.
+# The English is sound, but one id hides both
+quiz-49-7-b1d1b6bc
+
+# night 26, 47:36: asks what this worldly life "is only"; its wrong answers (a
+# plant with firm stalks, a cloud bringing rain) are the images the stored
+# 57:20, 10:24 and 18:45 themselves use for the life of this world (rain and the
+# plants it grows), so a well-read reader could defend them
+quiz-47-36-a8ec7032
+
+# night 27, 57:27: asks what Allah gave Jesus, with "The scriptures of Moses"
+# and "The scriptures of Abraham" as the wrong answers; the stored 3:48 and
+# 5:110 say Allah taught him the Torah as well as the Gospel, so a well-read
+# reader could defend the first, and the page would mark a revealed Book wrong
+# for a prophet
+quiz-57-27-e1ddc07f
+
+# night 28, 61:11 (English only): asks what Allah invites believers to do; one
+# wrong answer is "Sit apart in secret talks", which the stored 58:10 says is
+# from Satan, and the other ("Give charity before private talks") is something
+# 58:12, the same night, does tell believers
+quiz-61-11-b109b5ee
+
+# night 28, 62:2: the right answer is the Messenger, and the wrong answers are
+# "An angel named Gabriel" and "A book sent down on a mountain": an angel and
+# the Quran are offered as wrong answers in his place (the stored 2:97, and the
+# translator's bracket in the stored 53:5, tie Gabriel to bringing and teaching
+# the revelation), and the Urdu reads "an angel by the name of Gabriel"
+quiz-62-2-4344683d
+
+# night 29, 70:5: asks how the Prophet was told to be patient; the wrong answers
+# ("With complete devotion", "With constant prayer") are what the same night
+# tells him beside patience (stored 73:8 and 73:10, 76:24-26), so a well-read
+# reader could defend them; "complete" is also the translator's bracket in 73:8
+quiz-70-5-384026d4
+
+# night 29, 70:9: the Urdu follows the English translation and not the stored
+# Urdu: its explanation says the sky is compared to murky oil where the stored
+# Urdu 70:8 has molten copper, and its answer is "wool" where the stored Urdu
+# has carded cotton (wool only in a bracket); the question also says "the Great
+# Day", a name this night's translation does not use
+quiz-70-9-e9ced46b
+
+# night 30, 80:24: the question adds a purpose the verse does not state ("To
+# reflect on Allah's care"), and the Urdu renders it as Allah's "fikrmandi"
+# (worry, anxious concern), a word not fit to be said of Allah
+quiz-80-24-64f10ca3
