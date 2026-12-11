@@ -3,37 +3,62 @@
 A checklist for Qasim, drawn from the build brief ("Deadline and rules",
 "Testing, pre-generation and budgets", "Submission pack" and "Before pressing
 submit"). Work down it once on Saturday. Lines marked **only you** cannot be
-done by Claude Code.
+done by Claude Code. Read "What only you can do, in order" before part 1: it
+says which of these to do first.
 
 The setup code and the demo PIN go in the submission form. Keys never do, and
 nothing secret goes in a chat, the video or a screenshot.
 
 
-## Where things stood on 10 Dec 2026
+## Where things stood on 11 Dec 2026
 
-Written the day this checklist was made, so that nothing here is assumed done.
-Cross each one off as it changes.
+Written again on 11 Dec 2026, after the last 22 nights were written, so that
+nothing here is assumed done. Cross each one off as it changes. Where a line
+gives a count, `python scripts/check_bundles.py` prints today's.
 
-- Nights 1 to 8 of the one-juz-a-night plan are written, in English and in
-  Urdu. The demo mosque is fixed on night 8, and its tonight page opens.
-  At the end of 10 Dec 2026 nights 9 to 30 were not in `data/primers/`. The
-  brief asks for all 30. `python scripts/check_bundles.py` names the nights
-  that have no primer today.
-- A longer summary and a quiz were written again for those eight nights late
-  on 10 Dec 2026, in both languages, by AI from the named translation, under
-  the final rules: checked by code and by a second AI pass (README, "What a
-  reader gets"). Nights 1, 3, 5 and 7 came out with no longer summary: the
-  checks kept none. What was kept was then read beside the translation by the
-  AI agent that built it, and what that reading would not show is in
-  `data/hidden.txt`, each line with its reason: four questions and the longer
-  summaries of nights 2, 4 and 6. So night 8, the demo's tonight, shows both
-  parts and is the only night with a longer summary; nights 1 to 6 show the
-  quiz; night 7 shows neither. None of this is your approval or your
-  refusal: you have not read them yet, and that is in part 4. This line is a
-  record of that evening. If a night has been built again since, or the file
-  has changed, `python scripts/check_bundles.py` has today's picture (README,
-  "The demo mosque").
-- The lead can now set where tonight starts as well as where it ends (README,
+- All 30 nights of the one-juz-a-night plan are written, in English and in
+  Urdu: 60 files in `data/primers/`. The brief asks for all 30. The demo
+  mosque is fixed on night 8: its tonight page opens, and its "Past nights"
+  lists nights 1 to 7. Nights 9 to 30 cannot be reached from the demo. To see
+  them, set up a test mosque whose first night was 31 days ago or earlier
+  (README, Step 10, "To see all 30 nights on your Mac").
+- Every night's file holds a quiz, and every one holds a longer summary
+  except night 30 in Urdu. Both parts are written by AI from the named
+  translation and checked by code and by a second AI pass (README, "What a
+  reader gets"). The Urdu wording of night 30's longer summary was asked for
+  four times and failed the code's checks each time, so that night has its
+  longer summary in English only.
+- A reader is shown less than was written, because of `data/hidden.txt`. AI
+  agents read the quiz and the longer summaries of nights 1 to 8, and the
+  quiz, the lessons, the scholars' quotes and the du'a lists of nights 9 to
+  30, beside the stored translation. What they would not show is on that
+  list, each line with its reason. You have not read any of it yet, and no
+  line there is your approval or your refusal: that is part 4. When this was
+  written the list held:
+  - 19 quiz questions: 4 on nights 1 to 8 and 15 on nights 9 to 30. They
+    leave nights 7, 12, 14 and 24 with two questions each, and a quiz needs
+    three, so those four nights show no quiz.
+  - 11 paragraphs of the longer summaries of nights 1 to 6. The longer
+    summaries of nights 9 to 30 were still being read, and lines for their
+    paragraphs were still being added, so no count is given for them here.
+  - 3 lessons, on nights 19, 23 and 24. Those nights have no lesson card.
+  - 6 quotes "From the scholars": one each on nights 11, 15, 19 and 28, and
+    two on night 26.
+  - 22 verses taken off the du'a lists of nights 9, 10, 11, 12, 16, 19, 20,
+    28 and 29. Night 10 is left with no du'a list. (Nights 14, 21, 22 and 25
+    never had one.)
+- The Urdu longer summary of nights 18 and 29 has one paragraph fewer than
+  the English. Code took it out when the night was built.
+- Three things that the AI readers flagged are on a page and cannot be
+  hidden by any line, because the short summary and the theme lines have no
+  ID: night 18's short summary, night 21's Urdu line for theme 2, and night
+  30's line for theme 4. They are in part 4, C.
+- `python scripts/check_quotes.py` compares the Quran quoted inside the book
+  quotes with the stored Quran, letter by letter. On 11 Dec 2026 it read 150
+  quotes and 261 pieces of quoted Quran: 258 match and 3 differ. Two of the
+  three are hidden already. The third, in the lesson of night 12, is shown
+  and waits for you (part 4, C).
+- The lead can set where tonight starts as well as where it ends (README,
   "What the lead can change"). Moving the start also moves the end unless the
   end is then set, so the lead should read "If you save this" before saving.
   A range of the lead's own took about three to five minutes to appear the
@@ -43,11 +68,12 @@ Cross each one off as it changes.
   of nine quarters on the plans that finish on the 27th or the 29th, it says
   "In juz 1 of 30" or "In juz 2–3 of 30".
 - The Quran Foundation credentials in use are pre-live: surahs 1 and 2 only.
-  So nights 4 to 8, the demo's tonight among them, show their verses in the
+  So nights 4 to 30, the demo's tonight among them, show their verses in the
   simple script with no vowel marks, and have no play button and no "Word of
   the night". Nights 1 and 2 have all three; night 3 has them for its verses
   from surah 2. Changing this needs production access (or QUL files for the
-  Uthmani script and the word data; audio comes only from the API).
+  Uthmani script and the word data; audio comes only from the API). What
+  would follow is in part 4, D.
 - In `data/sources.json` the reciter, the four books and the fallback tafsir
   entry are still defaults marked `"confirmed": false`.
 - Every licence in `data/qul/manifest.json` says "Not confirmed".
@@ -56,10 +82,49 @@ Cross each one off as it changes.
 - The wrong-PIN lock has not been tested on the published app. Until it is,
   nobody knows whether one visitor's wrong PINs lock out only that visitor
   (README, "Check the wrong-PIN lock after publishing").
-- Six items are waiting in `data/review.md`: three "Word of the night"
-  dictionary entries (nights 1 to 3) and three "Why it was revealed" reports
-  (nights 4 and 5). `data/approved.txt` approves none of them yet, so none
-  shows on a page.
+- Thirteen items are waiting in `data/review.md`: three "Word of the night"
+  dictionary entries (nights 1 to 3) and ten "Why it was revealed" reports
+  (two on night 4, and one each on nights 5, 9, 11, 14, 18, 22, 24 and 26).
+  `data/approved.txt` approves none of them yet, so none shows on a page.
+- What the building has cost, from the call logs (`data/cost_report.md`):
+  39.52 US dollars and 328 Qaf searches in all. Nights 9 to 30 took 17.19
+  dollars and 197 searches of that. One night written fresh, in both
+  languages, comes to about 77 cents on average.
+- The AI readers also kept longer notes of smaller things they did not hide,
+  under the heading "For Qasim's eye". Those notes are not in this
+  repository. They are with the Claude Code session that built the nights:
+  ask it for them before that session is closed.
+
+
+## What only you can do, in order
+
+Five things are yours alone. Each one changes what the next one works on, so
+do them in this order. The boxes for steps 1 to 4 are in part 4, under the
+letters given here.
+
+1. **Read `data/hidden.txt` and decide each line** (part 4, A).
+2. **Read the quotes waiting in `data/review.md`**, and put the IDs you
+   approve in `data/approved.txt` (part 4, B).
+3. **Make the choices that are yours** (part 4, C): the books and the
+   reciter, harsh wording, what belongs on a du'a list, and the three things
+   on a page that no line can hide.
+4. **Production keys or QUL files, and the rebuild that follows them** (part
+   4, D). Whether to do this before you submit at all is the first thing to
+   decide there.
+5. **Publish**, or republish if the app is live already (README, "Put it on
+   Replit" and "Update the live app later"). Then do part 3 on the live app.
+
+Three things to know about this order:
+
+- The app reads `data/hidden.txt` and `data/approved.txt` when it starts. So
+  nothing you decide in steps 1 to 4 reaches the live app before step 5, and
+  after you submit there is no republish (part 8).
+- One choice in step 3 undoes steps 1 and 2. Changing a translation or a
+  tafsir author means every night is written again (README, "Change a named
+  source"), and the new nights have to be read from the start. If you
+  already think you want another book, settle that first.
+- Step 4 builds some nights again. After it, steps 1 and 2 are done once
+  more, for what changed only. Part 4, D says what that is.
 
 
 ## 1. The deadline (only you)
@@ -111,11 +176,11 @@ Replit.
 - [ ] Go back to the Summary card of tonight (night 8) and open **Read the
       longer summary**. Read to its end, close it, and open it again: it
       opens where you left it. Its first lines say it was written by AI from
-      the Saheeh International translation. (At the end of 10 Dec 2026 night
-      8 was the only night with this button, and nights 1 to 6 had the quiz:
-      see "Where things stood". A past night with neither is expected. If
-      night 8 itself has no such button, run `python scripts/check_bundles.py`
-      and read its lines about `data/hidden.txt` before you record.)
+      the Saheeh International translation. (On 11 Dec 2026 every one of
+      nights 1 to 8 had this button, and all of them but night 7 had the
+      quiz: see "Where things stood". If night 8 itself lacks either button,
+      run `python scripts/check_bundles.py` and read its lines about
+      `data/hidden.txt` before you record.)
 - [ ] Do both again on your Mac with the keyboard alone, no mouse. Tab moves
       to the next link or button and Enter presses it. In an open sheet the
       arrow keys and Page Down scroll it, and Escape closes it and puts you
@@ -140,9 +205,19 @@ Replit.
 - [ ] From the edit page, open the prep sheet and the door poster. The poster's
       QR code opens the demo mosque on a phone.
 - [ ] Open "How this was made".
-- [ ] Set up one fresh mosque with the setup code, as a judge would. Know that
-      this is real: if tonight's range for that mosque is not already written,
-      the app writes it, which costs a few cents and takes a few minutes.
+- [ ] Set up one fresh mosque with the setup code, as a judge would, and
+      leave the plan on "One juz a night". All 30 nights of that plan are
+      written, so the app writes nothing and nothing is spent. On the other
+      two plans, whose nights of nine quarters are not written, or when a
+      lead moves a range, it is real: the app writes tonight and tomorrow
+      wherever that range is not written yet, which costs about 77 cents a
+      night on average (`data/cost_report.md`) and takes a few minutes. The
+      daily limits are in the README, "Set up the first mosque".
+- [ ] See that nights 9 to 30 are on the live app, which the demo cannot
+      show. Set up a second mosque in the same way, with a first night 31
+      days ago or earlier: its page says "Khatm complete" and lists every
+      night from 30 down to 1. Open three or four of them. (This was tried
+      on a copy of the app on 11 Dec 2026, not on Replit.)
 - [ ] Nothing unfinished is visible anywhere: no placeholder text, no dead
       link, no feature that is half there.
 - [ ] In Replit's Publishing pane, the Logs of the last start say
@@ -157,44 +232,186 @@ Replit.
 
 ## 4. Content only you can approve (only you)
 
+AI agents have read the nights and hidden what they would not show. That
+helps with the reading. It is not an approval, and nothing below is done
+until you have done it. It is a great deal of reading: 30 nights in two
+languages. Whatever you have not read when you submit is on the page on the
+strength of the AI readings alone, and that belongs under "Limitations" in
+the written note (part 6).
+
+`python scripts/check_bundles.py --parts` prints, night by night, the
+lesson, the scholars' quotes, the du'a list, the longer summary paragraph by
+paragraph and the quiz, each with its ID, and marks `HIDDEN` what the hide
+list keeps back (README, "Check the shipped primers"). The short summary and
+the themes are not in that list: read those on the page. To read the nights
+as pages, use the test mosque that lists all 30 (README, Step 10).
+
+### A. The hide list
+
+- [ ] Read `data/hidden.txt` from top to bottom. Each line there was put in
+      by an AI agent, with its reason above it. For each line decide: leave
+      it hidden, or take the line out so that it shows again when the app
+      next starts. What the file held on 11 Dec 2026 is under "Where things
+      stood". These lines change the most:
+  - Nights 7, 12, 14 and 24 have no quiz only because hidden questions leave
+    each with two, and a quiz needs three. One line taken out gives a night
+    its quiz back. (Night 14 has two hidden lines. Either gives the English
+    quiz back; only `quiz-16-97-e6c7e43d` gives the Urdu one back.)
+  - `quiz-6-161-8b25f6c8` is a question of night 8, the demo's tonight.
+  - Nights 19, 23 and 24 have no lesson card because their lesson is hidden.
+  - Three lines hide a thing in both languages for a fault in the Urdu
+    alone, and want someone who reads Urdu: `quiz-11-75-2449c99c`,
+    `quiz-49-7-b1d1b6bc` and `deeper-26-192-26-227-a2fbe0a6`.
+  - Lines for paragraphs of the longer summaries of nights 9 to 30 were
+    still being added on 11 Dec 2026. Read the file as it is on the day.
 - [ ] Read every English summary and theme list.
 - [ ] Read each night's longer summary on its page, in English and in Urdu.
 - [ ] Read every quiz question, with its three answers, on each night's page,
-      in English and in Urdu. For a list of every summary and every question
-      with its ID, the three answers and the right one marked, run
-      `python scripts/check_bundles.py --parts` (README, "Check the shipped
-      primers"). Ask of each one: is it fair, is the marked answer what the
-      verse says, and could a wrong answer mislead or give offence? To keep a
-      question or a longer summary from readers, put its ID on a line of its
-      own in `data/hidden.txt`; the first lines of that file say how.
+      in English and in Urdu. Ask of each one: is it fair, is the marked
+      answer what the verse says, and could a wrong answer mislead or give
+      offence? To keep a question, a paragraph or a whole longer summary
+      from readers, put its ID on a line of its own in `data/hidden.txt`;
+      the first lines of that file say how.
 - [ ] Read each night's lesson, every quote "From the scholars" and the list
-      of du'as, in English and in Urdu. The same `--parts` list gives the
-      lesson and each quote with its ID, and the du'a list verse by verse
-      (verses that follow one another in one surah are shown and counted as
-      one du'a). A line in `data/hidden.txt` keeps a lesson or a quote from
+      of du'as, in English and in Urdu. The `--parts` list gives the lesson
+      and each quote with its ID, and the du'a list verse by verse (verses
+      that follow one another in one surah are shown and counted as one
+      du'a). A line in `data/hidden.txt` keeps a lesson or a quote from
       readers by its ID, and a line `dua-<surah>-<ayah>` takes that verse off
       the du'a list on every night.
-- [ ] Read `data/hidden.txt` itself. Each line there was put in by an AI
-      agent, with its reason above it. At the end of 10 Dec 2026 four lines
-      hid one quiz question each and three hid a whole longer summary (nights
-      2, 4 and 6). For each line decide: leave it hidden, or take the line out
-      so that it shows again when the app next starts. Two lines matter more
-      than the rest: night 7 has no quiz only because one of its three
-      questions is hidden, and the line for a question of night 8 is on the
-      demo's tonight.
 - [ ] Read every quote on nights 1, 2, 15 and 30, in English and in Urdu.
-- [ ] Read everything in the flag report that `scripts/generate.py` printed.
-      The same report for the nights already written is at the end of
-      `data/review.md`.
+- [ ] Read the flag report at the end of `data/review.md`. It covers all 30
+      nights: failed checks, dropped items, and each sentence or paragraph
+      that code took out of a longer summary, with the reason.
 - [ ] Run `python scripts/check_bundles.py` (README, "Check the shipped
       primers"). Its last line says `RESULT: every shipped bundle is sound.`
-- [ ] Go through `data/review.md` and approve or leave hidden each item
-      (README, "Approve quotes").
-- [ ] Confirm or change each source in `data/sources.json`: both translations,
-      the reciter, the two tafsir books, the dictionary and the book of
-      occasions. Ask the mosque lead the brief's three questions if you have
-      not: how the Quran is split across the nights, which tafsir to quote
-      from, and whether "why it was revealed" reports should show.
+      Just above the summary it lists any ID in `data/hidden.txt` that
+      matches nothing; on 11 Dec 2026 there was none.
+
+### B. The quotes waiting for approval
+
+- [ ] Go through `data/review.md`: thirteen items on 11 Dec 2026, listed
+      under "Where things stood". For each, check the Arabic against the
+      linked source and read both translations (README, "Approve quotes").
+      To approve one, copy its ID onto a line of its own in
+      `data/approved.txt`. To refuse one, do nothing: it stays hidden. An
+      approved "Why it was revealed" report shows only at a mosque whose lead
+      has switched those reports on.
+
+### C. The choices that are yours
+
+Nothing here has been decided for you. Each line says what is known.
+
+- [ ] **The books and the reciter.** Confirm or change each source in
+      `data/sources.json`: both translations, the reciter, the two tafsir
+      books, the dictionary and the book of occasions. Ask the mosque lead
+      the brief's three questions if you have not: how the Quran is split
+      across the nights, which tafsir to quote from, and whether "why it was
+      revealed" reports should show. Two things to know. Changing a
+      translation or a tafsir author means every night is written again.
+      And the one entry for Tafsir Ibn Kathir on Qaf stands for four
+      printings of the book (the links on the pages open four different
+      books), so the volume number beside a quote is that printing's own and
+      cannot be compared from night to night.
+- [ ] **Harsh wording.** A classical book, faithfully translated, sometimes
+      speaks harshly, and whether a mosque's page shows such words is your
+      call, not an AI's. The hide list leaves one such case to you by name:
+      the quote on 60:4 on night 28 (`deeper-60-1-61-14-fb2cdf15`), hidden
+      for now, with the reason above its line. Read the quotes that are
+      shown with the same question in mind.
+- [ ] **What belongs on a du'a list.** The AI picks the verses for the list
+      from the translation, and code checks only that they lie inside the
+      night. The readers found that it also picks verses in which someone
+      speaks to the Lord and asks for nothing: a question, a complaint, a
+      pledge. On nights 9 to 30 they took 22 such verses off, and left one
+      question to you by name: whether a prophet's prayer against his people
+      belongs on the list (night 29: 71:24 and 71:26 to 71:28 are still on
+      it). `data/hidden.txt` records no such reading of the du'a lists of
+      nights 1 to 8.
+- [ ] **Three things on a page that no line can hide.** They are in the
+      short summary and the theme lines, which have no ID. Short of writing
+      the night again, nothing in the app can hide or change them; ask
+      Claude Code what that would take before you decide. For each: leave
+      it, or have it changed.
+  - Night 18, the short summary, in English and in Urdu. It says of Noah,
+    of later messengers and of Moses and Aaron that their peoples rejected
+    them and were destroyed. Read 23:45 to 23:48 beside it. The AI reader
+    found that the stored translation says this of "Pharaoh and his
+    establishment" (23:46), not of the people of Moses and Aaron.
+  - Night 21, theme 2 (30:1 to 30:60), in Urdu only. The AI reader found
+    that its short line begins with words that mean "a promise to the
+    Romans", where the English has "Byzantine promise". Read 30:2 to 30:6
+    beside it: the reader's point is that the verses give Allah's promise of
+    what will happen, and do not say a promise was made to them. It wants
+    someone who reads Urdu.
+  - Night 30, theme 4 (93:1 to 104:9), in English and in Urdu. Its short
+    line includes the words "first revelation". That phrase is nowhere in
+    the stored English translation, so it comes from outside it. The AI
+    reader knew of nothing wrong in it and listed it for the rule only.
+- [ ] **A reading inside the lesson of night 12**
+      (`lesson-11-41-55cd4fa1`). The book's sentence quotes verse 11:41 as
+      stored and then gives a second reading of two words. It is shown.
+      Whether it stays is yours (README, "Check the shipped primers").
+- [ ] **The passages behind "Read on in Arabic".** Run
+      `python scripts/check_quotes.py --read-on`. On 11 Dec 2026 it listed
+      166 pieces of quoted Quran in those longer passages that do not match
+      the stored text letter for letter. The agent that wrote the check
+      judged most of them to be the Quran's older spelling; nobody has
+      sorted them. It named four to look at first, as leads and not as
+      findings: 12:101 under `deeper-12-102-12-111-c883875a` (night 13),
+      27:70 under `lesson-27-62-8f6f15f3` (night 20), what appears to be
+      39:23 under `deeper-39-1-39-31-49a3baef` (night 23), and 40:45 under
+      `deeper-40-1-40-56-63d86d0e` (night 24). None of the four is on a
+      card: a reader meets them only after opening "Read on in Arabic".
+
+### D. Production keys or QUL files, and the rebuild after them
+
+Today only nights 1 and 2, and part of night 3, have the fully vowelled
+script, play buttons and a "Word of the night". Giving them to the other
+nights needs something only you can get: production credentials from the
+Quran Foundation (all three), or QUL files for the Uthmani script and the
+word data (no audio: that comes only from the API). None of what follows
+has been tried. It is read from the code.
+
+- [ ] Decide whether to do this before you submit. If production access has
+      not come by the freeze, there is nothing to do: the nights stay as
+      they are, and it is one more line under "Limitations" in the written
+      note.
+- [ ] If you go ahead, the new credentials go where the old ones are (`.env`
+      and Replit's Secrets, never a chat), with `QF_ENV` set to
+      `production`. Then ask Claude Code, in the session that built the
+      nights, to show you the plan and its cost first (a dry run). That
+      session holds the saved answers (`data/cache/`), which are not in the
+      repository. Nights 3 to 30 are then built again, and this is what the
+      code says will happen:
+  - Most of each night comes back from the saved answers, word for word, at
+    no cost.
+  - The lesson and the "Why it was revealed" reports are asked for again,
+    because their prompt holds the verse's Arabic as the database shows it,
+    and that changes with the script. When nights 9 to 30 were first
+    written those two parts cost about 61 cents for all 22 nights in
+    English; the Urdu of whatever comes out different is asked for again
+    as well.
+  - A lesson can come out different. A different lesson has a new ID, so
+    no line in `data/hidden.txt` covers it and nobody has read it. One
+    with the same ID can still have a newly worded translation.
+  - The "Word of the night" is new on each of those nights: one more Qaf
+    search and some model calls, and a new dictionary entry waiting in
+    `data/review.md`.
+  - Anywhere else there are no saved answers, and every night is paid for
+    in full: about 77 cents a night on average, and its Qaf searches again.
+  - A QUL file for the script is different: the app loads the files in
+    `data/qul/` every time it starts (README, "Add a new QUL file"), so the
+    vowelled script alone may need no rebuild. Ask Claude Code to try it on
+    a copy first.
+- [ ] After such a rebuild, do steps 1 and 2 again for what changed. Run
+      `python scripts/check_bundles.py`: it lists every line of
+      `data/hidden.txt` that no longer matches anything. Run
+      `python scripts/check_quotes.py`. Read each new lesson, and go through
+      the new items in `data/review.md`.
+
+### E. Licences and terms
+
 - [ ] Check each licence the README lists as "Not confirmed", and whether Qaf
       and the Quran Foundation have confirmed their terms for storing and
       showing their text. **The GitHub repository stays private until they
@@ -229,8 +446,8 @@ that shipped). The brief's outline:
 
 The longer summary and the quiz shipped after the brief's outline was written.
 If you show them, they fit after step 2; say that AI wrote them from the named
-translation, as the page itself does. As things stood at the end of 10 Dec
-2026 both are on the demo's tonight, night 8 (see "Where things stood").
+translation, as the page itself does. On 11 Dec 2026 both are on the demo's
+tonight, night 8 (see "Where things stood").
 
 - [ ] The video is 4 minutes or less.
 - [ ] It shows the problem first.
@@ -248,11 +465,12 @@ translation, as the page itself does. As things stood at the end of 10 Dec
       group chat. A whole night, the longer summary and the quiz included,
       can be read with the keyboard alone and without JavaScript, and nothing
       moves for a reader whose device asks for reduced motion.
-- [ ] The AI tools, services, data and assets used. From this repository on 10
+- [ ] The AI tools, services, data and assets used. From this repository on 11
       Dec 2026 (check each against what the live app really shows):
-  - Claude and Claude Code (the build), and the Anthropic API (the model named
-    in `LLM_MODEL` writes the summaries, the longer summary, the themes and
-    the quiz questions, and translates quotes)
+  - Claude and Claude Code (the build, and the AI agents' readings of the
+    nights), and the Anthropic API (the model named in `LLM_MODEL` writes
+    the summaries, the longer summary, the themes and the quiz questions,
+    and translates quotes)
   - Quran text and translations from the Quranic Universal Library (QUL) by
     Tarteel: Saheeh International (English) and Bayan-ul-Quran (Urdu)
   - The Quran Foundation API: verse audio, the Uthmani script, word data
