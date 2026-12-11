@@ -50,7 +50,7 @@ go in the submission form for the judges, and nowhere else.
 | `data/sources.json` | The named sources: translations, reciter, the books quoted |
 | `data/review.md` | Quotes waiting for your approval, with their IDs |
 | `data/approved.txt` | The IDs you have approved |
-| `data/hidden.txt` | The IDs of quiz questions and longer summaries that must not be shown. A line there hides one in both languages; the file's own first lines say how |
+| `data/hidden.txt` | The IDs of things that must not be shown: a quiz question, a longer summary or one paragraph of it, a night's lesson, a quote "From the scholars", a verse on the du'a list. A line there hides one in both languages; the file's own first lines say how |
 | `data/verse_test.md` | The result of the last verse test |
 | `data/cost_report.md` | What the model and the Qaf searches really cost while the app was built |
 | `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
@@ -824,6 +824,23 @@ What is true of both:
 A person still has to read the questions: see the last part of
 [Check the shipped primers](#check-the-shipped-primers).
 
+Three of the older parts can be taken away in the same way, with a line in
+`data/hidden.txt`: a night's lesson (the scholar's explanation), one quote
+"From the scholars" under a theme, and one verse on the list of du'as. A night
+whose lesson is hidden has no lesson card, like a night for which none could
+be made. A theme whose quote is hidden shows the quotes it has left. A verse
+taken off the du'a list stays everywhere else it is shown; only the list and
+its count change, and a night with no verse left on the list has no du'a
+list. A line there also keeps an occasion report or a dictionary entry hidden
+even when its ID is in `data/approved.txt`: hidden wins.
+
+On the du'a list, verses that follow one another in the same surah are one
+du'a: they are shown together on one panel, each verse with its own
+translation (and its own Play button where the verse has audio), under one
+heading that gives the span, for example "20:25 to 20:35". A line such as
+"3 du'as in tonight's recitation" counts those entries, not the verses, and
+so does the limit of seven on a reader's page. The prep sheet lists them all.
+
 ### The demo mosque
 
 The demo mosque is for the judges. The app creates it by itself at start-up
@@ -1140,10 +1157,12 @@ To read what the AI wrote for the two newer parts, add `--parts`:
 python scripts/check_bundles.py --parts
 ```
 
-Under each night it then also lists the longer summary with its ID and every
-one of its headings, and every quiz question with its ID, the verse it points
-to and its three answers, the right one marked `RIGHT`. A question or a
-summary that `data/hidden.txt` keeps from readers is marked `HIDDEN`. Read
+Under each night it then also lists the lesson with its ID, every quote
+"From the scholars" with its ID, the du'a list (how many du'as the verses are
+shown as, and every verse with its ID), the longer summary with its ID and
+every one of its headings, and every quiz question with its ID, the verse it
+points to and its three answers, the right one marked `RIGHT`. Anything that
+`data/hidden.txt` keeps from readers is marked `HIDDEN`. Read
 every question and every summary once before you submit: the checks can tell
 that an answer matches its verse, but not whether a question is one you
 would want a reader to be asked. (`--quotes` lists every book quote with its
@@ -1151,10 +1170,13 @@ book and length in the same way.)
 
 To take one away, open `data/hidden.txt`, add its ID on a line of its own
 (with a `#` and your reason after it, if you like), save, and start the app
-again. To bring it back, take the line out. The summary lines near the end of
-the plain `python scripts/check_bundles.py` say how many questions and
-summaries the file hides, which nights that leaves without a quiz, and any ID
-in the file that matches nothing.
+again. To bring it back, take the line out. A lesson and a quote have an ID
+that the list prints; a verse on the du'a list is written `dua-<surah>-<ayah>`,
+so `dua-20-45` takes verse 20:45 off the list on every night. The summary
+lines near the end of the plain `python scripts/check_bundles.py` say how
+many questions, summaries, lessons, quotes and du'a verses the file hides,
+which nights that leaves without a quiz or without a du'a list, and any ID in
+the file that matches nothing.
 
 ### Read the cost report
 
