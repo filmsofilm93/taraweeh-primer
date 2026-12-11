@@ -53,7 +53,9 @@ def test_full_primer_gives_six_cards_and_every_piece(session, monkeypatch):
     assert [len(t.quotes) for t in view.themes] == [2, 0, 0]
     assert [v.ref.key for v in view.listen_for] == list(h.LISTEN_KEYS)
     assert view.lesson.ref.key == "2:21"
-    assert view.duas.total == 3 and view.duas.more == 0
+    # Three verses are listed; 2:127 and 2:128 follow one another, so they are one du'a.
+    assert view.duas.total == 2 and view.duas.more == 0
+    assert [[v.ref.key for v in entry.verses] for entry in view.duas.entries] == [["1:6"], ["2:127", "2:128"]]
     assert [s.number for s in view.new_surahs] == [1, 2]
     assert view.word.text == "[w2-2:2]" and view.word.quote is not None
     assert view.listen_for[2].occasion is not None
@@ -625,7 +627,9 @@ def test_word_is_hidden_without_word_data_or_on_a_verse_end_mark(session):
 
 def test_duas_show_seven_then_and_n_more_and_drop_keys_outside_the_range(session):
     mosque = h.make_mosque(session)
-    keys = [f"2:{n}" for n in range(30, 39)]  # nine verses inside night 1
+    # Nine verses inside night 1, no two of them neighbours: nine du'as. (Verses that
+    # follow one another are one du'a: tests/test_dua_entries.py.)
+    keys = [f"2:{n}" for n in range(30, 48, 2)]
     h.add_verses(session, keys)
     content = h.full_content()
     content["duas"] = keys + ["3:8", "not a key", "2:30"]  # outside the range, invalid, repeated
@@ -634,12 +638,13 @@ def test_duas_show_seven_then_and_n_more_and_drop_keys_outside_the_range(session
     duas = night_one(session, mosque).duas
 
     assert [v.ref.key for v in duas.verses] == keys[:7]
+    assert [[v.ref.key for v in entry.verses] for entry in duas.entries] == [[key] for key in keys[:7]]
     assert duas.total == 9 and duas.more == 2
 
 
 def test_the_prep_sheet_can_ask_for_every_dua_or_for_fewer(session):
     mosque = h.make_mosque(session)
-    keys = [f"2:{n}" for n in range(30, 39)]
+    keys = [f"2:{n}" for n in range(30, 48, 2)]  # nine du'as: no two verses are neighbours
     h.add_verses(session, keys)
     content = h.full_content()
     content["duas"] = keys

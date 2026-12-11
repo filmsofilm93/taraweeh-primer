@@ -3,7 +3,7 @@
     theme, and "Read on in Arabic" for every quote. Everything here was stored
     when the primer was generated: opening a sheet makes no call to any outside
     service. -#}
-{% from "reader/_macros.html" import icon, ref, span, key_span, play, verse_paper, quote_block, book_text, cite_line, sheet %}
+{% from "reader/_macros.html" import icon, ref, span, key_span, play, verse_paper, dua_entry, quote_block, book_text, cite_line, sheet %}
 {% set past = not view.is_tonight %}
 <div class="sheets" id="sheets">
 
@@ -78,18 +78,15 @@
   {% endcall %}
   {% endif %}
 
-  {#- Du'as in the range: at most seven, then "and N more". Never called recommended. -#}
+  {#- Du'as in the range: at most seven, then "and N more". Never called recommended.
+      Verses that follow one another in one surah are one du'a, so the heading, the
+      seven and "and N more" all count entries (the view model groups them, after
+      data/hidden.txt has taken its verses out). -#}
   {% if view.duas %}
   {% set key = 'reader_duas_' ~ ('one' if view.duas.total == 1 else 'many') ~ ('_past' if past else '') %}
   {% call sheet('sheet-duas', t(lang, key, n=view.duas.total), lang) %}
-    {% for verse in view.duas.verses %}
-    <article class="listen listen--dua">
-      <header class="listen-head">
-        <div class="listen-what"><h3 class="listen-ref">{{ ref(verse.ref) }}</h3></div>
-        {{ play(verse, lang) }}
-      </header>
-      {{ verse_paper(verse, lang, dir) }}
-    </article>
+    {% for entry in view.duas.entries %}
+    {{ dua_entry(entry, lang, dir) }}
     {% endfor %}
     {% if view.duas.more %}<p class="more-count">{{ t(lang, 'reader_duas_more', n=view.duas.more) }}</p>{% endif %}
     {% if view.reciter_name and view.duas.verses|selectattr('audio_url')|list %}

@@ -90,6 +90,13 @@ html[dir="rtl"] .prep-intro { border-radius: 10px 0 0 10px; }
 .prep-verse { margin-top: 18px; }
 .prep-verse__ref { margin-bottom: 8px; font-family: var(--font-text); font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .prep-why { color: var(--text-2); font-weight: 400; }
+/* A du'a that runs over several verses: one entry, one panel, each verse on
+   its own under its key. A double rule parts two verses; the single rule
+   stays the line between a verse and its translation. */
+.prep-dua__verses { list-style: none; }
+.prep-dua__verse + .prep-dua__verse { margin-top: 18px; padding-top: 12px; border-top: 3px double var(--paper-rule); }
+.prep-dua__key { color: var(--ink-muted); font-family: var(--font-text); font-size: 0.84rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.prep-dua__cite { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--paper-rule); text-align: start; }
 
 .prep-quote { margin-top: 16px; }
 .prep-leadin { margin-bottom: 8px; font-weight: 500; }
@@ -187,6 +194,13 @@ html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu);
      notes; a verse longer than a sheet still breaks where it must. */
   .prep-verse { margin-top: 9pt; break-inside: avoid; page-break-inside: avoid; }
   .prep-verse__ref { margin-bottom: 2pt; }
+  /* A du'a of many verses may be longer than a sheet: it breaks between two
+     verses, never inside one. */
+  .prep-dua { break-inside: auto; page-break-inside: auto; }
+  .prep-dua__verse { break-inside: avoid; page-break-inside: avoid; }
+  .prep-dua__verse + .prep-dua__verse { margin-top: 6pt; padding-top: 4pt; border-top: 0.75pt solid #000; }
+  .prep-dua__key { color: #000; font-size: 9pt; }
+  .prep-dua__cite { margin-top: 4pt; padding-top: 3pt; border-top: 0.5pt solid #000; }
   .prep-quote { margin-top: 7pt; }
   .prep-leadin { margin-bottom: 2pt; }
 

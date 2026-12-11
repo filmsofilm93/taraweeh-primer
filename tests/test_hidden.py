@@ -99,15 +99,25 @@ def test_a_missing_file_hides_nothing(tmp_path, monkeypatch):
 
 
 DETAIL_ID = re.compile(r"^detail-(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})$")
+#: The older parts (11 Dec 2026): a lesson, a quote "From the scholars", a verse's place on the
+#: du'a list, and the two kinds of quote that need approval (tests/test_hidden_older.py).
+OLDER_ID = re.compile(
+    r"^(?:lesson-\d{1,3}-\d{1,3}-[0-9a-f]{8}"
+    r"|deeper-\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3}-[0-9a-f]{8}"
+    r"|dua-\d{1,3}-\d{1,3}"
+    r"|occasion-\d{1,3}-\d{1,3}-[0-9a-f]{8}"
+    r"|word-\d{1,3}-\d{1,3}-\d{1,3}-[0-9a-f]{8})$"
+)
 
 
 def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
-    """Every line of the real data/hidden.txt that is not a note has the form of one of the three ids."""
+    """Every line of the real data/hidden.txt that is not a note has the form of one of the ids it may hold."""
     lines = hidden.HIDDEN_FILE.read_text(encoding="utf-8").splitlines()
     ids = [line.split("#", 1)[0].strip() for line in lines if line.split("#", 1)[0].strip()]
     assert ids, "the list ships with at least the question hidden on 10 Dec 2026"
     assert all(
-        checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) or checks.PARAGRAPH_ID.match(item) for item in ids
+        checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) or checks.PARAGRAPH_ID.match(item) or OLDER_ID.match(item)
+        for item in ids
     )
     assert len(ids) == len(set(ids))
     # A summary's id names a real range: its first verse is not after its last.
@@ -367,7 +377,11 @@ def test_the_bundle_check_reports_the_real_list_and_ends_sound(capsys, monkeypat
     out = capsys.readouterr().out
     assert code == 0 and "RESULT: every shipped bundle is sound." in out
     assert "Kept from readers by data/hidden.txt" in out
-    assert "Ids in data/hidden.txt that match no quiz question, no paragraph and no in-depth summary in any bundle:" in out
+    assert (
+        "Ids in data/hidden.txt that match no quiz question, no paragraph, no in-depth summary, no lesson, "
+        "no quote and no du'a verse in any bundle:"
+    ) in out
+    assert "Lessons kept from readers by data/hidden.txt:" in out
     assert "Quiz questions kept from readers by data/hidden.txt:" in out
     assert "In-depth summaries kept whole from readers by data/hidden.txt:" in out
     assert "paragraphs hidden:" in out

@@ -37,6 +37,16 @@ Rules from the build brief that live here:
   a section left with no paragraph goes with it, and the parts are numbered
   from what is shown; when too little is left, or the summary's range is
   listed itself, the summary is not offered at all.
+- The same list can name a night's lesson, one quote "From the scholars" and
+  one verse's place on the du'a list (``app/hidden.py`` says how). Each is
+  taken out before anything is built from it, so no card, sheet, count,
+  "Read on in Arabic" link or audio line ever knows of it. A dictionary
+  quote or an occasion report named there stays hidden even when approved.
+- The du'a stage stores verse keys. Verses of that list that follow one
+  another in one surah (ayah n, n+1, ...) are shown as one du'a: one entry
+  with one reference for the span, each verse still on its own with its
+  own stored translation. The heading's count, "and N more" and the limit
+  of seven all count entries (``DuaEntry``, ``dua_runs``).
 
 There is no request handling in this module.
 """
@@ -237,10 +247,42 @@ class LessonView:
 
 
 @dataclass(frozen=True)
+class DuaEntry:
+    """One du'a on the list: a verse, or verses that follow one another in one surah.
+
+    Each verse keeps its own Arabic, its own stored translation and its own
+    recording; nothing of two verses is ever joined into one string. The
+    entry only says that they are read as one, and names the span.
+    """
+
+    verses: tuple[VerseView, ...]  # one or more, in recitation order
+
+    @property
+    def start(self) -> VerseRef:
+        return self.verses[0].ref
+
+    @property
+    def end(self) -> VerseRef:
+        return self.verses[-1].ref
+
+    @property
+    def is_run(self) -> bool:
+        """True when the entry is more than one verse."""
+        return len(self.verses) > 1
+
+
+@dataclass(frozen=True)
 class DuasView:
-    verses: tuple[VerseView, ...]  # at most seven
-    total: int
-    more: int  # how many are not listed
+    """The du'a list of a night. Every number here counts entries, not verses."""
+
+    entries: tuple[DuaEntry, ...]  # at most seven on the reader's sheet; all of them on the prep sheet
+    total: int  # entries in all: those listed and those behind "and N more"
+    more: int  # how many entries are not listed
+
+    @property
+    def verses(self) -> tuple[VerseView, ...]:
+        """Every verse of the listed entries, in order."""
+        return tuple(verse for entry in self.entries for verse in entry.verses)
 
 
 @dataclass(frozen=True)
@@ -1041,7 +1083,9 @@ class _Builder:
         if not text:
             return None  # no word data, or the position is a verse-end mark
         quote = None
-        if approvals.is_approved(_text(raw.get("id"))):
+        quote_id = _text(raw.get("id"))
+        # Shown only once approved, and never while data/hidden.txt names it.
+        if approvals.is_approved(quote_id) and not hidden.is_hidden(quote_id):
             quote = self.quote(raw)
         return WordView(
             text=text,
@@ -1244,6 +1288,36 @@ def _quiz_key(questions: list[QuizQuestion]) -> str:
     return hashlib.sha1(spelled.encode("utf-8")).hexdigest()[:12]
 
 
+# -- The du'a list -------------------------------------------------------------
+#
+# The du'a stage (Prompt 5) returns verse keys, one for each verse that holds
+# words of supplication. One supplication often runs over several verses
+# (a prayer of eleven verses came out as eleven "du'as"), so the pages show
+# the listed verses that follow one another in one surah as one entry.
+# Nothing stored changes: the grouping is made here, each time, from the keys
+# that are left once data/hidden.txt has taken its verses out.
+
+
+def dua_runs(keys: list[str], meta: QuranMeta) -> list[list[str]]:
+    """The du'a list's verse keys as entries, in the order they are listed.
+
+    A key joins the entry before it when it is the very next verse of the
+    same surah (ayah n, then n+1). A verse of another surah, or one that is
+    not the next ayah, starts a new entry; so does the verse after one that
+    was hidden or could not be shown, because that one is no longer in
+    ``keys``. Two surahs are never one entry, even when the first ends
+    where the second begins.
+    """
+    runs: list[list[str]] = []
+    for key in keys:
+        chapter, number = meta.parse(key)
+        if runs and meta.parse(runs[-1][-1]) == (chapter, number - 1):
+            runs[-1].append(key)
+        else:
+            runs.append([key])
+    return runs
+
+
 # -- The night -----------------------------------------------------------------
 
 
@@ -1264,7 +1338,8 @@ def build_night(
     have a night and a range but no primer; TONIGHT and PAST have it all.
 
     ``max_duas`` is how many du'as are listed before "and N more": seven on
-    the reader's sheet, None (all of them) on the imam's prep sheet.
+    the reader's sheet, None (all of them) on the imam's prep sheet. It
+    counts entries: verses that follow one another in one surah are one.
     """
     language = pick_language(language)
     meta = get_meta()
@@ -1388,21 +1463,32 @@ def _fill_from_primer(
     meta = builder.meta
     themes_raw = [_record(x) for x in _items(content.get("themes"))]
     listen_raw = [_record(x) for x in _items(content.get("listen_for"))]
-    lesson_raw = _record(content.get("lesson"))
     word_raw = _record(content.get("word"))
-    occasions_raw = [_record(x) for x in _items(content.get("occasions"))]
+
+    # What data/hidden.txt names is taken out here, before anything is built
+    # from it: no page, count, key, sheet or link downstream ever sees it.
+    #
+    # The lesson: a hidden one leaves the night as a night without a lesson.
+    lesson_raw = _record(hidden.shown_lesson(_record(content.get("lesson"))))
+    # The quotes "From the scholars": a theme keeps the ones that are left.
+    deeper_raw = [
+        [_record(q) for q in hidden.shown_quotes(_items(theme.get("deeper")))] for theme in themes_raw
+    ]
+    # Occasion reports: one named there stays hidden even if it is approved.
+    occasions_raw = [
+        x for x in (_record(x) for x in _items(content.get("occasions"))) if not hidden.is_hidden(_text(x.get("id")))
+    ]
+    # The du'a list: a hidden verse loses its place on it, and only that.
     dua_keys = [
         meta.normalize(k)
         for k in _items(content.get("duas"))
         if isinstance(k, str) and meta.in_range(k, night.from_key, night.to_key)
     ]
-    dua_keys = list(dict.fromkeys(dua_keys))  # keep order, drop repeats
-    listed_duas = dua_keys if max_duas is None else dua_keys[: max(max_duas, 0)]
+    dua_keys = hidden.shown_duas(list(dict.fromkeys(dua_keys)))  # keep order, drop repeats
 
-    # A summary, one of its paragraphs or a question marked in data/hidden.txt is
-    # taken out here, before anything is built from it: no page, count or key
-    # downstream ever sees one. A section whose every paragraph is hidden goes
-    # with them, and the parts are numbered below from what is left.
+    # A summary, one of its paragraphs or a question marked there goes the same
+    # way. A section whose every paragraph is hidden goes with them, and the
+    # parts are numbered below from what is left.
     detail_shape = hidden.shown_detail(
         _detail_shape(content.get("detail"), meta, night),
         meta.normalize(night.from_key),
@@ -1410,14 +1496,16 @@ def _fill_from_primer(
     )
     quiz_shape = hidden.shown_questions(_quiz_shape(content.get("quiz"), meta, night))
 
-    verse_keys = {x.get("verse_key") for x in listen_raw} | set(listed_duas)
+    # Every du'a verse is loaded, not only the first seven: the entries are
+    # made from the verses that can be shown, and the count from the entries.
+    verse_keys = {x.get("verse_key") for x in listen_raw} | set(dua_keys)
     verse_keys.add(word_raw.get("verse_key"))
     for question in quiz_shape or ():
         verse_keys.update(question["keys"])
     passage_ids = {lesson_raw.get("passage_id"), word_raw.get("passage_id")}
     passage_ids |= {x.get("passage_id") for x in occasions_raw}
-    for theme in themes_raw:
-        passage_ids |= {_record(q).get("passage_id") for q in _items(theme.get("deeper"))}
+    for quotes_raw in deeper_raw:
+        passage_ids |= {q.get("passage_id") for q in quotes_raw}
     builder.load(
         {k for k in verse_keys if isinstance(k, str)},
         {i for i in passage_ids if isinstance(i, str)},
@@ -1428,11 +1516,11 @@ def _fill_from_primer(
 
     # Themes, each with up to two quotes "From the scholars".
     themes = []
-    for raw in themes_raw:
+    for raw, quotes_raw in zip(themes_raw, deeper_raw):
         title = _text(raw.get("title"))
         if not title:
             continue
-        found = (builder.quote(q) for q in _items(raw.get("deeper")))
+        found = (builder.quote(q) for q in quotes_raw)
         shown = tuple(q for q in found if q is not None)[:MAX_THEME_QUOTES]
         start, end = builder.ref(raw.get("from_key")), builder.ref(raw.get("to_key"))
         if start is None or end is None:
@@ -1469,10 +1557,16 @@ def _fill_from_primer(
     if lesson_quote is not None:
         view.lesson = LessonView(builder.ref(lesson_raw.get("verse_key")), lesson_quote)
 
-    # Du'as: at most seven listed on the reader's sheet, then "and N more".
-    dua_verses = tuple(v for v in (builder.verse(k) for k in listed_duas) if v)
-    if dua_verses:
-        view.duas = DuasView(dua_verses, total=len(dua_keys), more=len(dua_keys) - len(dua_verses))
+    # Du'as. A verse that is not stored cannot be shown, so it is left off the
+    # list like a hidden one; what is left is grouped into entries (verses that
+    # follow one another in one surah are one du'a). At most seven entries are
+    # listed on the reader's sheet, then "and N more": every number counts entries.
+    dua_verses = {key: verse for key in dua_keys if (verse := builder.verse(key)) is not None}
+    runs = dua_runs([key for key in dua_keys if key in dua_verses], meta)
+    listed_runs = runs if max_duas is None else runs[: max(max_duas, 0)]
+    if listed_runs:
+        entries = tuple(DuaEntry(tuple(dua_verses[key] for key in run)) for run in listed_runs)
+        view.duas = DuasView(entries, total=len(runs), more=len(runs) - len(entries))
 
     # Surahs that begin tonight. Worked out from the range when the primer has no list.
     starting = meta.surahs_starting_in(night.from_key, night.to_key)
@@ -1794,6 +1888,8 @@ __all__ = [
     "BEFORE",
     "COMPLETE",
     "DetailView",
+    "DuaEntry",
+    "DuasView",
     "FAILED",
     "PAST",
     "PREPARING",
@@ -1807,6 +1903,7 @@ __all__ = [
     "VerseView",
     "build_night",
     "build_nights",
+    "dua_runs",
     "estimate_print",
     "find_primer",
     "format_date",

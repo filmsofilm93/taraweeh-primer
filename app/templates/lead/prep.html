@@ -7,11 +7,12 @@
     The bar on top and the copy buttons show on screen only. Quran and book
     text sit on paper panels on screen and print black on white. -#}
 {% extends "base.html" %}
-{% from "reader/_macros.html" import ref, key_span, translated, book_text, cite_line %}
+{% from "reader/_macros.html" import ref, span, key_span, translated, book_text, cite_line %}
 
-{#- A verse on paper: the Arabic, then the named translation with its footnotes. -#}
-{% macro prep_verse(verse) -%}
-<div class="paper">
+{#- One verse as it stands on paper: the Arabic, then the named translation with its
+    footnotes. ``named`` false leaves the translation's name to the caller, who then
+    prints it once for the panel (a du'a of several verses does). -#}
+{% macro prep_verse_text(verse, named=true) -%}
   <p class="prep-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
   {% if verse.translation %}
   <div class="prep-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
@@ -26,10 +27,45 @@
       {% for note in verse.translation.footnotes %}<li>{{ note }}</li>{% endfor %}
     </ol>
     {% endif %}
-    <p class="prep-cite">{{ t(lang, 'reader_translation_by', name=verse.translation.name) }}</p>
+    {% if named %}<p class="prep-cite">{{ t(lang, 'reader_translation_by', name=verse.translation.name) }}</p>{% endif %}
   </div>
   {% endif %}
+{%- endmacro %}
+
+{#- A verse on paper: the Arabic, then the named translation with its footnotes. -#}
+{% macro prep_verse(verse) -%}
+<div class="paper">
+  {{ prep_verse_text(verse) }}
 </div>
+{%- endmacro %}
+
+{#- One du'a of the list. A single verse is drawn as every other verse is. Verses
+    that follow one another in one surah are one entry: one reference for the span,
+    one panel, and inside it each verse on its own, in order, with its key, its own
+    Arabic element and its own stored translation. Two verses' text is never joined. -#}
+{% macro prep_dua(entry) -%}
+{% if not entry.is_run -%}
+<article class="prep-verse">
+  <h3 class="prep-verse__ref">{{ ref(entry.start) }}</h3>
+  {{ prep_verse(entry.verses[0]) }}
+</article>
+{%- else -%}
+<article class="prep-verse prep-dua">
+  <h3 class="prep-verse__ref">{{ span(entry.start, entry.end, lang) }} <span class="prep-span">· {{ t(lang, 'reader_verses_many', n=entry.verses|length) }}</span></h3>
+  <div class="paper">
+    <ol class="prep-dua__verses">
+      {% for verse in entry.verses %}
+      <li class="prep-dua__verse">
+        <p class="prep-dua__key"><bdi>{{ verse.ref.key }}</bdi></p>
+        {{ prep_verse_text(verse, named=false) }}
+      </li>
+      {% endfor %}
+    </ol>
+    {% set named = entry.verses|selectattr('translation')|list %}
+    {% if named %}<p class="prep-cite prep-dua__cite" lang="{{ named[0].translation.language }}" dir="{{ dir }}">{{ t(lang, 'reader_translation_by', name=named[0].translation.name) }}</p>{% endif %}
+  </div>
+</article>
+{%- endif %}
 {%- endmacro %}
 
 {#- A book quote in full, with "Copy with citation". The lead-in is built by code. -#}
@@ -150,12 +186,11 @@
 
   {% if view.duas %}
   <section class="prep-section" aria-labelledby="prep-duas">
+    {#- Every entry is listed here (the reader's sheet stops at seven). The number
+        counts entries: verses that follow one another in one surah are one du'a. -#}
     <h2 id="prep-duas">{{ t(lang, 'lead_prep_duas_one') if view.duas.total == 1 else t(lang, 'lead_prep_duas_many', n=view.duas.total) }}</h2>
-    {% for verse in view.duas.verses %}
-    <article class="prep-verse">
-      <h3 class="prep-verse__ref">{{ ref(verse.ref) }}</h3>
-      {{ prep_verse(verse) }}
-    </article>
+    {% for entry in view.duas.entries %}
+    {{ prep_dua(entry) }}
     {% endfor %}
   </section>
   {% endif %}

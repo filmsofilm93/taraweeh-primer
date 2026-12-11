@@ -5,7 +5,9 @@ submitting or after anything in data/ or a prompt has changed:
 
     python scripts/check_bundles.py
     python scripts/check_bundles.py --quotes     # also list every quote, one per line
-    python scripts/check_bundles.py --parts      # also list every paragraph of every summary and every quiz question, each with its id
+    python scripts/check_bundles.py --parts      # also list every paragraph of every summary, every quiz question,
+                                                 # the lesson, every quote "From the scholars" and every du'a verse,
+                                                 # each with the id a line of data/hidden.txt would name
 
 It reads every bundle in data/primers/ (the pre-generated primers the app
 loads when it starts) and says, for each one:
@@ -28,8 +30,13 @@ Then, for all of them together:
 - which quiz questions, which paragraphs of an in-depth summary and which
   whole summaries data/hidden.txt keeps from readers, which nights that
   leaves without a quiz (fewer than three questions left) or without a
-  summary (too little left: app/hidden.py), and which ids in
-  data/hidden.txt match nothing;
+  summary (too little left: app/hidden.py);
+- which lessons, which quotes "From the scholars" and which verses of a du'a
+  list it keeps from readers, which nights that leaves without a lesson or
+  without a du'a list, and how many du'as each list then shows (verses that
+  follow one another in one surah are shown as one);
+- which ids in data/hidden.txt match nothing in any bundle (a ``dua-`` line
+  matches when some bundle's du'a list holds that verse);
 - whether the paragraphs of each Urdu summary carry the ids of the English
   summary of the same range (an id is built from the English words, so one
   line of data/hidden.txt hides a paragraph in both languages);
@@ -67,6 +74,7 @@ from app.pipeline import bundles, checks, review  # noqa: E402
 from app.pipeline.build import approval_ids  # noqa: E402
 from app.pipeline.keys import current_primer_key  # noqa: E402
 from app.sources import get_sources  # noqa: E402
+from app.viewmodel import dua_runs  # noqa: E402
 
 REVIEW_FILE = DATA_DIR / "review.md"
 LANGUAGE_NAMES = {"en": "English", "ur": "Urdu"}
@@ -89,10 +97,17 @@ class QuoteLine:
     chars: int | None  # None: its sentences could not be read
     limit: int | None
     hidden: bool | None  # None: this kind needs no approval
+    where: str = ""  # the verse it is about, or its theme's verses ("26:192 to 26:227")
+    translation: str = ""  # the app's own translation of it, as stored
 
     @property
     def over(self) -> bool:
         return self.chars is not None and self.limit is not None and self.chars > self.limit
+
+    @property
+    def listed(self) -> bool:
+        """Whether data/hidden.txt names this quote (whatever its kind, approved or not)."""
+        return hidden.is_hidden(self.id)
 
 
 @dataclass
@@ -108,6 +123,7 @@ class Checked:
     quotes: list[QuoteLine] = field(default_factory=list)
     detail: dict | None = None  # the in-depth summary, when the bundle has one
     quiz: list | None = None  # the quiz, when the bundle has one
+    duas: list = field(default_factory=list)  # the du'a list's verse keys, as stored
     key_current: bool = False
     loads: bool = False
     bundle: dict | None = None
@@ -195,6 +211,87 @@ def hidden_count(result: Checked) -> int:
 def quiz_shown(result: Checked) -> int:
     """How many questions of a bundle's quiz a reader is offered (0: the quiz is not offered)."""
     return len(hidden.shown_questions(result.quiz) or [])
+
+
+HIDDEN_MARK = "  (HIDDEN by data/hidden.txt)"
+
+
+def lesson_of(result: Checked) -> QuoteLine | None:
+    """The bundle's lesson, when it has one."""
+    return next((quote for quote in result.quotes if quote.kind == "lesson"), None)
+
+
+def lesson_hidden(result: Checked) -> bool:
+    """Whether this bundle has a lesson that data/hidden.txt keeps from readers."""
+    lesson = lesson_of(result)
+    return lesson is not None and lesson.listed
+
+
+def scholars_quotes(result: Checked) -> list[QuoteLine]:
+    """The bundle's quotes "From the scholars", in the order of its themes."""
+    return [quote for quote in result.quotes if quote.kind == "deeper"]
+
+
+def dua_keys_of(result: Checked) -> list[str]:
+    """The bundle's du'a verses as a page takes them: evened out, each once, in the stored order."""
+    meta = parts_meta()
+    keys = [meta.normalize(key) for key in result.duas if isinstance(key, str) and meta.is_valid(key)]
+    return list(dict.fromkeys(keys))
+
+
+def duas_hidden(result: Checked) -> list[str]:
+    """The verses of this bundle's du'a list that data/hidden.txt takes off it."""
+    return [key for key in dua_keys_of(result) if hidden.is_hidden(hidden.dua_id(key))]
+
+
+def dua_entries(result: Checked) -> list[list[str]]:
+    """The du'a list as a page shows it: what the hide list leaves, with neighbouring verses as one entry."""
+    return dua_runs(hidden.shown_duas(dua_keys_of(result)), parts_meta())
+
+
+def older_summary(result: Checked) -> str:
+    """ "lesson: shown; quotes from the scholars: 5 (1 hidden, 4 shown); du'a list: 18 verses ..." for one bundle."""
+    lesson = lesson_of(result)
+    said = "none" if lesson is None else ("HIDDEN, so readers get no lesson card" if lesson.listed else "shown")
+    quotes = scholars_quotes(result)
+    gone = sum(1 for quote in quotes if quote.listed)
+    scholars = str(len(quotes)) + (f" ({gone} hidden, {len(quotes) - gone} shown)" if gone else "")
+    keys = dua_keys_of(result)
+    if not keys:
+        duas = "none"
+    else:
+        entries = dua_entries(result)
+        off = duas_hidden(result)
+        duas = f"{len(keys)} verse(s)" + (f", {len(off)} hidden" if off else "")
+        duas += (
+            f", shown as {len(entries)} du'a(s)" if entries
+            else ", none left, so readers get NO du'a list"
+        )
+    return f"lesson: {said}; quotes from the scholars: {scholars}; du'a list: {duas}"
+
+
+def _span_words(run: list[str]) -> str:
+    return run[0] if len(run) == 1 else f"{run[0]} to {run[-1]} ({len(run)} verses)"
+
+
+def older_part_lines(result: Checked) -> list[str]:
+    """One bundle's lesson, its quotes "From the scholars" and its du'a verses, each with its id."""
+    lines: list[str] = []
+    lesson = lesson_of(result)
+    for quote in ([lesson] if lesson else []) + scholars_quotes(result):
+        name = "lesson  " if quote.kind == "lesson" else "scholars"
+        lines.append(f"{name} {quote.where} [{quote.id}]{HIDDEN_MARK if quote.listed else ''}: {quote.translation}")
+    keys = dua_keys_of(result)
+    if keys:
+        entries = dua_entries(result)
+        lines.append(
+            f"du'as    {len(keys)} verse(s) listed, {len(duas_hidden(result))} hidden; shown as "
+            f"{len(entries)} du'a(s)" + (": " + "; ".join(_span_words(run) for run in entries) if entries else "")
+        )
+        for key in keys:
+            own_id = hidden.dua_id(key)
+            lines.append(f"  du'a verse {key} [{own_id}]{HIDDEN_MARK if hidden.is_hidden(own_id) else ''}")
+    return lines
 
 
 def parts_summary(result: Checked) -> str:
@@ -327,6 +424,7 @@ def check_file(path: Path, session: Session) -> Checked:
     # -- the two optional parts (content_problems has checked them whole) --------
     result.detail = content.get("detail") or None
     result.quiz = content.get("quiz") or None
+    result.duas = [key for key in content.get("duas") or [] if isinstance(key, str)]
     for part, name in review.OPTIONAL_PART_NAMES.items():
         if not content.get(part):
             result.notes.append(f"it has no {name} (the part is optional)")
@@ -343,6 +441,12 @@ def check_file(path: Path, session: Session) -> Checked:
     names = book_names()
     approved = approved_ids()
     needs_approval = set(approval_ids(content))
+    # Where each quote stands: its verse, or the verses of its theme.
+    where = {
+        id(quote): f"{theme.get('from_key')} to {theme.get('to_key')}"
+        for theme in content.get("themes") or []
+        for quote in theme.get("deeper") or []
+    }
     for kind, quote, _ in checks.iter_quotes(content):
         purpose = PURPOSES[kind]
         book = books.get(quote["passage_id"], "")
@@ -355,6 +459,8 @@ def check_file(path: Path, session: Session) -> Checked:
             pinned=bool(book) and book in pinned.get(kind, frozenset()),
             chars=chars, limit=purpose.max_chars,
             hidden=(quote.get("id") not in approved) if quote.get("id") in needs_approval else None,
+            where=where.get(id(quote)) or str(quote.get("verse_key") or ""),
+            translation=str(quote.get("quote_translation") or ""),
         )
         result.quotes.append(line)
         if line.over:
@@ -394,7 +500,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check the shipped primers in data/primers/. Changes nothing.")
     parser.add_argument("--quotes", action="store_true", help="also list every quote with its book and length")
     parser.add_argument("--parts", action="store_true",
-                        help="also list every paragraph of the in-depth summary and every quiz question, each with its id")
+                        help="also list every paragraph of the in-depth summary, every quiz question, the lesson, "
+                             "every quote from the scholars and every du'a verse, each with its id")
     args = parser.parse_args(argv)
 
     files = sorted(bundles.PRIMERS_DIR.glob("*.json"))
@@ -443,6 +550,7 @@ def main(argv: list[str] | None = None) -> int:
               f"over a length limit: {len(over)}")
         if result.bundle is not None:
             print(f"      {parts_summary(result)}")
+            print(f"      {older_summary(result)}")
         for fault in result.faults:
             print(f"      FAULT: {fault}")
         for note in result.notes:
@@ -451,10 +559,12 @@ def main(argv: list[str] | None = None) -> int:
             for quote in result.quotes:
                 length = "length unknown" if quote.chars is None else f"{quote.chars} of {quote.limit} characters"
                 state = "" if quote.hidden is None else ("; hidden until approved" if quote.hidden else "; approved")
+                if quote.listed:
+                    state += "; HIDDEN by data/hidden.txt"
                 print(f"        {quote.kind:<9}{quote.id}: {quote.book}{'' if quote.pinned else ' (NOT PINNED)'}; "
                       f"{length}{state}")
         if args.parts:
-            for line in part_lines(result):
+            for line in older_part_lines(result) + part_lines(result):
                 print(f"        {line}")
 
     # -- approvals ---------------------------------------------------------------
@@ -495,7 +605,19 @@ def main(argv: list[str] | None = None) -> int:
     hidden_here = sorted(listed & question_ids)
     hidden_details = sorted(listed & detail_ids)
     hidden_paragraphs = sorted(listed & paragraph_ids)
-    hidden_orphans = sorted(listed - question_ids - detail_ids - paragraph_ids)
+    # The older parts: the lesson, the quotes "From the scholars", the du'a lists, and
+    # the two kinds of quote that need approval (a line here outranks an approval).
+    quote_kinds = {quote.id: quote.kind for r in readable for quote in r.quotes}
+    dua_ids = {hidden.dua_id(key) for r in readable for key in dua_keys_of(r)}
+    hidden_lessons = sorted(i for i in listed if quote_kinds.get(i) == "lesson")
+    hidden_scholars = sorted(i for i in listed if quote_kinds.get(i) == "deeper")
+    hidden_approvable = sorted(i for i in listed if quote_kinds.get(i) in ("word", "occasion"))
+    hidden_duas = sorted(listed & dua_ids, key=lambda i: tuple(int(n) for n in i.split("-")[1:]))
+    hidden_orphans = sorted(
+        listed - question_ids - detail_ids - paragraph_ids - set(quote_kinds) - dua_ids
+    )
+    lessonless = sorted((r for r in readable if lesson_hidden(r)), key=order)
+    dualess = sorted((r for r in readable if dua_keys_of(r) and not dua_entries(r)), key=order)
     quizless = sorted(
         (r for r in readable if r.quiz and not quiz_shown(r)), key=order
     )
@@ -527,7 +649,27 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"  {', '.join(gone)}  ({len(gone)} paragraph(s) of the in-depth summary of {night_name(r)}, "
               f"{LANGUAGE_NAMES.get(r.language, r.language)}: {state})")
-    if not hidden_here and not hidden_details and not hidden_paragraphs:
+    for r in lessonless:
+        print(f"  {lesson_of(r).id}  (the lesson of {night_name(r)}, on {lesson_of(r).where}, "
+              f"{LANGUAGE_NAMES.get(r.language, r.language)}: no lesson card)")
+    for r in sorted((r for r in readable if any(q.listed for q in scholars_quotes(r))), key=order):
+        quotes = scholars_quotes(r)
+        gone = [q for q in quotes if q.listed]
+        print(f"  {', '.join(q.id for q in gone)}  ({len(gone)} quote(s) \"From the scholars\" of {night_name(r)}, "
+              f"{LANGUAGE_NAMES.get(r.language, r.language)}: {len(quotes) - len(gone)} of {len(quotes)} shown)")
+    for r in sorted((r for r in readable if duas_hidden(r)), key=order):
+        gone, keys, entries = duas_hidden(r), dua_keys_of(r), dua_entries(r)
+        state = (
+            f"{len(keys) - len(gone)} of {len(keys)} verses left, shown as {len(entries)} du'a(s)" if entries
+            else f"none of {len(keys)} verse(s) left: no du'a list"
+        )
+        print(f"  {', '.join(hidden.dua_id(key) for key in gone)}  ({len(gone)} verse(s) of the du'a list of "
+              f"{night_name(r)}, {LANGUAGE_NAMES.get(r.language, r.language)}: {state})")
+    for quote_id in hidden_approvable:
+        kind_name = "word of the night" if quote_kinds[quote_id] == "word" else "why it was revealed"
+        print(f"  {quote_id}  ({kind_name}: kept hidden even if its id is in data/approved.txt)")
+    if not (hidden_here or hidden_details or hidden_paragraphs or hidden_lessons or hidden_scholars
+            or hidden_duas or hidden_approvable):
         print("  none")
     for r in quizless:
         print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
@@ -536,7 +678,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  note: {night_name(r)} ({LANGUAGE_NAMES.get(r.language, r.language)}) is left with fewer than "
               f"{hidden.DETAIL_LEAST_SECTIONS} sections or fewer than {hidden.DETAIL_LEAST_SHARE[0]} in "
               f"{hidden.DETAIL_LEAST_SHARE[1]} of its paragraphs, so its in-depth summary is not offered")
-    print("Ids in data/hidden.txt that match no quiz question, no paragraph and no in-depth summary in any bundle:")
+    print("Ids in data/hidden.txt that match no quiz question, no paragraph, no in-depth summary, no lesson, "
+          "no quote and no du'a verse in any bundle:")
     for question_id in hidden_orphans:
         print(f"  {question_id}")
     if not hidden_orphans:
@@ -607,6 +750,19 @@ def main(argv: list[str] | None = None) -> int:
           f"({sum(len(paragraphs_hidden(r)) for r in readable)} paragraph(s) across the bundles); "
           f"bundles left without a summary by hidden paragraphs: {len(too_little)}; "
           f"summaries shown: {sum(1 for r in readable if detail_shown(r))}.")
+    with_hidden_quote = sum(1 for r in readable if any(q.listed for q in scholars_quotes(r)))
+    with_hidden_dua = sum(1 for r in readable if duas_hidden(r))
+    print(f"  Lessons kept from readers by data/hidden.txt: {len(hidden_lessons)} id(s) "
+          f"({len(lessonless)} bundle(s) left without a lesson); "
+          f"quotes \"From the scholars\": {len(hidden_scholars)} id(s) ({with_hidden_quote} bundle(s)); "
+          f"du'a verses: {len(hidden_duas)} id(s) ({with_hidden_dua} bundle(s); "
+          f"bundles left without a du'a list by it: {len(dualess)}); "
+          f"dictionary quotes and occasion reports kept hidden whatever data/approved.txt says: "
+          f"{len(hidden_approvable)} id(s).")
+    print(f"  Du'a lists: {sum(1 for r in readable if dua_entries(r))} bundle(s) show one; "
+          f"{sum(len(hidden.shown_duas(dua_keys_of(r))) for r in readable)} verse(s) shown as "
+          f"{sum(len(dua_entries(r)) for r in readable)} du'a(s) across the bundles "
+          "(verses that follow one another in one surah are one du'a).")
     print("  Nights with no bundle yet: "
           + "; ".join(f"{LANGUAGE_NAMES.get(k, k)} {len(v)}" for k, v in missing.items()) + ".")
     if not results:

@@ -486,6 +486,22 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .credit { margin-top: 14px; color: var(--text-muted); font-size: 0.84rem; }
 .more-count { margin-top: 16px; color: var(--text-2); font-weight: 600; }
 
+/* A du'a that runs over several verses is one entry: one reference for the
+   span, one paper panel, and inside it each verse on its own, in order, under
+   its key. A double rule parts two verses; the single rule stays what it is
+   everywhere else, the line between a verse and its translation. */
+.dua-size { color: var(--text-2); font-size: 0.92rem; line-height: 1.45; }
+.dua-verse + .dua-verse { margin-top: 20px; padding-top: 14px; border-top: 3px double var(--paper-rule); }
+.dua-verse-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 4px; }
+.dua-verse-key { color: var(--ink-muted); font-family: var(--font-text); font-size: 0.84rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.dua-translation-name { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--paper-rule); text-align: start; }
+/* A play button inside the panel is drawn in ink: gold on paper would be too faint. */
+.paper .play { border-color: var(--ink-muted); background: transparent; color: var(--ink); }
+.paper .play:hover { background: var(--paper-rule); }
+.paper .play.is-playing { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.paper .play.is-broken { border-color: var(--paper-rule); background: transparent; color: var(--ink-muted); }
+.reader .paper .play:focus-visible { outline-color: var(--ink); }
+
 .occasion { margin-top: 10px; }
 .occasion summary {
   min-height: 44px; padding: 0 16px; cursor: pointer; list-style: none;
@@ -779,7 +795,8 @@ html[lang="ur"] .theme-title, html[lang="ur"] .steps h3 { font-family: var(--fon
 html[lang="ur"] .prose p { font-size: 1.04rem; line-height: 2.3; }
 html[lang="ur"] .translation-text, html[lang="ur"] .app-translation-text { font-size: 1.02rem; line-height: 2.3; }
 html[lang="ur"] .listen-why, html[lang="ur"] .theme-gist, html[lang="ur"] .steps p, html[lang="ur"] .sheet-intro,
-html[lang="ur"] .not-a-ruling, html[lang="ur"] .caution, html[lang="ur"] .notice p, html[lang="ur"] .word-why { line-height: 2.2; }
+html[lang="ur"] .not-a-ruling, html[lang="ur"] .caution, html[lang="ur"] .notice p, html[lang="ur"] .word-why,
+html[lang="ur"] .dua-size { line-height: 2.2; }
 html[lang="ur"] .button, html[lang="ur"] .quiet-button, html[lang="ur"] .chip, html[lang="ur"] .play,
 html[lang="ur"] .occasion summary, html[lang="ur"] .pill {
   font-family: var(--font-urdu); font-weight: 400; line-height: 1.9; padding-bottom: 6px;

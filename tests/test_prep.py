@@ -212,7 +212,8 @@ def test_listen_for_verses_duas_and_the_lesson_are_there(client, session):
         assert f"[en why {key}]" in read
     assert "translator's note on 2:2" in read  # footnotes are printed, not folded away
     assert "Translation: Saheeh International" in read
-    assert t("en", "lead_prep_duas_many", n=3) in read
+    # Three verses, two du'as: 2:127 and 2:128 follow one another and are one entry.
+    assert t("en", "lead_prep_duas_many", n=2) in read
     for key in ("1:6", "2:127", "2:128"):
         assert f"[w1-{key}]" in text
     assert t("en", "lead_prep_lesson") in read
@@ -222,7 +223,7 @@ def test_listen_for_verses_duas_and_the_lesson_are_there(client, session):
 
 def test_every_dua_is_listed_where_the_readers_page_stops_at_seven(client, session):
     mosque = make_mosque(session, SLUG, night=1)
-    keys = [f"2:{n}" for n in range(101, 110)]  # nine keys inside night 1
+    keys = [f"2:{n}" for n in range(101, 118, 2)]  # nine keys inside night 1, no two neighbours: nine du'as
     h.add_verses(session, [*h.LISTEN_KEYS, *keys])
     h.add_translations(session, [*h.LISTEN_KEYS, *keys])
     h.add_chapters(session)

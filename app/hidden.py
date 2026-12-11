@@ -4,10 +4,10 @@
 a "#" are ignored. It is read the way ``data/approved.txt`` is
 (``app/approvals.py``), once, when the app starts. The two lists work in
 opposite directions: a quote that needs approval stays hidden until its id
-is in the approved list, while a quiz question or an in-depth summary is
-shown until its id is in this one.
+is in the approved list, while everything named below is shown until its id
+is in this one. Where both lists name the same id, hidden wins.
 
-Three kinds of id can stand here, and ``python scripts/check_bundles.py
+Six kinds of id can stand here, and ``python scripts/check_bundles.py
 --parts`` prints all of them:
 
 - a quiz question: ``quiz-<surah>-<ayah>-<8 hex>``;
@@ -17,7 +17,21 @@ Three kinds of id can stand here, and ``python scripts/check_bundles.py
   ``app.pipeline.checks.paragraph_id``);
 - a night's whole in-depth summary: ``detail-<surah>-<ayah>-<surah>-<ayah>``,
   the first and the last verse of the range it was written for
-  (``detail_id``).
+  (``detail_id``);
+- a night's lesson: ``lesson-<surah>-<ayah>-<8 hex>``, the id stored with it
+  (the lesson's verse, then a short hash of the book passage and the
+  sentences chosen from it: ``app.pipeline.quoting.quote_id``);
+- one quote "From the scholars": ``deeper-<surah>-<ayah>-<surah>-<ayah>-<8
+  hex>``, the id stored with it (its theme's verses, then the same kind of
+  hash);
+- one verse's place on the du'a list: ``dua-<surah>-<ayah>`` (``dua_id``).
+  Nothing is stored for it: the id is built from the verse key.
+
+A seventh use needs no new kind: the id of a report on why a verse was
+revealed (``occasion-...``) or of the dictionary quote under the word of
+the night (``word-...``) may stand here too. Such a quote is shown only
+once its id is in ``data/approved.txt``; a line here keeps it hidden even
+then (``is_hidden`` is asked beside ``approvals.is_approved``).
 
 An id is the same in the English and the Urdu primer, so one line hides the
 thing in both.
@@ -63,6 +77,38 @@ are told ..."). Code does not judge that here (it could not in Urdu):
 whoever hides a paragraph reads the one after it, and hides that too when
 it leans on the hidden one.
 
+The rule for the lesson (``shown_lesson``)
+------------------------------------------
+A night has one lesson: a few sentences of a named book on one verse, with
+the app's translation. When its id is listed the night has no lesson, in
+either language, exactly as a night whose lesson could not be made: no
+lesson card, nothing of it on the large-print sheet or the imam's prep
+sheet, no "Read on in Arabic" sheet for it. The id ends in a hash of the
+passage and the sentences chosen, so a lesson that is made again from
+other sentences has another id and is shown until somebody reads it.
+
+The rule for a quote "From the scholars" (``shown_quotes``)
+-----------------------------------------------------------
+A theme carries up to two quotes. A quote whose id is listed is not shown,
+in either language; the theme shows the quotes that are left, and a theme
+left with none shows none (on the reader's page it then has no "From the
+scholars" button; the prep sheet says it has no quote). A hidden quote has
+no "Read on in Arabic" sheet either: it is taken out before anything is
+built from it.
+
+The rule for the du'a list (``shown_duas``)
+-------------------------------------------
+The du'a stage stores verse keys; the pages show each verse from the stored
+Quran with the named translation. A verse whose ``dua-<surah>-<ayah>`` id
+is listed is taken off the list, on every night and on every mosque's own
+range that holds it. The list, its count and "and N more" are made from
+what is left, and a night with none left has no du'a list, exactly as a
+night for which none was found. Only the verse's place on the du'a list
+goes: the same verse as a listen-for verse, behind a quiz answer or in the
+summary's fold-out stays where it is. The pages show verses of the list
+that follow one another in one surah as one du'a (``app/viewmodel.py``); a
+hidden verse in the middle of such a run leaves two.
+
 Nothing is changed in a stored primer or in a bundle: the list only decides
 what is shown. Taking a line out of the file shows the thing again the next
 time the app starts.
@@ -91,6 +137,10 @@ def hidden_ids() -> frozenset[str]:
 
 
 def is_hidden(item_id: str | None) -> bool:
+    """Whether this id is on the list. Something that is not an id (None, "", a number) never is."""
+    if not isinstance(item_id, str):
+        return False
+    item_id = item_id.strip()
     return bool(item_id) and item_id in hidden_ids()
 
 
@@ -179,3 +229,46 @@ def hidden_paragraphs(sections: list[dict] | None) -> list[str]:
         for own_id in section.get("paragraph_ids") or ()
         if own_id in listed
     ]
+
+
+# -- the lesson, the scholars' quotes and the du'a list ----------------------------
+
+
+def shown_lesson(lesson: dict | None) -> dict | None:
+    """A night's lesson as stored (a dict with an ``"id"``), or None when the hide list names it.
+
+    None is also what a primer without a lesson gives, so a page treats a
+    hidden lesson exactly as a night whose lesson could not be made.
+    """
+    if not isinstance(lesson, dict) or not lesson:
+        return None
+    return None if is_hidden(lesson.get("id")) else lesson
+
+
+def shown_quotes(quotes: list | None) -> list:
+    """A theme's quotes "From the scholars" (dicts with an ``"id"``) that the hide list does not name.
+
+    In their order. The same list when none of them is hidden; an empty
+    one when every quote is hidden, or when there were none.
+    """
+    if not isinstance(quotes, list) or not quotes:
+        return []
+    left = [quote for quote in quotes if not (isinstance(quote, dict) and is_hidden(quote.get("id")))]
+    return quotes if len(left) == len(quotes) else left
+
+
+def dua_id(verse_key: str) -> str:
+    """The id of a verse's place on the du'a list: ``dua-20-45`` for 20:45."""
+    return "dua-" + str(verse_key).strip().replace(":", "-")
+
+
+def shown_duas(verse_keys: list | None) -> list:
+    """A du'a list's verse keys that the hide list does not name, in their order.
+
+    The same list when none of them is hidden. A key is matched as it is
+    written, so a caller evens it out first (``QuranMeta.normalize``).
+    """
+    if not isinstance(verse_keys, list) or not verse_keys:
+        return []
+    left = [key for key in verse_keys if not (isinstance(key, str) and is_hidden(dua_id(key)))]
+    return verse_keys if len(left) == len(verse_keys) else left

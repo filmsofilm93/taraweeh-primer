@@ -63,9 +63,10 @@
 {%- endif %}
 {%- endmacro %}
 
-{#- A verse on a paper panel: the Arabic, then the named translation with its footnotes. -#}
-{% macro verse_paper(verse, lang, dir) -%}
-<div class="paper verse-paper">
+{#- One verse as it stands on a paper panel: the Arabic, then the named translation
+    with its footnotes. ``named`` false leaves the translation's name to the caller,
+    who then prints it once for the panel (a du'a of several verses does). -#}
+{% macro verse_text(verse, lang, dir, named=true) -%}
   <p class="quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
   {% if verse.translation %}
   <div class="translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
@@ -75,7 +76,7 @@
         {%- else -%}{{ value }}{%- endif -%}
       {%- endfor -%}
     </p>
-    <p class="translation-name">{{ t(lang, 'reader_translation_by', name=verse.translation.name) }}</p>
+    {% if named %}<p class="translation-name">{{ t(lang, 'reader_translation_by', name=verse.translation.name) }}</p>{% endif %}
     {% if verse.translation.footnotes %}
     <details class="notes">
       <summary>{{ t(lang, 'reader_notes', n=verse.translation.footnotes|length) }}</summary>
@@ -86,7 +87,54 @@
     {% endif %}
   </div>
   {% endif %}
+{%- endmacro %}
+
+{#- A verse on a paper panel: the Arabic, then the named translation with its footnotes. -#}
+{% macro verse_paper(verse, lang, dir) -%}
+<div class="paper verse-paper">
+  {{ verse_text(verse, lang, dir) }}
 </div>
+{%- endmacro %}
+
+{#- One du'a of the list (``DuaEntry``). A single verse is drawn as every other
+    verse is. Verses that follow one another are one entry: one reference for the
+    span, one paper panel, and inside it each verse on its own, in order, with its
+    key, its own Arabic element, its own stored translation and, where there is a
+    recording, its own play button. Two verses' text is never joined. -#}
+{% macro dua_entry(entry, lang, dir) -%}
+{% if not entry.is_run -%}
+<article class="listen listen--dua">
+  <header class="listen-head">
+    <div class="listen-what"><h3 class="listen-ref">{{ ref(entry.start) }}</h3></div>
+    {{ play(entry.verses[0], lang) }}
+  </header>
+  {{ verse_paper(entry.verses[0], lang, dir) }}
+</article>
+{%- else -%}
+<article class="listen listen--dua dua-run">
+  <header class="listen-head">
+    <div class="listen-what">
+      <h3 class="listen-ref">{{ span(entry.start, entry.end, lang) }}</h3>
+      <p class="dua-size">{{ t(lang, 'reader_verses_many', n=entry.verses|length) }}</p>
+    </div>
+  </header>
+  <div class="paper verse-paper dua-paper">
+    <ol class="dua-verses">
+      {% for verse in entry.verses %}
+      <li class="dua-verse">
+        <div class="dua-verse-head">
+          <p class="dua-verse-key"><bdi>{{ verse.ref.key }}</bdi></p>
+          {{ play(verse, lang) }}
+        </div>
+        {{ verse_text(verse, lang, dir, named=false) }}
+      </li>
+      {% endfor %}
+    </ol>
+    {% set named = entry.verses|selectattr('translation')|list %}
+    {% if named %}<p class="translation-name dua-translation-name" lang="{{ named[0].translation.language }}" dir="{{ dir }}">{{ t(lang, 'reader_translation_by', name=named[0].translation.name) }}</p>{% endif %}
+  </div>
+</article>
+{%- endif %}
 {%- endmacro %}
 
 {#- The app's translation of a quote. Quran words inside it stay in Arabic
