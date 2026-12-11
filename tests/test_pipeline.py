@@ -153,6 +153,12 @@ def test_the_only_arabic_in_a_stored_primer_is_quran_words_copied_from_the_quote
     assert broken(english, "en", lambda c: c["lesson"].update(passage_id="[a passage that is not stored]"))
     assert elsewhere not in quoted
     assert broken(english, "en", lambda c: c["lesson"].update(quote_translation=f"[it says] {elsewhere}"))
+    # The ornate brackets are punctuation: a pair put around the book's own words passes
+    # (a translation may bracket a few words of a longer quotation), and a pair around
+    # words typed another way does not.
+    assert not broken(english, "en", lambda c: c["lesson"].update(quote_translation=f"[it says] ﴿{cut}﴾ [and more]"))
+    assert broken(english, "en", lambda c: c["lesson"].update(quote_translation=f"[it says] ﴿{typed}﴾ [and more]"))
+    assert broken(english, "en", lambda c: c["lesson"].update(quote_translation=f"[it says] ﴿{cut} {elsewhere}﴾"))
     assert broken(urdu, "ur", lambda c: c.update(summary=c["summary"] + f" ﴿{cut}﴾"))
     assert broken(urdu, "ur", lambda c: c["listen_for"][0].update(why=marked))
     assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] ﴿{typed}﴾"))

@@ -611,13 +611,31 @@ def _vocalised(text: str) -> list[str]:
     return [w for w in _ARABIC_WORD.findall(text) if len(_VOWEL_MARK.findall(w)) >= 2]
 
 
+def _copied(stretch: str, quoted: str) -> bool:
+    """True when a stretch of Arabic is the book's own text, character for character.
+
+    The plain case is the whole stretch, brackets included. Otherwise the
+    brackets are set aside and every run of words between them must occur
+    in the quoted sentences as it stands: letters, marks and spaces.
+    """
+    if stretch in quoted:
+        return True
+    runs = [run.strip() for run in re.split(f"[{''.join(_BRACKETS)}]", stretch)]
+    runs = [run for run in runs if run]
+    return bool(runs) and all(run in quoted for run in runs)
+
+
 def arabic_in(content: dict, passage_sentences: dict[str, list[str]], language: str) -> ArabicFound:
     """Check the one true rule about Arabic in a stored primer.
 
     English: the only Arabic anywhere in the primer is inside a quote's
     translation, and every stretch of it there occurs, character for
     character, in the quoted sentences of the stored passage (code copied
-    it from there).
+    it from there). The ornate brackets are punctuation, as they are in
+    the Urdu rule below: a translation may put a pair around a few words
+    of a verse that the book quotes inside a longer bracketed quotation
+    (night 24 does), and then each run of words between the brackets must
+    still occur, character for character, in the quoted sentences.
 
     Urdu is written in the same script, so there the rule is about the two
     signs of Quran text. Outside a quote's translation: no ornate bracket
@@ -645,7 +663,7 @@ def arabic_in(content: dict, passage_sentences: dict[str, list[str]], language: 
             stretches = [inside.strip() for inside in _IN_BRACKETS.findall(text)]
             stretches += _vocalised(_IN_BRACKETS.sub(" ", text))
         for stretch in stretches:
-            if stretch and stretch in quoted:
+            if stretch and _copied(stretch, quoted):
                 found.copied += 1
             else:
                 found.problems.append(f"{where}: Arabic that is not in its quoted sentences ({len(stretch)} characters)")
