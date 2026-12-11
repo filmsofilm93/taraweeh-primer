@@ -108,6 +108,9 @@ OLDER_ID = re.compile(
     r"|occasion-\d{1,3}-\d{1,3}-[0-9a-f]{8}"
     r"|word-\d{1,3}-\d{1,3}-\d{1,3}-[0-9a-f]{8})$"
 )
+#: The overview (11 Dec 2026): one sentence of a night's short summary and one theme's gist, each
+#: named by a range and a hash of the words in one language (tests/test_hidden_overview.py).
+OVERVIEW_ID = re.compile(r"^(?:brief|gist)-(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})-[0-9a-f]{8}$")
 
 
 def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
@@ -117,12 +120,13 @@ def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
     assert ids, "the list ships with at least the question hidden on 10 Dec 2026"
     assert all(
         checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) or checks.PARAGRAPH_ID.match(item) or OLDER_ID.match(item)
+        or OVERVIEW_ID.match(item)
         for item in ids
     )
     assert len(ids) == len(set(ids))
-    # A summary's id names a real range: its first verse is not after its last.
+    # An id that names a range names a real one: its first verse is not after its last.
     for item in ids:
-        match = DETAIL_ID.match(item)
+        match = DETAIL_ID.match(item) or OVERVIEW_ID.match(item)
         if match:
             first, last = (int(match[1]), int(match[2])), (int(match[3]), int(match[4]))
             assert first <= last
