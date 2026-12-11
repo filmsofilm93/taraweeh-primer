@@ -1,10 +1,14 @@
 # Things that must not be shown, one ID per line. Everything after a "#" is a note.
-# Three kinds of thing can be hidden, and an ID is the same in English and Urdu,
+# Six kinds of thing can be hidden, and an ID is the same in English and Urdu,
 # so one line hides it in both:
 #   a quiz question:                    quiz-<surah>-<ayah>-<8 letters and digits>
 #   one paragraph of a longer summary:  para-<surah>-<ayah>-<8 letters and digits>
 #   a night's whole in-depth summary:   detail-<first surah>-<ayah>-<last surah>-<ayah>
-# To see every question, every summary and every paragraph with its ID:
+#   a night's lesson:                   lesson-<surah>-<ayah>-<8 letters and digits>
+#   one quote "From the scholars":      deeper-<surah>-<ayah>-<surah>-<ayah>-<8 letters and digits>
+#   one verse on the list of du'as:     dua-<surah>-<ayah>        (dua-20-45 is verse 20:45)
+# To see every question, summary, paragraph, lesson, quote and du'a verse with
+# its ID (the ones this file hides are marked HIDDEN):
 #     python scripts/check_bundles.py --parts
 # A hidden question is left out of the quiz and of its count. If hiding leaves a
 # night with fewer than three questions, that night has no quiz.
@@ -19,6 +23,20 @@
 # being hidden and wants hiding too.
 # A hidden summary (a detail- line) is not offered at all, and stays hidden if it
 # is written again, until its line is taken out (app/hidden.py).
+# A hidden lesson (a lesson- line): that night has no lesson card, like a night
+# for which no lesson could be made.
+# A hidden quote (a deeper- line): its theme shows the quotes it has left, and a
+# theme with none left shows none.
+# A dua- line takes that verse off the list of du'as, on every night and for
+# every mosque's own range. Nothing else changes: the verse stays wherever else
+# it is shown. You write the line yourself from the verse's number; nothing is
+# stored for it. The list and its count are made from the verses that are left,
+# and verses that follow one another in one surah are shown and counted as one
+# du'a, so hiding a verse in the middle of such a run leaves two du'as. A night
+# with no verse left has no du'a list.
+# One more use: a line that names an occasion report (occasion-...) or a
+# dictionary entry (word-...) keeps it hidden even when data/approved.txt
+# approves it. Hidden wins.
 # The app reads this file when it starts. To show a thing again, take its line out.
 
 # ---- 10 Dec 2026, late: nights 1 to 8 built again with the final rules ---------
@@ -226,3 +244,126 @@ quiz-70-9-e9ced46b
 # reflect on Allah's care"), and the Urdu renders it as Allah's "fikrmandi"
 # (worry, anxious concern), a word not fit to be said of Allah
 quiz-80-24-64f10ca3
+
+# ---- 11 Dec 2026: nights 9 to 30, the lesson, the scholars' quotes and the du'a lists ----
+# Three readers (agents RA, RB, RC) read nights 9 to 30 in English and Urdu
+# beside the stored translation and the Arabic of each quote. These are the
+# things outside the quiz that they would not show as they stand. None was
+# edited: a line here only hides, in both languages. Qasim decides; nothing
+# here is his approval or refusal, and he can take any line out.
+
+# -- Lessons (a night whose lesson is hidden shows no lesson card) --
+
+# Night 19, the lesson on 25:63 (Ibn Kathir). The book's sentence quotes 17:37,
+# and in the copy of the book the app holds, the last word of that quotation
+# has lost its final letter: a verse of the Quran would be shown miswritten, in
+# the Arabic and again inside the translation. The same sentence has a damaged
+# word that the edition itself marks, and the translation guesses at it.
+lesson-25-63-53482812
+
+# Night 23, the lesson on 36:82 (Ibn Kathir). The card is one unfinished
+# sentence: a line of poetry the author quotes at the end of his explanation,
+# with the verse's words left in Arabic. Nothing in it is false; it teaches
+# nothing as it stands.
+lesson-36-82-59cf1f93
+
+# Night 24, the lesson on 39:53 (al-Sa'di). The card ends by saying that He
+# forgives all sins and lists associating partners with Him among them. The
+# author's own condition, that this is for the one who turns back in
+# repentance, comes two sentences later in the book and is not on the card
+# (the stored translation gives the same condition in its footnote to 39:53).
+lesson-39-53-487d9a36
+
+# -- Quotes "From the scholars" --
+
+# Night 11, Ibn Kathir (quoting Ibn Jarir) on 9:117. The English says of a
+# group of the Companions "doubting the religion of the Messenger of Allah";
+# the verse's "almost" stands only in the Arabic words left untranslated, so an
+# English reader takes it as something that happened. The first line to take
+# out if Qasim is content with it.
+deeper-9-111-9-129-8adceffd
+
+# Night 15, al-Sa'di on 18:74. In the English, "Moses was seized by intense
+# anger ... when he killed a young boy" can be read as Moses killing the boy.
+# The Arabic and the Urdu say it was al-Khidr.
+deeper-18-60-18-74-34b59cc6
+
+# Night 19, al-Sa'di on 26:193. The Urdu has lost the word "not": it says there
+# is assurance that Gabriel would add to the revelation or take from it, the
+# opposite of the Arabic. The English is right, but one line hides both
+# languages. A reader of Urdu should confirm.
+deeper-26-192-26-227-a2fbe0a6
+
+# Night 26, Ibn Kathir on 46:17. The card names a son of Abu Bakr as the one
+# the verse of blame was said about, as a view of "others". The author's own
+# sentence rejecting that view (he became a Muslim afterwards and was among the
+# best of his time) stands two sentences earlier and is not on the card.
+deeper-46-1-46-35-66ce8e69
+
+# Night 26, al-Sa'di on 49:11. The English says that when a person slanders
+# another "it becomes necessary for the other to slander him in return"; the
+# Arabic means that he gives the other cause to do it. As worded it can be
+# read as leave to slander.
+deeper-49-1-49-18-a2d5abfc
+
+# Night 28, Ibn Kathir on 60:4. The card opens with a command to the believers
+# to be hostile to "the disbelievers" and goes on to "hate you", with nothing
+# to say who is meant; 60:8, the same night, speaks of those who do not fight
+# the believers. The words are the book's and are faithfully translated:
+# whether a mosque's page shows them without 60:8 beside them is Qasim's call.
+deeper-60-1-61-14-fb2cdf15
+
+# -- Du'a lists: verses listed as du'as that are not a supplication a reader
+#    could make their own. The verse itself is never hidden anywhere else. --
+
+# Night 9. 7:143: Moses asks to see his Lord; the verse answers that he will
+# not, and he says he has repented. 7:189: the pledge of a pair whom the next
+# verse blames for ascribing partners.
+dua-7-143
+dua-7-189
+
+# Night 10. 9:59 is what those who found fault with the sharing of charity
+# should have said; it is said about Allah, not to Him, and asks for nothing.
+# It was the night's only entry.
+dua-9-59
+
+# Night 11. 10:22: the pledge of people at sea whom the next verse blames.
+dua-10-22
+
+# Night 12. 11:45: Noah's plea for his son, which the next verse tells him not
+# to ask, and from which he seeks refuge in 11:47 (11:47 stays on the list).
+dua-11-45
+
+# Night 16. 19:8 is a question; 19:10 asks for a sign and holds the answer;
+# 20:45 tells a fear and asks for nothing.
+dua-19-8
+dua-19-10
+dua-20-45
+
+# Night 19. 25:30 is a complaint that asks for nothing; 26:12 to 26:14 are
+# Moses telling his fear; 27:15 is praise in words a reader cannot say of
+# himself; 27:44 is a long verse of the story that ends with the queen's words.
+dua-25-30
+dua-26-12
+dua-26-13
+dua-26-14
+dua-27-15
+dua-27-44
+
+# Night 20. 28:17 is a pledge; 28:33 and 28:34 are Moses telling what he fears
+# and asking that Aaron be sent with him.
+dua-28-17
+dua-28-33
+dua-28-34
+
+# Night 28. 63:10 is the plea of one whom death has reached, and the next
+# verse refuses it.
+dua-63-10
+
+# Night 29. 71:5 to 71:7 and 71:21 are Noah's account of his people and ask
+# for nothing. (71:24 and 71:26 to 71:28, his prayer, stay on the list: whether
+# a prophet's prayer against his people belongs there is Qasim's call.)
+dua-71-5
+dua-71-6
+dua-71-7
+dua-71-21
