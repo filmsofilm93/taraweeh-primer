@@ -135,6 +135,15 @@ maksura and yeh, teh marbuta, heh and teh are different letters here. The
 stored text keeps them apart and so do the cards' quotes. A difference of
 that kind is printed, and a person decides.
 
+The edition's footnote
+----------------------
+A printed edition sets a footnote's number in round brackets after the word
+it is about, and a passage is stored with its footnotes. A page shows the
+number and never the footnote. When such a number follows a piece that
+differs, the footnote of that number is printed under it, as stored: it is
+where an editor says that a manuscript has another word there, or what kind
+of reading a quoted one is.
+
 The translations
 ----------------
 The app's translation keeps Quran words in Arabic, and code copied them
@@ -688,10 +697,38 @@ def _reference_after(text: str, end: int) -> int | None:
     match = _REFERENCE.match(rest)
     if not match:
         return None
-    return int(unicodedata.normalize("NFKC", match.group(1)).translate(_WESTERN))
+    return _number(match.group(1))
 
 
 _WESTERN = {0x0660 + n: str(n) for n in range(10)} | {0x06F0 + n: str(n) for n in range(10)}
+
+
+def _number(digits: str) -> int:
+    return int(unicodedata.normalize("NFKC", digits).translate(_WESTERN))
+
+
+_NUMBER_AFTER = re.compile(rf"[\s){re.escape(ORNATE_CLOSE)}]*\(([{_DIGITS}]{{1,3}})\)")
+_NUMBERED = re.compile(rf"\s*\(([{_DIGITS}]{{1,3}})\)")
+
+
+def footnotes_after(text: str, end: int, footnotes: Sequence[str]) -> list[str]:
+    """The edition's footnotes that a number in round brackets right after a piece points to.
+
+    The printed editions set a footnote's number in round brackets after the
+    word it is about, and a passage is stored with its footnotes. A page
+    shows the number and never the footnote, yet the footnote is where an
+    editor says that a manuscript has another word there, or what kind of
+    reading a quoted one is. Returned as stored, in order; more than one when
+    the passage runs over pages that each count their footnotes from one.
+    """
+    match = _NUMBER_AFTER.match(text, end)
+    if not match:
+        return []
+    number = _number(match.group(1))
+    return [
+        note for note in footnotes
+        if (numbered := _NUMBERED.match(note)) and _number(numbered.group(1)) == number
+    ]
 
 
 @dataclass(frozen=True)
@@ -1096,6 +1133,7 @@ class Quote:
     retyped: list[Retyped] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     passage: str = ""  # the whole stored passage the sentences are cut from
+    footnotes: tuple[str, ...] = ()  # the edition's footnotes stored with that passage; a page does not show them
     passage_pieces: list[Piece] = field(default_factory=list)  # read only when the quote itself names no verse of its night
     stretches: dict[str, int] = field(default_factory=dict)  # per language: stretches of Arabic checked in the translation
     rest: str = ""  # with --read-on: the passage and its neighbours
@@ -1182,6 +1220,7 @@ def read_quotes(directory: Path | None, read_on: bool = False) -> tuple[list[Quo
                     pages=pages_label(passage.get("pages")), arabic=arabic,
                     needs_approval=kind in ("word", "occasion"), approved=quote_id in approved,
                     hidden=hidden.is_hidden(quote_id), passage="".join(sentences),
+                    footnotes=tuple(note for note in passage.get("footnotes") or [] if isinstance(note, str)),
                 )
                 if read_on:
                     around = passage.get("neighbours") or {}
@@ -1287,6 +1326,12 @@ def piece_lines(quote: Quote, text: str, piece: Piece, stored: Stored) -> list[s
     lines += [f"    - {line}" for line in differences(piece, text, stored)]
     if not tonight(quote, stored, piece):
         lines.append("  (that verse is not in this night's range)")
+    if text is quote.arabic:
+        for note in footnotes_after(text, piece.end, quote.footnotes):
+            lines.append(
+                "  a number in round brackets follows the piece; the edition's footnote of that number, "
+                f"stored with the passage and not shown on a page: {note}"
+            )
     return lines
 
 

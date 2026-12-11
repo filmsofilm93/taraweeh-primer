@@ -38,6 +38,9 @@ OPEN, CLOSE = cq.ORNATE_OPEN, cq.ORNATE_CLOSE
 ELLIPSIS = "\N{HORIZONTAL ELLIPSIS}"
 FOOTNOTE = "[\N{NOT SIGN}\N{ARABIC-INDIC DIGIT THREE}]"  # an edition's footnote reference
 VERSE_END = "\N{ARABIC END OF AYAH}\N{ARABIC-INDIC DIGIT ONE}"
+NOTE_3 = "(\N{ARABIC-INDIC DIGIT THREE})"  # a footnote's number as the books print it after a word
+# made-up footnotes, as a passage is stored with them: "another book", "in one copy: <the word>"
+FOOTNOTES = ["(\N{ARABIC-INDIC DIGIT ONE}) كتاب اخر.", NOTE_3 + " في نسخة: «صباحا»."]
 
 
 def marked(text: str) -> str:
@@ -308,6 +311,18 @@ def test_a_reference_after_a_quotation_is_not_a_piece_and_chooses_the_verse(stor
     assert wrong.reference == 7 and wrong.reference_agrees is False
 
 
+def test_the_editions_footnote_after_a_piece_is_found_by_its_number(stored):
+    text = "قال: (" + marked("ذهب الولد الى السوق صباح") + ") " + NOTE_3 + " ثم " + ornate(marked("القطة نائمة")) + " وسكت."
+    first, second = cq.find_pieces(text, stored)
+    assert first.status == cq.DIFFERS and first.mark == cq.ROUND
+    assert cq.footnotes_after(text, first.end, FOOTNOTES) == [FOOTNOTES[1]]  # as stored, and only that one
+    assert cq.footnotes_after(text, first.end, FOOTNOTES + ["(3) the same number on the next page"]) == [
+        FOOTNOTES[1], "(3) the same number on the next page",
+    ]
+    assert cq.footnotes_after(text, first.end, []) == []
+    assert cq.footnotes_after(text, second.end, FOOTNOTES) == []  # no number follows that piece
+
+
 def test_among_several_verses_the_quotes_own_come_first(stored):
     words = ornate(marked("ذهب الولد الى"))
     about_school = cq.About((("202:1", "202:3"), ("201:1", "202:3")))
@@ -419,7 +434,7 @@ def test_a_real_verse_cut_by_code_matches_and_differs_when_its_last_letter_is_cu
 
 
 def bundle(language: str, lesson_translation: str, deeper_translation: str) -> dict:
-    lesson_sentences = ["قال الكاتب: " + ornate(marked("ذهب الولد الى السوق صباح")) + ". ", "ثم سكت."]
+    lesson_sentences = ["قال الكاتب: " + ornate(marked("ذهب الولد الى السوق صباح")) + f" {NOTE_3}. ", "ثم سكت."]
     deeper_sentences = ["باب في القطط. ", "قوله " + ornate(marked("القطة نائمة فوق الكرسي")) + f" {FOOTNOTE} أي مستريحة."]
     return {
         "format": 1,
@@ -441,7 +456,7 @@ def bundle(language: str, lesson_translation: str, deeper_translation: str) -> d
         },
         "passages": [
             {"passage_id": "p-lesson", "sentences": lesson_sentences, "text": "".join(lesson_sentences),
-             "book_title": "A made-up book", "pages": [{"vol": "2", "page": 7}]},
+             "book_title": "A made-up book", "pages": [{"vol": "2", "page": 7}], "footnotes": FOOTNOTES},
             {"passage_id": "p-deeper", "sentences": deeper_sentences, "text": "".join(deeper_sentences),
              "book_title": "Another made-up book", "pages": [{"page": 12}]},
         ],
@@ -474,6 +489,9 @@ def test_the_script_reports_and_never_fails_a_build(folder, capsys):
     assert "A made-up book, vol. 2, p. 7" in out
     assert "the nearest stored words, 201:1: " + VERSES["201:1"] in out
     assert "the piece lacks ARABIC LETTER ALEF (U+0627), letter 5 of 5" in out
+    # the footnote whose number follows that piece is printed as stored, and no other footnote
+    assert "the edition's footnote of that number, stored with the passage and not shown on a page: " + FOOTNOTES[1] in out
+    assert FOOTNOTES[0] not in out
     # the Urdu translation of the other quote retyped a letter
     assert "== 4. Arabic in a translation that is not copied from its own quote: 1 ==" in out
     assert "in the Urdu translation" in out
