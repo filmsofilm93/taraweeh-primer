@@ -17,7 +17,10 @@
       </li>
       <li>
         <h3>{{ t(lang, 'reader_how_2_title') }}</h3>
-        {% if view.translation_source in ('qul', 'quran_foundation') %}
+        {#- A page whose verses stand alone (an Arabic page) says there is no translation. -#}
+        {% if not view.shows_translation %}
+        <p>{{ t(lang, 'reader_how_2_body_alone') }}</p>
+        {% elif view.translation_source in ('qul', 'quran_foundation') %}
         <p>{{ t(lang, 'reader_how_2_body_from', translation=view.translation_name, source=t(lang, 'reader_source_' ~ view.translation_source)) }}</p>
         {% else %}
         <p>{{ t(lang, 'reader_how_2_body', translation=view.translation_name) }}</p>
@@ -65,7 +68,7 @@
       <h3 class="surah-name"{% if surah.name_simple %} lang="en" dir="ltr"{% endif %}>{{ surah.name_simple or t(lang, 'reader_surah_number', n=surah.number) }}</h3>
       <dl class="facts">
         {% if surah.meaning %}
-        <div><dt>{{ t(lang, 'reader_surah_meaning') }}</dt><dd lang="{{ surah.meaning_lang }}" dir="{{ 'rtl' if surah.meaning_lang == 'ur' else 'ltr' }}">{{ surah.meaning }}</dd></div>
+        <div><dt>{{ t(lang, 'reader_surah_meaning') }}</dt><dd lang="{{ surah.meaning_lang }}" dir="{{ 'rtl' if surah.meaning_lang in ('ur', 'ar') else 'ltr' }}">{{ surah.meaning }}</dd></div>
         {% endif %}
         {% if surah.place in ('makkah', 'madinah') %}
         <div><dt>{{ t(lang, 'reader_surah_place') }}</dt><dd>{{ t(lang, 'reader_place_' ~ surah.place) }}</dd></div>

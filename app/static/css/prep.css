@@ -45,6 +45,7 @@ body.prep-page {
 .prep-bar__lang { justify-content: center; }
 .prep-bar__lang[lang="ur"] { font-family: var(--font-urdu); font-weight: 400; }
 .prep-bar__lang[lang="en"] { font-family: var(--font-text); }
+.prep-bar__lang[lang="ar"] { font-family: var(--font-arabic); font-weight: 700; font-size: 1.08em; }
 
 .prep-button {
   display: inline-flex; align-items: center; justify-content: center;
@@ -159,6 +160,19 @@ html[lang="ur"] .prep-arabic { font-family: var(--font-arabic); line-height: 1.9
 html[lang="ur"] .prep-page .in-arabic { font-size: 1.1em; }
 html[lang="ur"] .prep-page [lang="en"] { font-family: var(--font-text); line-height: 1.5; }
 html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu); }
+
+/* -- Arabic: Amiri for the sheet's own words, right to left -------------------- */
+
+html[lang="ar"] body.prep-page { font-family: var(--font-arabic); line-height: 1.85; }
+html[lang="ar"] .prep-title, html[lang="ar"] .prep-night, html[lang="ar"] .prep-section > h2,
+html[lang="ar"] .prep-empty__title { font-family: var(--font-arabic); font-weight: 700; line-height: 1.6; }
+html[lang="ar"] .prep-mosque, html[lang="ar"] .prep-label { letter-spacing: 0; text-transform: none; }
+html[lang="ar"] .prep-theme__title, html[lang="ar"] .prep-verse__ref, html[lang="ar"] .prep-span { font-family: var(--font-arabic); font-weight: 700; line-height: 1.7; }
+html[lang="ar"] .prep-theme__n { font-family: var(--font-heading); }
+html[lang="ar"] .prep-ruling { font-style: normal; }
+html[lang="ar"] .prep-quran { font-family: var(--font-quran); line-height: var(--line-quran); }
+html[lang="ar"] .prep-arabic { font-family: var(--font-arabic); line-height: 1.95; }
+html[lang="ar"] .prep-page [lang="en"] { font-family: var(--font-text); line-height: 1.5; }
 
 @media (max-width: 359px) {
   .prep, .prep-bar { padding-inline: 14px; }

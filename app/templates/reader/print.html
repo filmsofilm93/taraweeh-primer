@@ -14,7 +14,11 @@
 <nav class="print-bar" aria-label="{{ t(lang, 'reader_print_title') }}">
   <a class="print-bar-link" href="{{ paths.tonight }}">{{ t(lang, 'reader_print_back') }}</a>
   <span class="print-bar-tools">
-    <a class="print-bar-link" href="{{ here }}?lang={{ other_lang }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}">{{ other_lang_name }}</a>
+    {#- Every other language, as plain links: the quick switch's first. -#}
+    <a class="print-bar-link" href="{{ here }}?lang={{ other_lang }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}" translate="no">{{ other_lang_name }}</a>
+    {% for choice in language_list if not choice.current and choice.code != other_lang %}
+    <a class="print-bar-link" href="{{ here }}?lang={{ choice.code }}" hreflang="{{ choice.code }}" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no">{{ choice.name }}</a>
+    {% endfor %}
     {% if view.is_ready %}<button type="button" class="print-bar-button" data-print hidden>{{ t(lang, 'reader_print_button') }}</button>{% endif %}
   </span>
 </nav>
@@ -88,7 +92,7 @@
     <h2>{{ t(lang, 'reader_print_lesson') }}{% if view.lesson.ref %} <span class="p-span">(<bdi>{{ view.lesson.ref.key }}</bdi>)</span>{% endif %}</h2>
     {% if q.lead_in %}<p>{{ q.lead_in }}</p>{% endif %}
     <blockquote class="p-book" lang="ar" dir="rtl" translate="no">{{ book_text(q.arabic_parts, q.arabic) }}</blockquote>
-    <p class="p-translation"><span class="p-label">{{ t(lang, 'reader_app_translation') }}:</span> {{ translated(q) }}</p>
+    {% if q.translation %}<p class="p-translation"><span class="p-label">{{ t(lang, 'reader_app_translation') }}:</span> {{ translated(q) }}</p>{% endif %}
     {% if q.citation.line %}<p class="p-source"><cite>{{ cite_line(q.citation, lang) }}</cite></p>{% endif %}
     <p class="p-source">{{ t(lang, 'reader_not_a_ruling') }}</p>
   </section>
@@ -98,8 +102,10 @@
     <p>
       {%- if lang == 'en' -%}
       {{ t(lang, 'reader_print_made', translation=view.translation_name) }}
-      {%- else -%}
+      {%- elif view.shows_translation -%}
       {{ t(lang, 'reader_print_made_translated', translation=view.translation_name, source=view.ai_source_name) }}
+      {%- else -%}
+      {{ t(lang, 'reader_print_made_alone', source=view.ai_source_name) }}
       {%- endif -%}
     </p>
     {% set left_out = [] %}

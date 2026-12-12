@@ -1,16 +1,23 @@
-"""Interface strings in English and Urdu.
+"""Interface strings in English, Arabic and Urdu.
 
 Only interface wording lives here. Quran text, translations and book quotes
 never do: those come from the Quran sources and from Qaf. The strings
-themselves are in ``app/strings/`` (common, reader, lead) and merged here.
+themselves are in ``app/strings/`` (common, reader, lead, language) and
+merged here. A key a language does not have yet is shown in English.
 """
 
 from __future__ import annotations
 
-from .strings import common, lead, reader
+from .strings import common, language, lead, reader
 
-LANGUAGES: dict[str, str] = {"en": "English", "ur": "اردو"}
+#: Every language a reader can choose, in the order they are listed for
+#: people: English, then Arabic (the second language by default), then Urdu.
+#: Each is named in its own words.
+LANGUAGES: dict[str, str] = {"en": "English", "ar": "العربية", "ur": "اردو"}
 DEFAULT_LANGUAGE = "en"
+#: The language the quick switch on an English page offers. Every other
+#: language's switch offers English.
+SECOND_LANGUAGE = "ar"
 RTL_LANGUAGES = ("ur", "ar")
 
 
@@ -22,7 +29,7 @@ def _merge(*modules) -> dict[str, dict[str, str]]:
     return merged
 
 
-STRINGS: dict[str, dict[str, str]] = _merge(common, reader, lead)
+STRINGS: dict[str, dict[str, str]] = _merge(common, reader, lead, language)
 
 
 def pick_language(code: str | None) -> str:
@@ -31,6 +38,11 @@ def pick_language(code: str | None) -> str:
 
 def text_dir(lang: str) -> str:
     return "rtl" if lang in RTL_LANGUAGES else "ltr"
+
+
+def has_text(lang: str, key: str) -> bool:
+    """True when ``lang`` has its own string for ``key`` (not the English one)."""
+    return bool(STRINGS.get(lang, {}).get(key))
 
 
 def t(lang: str, key: str, **values) -> str:

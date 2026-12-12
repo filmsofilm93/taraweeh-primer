@@ -45,13 +45,13 @@
       <div class="paper word-paper">
         <p class="word-arabic" lang="ar" dir="rtl" translate="no">{{ word.text }}</p>
         {#- The word's sound in Latin letters, then its short meaning. The word-by-word
-            source is English only: on an Urdu page the meaning is marked as English and
-            the line says so, rather than passing it off as Urdu. -#}
+            source is English only: on an Urdu or Arabic page the meaning is marked as
+            English and the line says so, rather than passing it off as the page's language. -#}
         {% if word.transliteration or word.meaning %}
         <p class="word-gloss">
           {% if word.transliteration %}<span class="word-sound" lang="ar-Latn" dir="ltr" translate="no">{{ word.transliteration }}</span>{% endif %}
           {% if word.transliteration and word.meaning %}<span class="dot" aria-hidden="true">·</span>{% endif %}
-          {% if word.meaning %}<span class="word-means">{% if word.meaning_lang != lang %}<span class="word-meaning-label">{{ t(lang, 'reader_word_meaning_in_' ~ word.meaning_lang) }}</span> {% endif %}<span class="word-meaning" lang="{{ word.meaning_lang }}" dir="{{ 'rtl' if word.meaning_lang == 'ur' else 'ltr' }}">{{ word.meaning }}</span></span>{% endif %}
+          {% if word.meaning %}<span class="word-means">{% if word.meaning_lang != lang %}<span class="word-meaning-label">{{ t(lang, 'reader_word_meaning_in_' ~ word.meaning_lang) }}</span> {% endif %}<span class="word-meaning" lang="{{ word.meaning_lang }}" dir="{{ 'rtl' if word.meaning_lang in ('ur', 'ar') else 'ltr' }}">{{ word.meaning }}</span></span>{% endif %}
         </p>
         {% endif %}
         <p class="quran word-verse" lang="ar" dir="rtl" translate="no">

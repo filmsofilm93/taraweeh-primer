@@ -20,18 +20,18 @@
   <main class="poster">
     <p class="poster__mosque {{ 'poster__mosque--long' if mosque.name | length > 60 else 'poster__mosque--mid' if mosque.name | length > 28 }}">{{ mosque.name }}</p>
     <h1 class="poster__title">{{ t('en', 'tagline') }}</h1>
-    <p class="poster__title-ur" lang="ur" dir="rtl">{{ t('ur', 'tagline') }}</p>
+    <p class="poster__title-second" lang="{{ second_lang }}" dir="rtl">{{ t(second_lang, 'tagline') }}</p>
 
     <div class="poster__qr">{{ qr }}</div>
 
     <p class="poster__scan">{{ t('en', 'lead_poster_scan') }}</p>
-    <p class="poster__scan-ur" lang="ur" dir="rtl">{{ t('ur', 'lead_poster_scan') }}</p>
+    <p class="poster__scan-second" lang="{{ second_lang }}" dir="rtl">{{ t(second_lang, 'lead_poster_scan') }}</p>
 
     <p class="poster__link {{ 'poster__link--long' if link_text | length > 44 }}"><span class="poster__or">{{ t('en', 'lead_poster_or') }}</span> <span translate="no">{{ link_text }}</span></p>
 
     <p class="poster__free">
       <span>{{ t('en', 'lead_poster_free') }}</span>
-      <span lang="ur" dir="rtl">{{ t('ur', 'lead_poster_free') }}</span>
+      <span lang="{{ second_lang }}" dir="rtl">{{ t(second_lang, 'lead_poster_free') }}</span>
     </p>
   </main>
 {% endblock %}

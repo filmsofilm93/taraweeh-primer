@@ -10,6 +10,8 @@
    - sheets close by button, swipe or Escape and return focus to their opener;
    - one recording plays at a time, stops when the card changes, never autoplays;
    - the text size has three steps and is remembered on the device;
+   - the language menu (a plain <details>) closes on Escape, on a tap outside it
+     and when focus leaves it; every language link keeps the card the reader is on;
    - the ring fills once when the cover opens (CSS switches it off under
      reduced motion).
 
@@ -68,6 +70,30 @@
       else root.setAttribute('data-size', String(next));
       try { localStorage.setItem('tp-size', String(next)); } catch (err) { /* private mode */ }
       labelSize();
+    });
+  }
+
+  // -- The language menu ------------------------------------------------------
+
+  var langMenu = document.querySelector('[data-lang-menu]');
+  if (langMenu) {
+    var closeMenu = function (refocus) {
+      if (!langMenu.open) return;
+      langMenu.open = false;
+      if (refocus) langMenu.querySelector('summary').focus();
+    };
+    document.addEventListener('click', function (event) {
+      if (!langMenu.contains(event.target)) closeMenu(false);
+    });
+    langMenu.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && langMenu.open) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeMenu(true);
+      }
+    });
+    langMenu.addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !langMenu.contains(event.relatedTarget)) closeMenu(false);
     });
   }
 
@@ -284,7 +310,7 @@
   var cardsHost = document.querySelector('.cards');
   var cards = cardsHost ? all('.card', cardsHost) : [];
   var segments = all('.top .progress-seg'); // the cards' own marks (the quiz has a row of its own)
-  var langLink = document.querySelector('[data-lang-link]');
+  var langLinks = all('[data-lang-link]'); // the quick switch and every link in the language menu
   var current = 0;
   var leaving = null; // the card that is fading away: {card, timer}
 
@@ -347,7 +373,9 @@
       segment.classList.toggle('is-done', index < number - 1);
       segment.classList.toggle('is-current', index === number - 1);
     });
-    if (langLink) langLink.setAttribute('href', langLink.getAttribute('data-lang-link') + '#card-' + number);
+    langLinks.forEach(function (link) {
+      link.setAttribute('href', link.getAttribute('data-lang-link') + '#card-' + number);
+    });
     if (!changed) return;
     stopAudio();
     if (!options || options.address !== false) {

@@ -56,6 +56,15 @@ Rules from the build brief that live here:
   own stored translation. The heading's count, "and N more" and the limit
   of seven all count entries (``DuaEntry``, ``dua_runs``).
 
+- An Arabic page (``BOOK_LANGUAGE``) shows each verse alone on its panel
+  when the language's translation in data/sources.json has id 0 or none:
+  no translation line, no translation name, no footnotes. A book quote on
+  it is the quote's own Arabic sentences, cut from the stored passage by
+  sentence number, with no translation (an Arabic primer stores none). A
+  quiz question there needs only its verses' Arabic, which is the answer's
+  evidence on such a page. Surahs, books and authors are named in Arabic,
+  as on an Urdu page (``ARABIC_NAMES``).
+
 There is no request handling in this module.
 """
 
@@ -99,6 +108,12 @@ JUZ_COUNT = QUARTER_COUNT // QUARTERS_PER_JUZ
 QUIZ_OPTIONS = 3  # "exactly three, all different"
 QUIZ_MAX_VERSES = 3  # an answer's verse, "or a run of at most three verses"
 READING_WORDS_A_MINUTE = 200
+
+#: The language the books are written in. A page in it shows a book quote as
+#: the book's own sentences, with no translation of them.
+BOOK_LANGUAGE = "ar"
+#: Pages in these languages name a surah, a book and its author in Arabic.
+ARABIC_NAMES = ("ur", "ar")
 
 
 # -- The shapes a template receives ------------------------------------------
@@ -425,7 +440,12 @@ class NightView:
     quotes: tuple[QuoteView, ...] = ()  # every quote shown, for the Arabic sheets
     has_audio: bool = False
 
-    translation_name: str = ""  # the translation beside the verses
+    translation_name: str = ""  # the translation beside the verses; "" when there is none
+    #: False on a page whose verses stand alone, with no translation beside them
+    #: (the language's translation id is 0 or missing in data/sources.json).
+    shows_translation: bool = True
+    #: False on a page in ``BOOK_LANGUAGE``: a book quote is its own sentences.
+    translates_quotes: bool = True
     translation_source: str = ""  # where it was imported from: "qul" or "quran_foundation"
     ai_source_name: str = ""  # the translation the summary was written from
     #: True while the printed edition's marks are left out of book passages
@@ -488,7 +508,7 @@ def mark_arabic(text: str, language: str, source: str = "") -> tuple[tuple[str, 
     text = text or ""
     if not text:
         return ()
-    if language == "ur":
+    if language in ARABIC_NAMES:  # written in the Arabic script itself
         spans = [match.span() for match in _ORNATE_BRACKETS.finditer(text)]
         spans += _source_stretches(text, source, spans)
     else:
@@ -662,6 +682,20 @@ _UR_NIGHT_ORDINALS = (
     "انیسویں", "بیسویں", "اکیسویں", "بائیسویں", "تئیسویں", "چوبیسویں", "پچیسویں", "چھبیسویں",
     "ستائیسویں", "اٹھائیسویں", "انتیسویں", "تیسویں",
 )  # fmt: skip
+#: Arabic ordinals for the thirty nights ("the eighth night"), as words.
+_AR_NIGHT_ORDINALS = (
+    "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة",
+    "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة", "الثالثة عشرة", "الرابعة عشرة",
+    "الخامسة عشرة", "السادسة عشرة", "السابعة عشرة", "الثامنة عشرة", "التاسعة عشرة", "العشرون",
+    "الحادية والعشرون", "الثانية والعشرون", "الثالثة والعشرون", "الرابعة والعشرون",
+    "الخامسة والعشرون", "السادسة والعشرون", "السابعة والعشرون", "الثامنة والعشرون",
+    "التاسعة والعشرون", "الثلاثون",
+)  # fmt: skip
+_AR_DAYS = ("الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+_AR_MONTHS = (
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+)  # fmt: skip
 _EN_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _UR_DAYS = ("پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار")
 _EN_MONTHS = (
@@ -675,7 +709,9 @@ _UR_MONTHS = (
 
 
 def night_label(number: int, language: str) -> str:
-    """"Night 8", or its Urdu ordinal."""
+    """"Night 8", or its Urdu or Arabic ordinal."""
+    if language == "ar" and 1 <= number <= len(_AR_NIGHT_ORDINALS):
+        return f"الليلة {_AR_NIGHT_ORDINALS[number - 1]}"
     if language == "ur":
         if 1 <= number <= len(_UR_NIGHT_ORDINALS):
             return f"{_UR_NIGHT_ORDINALS[number - 1]} رات"
@@ -687,6 +723,8 @@ def format_date(day: date, language: str) -> str:
     """"Friday 11 December 2026" (the year matters for a first night that is far off)."""
     if language == "ur":
         return f"{_UR_DAYS[day.weekday()]}، {day.day} {_UR_MONTHS[day.month - 1]} {day.year}"
+    if language == "ar":
+        return f"{_AR_DAYS[day.weekday()]}، {day.day} {_AR_MONTHS[day.month - 1]} {day.year}"
     return f"{_EN_DAYS[day.weekday()]} {day.day} {_EN_MONTHS[day.month - 1]} {day.year}"
 
 
@@ -703,6 +741,8 @@ def format_time(moment: datetime, language: str) -> str:
             else "شام"
         )  # fmt: skip
         return f"{part} {clock} بجے"
+    if language == "ar":
+        return f"{clock} {'ص' if moment.hour < 12 else 'م'}"
     return f"{clock} {'AM' if moment.hour < 12 else 'PM'}"
 
 
@@ -839,8 +879,11 @@ class _Builder:
         self._quote_count = 0
         self.shown_quotes: list[QuoteView] = []
         named = self.sources.translations.get(language)
-        self.translation_id = named.id if named else None
-        self.translation_name = named.name if named else ""
+        # An id of 0 (or none) names no translation: the verses stand alone.
+        self.translation_id = named.id if named and named.id else None
+        self.translation_name = named.name if self.translation_id is not None else ""
+        #: A page in the books' own language shows a quote as its own sentences.
+        self.quotes_in_own_words = language == BOOK_LANGUAGE
 
     # .. loading ..
 
@@ -872,7 +915,7 @@ class _Builder:
         chapter = self.chapters.get(chapter_no)
         name, name_lang = "", "en"
         if chapter is not None:
-            if self.language == "ur" and chapter.name_arabic:
+            if self.language in ARABIC_NAMES and chapter.name_arabic:
                 name, name_lang = chapter.name_arabic, "ar"
             else:
                 name = chapter.name_simple or ""
@@ -919,10 +962,10 @@ class _Builder:
     # .. book quotes ..
 
     def _citation(self, passage: Passage) -> tuple[str, str, Citation]:
-        arabic_names = self.language == "ur"
+        arabic_names = self.language in ARABIC_NAMES
 
         def name(arabic: str | None, latin: str | None) -> tuple[str, str]:
-            """The name to show and the language it is in: Arabic on an Urdu page."""
+            """The name to show and the language it is in: Arabic on an Urdu or Arabic page."""
             arabic, latin = _text(arabic), _text(latin)
             if arabic and (arabic_names or not latin):
                 return arabic, "ar"
@@ -931,7 +974,7 @@ class _Builder:
         (book, book_lang) = name(passage.book_title_ar, passage.book_title)
         (author, author_lang) = name(passage.author_name_ar, passage.author_name)
         pages = _pages_label(passage.pages, self.language)
-        comma = "، " if self.language == "ur" else ", "
+        comma = "، " if self.language in ARABIC_NAMES else ", "
         who = " — ".join(part for part in (book, author) if part)
         line = comma.join(part for part in (who, pages) if part)
         parts: list[tuple[str, str]] = []
@@ -1014,15 +1057,20 @@ class _Builder:
         raw = _record(raw)
         passage = self.passages.get(raw.get("passage_id")) if raw.get("passage_id") else None
         numbers = raw.get("sentences")
-        translation = _text(raw.get("quote_translation"))
-        if passage is None or not isinstance(numbers, list) or not translation:
+        # On a page in the books' own language the quote is its own sentences:
+        # nothing is translated, and a translation the primer may carry is not shown.
+        translation = "" if self.quotes_in_own_words else _text(raw.get("quote_translation"))
+        if passage is None or not isinstance(numbers, list):
+            return None
+        if not translation and not self.quotes_in_own_words:
             return None
         sentences = _items(passage.sentences) or quotes.split_sentences(passage.text or "")
         if quotes.sentences_problem(sentences, numbers, max_count=max(len(sentences), 1)):
             return None
         sliced = quotes.slice_quote(sentences, numbers)
         arabic_parts = self._quote_pieces(sentences, numbers, sliced)
-        translation = hide_mirrored_refs(translation).strip() or translation
+        if translation:
+            translation = hide_mirrored_refs(translation).strip() or translation
         book, author, citation = self._citation(passage)
         if author and book:
             lead_in = t(self.language, "reader_lead_in", author=author, book=book)
@@ -1064,7 +1112,7 @@ class _Builder:
         meaning, meaning_lang = _text(meanings.get(self.language)), self.language
         if not meaning:
             meaning, meaning_lang = _text(meanings.get("en")), "en"
-        if self.language == "ur" and chapter.name_arabic:
+        if self.language in ARABIC_NAMES and chapter.name_arabic:
             name, name_lang = chapter.name_arabic, "ar"
         else:
             name, name_lang = chapter.name_simple or "", "en"
@@ -1387,7 +1435,9 @@ def build_night(
     sources = get_sources()
     named = sources.translations.get(language)
     source_named = sources.translations.get(SOURCE_LANGUAGE)
-    view.translation_name = named.name if named else ""
+    view.shows_translation = bool(named and named.id)
+    view.translates_quotes = language != BOOK_LANGUAGE
+    view.translation_name = named.name if view.shows_translation else ""
     view.translation_source = named.source if named else ""
     view.ai_source_name = source_named.name if source_named else ""
     view.hides_edition_marks = HIDE_EDITION_MARKS
@@ -1649,7 +1699,9 @@ def _fill_from_primer(
         questions: list[QuizQuestion] = []
         for item in quiz_shape:
             verses = [builder.verse(key) for key in item["keys"]]
-            if any(v is None or v.translation is None for v in verses):
+            # Where verses stand alone (no translation named), their Arabic is the evidence.
+            needs_translation = builder.translation_id is not None
+            if any(v is None or (needs_translation and v.translation is None) for v in verses):
                 continue
             questions.append(
                 QuizQuestion(
@@ -1763,6 +1815,8 @@ class _SheetType:
 _SHEET_TYPE = {
     "en": _SheetType(body_chars=72, body_line=21.6, small_chars=100, small_line=16.8, head=84.0, heading=37.0),
     "ur": _SheetType(body_chars=82, body_line=33.6, small_chars=110, small_line=25.2, head=127.0, heading=52.0),
+    # Amiri at 16 pt with the line height print.css gives Arabic.
+    "ar": _SheetType(body_chars=76, body_line=30.4, small_chars=104, small_line=22.4, head=112.0, heading=48.0),
 }
 _QURAN_CHARS, _QURAN_LINE = 51, 41.8  # Amiri Quran, 22 pt
 _BOOK_CHARS, _BOOK_LINE = 62, 38.5  # Amiri, 22 pt
@@ -1854,13 +1908,12 @@ def estimate_print(
             + (body(q.lead_in) if q.lead_in else 0)
             + 4
             + _printed_lines(q.arabic, _BOOK_CHARS) * _BOOK_LINE
-            + body(f"{label}: {q.translation}", arabic * (_INLINE_ARABIC_WIDTH - 1))
+            + (body(f"{label}: {q.translation}", arabic * (_INLINE_ARABIC_WIDTH - 1)) if q.translation else 0)
             + (small(q.citation.line) + 3 if q.citation.line else 0)
             + kind.small_line
             + 3
         )
-    made_key = "reader_print_made" if view.language == SOURCE_LANGUAGE else "reader_print_made_translated"
-    made = t(view.language, made_key, translation=view.translation_name, source=view.ai_source_name)
+    made = t(view.language, print_made_key(view), translation=view.translation_name, source=view.ai_source_name)
     parts["foot"] = 14 + small(made) + kind.small_line + 3
     left_out = (
         (not notes and _has_notes(view))
@@ -1871,6 +1924,13 @@ def estimate_print(
     if left_out:
         parts["foot"] += 2 * kind.small_line
     return parts
+
+
+def print_made_key(view: NightView) -> str:
+    """The large-print sheet's line on how the night was made, for this page."""
+    if view.language == SOURCE_LANGUAGE:
+        return "reader_print_made"
+    return "reader_print_made_translated" if view.shows_translation else "reader_print_made_alone"
 
 
 def plan_print(view: NightView, budget: float = PRINT_BUDGET) -> PrintPlan:

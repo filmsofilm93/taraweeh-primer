@@ -74,10 +74,13 @@
   {% if q.lead_in %}<figcaption class="prep-leadin">{{ q.lead_in }}</figcaption>{% endif %}
   <div class="paper">
     <blockquote class="prep-arabic" lang="ar" dir="rtl" translate="no" data-part="arabic"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ book_text(q.arabic_parts, q.arabic) }}</blockquote>
+    {#- On an Arabic page the quote is its own sentences: there is no translation. -#}
+    {% if q.translation %}
     <div class="prep-translation" lang="{{ lang }}" dir="{{ dir }}">
       <p class="prep-label" data-part="label">{{ t(lang, 'reader_app_translation') }}</p>
       <p class="prep-text" data-part="translation">{{ translated(q) }}</p>
     </div>
+    {% endif %}
     {% if q.citation.line %}<p class="prep-cite"><cite data-part="citation">{{ cite_line(q.citation, lang) }}</cite></p>{% endif %}
     {% if q.citation.qaf_url %}
     <p class="prep-source">{{ t(lang, 'lead_prep_on_qaf') }} <a href="{{ q.citation.qaf_url }}" target="_blank" rel="noopener"><bdi data-part="link" translate="no">{{ q.citation.qaf_url }}</bdi></a></p>
@@ -105,7 +108,10 @@
 <nav class="prep-bar" aria-label="{{ t(lang, 'lead_prep_title') }}">
   <a class="prep-bar__link" href="{{ edit_path }}">{{ t(lang, 'lead_prep_back') }}</a>
   <span class="prep-bar__tools">
-    <a class="prep-bar__link prep-bar__lang" href="{{ switch_path }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}">{{ other_lang_name }}</a>
+    <a class="prep-bar__link prep-bar__lang" href="{{ switch_path }}" hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}" translate="no">{{ other_lang_name }}</a>
+    {% for choice in language_list if not choice.current and choice.code != other_lang %}
+    <a class="prep-bar__link prep-bar__lang" href="{{ switch_paths[choice.code] }}" hreflang="{{ choice.code }}" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no">{{ choice.name }}</a>
+    {% endfor %}
     <button type="button" class="prep-button prep-button--gold" data-print hidden>{{ t(lang, 'lead_prep_print') }}</button>
   </span>
 </nav>
@@ -134,7 +140,7 @@
       <p>{{ t(lang, 'lead_prep_empty_complete') }}</p>
     {% elif view.offer_language %}
       <p>{{ t(lang, 'lead_prep_empty_language') }}</p>
-      <p><a class="prep-button prep-button--gold" href="{{ switch_path }}" hreflang="{{ other_lang }}">{{ t(lang, 'lead_prep_open_language', language=other_lang_name) }}</a></p>
+      <p><a class="prep-button prep-button--gold" href="{{ switch_paths[view.offer_language] }}" hreflang="{{ view.offer_language }}">{{ t(lang, 'lead_prep_open_language', language=language_names[view.offer_language]) }}</a></p>
     {% elif view.state == 'preparing' %}
       <p>{{ t(lang, 'lead_prep_empty_preparing') }}</p>
       <p><a class="prep-button" href="">{{ t(lang, 'lead_prep_look_again') }}</a></p>
@@ -204,7 +210,7 @@
   {% endif %}
 
   <footer class="prep-foot">
-    <p>{{ t(lang, 'lead_prep_made', translation=view.translation_name) }}{% if view.hides_edition_marks %} {{ t(lang, 'reader_edition_marks_note') }}{% endif %}</p>
+    <p>{{ t(lang, 'lead_prep_made', translation=view.translation_name) if view.shows_translation else t(lang, 'lead_prep_made_alone') }}{% if view.hides_edition_marks %} {{ t(lang, 'reader_edition_marks_note') }}{% endif %}</p>
   </footer>
   {% endif %}
 </main>

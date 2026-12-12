@@ -26,6 +26,7 @@
 {%- elif name == 'down' %}<path d="M5.5 9l6.5 6.5L18.5 9"/>
 {%- elif name == 'check' %}<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>
 {%- elif name == 'cross' %}<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>
+{%- elif name == 'globe' %}<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.4 5.2 3.4 8.5s-1.2 6.1-3.4 8.5M12 3.5c-2.2 2.4-3.4 5.2-3.4 8.5s1.2 6.1 3.4 8.5"/>
 {%- elif name == 'question' %}<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.4v.1" stroke-width="2"/>
 {%- endif -%}
 </svg>
@@ -41,11 +42,11 @@
 <span class="span">{{ ref(start) }} <span class="span-to">{{ t(lang, 'reader_range_to') }}</span> {{ ref(end) }}</span>
 {%- endmacro %}
 
-{#- A span of verses by key alone: "2:1 – 2:39". Urdu reads right to left, where a
-    dash between two numbers is easy to misread, so it uses the word for "to". -#}
+{#- A span of verses by key alone: "2:1 – 2:39". Urdu and Arabic read right to left,
+    where a dash between two numbers is easy to misread, so they use the word for "to". -#}
 {% macro key_span(start, end, lang) -%}
 <bdi>{{ start.key }}</bdi>
-{%- if end.key != start.key %} {% if lang == 'ur' %}{{ t(lang, 'reader_range_to') }}{% else %}<span aria-hidden="true">–</span><span class="visually-hidden">{{ t(lang, 'reader_range_to') }}</span>{% endif %} <bdi>{{ end.key }}</bdi>{% endif %}
+{%- if end.key != start.key %} {% if lang in ('ur', 'ar') %}{{ t(lang, 'reader_range_to') }}{% else %}<span aria-hidden="true">–</span><span class="visually-hidden">{{ t(lang, 'reader_range_to') }}</span>{% endif %} <bdi>{{ end.key }}</bdi>{% endif %}
 {%- endmacro %}
 
 {#- A play button for one verse. Without scripts it is a plain link to the recording. -#}
@@ -167,18 +168,22 @@
 {%- endfor -%}
 {%- endmacro %}
 
-{#- A book quote: lead-in (built by code), the Arabic as stored, the app's translation,
-    the citation, and the two ways to read further. ``heading`` replaces the lead-in
+{#- A book quote: lead-in (built by code), the Arabic as stored, the app's translation
+    (none on an Arabic page, where the Arabic is the quote), the citation, and the two
+    ways to read further. ``heading`` replaces the lead-in
     where the brief gives the quote its own heading. -#}
 {% macro quote_block(q, lang, dir, heading='', caution='') -%}
 <figure class="quote" id="quote-{{ q.dom_id }}">
   {% if heading or q.lead_in %}<figcaption class="lead-in">{{ heading or q.lead_in }}</figcaption>{% endif %}
   <div class="paper quote-paper">
     <blockquote class="book-arabic" lang="ar" dir="rtl" translate="no"{% if q.citation.qaf_url %} cite="{{ q.citation.qaf_url }}"{% endif %}>{{ book_text(q.arabic_parts, q.arabic) }}</blockquote>
+    {#- On an Arabic page the quote is its own sentences: there is no translation. -#}
+    {% if q.translation %}
     <div class="app-translation" lang="{{ lang }}" dir="{{ dir }}">
       <p class="app-translation-label">{{ t(lang, 'reader_app_translation') }}</p>
       <p class="app-translation-text">{{ translated(q) }}</p>
     </div>
+    {% endif %}
     {% if q.citation.line %}<p class="citation"><cite>{{ cite_line(q.citation, lang) }}</cite></p>{% endif %}
   </div>
   {% if caution %}<p class="caution">{{ caution }}</p>{% endif %}
@@ -223,13 +228,40 @@
 </section>
 {%- endmacro %}
 
+{#- The language menu (see ``tools``). ``languages`` comes from
+    ``routes.language.language_choices``. -#}
+{% macro language_menu(lang, languages, here) -%}
+<details class="lang-menu" data-lang-menu>
+  <summary class="tool tool--menu" title="{{ t(lang, 'language_menu_label') }}">{{ icon('globe') }}<span class="visually-hidden">{{ t(lang, 'language_menu_label') }}</span></summary>
+  <div class="lang-menu-panel">
+    <p class="lang-menu-title" aria-hidden="true">{{ t(lang, 'language_menu') }}</p>
+    <ul class="lang-menu-list">
+      {% for choice in languages %}
+      <li><a class="lang-menu-link" href="{{ here }}?lang={{ choice.code }}" data-lang-link="{{ here }}?lang={{ choice.code }}"
+             hreflang="{{ choice.code }}" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no"
+             {%- if choice.current %} aria-current="true"{% endif %}>
+        <span class="lang-menu-name">{{ choice.name }}</span>{% if choice.current %}<span class="lang-menu-mark" aria-hidden="true">{{ icon('check') }}</span>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
+{%- endmacro %}
+
 {#- The header every reader page shares: the mosque's name, the language button
-    and the text-size button. ``lang_href`` keeps the reader on the same page. -#}
-{% macro tools(lang, other_lang, other_lang_name, other_lang_dir, here) -%}
+    and the text-size button. ``here`` keeps the reader on the same page.
+
+    The language button is the quick switch: Arabic on an English page, English
+    on the others. Beside it, the language menu lists every language (English,
+    العربية, اردو), each named in its own words and the page's own marked with
+    aria-current. It is a plain <details>: it opens and every choice is an
+    ordinary link without scripts; with them it also closes on Escape and on a
+    tap elsewhere (story.js). -#}
+{% macro tools(lang, other_lang, other_lang_name, other_lang_dir, here, languages=none) -%}
 <div class="tools">
   <a class="tool tool--lang" href="{{ here }}?lang={{ other_lang }}" data-lang-link="{{ here }}?lang={{ other_lang }}"
-     hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}"
+     hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}" translate="no"
      aria-label="{{ t(other_lang, 'reader_language_switch', language=other_lang_name) }}">{{ other_lang_name }}</a>
+  {% if languages %}{{ language_menu(lang, languages, here) }}{% endif %}
   <button type="button" class="tool tool--size" data-text-size
           data-label="{{ t(lang, 'reader_text_size_step', step='{step}') }}"
           aria-label="{{ t(lang, 'reader_text_size') }}">
@@ -238,3 +270,4 @@
   </button>
 </div>
 {%- endmacro %}
+

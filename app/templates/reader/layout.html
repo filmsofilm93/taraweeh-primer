@@ -12,7 +12,7 @@
   <meta property="og:title" content="{{ og.title }}">
   <meta property="og:description" content="{{ og.description }}">
   <meta property="og:url" content="{{ og.url }}">
-  <meta property="og:locale" content="{{ 'ur_PK' if lang == 'ur' else 'en' }}">
+  <meta property="og:locale" content="{{ {'ur': 'ur_PK', 'ar': 'ar'}.get(lang, 'en') }}">
   {% if og.image %}
   <meta property="og:image" content="{{ og.image }}">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <link rel="canonical" href="{{ og.url }}">
   {% endif %}
   <link rel="preload" as="font" type="font/woff2" crossorigin
-        href="{{ url_for('static', filename='fonts/' ~ ('noto-nastaliq-urdu-arabic-400-normal.woff2' if lang == 'ur' else 'instrument-sans-latin-400-normal.woff2')) }}">
+        href="{{ url_for('static', filename='fonts/' ~ {'ur': 'noto-nastaliq-urdu-arabic-400-normal.woff2', 'ar': 'amiri-arabic-400-normal.woff2'}.get(lang, 'instrument-sans-latin-400-normal.woff2')) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
   <script>
     (function (d) {

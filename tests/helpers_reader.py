@@ -463,9 +463,9 @@ def a11y_problems(html: str) -> list[str]:
     problems: list[str] = []
 
     lang, direction = page.root.get("lang"), page.root.get("dir")
-    if lang not in ("en", "ur"):
+    if lang not in ("en", "ar", "ur"):
         problems.append(f"html lang is {lang!r}")
-    if direction != ("rtl" if lang == "ur" else "ltr"):
+    if direction != ("rtl" if lang in ("ar", "ur") else "ltr"):
         problems.append(f"html dir is {direction!r} on a page in {lang!r}")
     for tag, attrs in page.languages:
         if attrs.get("lang") != lang and attrs.get("dir") not in ("ltr", "rtl"):

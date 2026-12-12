@@ -31,7 +31,7 @@
   <section class="home-hero">
     {{ moon_stage(art.ring, decorative=true, shamsa=true) }}
     <h1 class="home-title">{{ t(lang, 'lead_home_title') }}</h1>
-    <p class="home-urdu" lang="ur" dir="rtl">{{ t('ur', 'tagline') }}</p>
+    <p class="home-second" lang="{{ second_lang }}" dir="rtl">{{ t(second_lang, 'tagline') }}</p>
     <p class="home-lede">{{ t(lang, 'lead_home_lede') }}</p>
     <div class="home-actions">
       <a class="btn btn--gold" href="{{ url_for('lead.new_mosque') }}">{{ t(lang, 'lead_home_setup') }}</a>

@@ -845,7 +845,7 @@ body.lead {
 }
 
 .home-hero > .home-title { animation-delay: 0.12s; }
-.home-hero > .home-urdu { animation-delay: 0.2s; }
+.home-hero > .home-second { animation-delay: 0.2s; }
 .home-hero > .home-lede { animation-delay: 0.28s; }
 .home-hero > .home-actions { animation-delay: 0.36s; }
 
@@ -860,12 +860,19 @@ body.lead {
   text-wrap: balance;
 }
 
-.lead .home-urdu {
+.lead .home-second {
   margin: 0 0 6px;
   color: var(--gold);
   font-family: var(--font-urdu);
   font-size: 1.4rem;
   line-height: var(--line-urdu);
+}
+
+/* The second language's line is Arabic by default: Amiri, with Arabic's own rhythm. */
+.lead .home-second[lang="ar"] {
+  font-family: var(--font-arabic);
+  font-size: 1.5rem;
+  line-height: 1.7;
 }
 
 /* The Shamsa's divider between the promise and what it means: a gold rule
@@ -1095,7 +1102,7 @@ body.poster-page {
   text-wrap: balance;
 }
 
-.poster__title-ur {
+.poster__title-second {
   font-family: var(--font-urdu);
   font-size: 5vw;
   font-size: 5.2cqw;
@@ -1121,7 +1128,7 @@ body.poster-page {
   line-height: 1.3;
 }
 
-.poster__scan-ur {
+.poster__scan-second {
   font-family: var(--font-urdu);
   font-size: 3.4vw;
   font-size: 3.6cqw;
@@ -1163,6 +1170,14 @@ body.poster-page {
 .poster__free [lang="ur"] {
   font-family: var(--font-urdu);
   line-height: 2.1;
+}
+
+/* Arabic lines on the poster (the second language by default): Amiri. */
+.poster__title-second[lang="ar"],
+.poster__scan-second[lang="ar"],
+.poster__free [lang="ar"] {
+  font-family: var(--font-arabic);
+  line-height: 1.6;
 }
 
 @page {

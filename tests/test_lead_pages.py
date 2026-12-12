@@ -15,7 +15,7 @@ import pytest
 import segno
 from sqlalchemy import func, select
 
-from app import generation, nights, providers, schedule, security
+from app import generation, nights, providers, schedule, security, versions
 from app.config import reset_settings
 from app.i18n import t
 from app.models import EventLog, Mosque, NightSnapshot, Override, Primer
@@ -1567,7 +1567,8 @@ def test_saving_without_service_keys_saves_the_range_and_says_no_primer_can_be_w
         "ok": f"Saved. Tonight now runs from {surah}:{ayah} to {surah}:{int(ayah) + 1}. "
         "If this range is new, its primer takes a few minutes to write."
     }
-    assert _generation_rows(session) == (4, 1)  # tonight and tomorrow, in two languages
+    # Tonight and tomorrow, in every primer language (English, Urdu, Arabic).
+    assert _generation_rows(session) == (2 * len(versions.LANGUAGES), 1)
 
 
 def test_try_again_without_service_keys_starts_nothing_and_counts_nothing(
@@ -1790,7 +1791,11 @@ def test_the_poster_has_an_svg_qr_code_for_the_mosques_link(client, session):
 
     assert "Masjid An-Noor" in page
     assert "Tonight's taraweeh in 2 minutes" in page.replace("&#39;", "'")
-    assert 'lang="ur" dir="rtl"' in page  # the Urdu line
+    # The second language's lines: Arabic once its words are written, else Urdu.
+    second = lead.second_language()
+    assert second in ("ar", "ur")
+    assert f'lang="{second}" dir="rtl"' in page
+    assert t(second, "tagline") in page
     assert "localhost/m/test-masjid/tonight" in page  # the link in text
     assert "No app, no login." in page
 

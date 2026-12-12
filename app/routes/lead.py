@@ -50,17 +50,17 @@ from sqlalchemy.orm import Session
 from .. import db, generation, nights, og, poster, schedule, security, viewmodel
 from ..config import get_settings
 from ..i18n import LANGUAGES as LANGUAGE_NAMES
-from ..i18n import t, text_dir
+from ..i18n import SECOND_LANGUAGE, has_text, t, text_dir
 from ..models import Chapter, EventLog, Mosque, Primer
 from ..quran_meta import QUARTER_COUNT, QUARTERS_PER_JUZ, get_meta
 from ..versions import LANGUAGES
-from .language import other_language, page_language, remember_language
+from .language import language_choices, other_language, page_language, remember_language
 
 log = logging.getLogger(__name__)
 
 bp = Blueprint("lead", __name__)
 
-LANG = "en"  # the lead's pages are in English; the poster adds Urdu lines
+LANG = "en"  # the lead's pages are in English; the home page and the poster add a second language's lines
 
 #: Words a mosque's slug may never be:
 #: - the demo's own slug;
@@ -94,6 +94,16 @@ _KEEP_MADE = 3
 
 
 # -- small helpers ----------------------------------------------------------
+
+
+def second_language() -> str:
+    """The language of the second lines on the home page and the door poster.
+
+    Arabic, the second language, once its words for those lines are written;
+    until then Urdu, whose words are.
+    """
+    keys = ("tagline", "lead_poster_scan", "lead_poster_free")
+    return SECOND_LANGUAGE if all(has_text(SECOND_LANGUAGE, key) for key in keys) else "ur"
 
 
 def _page(template: str, status: int = 200, **context):
@@ -321,6 +331,7 @@ def home():
         "lead/home.html",
         lang=LANG,
         dir="ltr",
+        second_lang=second_language(),
         report_email=get_settings().report_email,
         demo_path=tonight_path(demo.slug) if demo else None,
         art=og.cover_art(night=8),
@@ -1212,6 +1223,10 @@ def prep_sheet(slug: str):
         other_lang_name=LANGUAGE_NAMES[other],
         other_lang_dir=text_dir(other),
         switch_path=here(lang=other),
+        # Every language, for the bar's links and for the way to a ready primer.
+        language_list=language_choices(language),
+        language_names=LANGUAGE_NAMES,
+        switch_paths={code: here(lang=code) for code in LANGUAGE_NAMES},
         edit_path=url_for("lead.edit", slug=slug),
         ready_path=url_for("lead.prep", slug=slug, night=view.ready_night)
         if view.ready_night
@@ -1235,6 +1250,7 @@ def poster_page(slug: str):
     link = public_base() + tonight_path(slug)
     return _page(
         "lead/poster.html",
+        second_lang=second_language(),
         mosque=mosque,
         link=link,
         link_text=poster.display_link(link),

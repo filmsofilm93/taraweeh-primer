@@ -10,7 +10,7 @@
   <header class="top">
     <div class="top-row">
       <p class="top-name">{{ mosque.name if mosque else t(lang, 'app_name') }}</p>
-      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, request.path) }}
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, request.path, language_list) }}
     </div>
   </header>
   <main class="single" id="cards">

@@ -10,9 +10,11 @@ Routes (build brief, "Screens and design"), all open to anyone with the link:
 A reader never starts a generation and never changes anything: these pages
 only read. Everything a page shows is prepared by ``app.viewmodel``.
 
-Language: ``?lang=en`` or ``?lang=ur`` chooses and is remembered in a cookie;
-otherwise the cookie, then the browser's own preference, then English
-(``language.py``).
+Language: ``?lang=en``, ``?lang=ar`` or ``?lang=ur`` chooses and is
+remembered in a cookie; otherwise the cookie, then the browser's own
+preference, then English (``language.py``). The header's quick switch offers
+Arabic on an English page and English on the others; the language menu
+beside it lists all three.
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ from ..config import get_settings
 from ..i18n import LANGUAGES, t, text_dir
 from ..models import Chapter, Mosque, Primer
 from ..nights import Night
-from .language import other_language, page_language, remember_language
+from .language import language_choices, other_language, page_language, remember_language
 
 bp = Blueprint("reader", __name__)
 log = logging.getLogger(__name__)
@@ -110,6 +112,7 @@ def _page(template: str, language: str, chosen: bool, status: int = 200, **conte
         other_lang_name=LANGUAGES[other],
         other_lang_dir=text_dir(other),
         language_names=LANGUAGES,
+        language_list=language_choices(language),
         **context,
     )
     response = make_response(html, status)
