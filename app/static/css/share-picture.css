@@ -1,1 +1,25 @@
-/* The share picture's button (reader/_share_picture.html). */
+/* The share picture's button (reader/_share_picture.html).
+   A quieter second button under Share, with its own status line. Colours
+   come from tokens.css; the button itself is the page's ghost button. */
+
+.share-picture { margin-top: 6px; }
+.share-picture .button { min-height: 48px; font-size: 0.95rem; }
+.share-picture .button .icon { color: var(--gold); }
+/* The ghost button sets its own display, so the hidden attribute needs saying here. */
+.share-picture [hidden] { display: none; }
+
+.share-picture-status {
+  min-height: 1.5em; margin-top: 6px;
+  color: var(--gold); font-size: 0.9rem; font-weight: 600; text-align: center;
+}
+html[lang="ur"] .share-picture-status { line-height: 2; }
+html[lang="ar"] .share-picture-status { line-height: 1.8; }
+
+@media (forced-colors: active) {
+  .share-picture .button { border: 1px solid ButtonText; }
+  .share-picture .button .icon { color: ButtonText; }
+}
+
+@media print {
+  .share-picture { display: none; }
+}
