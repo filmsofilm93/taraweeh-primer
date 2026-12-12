@@ -73,7 +73,7 @@ RESERVED_SLUGS = frozenset(
     """
     demo
     new m og static healthz favicon robots
-    edit pin poster prep retry created signout tonight nights night print lang
+    edit pin poster prep retry created signout tonight nights night print lang progress picture
     css js img fonts vendor
     recite verse questions
     script app
@@ -943,6 +943,7 @@ def _edit_page(
         share_link=public_base() + tonight_path(mosque.slug),
         tonight_path=tonight_path(mosque.slug),
         poster_path=url_for("lead.poster", slug=mosque.slug),
+        progress_path=url_for("progress.progress", slug=mosque.slug),
         prep_path=url_for("lead.prep", slug=mosque.slug),
         demo_nights=[(n.number, night_path(mosque.slug, n.number)) for n in now.nights]
         if mosque.is_demo

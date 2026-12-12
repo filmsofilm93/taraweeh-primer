@@ -1,0 +1,189 @@
+/* The progress page (reader/progress.html): how far the mosque's khatm has come,
+   for a TV or a projector at the front of the prayer hall, and for a phone.
+
+   Phone first: everything stacks in one centred column. On a wide screen
+   that is wider than tall (a 16:9 TV at 1280 or 1920 px) the page fills the
+   screen without scrolling: the moon and the percentage on one side, the
+   night and the counts on the other. Sizes there follow the screen's height
+   (vh), so the night and the percentage read from across a room.
+
+   Colours are tokens.css's; the sky and the moon are its own. Nothing here
+   moves: the ring's one sweep and the stars are tokens.css's, and stop for a
+   reader who asked for less motion. Logical properties only, so the Arabic
+   and Urdu pages mirror. */
+
+.progress-app {
+  display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100svh;
+}
+
+/* -- The top line: the mosque's name, then full screen and the language ---- */
+
+.progress-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 20px 4px;
+}
+.progress-mosque {
+  min-width: 0;
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: 1.3rem; line-height: 1.3; color: var(--gold);
+}
+.progress-tools { display: flex; flex: none; align-items: center; gap: 8px; }
+.progress-full { display: inline-flex; align-items: center; gap: 8px; }
+.progress-full[hidden] { display: none; }
+/* On a phone the button keeps its icon and its name goes to a screen reader only. */
+.progress-full-label {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* -- The page itself ------------------------------------------------------- */
+
+.progress {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  padding: 8px 20px 24px;
+  text-align: center;
+}
+.progress:focus { outline: none; }
+.progress-sky { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.reader--progress .cover-moon { width: min(68vw, 18rem); }
+.progress-facts { width: 100%; max-width: 40rem; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+.progress-percent { display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+.progress-percent-n {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: 4.2rem; line-height: 1; color: var(--gold);
+  font-variant-numeric: lining-nums;
+}
+.progress-percent-what { margin-top: 6px; font-size: 1.05rem; color: var(--text); }
+.progress-before { margin-top: 4px; font-size: 0.95rem; color: var(--text-muted); }
+
+.progress-night {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: 2.6rem; line-height: 1.15; color: var(--text);
+}
+.progress-night--complete { color: var(--gold); }
+.progress-night--before { font-size: 2rem; }
+.progress-juz { font-size: 1.15rem; color: var(--text-2); }
+
+.progress-label {
+  font-size: 0.86rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gold);
+}
+.progress-tonight { display: flex; flex-direction: column; gap: 4px; }
+.progress-span { font-size: 1.2rem; line-height: 1.5; color: var(--text); }
+.progress-ref { white-space: nowrap; }
+.progress-ref-key { color: var(--text-2); }
+.progress-span-to { color: var(--text-muted); }
+
+.progress-done {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding-top: 14px; border-top: 1px solid var(--hairline);
+}
+.progress-counts {
+  width: 100%;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+.progress-done:has(.progress-count:nth-child(4)) .progress-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+.progress-count { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.progress-count-n {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: 1.9rem; line-height: 1.1; color: var(--text);
+  font-variant-numeric: lining-nums;
+}
+.progress-count-of { font-size: 0.92rem; line-height: 1.4; color: var(--text-muted); }
+
+.progress-khatm { font-size: 1.05rem; color: var(--text-2); }
+
+.progress-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px;
+  padding: 10px 20px 18px;
+  font-size: 0.86rem; color: var(--text-muted); text-align: center;
+}
+.progress-links a {
+  display: inline-flex; align-items: center; min-height: var(--tap);
+  color: var(--text-2); text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* -- Arabic and Urdu: their own type, never letter-spaced or upper-cased ---- */
+
+html[lang="ar"] .progress-mosque, html[lang="ar"] .progress-night {
+  font-family: var(--font-arabic-heading); font-weight: 700;
+}
+html[lang="ur"] .progress-mosque, html[lang="ur"] .progress-night {
+  font-family: var(--font-urdu-heading); line-height: 1.9;
+}
+html[lang="ar"] .progress-label, html[lang="ur"] .progress-label { letter-spacing: 0; text-transform: none; }
+html[lang="ar"] .progress-label { font-size: 0.98rem; font-weight: 700; }
+html[lang="ur"] .progress-label { font-size: 0.92rem; font-weight: 400; }
+html[lang="ur"] .progress-span { line-height: 2.1; }
+html[lang="ur"] .progress-night { font-size: 2.1rem; }
+html[lang="ur"] .progress-night--before { font-size: 1.7rem; }
+
+/* -- A wide screen: a TV, a projector, a computer ---------------------------
+
+   Two columns that fill the screen and do not scroll on 16:9. Type follows
+   the screen's height, with a floor for a small window and a ceiling for a
+   very large one. */
+
+@media (min-width: 48rem) and (min-aspect-ratio: 5/4) {
+  .progress-app { height: 100vh; height: 100svh; }
+  .progress-top { padding: 2.2vh 4vw 0; }
+  .progress-mosque { font-size: clamp(1.3rem, 4.4vh, 3.2rem); }
+  .progress-full-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: nowrap; }
+
+  .progress {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center;
+    gap: 0 4vw; padding: 1vh 5vw 0; min-height: 0;
+    text-align: start;
+  }
+  .progress-sky { justify-content: center; text-align: center; }
+  .reader--progress .moon-stage { margin: 0; width: 100%; }
+  .reader--progress .cover-moon { width: min(50vh, 34vw); }
+  .progress-percent { margin-top: 1.2vh; }
+  .progress-percent-n { font-size: clamp(3rem, min(15vh, 10vw), 11rem); }
+  .progress-percent-what { margin-top: 0.6vh; font-size: clamp(1rem, 2.9vh, 2.2rem); }
+  .progress-before { margin-top: 0.4vh; font-size: clamp(0.9rem, 2.3vh, 1.7rem); }
+
+  .progress-facts { max-width: none; align-items: flex-start; gap: 2.2vh; }
+  .progress-night { font-size: clamp(2.4rem, min(11vh, 6.2vw), 8.4rem); line-height: 1.05; }
+  .progress-night--before { font-size: clamp(2rem, min(8vh, 4.6vw), 6rem); }
+  .progress-juz { font-size: clamp(1.1rem, 3.6vh, 2.6rem); }
+  .progress-label { font-size: clamp(0.85rem, 2.2vh, 1.6rem); }
+  .progress-tonight { gap: 0.6vh; }
+  .progress-span { font-size: clamp(1.1rem, 3.6vh, 2.6rem); line-height: 1.35; }
+  .progress-done { align-items: flex-start; gap: 1.4vh; padding-top: 2vh; }
+  .progress-counts, .progress-done:has(.progress-count:nth-child(4)) .progress-counts {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2vw;
+  }
+  .progress-count { align-items: flex-start; }
+  .progress-count-n { font-size: clamp(1.8rem, 7vh, 5rem); }
+  .progress-count-of { font-size: clamp(0.9rem, 2.3vh, 1.65rem); }
+  .progress-khatm { font-size: clamp(1rem, 2.9vh, 2.1rem); }
+
+  .progress-foot { justify-content: space-between; padding: 1vh 4vw 1.8vh; font-size: clamp(0.8rem, 1.8vh, 1.3rem); }
+
+  html[lang="ur"] .progress-mosque { font-size: clamp(1.1rem, 3.6vh, 2.6rem); line-height: 1.8; }
+  html[lang="ur"] .progress-night { font-size: clamp(2rem, min(8.6vh, 5vw), 6.6rem); line-height: 1.75; }
+  html[lang="ur"] .progress-night--before { font-size: clamp(1.7rem, min(6.4vh, 3.8vw), 4.8rem); }
+  html[lang="ur"] .progress-juz, html[lang="ur"] .progress-span { font-size: clamp(1rem, 3vh, 2.2rem); line-height: 1.9; }
+  html[lang="ur"] .progress-percent-what { font-size: clamp(0.95rem, 2.6vh, 2rem); line-height: 1.9; }
+  html[lang="ur"] .progress-count-of, html[lang="ur"] .progress-before { line-height: 1.9; }
+  html[lang="ur"] .progress-facts { gap: 1.4vh; }
+}
+
+/* -- Forced colours and print ------------------------------------------------ */
+
+@media (forced-colors: active) {
+  .progress-done { border-top-color: CanvasText; }
+}
+
+@media print {
+  .reader--progress, .progress-mosque, .progress-percent-n, .progress-night, .progress-label,
+  .progress-juz, .progress-span, .progress-ref-key, .progress-span-to, .progress-count-n,
+  .progress-count-of, .progress-khatm, .progress-before, .progress-percent-what { color: #000; }
+  .progress-tools, .progress-foot { display: none; }
+  .progress-done { border-top-color: #000; }
+  .progress-app { height: auto; }
+}
