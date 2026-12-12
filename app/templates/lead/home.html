@@ -5,6 +5,9 @@
 {% from "reader/_moon.html" import moon_stage %}
 {% block title %}{{ t(lang, 'app_name') }}: {{ t(lang, 'tagline') }}{% endblock %}
 {% block head %}
+  {#- The name a phone gives this page on its home screen. -#}
+  <meta name="application-name" content="{{ t(lang, 'app_name') }}">
+  <meta name="apple-mobile-web-app-title" content="{{ t(lang, 'app_name') }}">
   {# What a chat app shows when the app's own address is pasted. The picture
      is drawn by app/og.py and holds no verse text. #}
   <meta name="description" content="{{ t(lang, 'lead_home_lede') }}">

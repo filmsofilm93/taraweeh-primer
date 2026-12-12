@@ -1,2 +1,31 @@
 {#- The share picture's button on the Share card (app/share_picture.py).
-    Included by cards/share.html inside its .share block. -#}
+    Included by cards/share.html inside its .share block.
+
+    A quieter second button under Share: it sends the night as a picture
+    (surah names and verse numbers, tonight's line; never a verse's text).
+    With scripts it fetches the PNG and hands it to the phone's share sheet,
+    with the night's link in the text, or saves it where a browser cannot
+    share files. Without scripts it is a plain link that opens the picture. -#}
+{% from "reader/_macros.html" import icon %}
+{% if view.night and view.is_ready %}
+{#- The language stands in the path (routes/share_picture.py): a "?lang=" link on a page is a language switch. -#}
+{% set picture_src = '/m/' ~ mosque.slug ~ '/night/' ~ view.night ~ '/picture/' ~ lang ~ '.png' %}
+{% set picture_label = t(lang, 'share_picture_button_past' if not view.is_tonight else 'share_picture_button') %}
+<div class="share-picture" data-share-picture
+     data-src="{{ picture_src }}"
+     data-file="{{ mosque.slug }}-night-{{ view.night }}{% if lang != 'en' %}-{{ lang }}{% endif %}.png"
+     data-title="{{ t(lang, 'reader_title') }}"
+     data-text="{{ t(lang, 'reader_share_text', night=view.night_label, mosque=mosque.name) }} {{ share_url }}"
+     data-making="{{ t(lang, 'share_picture_making') }}"
+     data-shared="{{ t(lang, 'share_picture_shared') }}"
+     data-saved="{{ t(lang, 'share_picture_saved') }}"
+     data-failed="{{ t(lang, 'share_picture_failed') }}">
+  <a class="button button--ghost button--wide share-picture-link" href="{{ picture_src }}" target="_blank" rel="noopener">
+    {{ icon('share') }}<span>{{ picture_label }}</span>
+  </a>
+  <button type="button" class="button button--ghost button--wide share-picture-button" data-share-picture-button hidden>
+    {{ icon('share') }}<span>{{ picture_label }}</span>
+  </button>
+  <p class="share-picture-status" role="status" aria-live="polite" data-share-picture-status></p>
+</div>
+{% endif %}

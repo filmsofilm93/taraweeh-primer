@@ -151,11 +151,11 @@ def metas(page: str) -> dict[str, str]:
 def test_home_has_the_tags_a_chat_app_reads_for_a_link_preview(client):
     page = text(client.get("/"))
     tags = metas(page)
-    assert tags["og:title"] == "Taraweeh Primer: Tonight's taraweeh in 2 minutes"
+    assert tags["og:title"] == "Layali: Tonight's taraweeh in 2 minutes"
     assert tags["twitter:title"] == tags["og:title"]
     assert tags["description"] == tags["og:description"] == tags["twitter:description"]
     assert "what your mosque will recite tonight" in tags["description"]
-    assert tags["og:type"] == "website" and tags["og:site_name"] == "Taraweeh Primer"
+    assert tags["og:type"] == "website" and tags["og:site_name"] == "Layali"
     assert tags["og:url"] == "http://localhost/"
     assert '<link rel="canonical" href="http://localhost/">' in page
     # One fixed picture, 1200 by 630, at a full address.

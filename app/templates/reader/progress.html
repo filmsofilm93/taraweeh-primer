@@ -1,0 +1,131 @@
+{#- The progress page: how far the mosque's khatm has come, for a TV or a
+    projector at the front of the prayer hall (app/routes/progress.py).
+
+    Landscape first: on a 16:9 screen the moon and the percentage stand on one
+    side, the night and the counts on the other, and nothing scrolls. On a
+    phone it stacks. It shows only nights the mosque has reached: before the
+    first night it says when taraweeh starts, after the last "Khatm complete".
+    No verse text: tonight's range is named by surah and verse number.
+
+    A screen left on picks up the lead's next save: without scripts the
+    refresh tag below reloads the page every ten minutes; with them
+    progress.js fetches the page and puts the new <main> in place, so a
+    screen in full-screen mode stays there. The full-screen button is hidden
+    until progress.js finds the browser can do it. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools %}
+{% from "reader/_moon.html" import moon_stage %}
+{% block title %}{{ t(lang, 'progress_title') }} · {{ mosque.name }}{% endblock %}
+{% block page_class %}reader--progress{% endblock %}
+{% block page_head %}
+  {{ super() }}
+  <noscript><meta http-equiv="refresh" content="{{ refresh_seconds }}"></noscript>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/progress.css') }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>
+{% endblock %}
+
+{#- A verse reference for the screen: the surah's name (or "Surah 2" when no name is stored), then the key. -#}
+{% macro screen_ref(r) -%}
+<span class="progress-ref"><span class="progress-ref-name"{% if r.surah_name and r.surah_name_lang == 'ar' %} lang="ar" dir="rtl" translate="no"{% endif %}>{{ r.surah_name or t(lang, 'reader_surah_number', n=r.chapter) }}</span> <bdi class="progress-ref-key">{{ r.key }}</bdi></span>
+{%- endmacro %}
+
+{% macro counts_list(view) -%}
+<ul class="progress-counts">
+  {% for count in view.counts %}
+  <li class="progress-count progress-count--{{ count.name }}">
+    <span class="progress-count-n"><bdi>{{ format_number(count.value, lang) }}</bdi></span>
+    <span class="progress-count-of">{{ count_label(count, lang) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+{% block page %}
+<div class="progress-app" id="app">
+  <header class="progress-top">
+    <h1 class="progress-mosque">{{ mosque.name }}<span class="visually-hidden"> · {{ t(lang, 'progress_title') }}</span></h1>
+    <div class="progress-tools">
+      <button type="button" class="tool progress-full" hidden data-fullscreen
+              data-enter="{{ t(lang, 'progress_fullscreen') }}" data-exit="{{ t(lang, 'progress_fullscreen_exit') }}">
+        <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <span class="progress-full-label" data-fullscreen-label>{{ t(lang, 'progress_fullscreen') }}</span>
+      </button>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
+    </div>
+  </header>
+
+  <main class="khatm khatm--{{ view.state }}" id="progress" tabindex="-1" data-progress data-state="{{ view.state }}" data-refresh="{{ refresh_seconds }}"
+        data-version="{{ view.state }} {{ view.night or 0 }} {{ view.range.keys|join('-') if view.range else '' }} {{ view.last_night }} {{ view.percent }} {{ view.khatm_date }}">
+    <div class="progress-sky">
+      {% if view.state == 'active' %}
+      {{ moon_stage(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.percent)) }}
+      {% else %}
+      {{ moon_stage(view.moon, '', decorative=true) }}
+      {% endif %}
+      {% if view.state != 'before' %}
+      <p class="progress-percent">
+        <span class="progress-percent-n"><bdi>{{ view.percent }}%</bdi></span>
+        <span class="progress-percent-what">{{ t(lang, 'progress_percent_after' if view.state == 'active' else 'progress_percent_complete') }}</span>
+      </p>
+      {% if view.state == 'active' %}
+      {#- The number goes in a <bdi>, so it reads "23%" in Arabic and Urdu too, as the large one does. -#}
+      {% set around = t(lang, 'progress_percent_before', percent='{percent}').split('{percent}') %}
+      <p class="progress-before">{{ around[0] }}<bdi>{{ view.percent_before }}%</bdi>{{ around[1:]|join('') }}</p>
+      {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="progress-facts">
+      {% if view.state == 'active' %}
+      <h2 class="progress-night">{{ t(lang, 'progress_night_of', n=view.night, total=view.last_night) }}</h2>
+      <p class="progress-juz">{{ view.progress.label }}</p>
+      {% if view.range %}
+      <div class="progress-tonight">
+        <p class="progress-label">{{ t(lang, 'progress_tonight') }}</p>
+        <p class="progress-span">{{ screen_ref(view.range.start) }} <span class="progress-span-to">{{ t(lang, 'reader_range_to') }}</span> {{ screen_ref(view.range.end) }}</p>
+      </div>
+      {% endif %}
+      <section class="progress-done" aria-labelledby="progress-done-h">
+        <h3 class="progress-label" id="progress-done-h">{{ t(lang, 'progress_counts_heading') }}</h3>
+        {{ counts_list(view) }}
+      </section>
+      <p class="progress-khatm">
+        {%- if view.is_last_night %}{{ t(lang, 'progress_khatm_tonight') }}
+        {%- elif view.khatm_date %}{{ t(lang, 'progress_khatm_due_date', n=view.last_night, date=view.khatm_date) }}
+        {%- else %}{{ t(lang, 'progress_khatm_due', n=view.last_night) }}{% endif -%}
+      </p>
+
+      {% elif view.state == 'complete' %}
+      <h2 class="progress-night progress-night--complete">{{ t(lang, 'reader_complete_heading') }}</h2>
+      <p class="progress-juz">{{ t(lang, 'progress_complete_note') }}</p>
+      <section class="progress-done" aria-labelledby="progress-done-h">
+        <h3 class="progress-label" id="progress-done-h">{{ t(lang, 'progress_counts_heading_complete') }}</h3>
+        {{ counts_list(view) }}
+      </section>
+
+      {% else %}
+      <h2 class="progress-night progress-night--before">{{ t(lang, 'progress_before_heading', date=view.first_night_date) }}</h2>
+      <p class="progress-juz">{{ t(lang, 'progress_before_plan', n=view.last_night) }}</p>
+      <p class="progress-khatm">
+        {%- if view.khatm_date %}{{ t(lang, 'progress_khatm_due_date', n=view.last_night, date=view.khatm_date) }}
+        {%- else %}{{ t(lang, 'progress_khatm_due', n=view.last_night) }}{% endif -%}
+      </p>
+      {% endif %}
+    </div>
+  </main>
+
+  <footer class="progress-foot">
+    <p class="progress-updates">{{ t(lang, 'progress_updates') }}</p>
+    <p class="progress-links">
+      {% if view.state == 'complete' %}
+      <a href="{{ paths.nights }}">{{ t(lang, 'reader_nights_heading') }}</a>
+      {% else %}
+      <a href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a>
+      {% endif %}
+    </p>
+  </footer>
+</div>
+{% endblock %}

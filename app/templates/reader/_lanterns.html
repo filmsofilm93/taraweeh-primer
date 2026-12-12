@@ -1,2 +1,64 @@
 {#- The lanterns: the plan's nights, lit on this device as a reader finishes each.
-    Included by cards/share.html and nights.html with their whole context. -#}
+    Included by cards/share.html and nights.html with their whole context.
+
+    One lantern per night of the mosque's plan (``view.lanterns``, built by
+    ``viewmodel.lanterns_view``). Which nights are read is known only to the
+    reader's browser (``static/js/lanterns.js`` keeps them in localStorage under
+    a key made from the mosque's slug), so the row is hidden until that script
+    shows it. A night the reader can open is a link, to its first card (the
+    list of past nights below it keeps the plain links); the others are not. Each
+    lantern carries both of its names, "read" and "not read yet", and the
+    stylesheet shows the one that is true, so its state is never told by colour
+    alone; a lit lantern also has a flame.
+
+    The drawing is one set of symbols, used by every lantern. -#}
+{% set lanterns = view.lanterns %}
+{% if lanterns and lanterns.nights %}
+{% set total = lanterns.nights|length %}
+<div class="lanterns" hidden data-lanterns
+     data-mosque="{{ mosque.slug }}"
+     data-total="{{ total }}"{% if lanterns.current %}
+     data-night="{{ lanterns.current }}"{% endif %}
+     data-count-none="{{ t(lang, 'lanterns_count_none') }}"
+     data-count-one="{{ t(lang, 'lanterns_count_one', total=total) }}"
+     data-count-two="{{ t(lang, 'lanterns_count_two', total=total) }}"
+     data-count-many="{{ t(lang, 'lanterns_count_many', n='{n}', total=total) }}"
+     data-no-storage="{{ t(lang, 'lanterns_no_storage') }}"
+     style="--lanterns-per-row: {{ (total + 1) // 2 }}">
+  <svg class="lanterns-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <radialGradient id="lantern-glow-fill">
+        <stop offset="0" class="lantern-stop lantern-stop--core"/>
+        <stop offset="0.45" class="lantern-stop lantern-stop--mid"/>
+        <stop offset="1" class="lantern-stop lantern-stop--edge"/>
+      </radialGradient>
+      <symbol id="lantern-glow" viewBox="0 0 24 36"><circle cx="12" cy="20" r="12" fill="url(#lantern-glow-fill)"/></symbol>
+      <symbol id="lantern-body" viewBox="0 0 24 36">
+        <circle cx="12" cy="3.2" r="1.9" fill="none"/>
+        <path d="M8.5 9.6 12 5.6l3.5 4z"/>
+        <path d="M7 9.6h10l2 5.4v7.6L16.4 27.6H7.6L5 22.6V15z"/>
+        <path d="M9.6 9.6 8.4 15v7.6l1.4 5M14.4 9.6l1.2 5.4v7.6l-1.4 5M5 15h14M5 22.6h14" fill="none"/>
+        <path d="M9 27.6h6l-1 2.6h-4zM12 30.2v2.6" />
+      </symbol>
+      <symbol id="lantern-flame" viewBox="0 0 24 36"><path d="M12 13.4c2.1 2.6 3.1 4.4 3.1 6.2a3.1 3.1 0 0 1-6.2 0c0-1.8 1-3.6 3.1-6.2z"/></symbol>
+    </defs>
+  </svg>
+  <p class="lanterns-title" id="lanterns-title">{{ t(lang, 'lanterns_title') }}</p>
+  <ol class="lanterns-row" aria-labelledby="lanterns-title">
+    {%- for night in lanterns.nights %}
+    {%- set tonight = night.number == lanterns.tonight %}
+    {%- set tag = 'a' if night.opens else 'span' %}
+    <li class="lantern{% if tonight %} is-tonight{% endif %}{% if night.number == lanterns.current %} is-here{% endif %}" data-lantern="{{ night.number }}">
+      <{{ tag }} class="lantern-mark"{% if night.opens %} href="{{ paths.night }}{{ night.number }}#card-1"{% endif %}{% if tonight %} aria-current="date"{% endif %}>
+        <svg class="lantern-art" viewBox="0 0 24 36" aria-hidden="true" focusable="false"><use class="lantern-glow" href="#lantern-glow"/><use class="lantern-body" href="#lantern-body"/><use class="lantern-flame" href="#lantern-flame"/></svg>
+        <span class="visually-hidden lantern-unread">{{ t(lang, 'lanterns_tonight_unread' if tonight else 'lanterns_unread', night=night.label) }}</span>
+        <span class="visually-hidden lantern-read">{{ t(lang, 'lanterns_tonight_read' if tonight else 'lanterns_read', night=night.label) }}</span>
+      </{{ tag }}>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="lanterns-count" data-lanterns-count></p>
+  <p class="lanterns-all" data-lanterns-all hidden>{{ t(lang, 'lanterns_all') }}</p>
+  <p class="lanterns-note" data-lanterns-note>{{ t(lang, 'lanterns_note') }}</p>
+</div>
+{% endif %}

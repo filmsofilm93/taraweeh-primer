@@ -1,4 +1,7 @@
-# Taraweeh Primer
+# Layali
+
+**Layali** (ليالي, "nights"; Urdu لیالی) is the app's name since 12 Dec 2026, Qasim's choice. It was called
+Taraweeh Primer before; the GitHub repository and the folder keep that old name.
 
 Tonight's taraweeh in 2 minutes: a short read, in English, Arabic or Urdu, of what the mosque will recite tonight.
 One person per mosque sets the night's ayah range; everyone else opens a share link with no login.
@@ -608,7 +611,7 @@ app. Keep the project open until it finishes. It takes a few minutes.
 
 Replit lets an app go live only if its home page answers within five seconds.
 The app is built for that. From its first second it answers every page with
-"Taraweeh Primer is starting", and behind that it loads the whole Quran and
+"Layali is starting", and behind that it loads the whole Quran and
 the ready-made primers into the new, empty database. In the rehearsal that
 first load took about 16 seconds; allow a minute or two on Replit. The page
 reloads by itself and turns into the real one when the load is done. Later
@@ -620,7 +623,7 @@ these happens:
 
 - publishing fails at the last stage (promote);
 - a page still says "starting" after five minutes;
-- a page says "Taraweeh Primer could not start". Most often that means the
+- a page says "Layali could not start". Most often that means the
   app cannot reach its database. It tries again every 15 seconds by itself, so
   look once more after a minute before you stop.
 
@@ -842,6 +845,34 @@ the cover (which night it is, which juz it is or lies in, where the
 recitation starts and ends), tonight in brief, the themes, verses to listen
 for, one scholar's explanation where the night has one, and a last card with
 the share button.
+
+**Added on 12 Dec 2026, at your request:**
+
+- **Recite (Tilawa).** The Listen card has two more ways in: *Recite
+  tonight's verses* (choose a stretch, recite from memory with each word
+  hidden until it is said, or read along; slips are marked) and *Find a
+  verse* (recite a few words heard in the prayer and the page shows the
+  verse). Tilawa listens in the phone's own browser; the voice never leaves
+  the phone. Its model comes from tilawa.dev the first time (about 25 MB on a
+  phone), and it sends tilawa.dev anonymous usage counts, never audio. After
+  reciting, a reader can ask for AI-written questions on the verses recited:
+  the one place a reader starts a model call, so it has caps of its own.
+- **Lanterns.** The last card and the past-nights page show the plan's nights
+  as a row of lanterns. Each lights up, on the reader's own phone, when the
+  reader reaches that night's last card. Nothing is sent anywhere and there
+  is no login; another phone starts dark.
+- **Share as a picture.** Under the Share button, a second button sends the
+  night as a picture with its link (on a phone, straight into WhatsApp; on a
+  computer it saves the picture). The picture shows the mosque, the moon in
+  its ring, the night, the juz, the range by surah name and verse number,
+  the first sentence of the night's summary (marked "Written with AI") and a
+  QR code to the night. It never holds a verse's own text, as you chose.
+- **The khatm on a screen.** `/m/<slug>/progress` is a page for a screen in
+  the prayer hall: the night, the moon in its ring, how much of the Quran is
+  done (with tonight and before it), juz, surahs and verses so far, and when
+  the khatm is due. It updates itself every 10 minutes and has a full-screen
+  button. The lead's edit page links it ("Show the khatm on a screen"), and
+  so does the past-nights page.
 
 **Three languages.** Every page comes in English, Arabic and Urdu. Arabic
 is the language beside English, as you decided on 12 Dec 2026: on an

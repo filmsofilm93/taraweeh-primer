@@ -288,13 +288,11 @@ def _sky(night: int, quarters_before: float, quarters_after: float):
     """The night sky with the khatm ring and the moon on the left. Returns (image, draw)."""
     s = _SCALE
     image = Image.new("RGB", (WIDTH * s, HEIGHT * s), GROUND)
-    draw = ImageDraw.Draw(image)
-    cx, cy, ring_r, stroke = 300 * s, 315 * s, 215 * s, 18 * s
+    cx, cy = 300 * s, 315 * s
 
     # A soft haze round the moon. It ends well inside the picture, so the
     # corners stay the plain ground colour.
-    haze = 590 * s
-    image.paste(HAZE, (cx - haze // 2, cy - haze // 2), _soft_disc(haze, 0.26))
+    draw_haze(image, cx, cy, 590 * s)
     draw = ImageDraw.Draw(image)
 
     # Stars: faint ones across the sky, brighter ones only round the ring.
@@ -312,6 +310,38 @@ def _sky(night: int, quarters_before: float, quarters_after: float):
                 fill=STAR,
             )
 
+    draw_ring_and_moon(
+        image, night, quarters_before, quarters_after,
+        cx=cx, cy=cy, ring_r=215 * s, stroke=18 * s, moon_r=128 * s, scale=s,
+    )
+    return image, ImageDraw.Draw(image)
+
+
+def draw_haze(image: Image.Image, cx: int, cy: int, size: int) -> None:
+    """The soft haze round the moon, ``size`` across, centred on (cx, cy)."""
+    image.paste(HAZE, (cx - size // 2, cy - size // 2), _soft_disc(size, 0.26))
+
+
+def draw_ring_and_moon(
+    image: Image.Image,
+    night: int,
+    quarters_before: float,
+    quarters_after: float,
+    *,
+    cx: int,
+    cy: int,
+    ring_r: int,
+    stroke: int,
+    moon_r: int,
+    scale: int = _SCALE,
+) -> None:
+    """The khatm ring and the moon inside it, as the link preview draws them.
+
+    Shared with the share picture (``app/share_picture.py``), which places
+    them elsewhere and at another size. Sizes are in the image's own pixels.
+    """
+    s = scale
+    draw = ImageDraw.Draw(image)
     # The khatm ring: 30 segments, filled as far as the mosque has recited.
     box = (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r)
     for seg in moon.ring_segments(quarters_before, quarters_after):
@@ -323,7 +353,6 @@ def _sky(night: int, quarters_before: float, quarters_after: float):
 
     # The moon: its dark part faintly lit, then the lit part on top, brightest
     # towards the sunlit limb, with soft patches where its seas lie.
-    moon_r = 128 * s
     side = 1 if moon.is_waxing(night) else -1
     size = 2 * moon_r
     corner = (cx - moon_r, cy - moon_r)
@@ -343,7 +372,6 @@ def _sky(night: int, quarters_before: float, quarters_after: float):
     outline = moon_polygon(night, cx, cy, moon_r - 2 * s)
     ImageDraw.Draw(lit).polygon([(x - corner[0], y - corner[1]) for x, y in outline], fill=255)
     image.paste(face, corner, lit)
-    return image, ImageDraw.Draw(image)
 
 
 def _png(image: Image.Image) -> bytes:
