@@ -868,7 +868,7 @@ body.lead {
   line-height: var(--line-urdu);
 }
 
-/* The second language's line is Arabic by default: Amiri, with Arabic's own rhythm. */
+/* The second language's line is Arabic by default: Noto Sans Arabic, with Arabic's own rhythm. */
 .lead .home-second[lang="ar"] {
   font-family: var(--font-arabic);
   font-size: 1.5rem;
@@ -1194,7 +1194,7 @@ body.poster-page {
   line-height: 2.1;
 }
 
-/* Arabic lines on the poster (the second language by default): Amiri. */
+/* Arabic lines on the poster (the second language by default): Noto Sans Arabic. */
 .poster__title-second[lang="ar"],
 .poster__scan-second[lang="ar"],
 .poster__free [lang="ar"] {

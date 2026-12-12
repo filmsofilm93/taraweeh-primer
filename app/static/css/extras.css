@@ -199,7 +199,7 @@ html[lang="ur"] .quiz-verdict, html[lang="ur"] .quiz-right-text { font-weight: 7
 html[lang="ur"] .quiz-score-count { font-family: var(--font-urdu); font-size: 2rem; font-weight: 700; line-height: 1.9; }
 html[lang="ur"] .quiz-score-words { font-family: var(--font-urdu); font-weight: 400; line-height: 2; }
 
-/* -- Arabic: Amiri, never letter-spaced or upper-cased (its letters join) ----------- */
+/* -- Arabic: Noto Sans Arabic, never letter-spaced or upper-cased (its letters join) */
 
 html[lang="ar"] .detail-heading { font-family: var(--font-arabic-text); font-size: 1.36rem; font-weight: 700; line-height: 1.6; }
 html[lang="ar"] .detail-prose p { font-size: 1.08rem; line-height: 1.95; }

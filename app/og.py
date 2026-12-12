@@ -35,7 +35,7 @@ WIDTH, HEIGHT = 1200, 630
 _SCALE = 2  # drawn at twice the size, then shrunk: smooth arcs and edges
 #: Raise when the drawing changes. Every kept copy is then replaced: the
 #: picture's tag changes, and with it the address a night's page gives for it.
-VERSION = "3"
+VERSION = "4"
 
 # The palette of the build brief (the same values as static/css/tokens.css).
 GROUND = (11, 16, 38)
@@ -82,7 +82,10 @@ _FONTS = Path(__file__).resolve().parent / "static" / "fonts"
 HEADING_FONT = _FONTS / "marcellus-latin-400-normal.woff"
 TEXT_FONT = _FONTS / "instrument-sans-latin-400-normal.woff"
 TEXT_FONT_BOLD = _FONTS / "instrument-sans-latin-600-normal.woff"
-ARABIC_FONT = _FONTS / "amiri-arabic-700-normal.woff2"
+ARABIC_FONT = _FONTS / "noto-sans-arabic-arabic-700-normal.woff2"
+ARABIC_TEXT_FONT = _FONTS / "noto-sans-arabic-arabic-400-normal.woff2"
+#: The pages draw Noto Sans Arabic at 88% (fonts.css, size-adjust); pictures do the same.
+ARABIC_SIZE = {ARABIC_FONT: 0.88, ARABIC_TEXT_FONT: 0.88}
 
 #: The home page's own preview picture, as a path under ``static/``.
 HOME_IMAGE = "img/home-preview.png"
@@ -418,7 +421,7 @@ def _draw_name(draw, name: str, left: int, baseline: int, max_width: int) -> Non
         if features.check("raqm"):
             try:
                 font = ImageFont.truetype(
-                    str(ARABIC_FONT), 46 * s, layout_engine=ImageFont.Layout.RAQM
+                    str(ARABIC_FONT), round(46 * ARABIC_SIZE[ARABIC_FONT]) * s, layout_engine=ImageFont.Layout.RAQM
                 )
                 kw = {"direction": "rtl", "language": "ar"}
                 shown = " ".join(name.split())

@@ -46,19 +46,22 @@
 
   /* Type */
   --font-heading: 'Marcellus', Georgia, 'Times New Roman', serif;
-  /* Amiri stands second for the Arabic signs inside English text, such as the
-     salutation sign in the Saheeh International translation: Instrument Sans has
-     no Arabic, and without this the sign was left to whatever the device has. */
-  --font-text: 'Instrument Sans', 'Amiri', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Noto Sans Arabic stands second for the Arabic signs inside English text, such
+     as the salutation sign in the Saheeh International translation: Instrument
+     Sans has no Arabic, and without this the sign was left to whatever the device has. */
+  --font-text: 'Instrument Sans', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
-  --font-arabic: 'Amiri', 'Traditional Arabic', serif;      /* book quotes */
+  /* Book quotes, surah names and Arabic lines on other pages. Amiri stays behind
+     it for any sign Noto Sans Arabic lacks. */
+  --font-arabic: 'Noto Sans Arabic', 'Amiri', 'Traditional Arabic', sans-serif;
   /* Latin letters and digits inside Urdu text fall through to the text face. */
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Instrument Sans', system-ui, sans-serif;
   --font-urdu-heading: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Marcellus', Georgia, serif;
-  /* An Arabic page's own words: Amiri, the book face. Latin letters and digits
-     inside them (a mosque's name, a verse key) fall through to the English faces. */
-  --font-arabic-text: 'Amiri', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-arabic-heading: 'Amiri', 'Marcellus', Georgia, serif;
+  /* An Arabic page's own words: Noto Sans Arabic, a plain, widely used face.
+     Latin letters and digits inside them (a mosque's name, a verse key) fall
+     through to the English faces. */
+  --font-arabic-text: 'Noto Sans Arabic', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic-heading: 'Noto Sans Arabic', 'Marcellus', Georgia, serif;
 
   /* Sizes. --scale is changed by the text-size button (three steps). */
   --scale: 1;

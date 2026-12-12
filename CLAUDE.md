@@ -271,6 +271,13 @@ python main.py            # http://localhost:5000
   and blind second pass, and keeps no book text (sources are links). Fewer
   than 12 recited verses are widened to their neighbours. It is versioned on
   its own (`recital_quiz.VERSION`); it adds nothing to `STAGE_VERSIONS`.
+- **Arabic fonts (12 Dec 2026, Qasim: Amiri "is hard to read").** Every
+  Arabic word that is not the Quran (an Arabic page's own words, book quotes,
+  surah names, the pictures) is drawn in Noto Sans Arabic at 88%
+  (`fonts.css` size-adjust; `og.ARABIC_SIZE` draws the pictures the same).
+  Amiri stays only as a fallback. The print sheet's characters per line
+  (`viewmodel._SHEET_TYPE`, `_BOOK_CHARS`) were measured for it: measure
+  again if the face or its size changes.
 - **Lanterns, share picture, progress page (12 Dec 2026, Qasim's choice).**
   Nothing about what a reader has read reaches the server: a lantern is lit
   in that browser's storage only, and without scripts or storage none is lit

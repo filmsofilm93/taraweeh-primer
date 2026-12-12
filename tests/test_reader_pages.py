@@ -1146,7 +1146,7 @@ def test_an_arabic_sign_inside_english_text_is_drawn_by_a_shipped_face():
     tokens = (STATIC / "css" / "tokens.css").read_text(encoding="utf-8")
     stack = re.search(r"--font-text:\s*([^;]+);", tokens).group(1)
     names = [name.strip().strip("'\"") for name in stack.split(",")]
-    assert names[:2] == ["Instrument Sans", "Amiri"]
+    assert names[:2] == ["Instrument Sans", "Noto Sans Arabic"]
 
 
 # -- accessibility that needs no browser ---------------------------------------------

@@ -161,7 +161,7 @@ html[lang="ur"] .prep-page .in-arabic { font-size: 1.1em; }
 html[lang="ur"] .prep-page [lang="en"] { font-family: var(--font-text); line-height: 1.5; }
 html[lang="ur"] .prep-page .ref-name[lang="ar"] { font-family: var(--font-urdu); }
 
-/* -- Arabic: Amiri for the sheet's own words, right to left -------------------- */
+/* -- Arabic: Noto Sans Arabic for the sheet's own words, right to left ---------- */
 
 html[lang="ar"] body.prep-page { font-family: var(--font-arabic-text); line-height: 1.85; }
 html[lang="ar"] .prep-title, html[lang="ar"] .prep-night, html[lang="ar"] .prep-section > h2,

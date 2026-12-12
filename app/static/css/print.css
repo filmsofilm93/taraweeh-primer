@@ -108,7 +108,7 @@ html[lang="ur"] .printable .p-themes li { margin-top: -3pt; }
 html[lang="ur"] .p-translation { margin-top: -3pt; }
 html[lang="ur"] .p-source, html[lang="ur"] .page-link { margin-top: -2pt; }
 
-/* Arabic: Amiri for the sheet's own words; Quran and book text keep their faces. */
+/* Arabic: Noto Sans Arabic for the sheet's own words; Quran text keeps its face. */
 html[lang="ar"] body.printable { font-family: var(--font-arabic-text); line-height: 1.8; }
 html[lang="ar"] .page-title, html[lang="ar"] .block h2 { font-family: var(--font-arabic-text); font-weight: 700; line-height: 1.5; }
 html[lang="ar"] .page-title { font-size: 28pt; }

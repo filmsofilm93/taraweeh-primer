@@ -448,7 +448,7 @@ def test_the_stylesheets_give_arabic_its_own_face():
 
     css = Path("app/static/css/reader.css").read_text(encoding="utf-8")
     assert 'html[lang="ar"] body.reader { font-family: var(--font-arabic-text);' in css
-    assert "--font-arabic-text: 'Amiri', 'Instrument Sans'" in Path("app/static/css/tokens.css").read_text(encoding="utf-8")
+    assert "--font-arabic-text: 'Noto Sans Arabic', 'Instrument Sans'" in Path("app/static/css/tokens.css").read_text(encoding="utf-8")
     assert 'html[lang="ar"] .quran { font-family: var(--font-quran);' in css
     assert ".lang-menu-link {\n  min-height: 44px;" in css
     for name in ("extras.css", "print.css", "prep.css"):

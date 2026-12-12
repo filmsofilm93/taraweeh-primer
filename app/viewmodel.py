@@ -1871,11 +1871,12 @@ class _SheetType:
 _SHEET_TYPE = {
     "en": _SheetType(body_chars=72, body_line=21.6, small_chars=100, small_line=16.8, head=84.0, heading=37.0),
     "ur": _SheetType(body_chars=82, body_line=33.6, small_chars=110, small_line=25.2, head=127.0, heading=52.0),
-    # Amiri at 16 pt with the line height print.css gives Arabic.
-    "ar": _SheetType(body_chars=76, body_line=30.4, small_chars=104, small_line=22.4, head=112.0, heading=48.0),
+    # Noto Sans Arabic (drawn at 88%) at 16 pt with the line height print.css gives
+    # Arabic. Its lines run about 5% wider than Amiri's, for which 76 and 104 were set.
+    "ar": _SheetType(body_chars=72, body_line=30.4, small_chars=99, small_line=22.4, head=112.0, heading=48.0),
 }
 _QURAN_CHARS, _QURAN_LINE = 51, 41.8  # Amiri Quran, 22 pt
-_BOOK_CHARS, _BOOK_LINE = 62, 38.5  # Amiri, 22 pt
+_BOOK_CHARS, _BOOK_LINE = 59, 38.5  # Noto Sans Arabic at 88%, 22 pt (62 for Amiri)
 _INLINE_ARABIC_WIDTH = 1.4  # a 22 pt Arabic letter inside 16 pt text
 
 #: Two sides of US Letter inside the stylesheet's 10 mm margins, in points,

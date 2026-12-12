@@ -1807,7 +1807,7 @@ Foundation have confirmed their terms for storing and showing their text.**
 | Book quotes: Tafsir Ibn Kathir; Tafsir al-Sa'di; al-Mufradat fi Gharib al-Qur'an (al-Raghib al-Asfahani); Asbab al-Nuzul (al-Wahidi) | Qaf, https://qaf.ai. Each quote links to its passage on Qaf and to the printed page | Not confirmed. Whether the app may store passage text, and whether the free allowance covers a public demo, are questions for Qaf (the build brief's checklist: email contact@qaf.ai). All four books are defaults you have not confirmed yet |
 | Summaries, the longer summary, quiz questions, themes, their Arabic and Urdu translations, and the English and Urdu translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
 | Art: the Shamsa medallion on the cover and home page, the paper frame, the home-page divider, the home-screen icon | Drawn in code (SVG) by Claude in this project's art thread; Qasim chose it on 12 Dec 2026 from four concepts. Files in `app/static/img/art/`, `app/static/img/apple-touch-icon.png`, `app/templates/reader/_shamsa.html` | Made for this app. No figures and no writing; eight- and twelve-pointed stars only |
-| Fonts: Amiri, Amiri Quran, Instrument Sans, Marcellus, Noto Nastaliq Urdu | Bundled in `app/static/fonts/` | SIL Open Font License 1.1. Each font's licence text is in `app/static/fonts/licences/` |
+| Fonts: Noto Sans Arabic, Amiri, Amiri Quran, Instrument Sans, Marcellus, Noto Nastaliq Urdu | Bundled in `app/static/fonts/` | SIL Open Font License 1.1. Each font's licence text is in `app/static/fonts/licences/` |
 
 Three things follow from the table:
 

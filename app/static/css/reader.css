@@ -4,7 +4,7 @@
    - a deep indigo ground with gold accents; Quran and book text only on warm
      paper panels with a thin inner rule, never on the dark ground;
    - Marcellus for headings and numerals, Instrument Sans for text, Amiri Quran
-     for verses (21px or more, line height near 1.9), Amiri for book quotes,
+     for verses (21px or more, line height near 1.9), Noto Sans Arabic for book quotes,
      Noto Nastaliq Urdu (line height 2.1 or more) on fully right-to-left pages;
    - body text 16.5px or more, three text sizes, touch targets 44px or more,
      a visible focus ring, pages that work at 320px wide;
@@ -877,12 +877,12 @@ html[lang="ur"] .book-arabic, html[lang="ur"] .readon-part { font-family: var(--
 html[lang="ur"] .word-arabic { font-family: var(--font-quran); line-height: 1.75; }
 html[lang="ur"] .share-url { line-height: 1.5; }
 
-/* -- Arabic: Amiri for the page's own words, fully right-to-left ---------------------------
-   Quran text keeps Amiri Quran on its paper panel; book quotes keep Amiri, as on
-   every page. Arabic letters join, so they are never letter-spaced or upper-cased. */
+/* -- Arabic: Noto Sans Arabic for the page's own words, fully right-to-left ---------------
+   Quran text keeps Amiri Quran on its paper panel; book quotes are in Noto Sans
+   Arabic, as on every page. Arabic letters join, so they are never letter-spaced or upper-cased. */
 
-html[lang="ar"] { font-size: calc(106.25% * var(--scale)); }  /* Amiri reads small: 17px */
-/* Amiri has a true bold; Marcellus, which draws the digits of a heading, has none
+html[lang="ar"] { font-size: calc(106.25% * var(--scale)); }  /* 17px; the face is drawn at 88% (fonts.css) */
+/* Noto Sans Arabic has a true bold; Marcellus, which draws the digits of a heading, has none
    and is left as it is rather than smeared. */
 html[lang="ar"] body.reader { font-synthesis: none; }
 html[lang="ar"] body.reader { font-family: var(--font-arabic-text); line-height: 1.85; }

@@ -21,7 +21,7 @@ sentence ``data/hidden.txt`` names. A night with no such sentence has no line.
 
 Arabic and Urdu are shaped by Pillow's Raqm layout. The Arabic fonts the app
 ships hold Arabic letters only, so a line is cut into runs: Arabic letters in
-Amiri (Noto Nastaliq Urdu on an Urdu page), digits, Latin letters and
+Noto Sans Arabic (Noto Nastaliq Urdu on an Urdu page), digits, Latin letters and
 punctuation in Instrument Sans, laid right to left. When Raqm is missing, a
 line that needs Arabic script is left out rather than drawn unshaped (its
 letters would stand apart and run left to right): an Arabic or Urdu picture
@@ -48,14 +48,14 @@ from .i18n import t
 WIDTH, HEIGHT = 1080, 1350
 _S = og._SCALE  # drawn at twice the size, then shrunk
 #: Raise when the drawing changes: every kept copy is then drawn again.
-VERSION = "1"
+VERSION = "2"  # 2: Arabic in Noto Sans Arabic (was Amiri), 12 Dec 2026
 
 _FONTS = og._FONTS
 LATIN_HEADING = og.HEADING_FONT
 LATIN_TEXT = og.TEXT_FONT
 LATIN_BOLD = og.TEXT_FONT_BOLD
-AMIRI = _FONTS / "amiri-arabic-400-normal.woff2"
-AMIRI_BOLD = _FONTS / "amiri-arabic-700-normal.woff2"
+ARABIC = og.ARABIC_TEXT_FONT
+ARABIC_BOLD = og.ARABIC_FONT
 NASTALIQ = _FONTS / "noto-nastaliq-urdu-arabic-400-normal.woff2"
 NASTALIQ_BOLD = _FONTS / "noto-nastaliq-urdu-arabic-700-normal.woff2"
 
@@ -257,7 +257,7 @@ def _pieces(text: str, face: Face) -> list[_Piece]:
     """
     if face.arabic is None:
         return [_Piece(_latin(text), _latin_font(face), ())]
-    arabic_font = _shaping_font(face.arabic, face.size * _S)
+    arabic_font = _shaping_font(face.arabic, round(face.size * og.ARABIC_SIZE.get(face.arabic, 1.0)) * _S)
     # Digits and Latin letters stand a little smaller beside Arabic letters,
     # whose faces have a small body for their size.
     latin_font = og._font(face.latin, round(face.size * LATIN_IN_ARABIC) * _S)
@@ -381,18 +381,18 @@ def _faces(language: str) -> dict[str, Face]:
     """The face and size of each kind of line, and how far apart its lines stand."""
     if language == "ar":
         return {
-            "night": Face(LATIN_BOLD, AMIRI_BOLD, 96, "ar"),
-            "juz": Face(LATIN_TEXT, AMIRI, 36, "ar"),
-            "range": Face(LATIN_BOLD, AMIRI_BOLD, 42, "ar"),
-            "line": Face(LATIN_TEXT, AMIRI, 42, "ar"),
-            "small": Face(LATIN_TEXT, AMIRI, 28, "ar"),
-            "app": Face(LATIN_BOLD, AMIRI_BOLD, 30, "ar"),
+            "night": Face(LATIN_BOLD, ARABIC_BOLD, 96, "ar"),
+            "juz": Face(LATIN_TEXT, ARABIC, 36, "ar"),
+            "range": Face(LATIN_BOLD, ARABIC_BOLD, 42, "ar"),
+            "line": Face(LATIN_TEXT, ARABIC, 42, "ar"),
+            "small": Face(LATIN_TEXT, ARABIC, 28, "ar"),
+            "app": Face(LATIN_BOLD, ARABIC_BOLD, 30, "ar"),
         }
     if language == "ur":
         return {
             "night": Face(LATIN_BOLD, NASTALIQ_BOLD, 68, "ur"),
             "juz": Face(LATIN_TEXT, NASTALIQ, 30, "ur"),
-            "range": Face(LATIN_BOLD, AMIRI_BOLD, 42, "ar"),  # Arabic surah names, as the page marks them
+            "range": Face(LATIN_BOLD, ARABIC_BOLD, 42, "ar"),  # Arabic surah names, as the page marks them
             "line": Face(LATIN_TEXT, NASTALIQ, 32, "ur"),
             "small": Face(LATIN_TEXT, NASTALIQ, 22, "ur"),
             "app": Face(LATIN_BOLD, NASTALIQ_BOLD, 24, "ur"),
@@ -407,15 +407,15 @@ def _faces(language: str) -> dict[str, Face]:
     }
 
 
-#: Line spacing as a share of the size: Nastaliq stands tall, Amiri less so.
+#: Line spacing as a share of the size: Nastaliq stands tall, Noto Sans Arabic less so.
 _LEADING = {"en": 1.38, "ar": 1.62, "ur": 2.25}
 
 
 def _name_face(name: str) -> Face:
-    """The mosque's name: an Arabic-script name in Amiri, any other in the Latin face (as ``og.py``)."""
+    """The mosque's name: an Arabic-script name in Noto Sans Arabic, any other in the Latin face (as ``og.py``)."""
     latin_letters = any(ch.isascii() and ch.isalpha() for ch in name)
     if needs_shaping(name) and not latin_letters:
-        return Face(LATIN_BOLD, AMIRI_BOLD, 60, "ar")
+        return Face(LATIN_BOLD, ARABIC_BOLD, 60, "ar")
     return Face(LATIN_BOLD, None, 50)
 
 
