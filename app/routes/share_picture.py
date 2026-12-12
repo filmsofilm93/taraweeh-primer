@@ -1,6 +1,6 @@
 """The share picture: one night as a picture to send on WhatsApp (``app/share_picture.py``).
 
-Routes: ``/m/<slug>/night/<n>/picture-en.png`` (``-ar``, ``-ur``), the address
+Routes: ``/m/<slug>/night/<n>/picture/en.png`` (``ar.png``, ``ur.png``), the address
 the Share card links to, and ``/m/<slug>/night/<n>/picture.png?lang=..``,
 which takes the language as a reader page does (``?lang=``, then the cookie,
 then the browser). Both are a 1080 by 1350 PNG.
@@ -29,10 +29,10 @@ bp = Blueprint("share_picture", __name__)
 
 def picture_path(slug: str, number: int, language: str) -> str:
     """The picture's address, as the Share card links to it (the language in the path, not in ``?lang=``)."""
-    return f"/m/{slug}/night/{number}/picture-{language}.png"
+    return f"/m/{slug}/night/{number}/picture/{language}.png"
 
 
-@bp.get("/m/<slug>/night/<int:number>/picture-<any(en, ar, ur):language>.png")
+@bp.get("/m/<slug>/night/<int:number>/picture/<any(en, ar, ur):language>.png")
 def picture_in(slug: str, number: int, language: str):
     return _picture(slug, number, language)
 

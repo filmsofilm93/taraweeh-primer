@@ -115,12 +115,12 @@ def test_the_demo_opens_any_night_that_is_ready(client, session):
 def test_the_card_address_carries_the_language_in_its_path(client, session):
     real_mosque(session)
     primer_for(session, 1)
-    by_path = client.get("/m/real/night/1/picture-en.png")
+    by_path = client.get("/m/real/night/1/picture/en.png")
     by_query = client.get("/m/real/night/1/picture.png?lang=en")
     assert by_path.status_code == by_query.status_code == 200
     assert by_path.data == by_query.data
-    assert client.get("/m/real/night/1/picture-ar.png").status_code == 404  # no Arabic primer
-    assert client.get("/m/real/night/1/picture-fr.png").status_code == 404
+    assert client.get("/m/real/night/1/picture/ar.png").status_code == 404  # no Arabic primer
+    assert client.get("/m/real/night/1/picture/fr.png").status_code == 404
     plain = client.get("/m/real/night/1/picture.png", headers={"Accept-Language": "en"})
     assert plain.status_code == 200 and "Accept-Language" in plain.headers["Vary"]
 
@@ -269,14 +269,14 @@ def test_the_share_card_has_the_picture_button_and_a_link_without_scripts(client
     primer_for(session, tonight)
     primer_for(session, 1)
     page = html_lib.unescape(client.get("/m/real/tonight?lang=en").get_data(as_text=True))
-    src = f"/m/real/night/{tonight}/picture-en.png"
+    src = f"/m/real/night/{tonight}/picture/en.png"
     assert f'href="{src}"' in page and f'data-src="{src}"' in page
     assert t("en", "share_picture_button") in page
     assert "data-share-picture-button hidden" in page  # the script shows the button
     assert 'role="status" aria-live="polite" data-share-picture-status' in page
     past = html_lib.unescape(client.get("/m/real/night/1?lang=en").get_data(as_text=True))
     assert t("en", "share_picture_button_past") in past
-    assert "/m/real/night/1/picture-en.png" in past
+    assert "/m/real/night/1/picture/en.png" in past
     assert "picture.png?lang=" not in page + past  # a "?lang=" link on a page is a language switch
 
 
@@ -286,4 +286,4 @@ def test_the_button_speaks_the_pages_language(client, session, language):
     primer_for(session, 1, language, summary=h.NEUTRAL_ARABIC)
     page = html_lib.unescape(client.get(f"/m/real/night/1?lang={language}").get_data(as_text=True))
     assert t(language, "share_picture_button_past") in page
-    assert f"/m/real/night/1/picture-{language}.png" in page
+    assert f"/m/real/night/1/picture/{language}.png" in page

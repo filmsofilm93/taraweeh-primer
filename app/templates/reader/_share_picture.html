@@ -9,7 +9,7 @@
 {% from "reader/_macros.html" import icon %}
 {% if view.night and view.is_ready %}
 {#- The language stands in the path (routes/share_picture.py): a "?lang=" link on a page is a language switch. -#}
-{% set picture_src = '/m/' ~ mosque.slug ~ '/night/' ~ view.night ~ '/picture-' ~ lang ~ '.png' %}
+{% set picture_src = '/m/' ~ mosque.slug ~ '/night/' ~ view.night ~ '/picture/' ~ lang ~ '.png' %}
 {% set picture_label = t(lang, 'share_picture_button_past' if not view.is_tonight else 'share_picture_button') %}
 <div class="share-picture" data-share-picture
      data-src="{{ picture_src }}"

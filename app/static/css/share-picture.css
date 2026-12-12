@@ -2,7 +2,7 @@
    A quieter second button under Share, with its own status line. Colours
    come from tokens.css; the button itself is the page's ghost button. */
 
-.share-picture { margin-top: 6px; }
+.share-picture { margin-top: 0; }  /* the Share button's status line above already leaves room */
 .share-picture .button { min-height: 48px; font-size: 0.95rem; }
 .share-picture .button .icon { color: var(--gold); }
 /* The ghost button sets its own display, so the hidden attribute needs saying here. */
