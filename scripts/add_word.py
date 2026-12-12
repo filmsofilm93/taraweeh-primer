@@ -41,6 +41,13 @@ So this script adds the one part that was missing and changes nothing else:
 A night that already has its word is not asked about again: its stored Quran
 is filled and its bundles are written again, so they carry what the API added.
 
+A primer that cannot be finished (its word fails the last checks, or the
+word's line cannot be translated) is not saved, and the model replies it
+used are forgotten, as a failed build's are (app/pipeline/replies.py): the
+next run asks for them afresh instead of being served the replies that
+failed. A word that is not chosen, or a quote whose translation fails, is
+left out quietly as a build leaves it out, and its replies are kept.
+
 The word's dictionary quote stays hidden until Qasim approves its ID
 (data/approved.txt); the review list is written again at the end.
 
@@ -73,6 +80,7 @@ from app.pipeline.build import approval_ids, find_current, load_range, run_label
 from app.pipeline.costs import BUILT_EVENT  # noqa: E402
 from app.pipeline.errors import PipelineError  # noqa: E402
 from app.pipeline.quoting import PassageStore, Report, SearchBudget, quietly  # noqa: E402
+from app.pipeline.replies import UsedReplies  # noqa: E402
 from app.pipeline.spelling import plain_latin  # noqa: E402
 from app.providers.llm import CACHE_NAMESPACE  # noqa: E402
 from app.providers.types import LLMError, QafBudgetReached  # noqa: E402
@@ -220,10 +228,11 @@ def add_english(session, row: Primer, data, plan: dict, *, qaf, llm, sources, wh
     passages = PassageStore(session, budget, report)
     dictionary_book = sources.dictionary_author.book_id if sources.dictionary_author else ""
     blocklist = checks.load_blocklist(get_settings().data_dir / "word_blocklist.txt")
+    used = UsedReplies(llm)  # forgotten if the primer with its word cannot be saved
     the_word = None
     with quietly(report, word.FEATURE, "word of the night"):
         the_word = word.find_word(
-            budget, OnlyStages(llm, ENGLISH_STAGES), themes=plan["themes"], listen_for=plan["listen_for"],
+            budget, OnlyStages(used, ENGLISH_STAGES), themes=plan["themes"], listen_for=plan["listen_for"],
             verses=data.by_key, translations=data.translations, dictionary_book_id=dictionary_book,
             blocklist=blocklist, passages=passages, label=label, report=report,
         )
@@ -242,6 +251,7 @@ def add_english(session, row: Primer, data, plan: dict, *, qaf, llm, sources, wh
     session.flush()
     problems = save_checked(session, row, content, versions.SOURCE_LANGUAGE, sources)
     if problems:
+        used.forget()
         return False, ["the primer with its word failed the checks: " + "; ".join(problems[:5])] + said
     quote = "with a dictionary quote" if the_word.get("passage_id") else "without a dictionary quote"
     return True, [f"{the_word['verse_key']} word {the_word['position']}, {quote}"] + said
@@ -251,13 +261,15 @@ def add_translation(session, row: Primer, english: dict, language: str, *, llm, 
     """The word of a finished English primer, put into one stored translation of it."""
     label = run_label(row.from_key, row.to_key, language)
     report = Report()
-    only = OnlyStages(llm, TRANSLATION_STAGES)
+    used = UsedReplies(llm)  # forgotten if this translation cannot be saved
+    only = OnlyStages(used, TRANSLATION_STAGES)
     new = copy.deepcopy(english["word"])
     try:
         texts = translate.translate_strings(
             only, [{"id": "word.why", "text": new["why"]}], language, label=label, report=report,
         )
     except PipelineError as exc:
+        used.forget()
         return False, [f"its line could not be translated ({exc})"]
     new["why"] = texts["word.why"]
     if new.get("passage_id"):
@@ -286,6 +298,7 @@ def add_translation(session, row: Primer, english: dict, language: str, *, llm, 
     problems = save_checked(session, row, content, language, sources)
     said = [f"{entry['stage']}: {entry.get('note') or entry.get('reason')}" for entry in report.notes + report.dropped]
     if problems:
+        used.forget()
         return False, ["the translated primer with its word failed the checks: " + "; ".join(problems[:5])] + said
     return True, said
 
