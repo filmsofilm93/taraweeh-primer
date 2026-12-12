@@ -439,7 +439,8 @@ def test_the_home_page_carries_the_second_languages_tagline(client, session):
     _, text = get(client, "/")
     second = lead_routes.second_language()
     assert second == ("ar" if i18n.has_text("ar", "tagline") else "ur")
-    assert f'<p class="home-second" lang="{second}" dir="rtl">{t(second, "tagline")}</p>' in text
+    assert f'<p class="home-second" lang="{second}" dir="rtl" translate="no">{t(second, "tagline")}</p>' in text
+    assert h.a11y_problems(client.get("/").get_data(as_text=True)) == []
 
 
 def test_the_stylesheets_give_arabic_its_own_face():
