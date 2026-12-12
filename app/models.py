@@ -167,7 +167,7 @@ class Primer(Base):
     primer_key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     from_key: Mapped[str] = mapped_column(String(8))
     to_key: Mapped[str] = mapped_column(String(8))
-    language: Mapped[str] = mapped_column(String(8))  # "en", "ur"
+    language: Mapped[str] = mapped_column(String(8))  # "en", "ur", "ar"
     translation_id: Mapped[int] = mapped_column(Integer)
     author_set: Mapped[str] = mapped_column(String(200), default="")
     stage_versions: Mapped[str] = mapped_column(String(200), default="")

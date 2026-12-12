@@ -104,8 +104,11 @@ COST_REPORT_FILE = DATA_DIR / "cost_report.md"
 #: and are to be built in two runs. Once a real run is in this database's call
 #: log, its measured average is used instead.
 #: Arabic (12 Dec 2026) is asked what Urdu is asked but for Prompt 7, the
-#: translation of each book quote, so it costs less than Urdu; until a run
-#: is measured it is given Urdu's cautious figure.
+#: translation of each book quote, so it costs less than Urdu. Night 8, the
+#: trial build of 12 Dec 2026, cost $0.085 in five calls (Prompt 3 once, the
+#: in-depth summary twice, the quiz and its second pass); the summary's two
+#: requests are most of it. It keeps Urdu's cautious figure until a run of
+#: Arabic nights is in the call log.
 ESTIMATED_DOLLARS = {"en": 0.72, "ur": 0.18, "ar": 0.18}
 
 #: One line of "Average for one build of a night" in data/cost_report.md, as
