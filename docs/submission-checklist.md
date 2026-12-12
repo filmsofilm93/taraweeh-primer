@@ -18,9 +18,10 @@ credentials came, so that nothing here is assumed done. Cross each one off
 as it changes. Where a line gives a count, `python scripts/check_bundles.py`
 prints today's.
 
-- All 30 nights of the one-juz-a-night plan are written, in English and in
-  Urdu: 60 files in `data/primers/`. The brief asks for all 30. The demo
-  mosque is fixed on night 8: its tonight page opens, and its "Past nights"
+- All 30 nights of the one-juz-a-night plan are written, in English, in
+  Arabic and in Urdu: 90 files in `data/primers/`. The brief asks for all
+  30. The Arabic came last, on 12 Dec 2026 (see the Arabic lines below).
+  The demo mosque is fixed on night 8: its tonight page opens, and its "Past nights"
   lists nights 1 to 7. Nights 9 to 30 open at the demo in two ways: from the
   list "Preview a night" on its edit page, which links every night from 1 to
   30, and by the address ending `/m/demo/night/12` for night 12 (checked on
@@ -95,8 +96,26 @@ prints today's.
   `scripts/add_word.py`, which changed nothing else in them: every part that
   had been read is word for word as it was (README, "Add a missing word of
   the night"). Part 4, D says what is new to read.
+- Arabic is the language beside English since your decision of 12 Dec
+  2026, 3:42 AM Edmonton, and Urdu stays on offer. On an English page the
+  language button reads العربية; a globe button beside it opens a menu of
+  English, العربية and اردو. A browser set to Arabic now opens the pages in
+  Arabic, as one set to Urdu already opened them in Urdu. On an Arabic page each verse stands alone, with no
+  translation beside it, as you chose at 3:47 AM ("The verse alone"), and
+  each book quote is shown as the book writes it, without a translation.
+- All 30 nights were written in Arabic on 12 Dec 2026, each translated by AI
+  from the stored English night, under rules of code that keep the AI from
+  writing the Quran's own words (README, "Generate more nights", "The
+  Arabic nights"). It took 153 model calls, $2.99 and no Qaf search. As
+  written, nights 6, 11, 27 and 28 have no longer summary in Arabic and
+  night 7 has no Arabic quiz; the English and the Urdu of those nights are
+  as they were. AI readers read the Arabic that day, beside the verses, and
+  `data/hidden.txt` holds <!-- count --> lines for what they would not show
+  in Arabic. You have not read any of the Arabic (part 4, F).
 - In `data/sources.json` the reciter, the four books and the fallback tafsir
-  entry are still defaults marked `"confirmed": false`.
+  entry are still defaults marked `"confirmed": false`. The Arabic entry
+  names no translation (id 0, which means none), as you chose; it is marked
+  `"confirmed": false` as well, for you to set once you are sure.
 - Every licence in `data/qul/manifest.json` says "Not confirmed".
 - The Replit steps in the README come from Replit's documentation and have
   not been tried.
@@ -112,7 +131,10 @@ prints today's.
   40.45 US dollars and 354 Qaf searches in all. Nights 9 to 30 took 17.19
   dollars and 197 searches of that, and the words of the night added on 12
   Dec 2026 took 0.93 dollars and 26 searches. One night written fresh, in
-  both languages, comes to about 79 cents on average.
+  English and Urdu, comes to about 79 cents on average. The 30 Arabic
+  nights took $2.99 more in 153 model calls, with no search; that run is not
+  in `data/cost_report.md` yet. Arabic adds about 10 cents to a night written
+  fresh, so a night in all three languages comes to about 90 cents.
 - The AI readers also kept longer notes of smaller things they did not hide,
   under the heading "For Qasim's eye". Those notes are not in this
   repository. They are with the Claude Code session that built the nights:
@@ -132,7 +154,8 @@ letters given here.
    reciter, harsh wording, what belongs on a du'a list, and the three things
    in the overview that are hidden for now.
 4. **Read what the production keys brought** (part 4, D): the word of the
-   night on nights 4 to 30. Nothing has to be built again.
+   night on nights 4 to 30. Nothing has to be built again. Then **the
+   Arabic** (part 4, F), as far as you read Arabic.
 5. **Publish**, or republish if the app is live already (README, "Put it on
    Replit" and "Update the live app later"). Then do part 3 on the live app.
 
@@ -217,8 +240,23 @@ Replit.
       from the Quran Foundation's site, so this is the one check that needs
       the published app and a network.)
 - [ ] Open one theme to "From the scholars", then "Read on in Arabic".
-- [ ] Switch to Urdu. The whole page turns right to left.
-- [ ] Open the large-print sheet.
+- [ ] Tap **العربية** at the top. The whole page turns right to left and is
+      in Arabic. Check four things on the demo's tonight: each verse stands
+      alone on its paper panel, with no translation beside it; a quote
+      "From the scholars" is the book's own Arabic, with no translation under
+      it; the line about AI on the Summary card, the themes, the longer
+      summary and the quiz says the AI wrote it in English and translated it
+      into Arabic; and the quiz (اختبر نفسك, "Test yourself") shows the
+      verse alone after each answer. Then tap the globe button beside the
+      language button: the menu lists English, العربية and اردو, with a tick
+      on العربية. Choose اردو (the page turns to Urdu), then English.
+- [ ] On a phone whose own language is set to Arabic, open the demo's link in
+      a private window: it opens in Arabic. (Any choice made with the button
+      or the menu is remembered by that browser and wins over the phone's
+      language.)
+- [ ] Open the large-print sheet, in English and in Arabic. The Arabic
+      type sizes were estimated and have not been printed: print one Arabic
+      sheet and look at it.
 - [ ] Open the demo's edit page (address ending `/m/demo/edit`) with the demo
       PIN. Move where tonight starts, then where it ends: each time the page
       shows "What this would do" and saves nothing. Notice that moving the
@@ -236,9 +274,11 @@ Replit.
       written, so the app writes nothing and nothing is spent. On the other
       two plans, whose nights of nine quarters are not written, or when a
       lead moves a range, it is real: the app writes tonight and tomorrow
-      wherever that range is not written yet, which costs about 79 cents a
-      night on average (`data/cost_report.md`) and takes a few minutes. The
-      daily limits are in the README, "Set up the first mosque".
+      wherever that range is not written yet, in all three languages, which
+      costs about 90 cents a night (79 cents for English and Urdu on average
+      in `data/cost_report.md`, and about 10 for Arabic) and takes a few
+      minutes. The daily limits are in the README, "Set up the first
+      mosque".
 - [ ] See that nights 9 to 30 are on the live app. On the demo's edit page,
       the list "Preview a night" links every night: open three or four
       after night 8. Each says "A later night" on its cover. Then set up a
@@ -262,7 +302,7 @@ Replit.
 
 AI agents have read the nights and hidden what they would not show. That
 helps with the reading. It is not an approval, and nothing below is done
-until you have done it. It is a great deal of reading: 30 nights in two
+until you have done it. It is a great deal of reading: 30 nights in three
 languages. Whatever you have not read when you submit is on the page on the
 strength of the AI readings alone, and that belongs under "Limitations" in
 the written note (part 6).
@@ -285,19 +325,28 @@ pages, use the test mosque that lists all 30 (README, Step 10).
   - Nights 7, 12, 14 and 24 have no quiz only because hidden questions leave
     each with two, and a quiz needs three. One line taken out gives a night
     its quiz back. (Night 14 has two hidden lines. Either gives the English
-    quiz back; only `quiz-16-97-e6c7e43d` gives the Urdu one back.)
+    quiz back; only `quiz-16-97-e6c7e43d` gives the Urdu one back.) These
+    lines hide the same questions in Arabic, where they also leave night 28
+    without a quiz (its Arabic quiz has one question fewer). Night 7 has no
+    Arabic quiz whatever the file says: only two of its questions passed the
+    Arabic checks.
   - `quiz-6-161-8b25f6c8` is a question of night 8, the demo's tonight.
   - Nights 19, 23 and 24 have no lesson card because their lesson is hidden.
-  - Three lines hide a thing in both languages for a fault in the Urdu
+  - Three lines hide a thing in every language for a fault in the Urdu
     alone, and want someone who reads Urdu: `quiz-11-75-2449c99c`,
-    `quiz-49-7-b1d1b6bc` and `deeper-26-192-26-227-a2fbe0a6`.
+    `quiz-49-7-b1d1b6bc` and `deeper-26-192-26-227-a2fbe0a6`. They were
+    written when a line could not name a language, so they hide the English
+    and the Arabic too. Since 12 Dec 2026 a line that begins with a
+    language code hides in that language only: `ur:` in front of one of
+    these would keep it from Urdu readers and give it back to the others.
+    That is your call.
   - Seventeen lines hide paragraphs of the longer summaries of nights 9 to
     30. Night 10 is one hidden paragraph away from losing its longer
     summary.
-  - The five lines at the end of the file (they start `brief-` or `gist-`)
-    hide words of the overview in one language each. Taking one out brings
-    back that language's wording only. They are the three things in part
-    C below.
+  - The five `brief-` and `gist-` lines of 11 Dec 2026, near the end of
+    the file, hide words of the overview in one language each. Taking one
+    out brings back that language's wording only. They are the three things
+    in part C below.
 - [ ] Read every English summary and theme list.
 - [ ] Read each night's longer summary on its page, in English and in Urdu.
 - [ ] Read every quiz question, with its three answers, on each night's page,
@@ -307,7 +356,8 @@ pages, use the test mosque that lists all 30 (README, Step 10).
       from readers, put its ID on a line of its own in `data/hidden.txt`;
       the first lines of that file say how. A sentence of a short summary
       and a theme's short line can be kept back in the same way, with one
-      line for each language.
+      line for each language. To keep something from Arabic readers only,
+      see part F.
 - [ ] Read each night's lesson, every quote "From the scholars" and the list
       of du'as, in English and in Urdu. The `--parts` list gives the lesson
       and each quote with its ID, and the du'a list verse by verse (verses
@@ -334,7 +384,9 @@ pages, use the test mosque that lists all 30 (README, Step 10).
       To approve one, copy its ID onto a line of its own in
       `data/approved.txt`. To refuse one, do nothing: it stays hidden. An
       approved "Why it was revealed" report shows only at a mosque whose lead
-      has switched those reports on.
+      has switched those reports on. One ID approves the quote in all three
+      languages; an Arabic page shows it as the book writes it, with no
+      translation.
 
 ### C. The choices that are yours
 
@@ -367,12 +419,15 @@ Nothing here has been decided for you. Each line says what is known.
       it). `data/hidden.txt` records no such reading of the du'a lists of
       nights 1 to 8.
 - [ ] **Three things in the overview, hidden for now.** They are in the
-      short summary and the theme lines. Each is hidden by a line at the end
-      of `data/hidden.txt`, one line for each language it is hidden in. For
-      each: leave it hidden, or take its line out so that it shows again. A
+      short summary and the theme lines. Each is hidden by a line near the
+      end of `data/hidden.txt`, one line for each language it is hidden in.
+      For each: leave it hidden, or take its line out so that it shows again. A
       line only hides. Short of writing the night again, nothing in the app
       can change the wording; ask Claude Code what that would take before
-      you decide.
+      you decide. The Arabic of nights 18 and 30 was translated from the
+      English, so it may say what the English says. These lines do not hide
+      the Arabic wording, which has IDs of its own: `--parts` shows, under
+      each night's `.ar.json` file, whether a line of the AI readers hides it.
   - Night 18, the short summary, in English and in Urdu. It says of Noah,
     of later messengers and of Moses and Aaron that their peoples rejected
     them and were destroyed. Read 23:45 to 23:48 beside it. The AI reader
@@ -460,6 +515,52 @@ afresh, and what came back would be unread (README, "Generate more nights",
       If the organisers ask a finalist to show it, ask them how to share a
       private repository.
 
+### F. The Arabic nights
+
+All 30 nights were written in Arabic on 12 Dec 2026 and read that day by AI
+readers, beside the verses, not by you. Everything the AI wrote in them is a
+translation into Arabic of the English night: the short summary, the
+themes, the notes, the longer summary, the quiz and the line under the word
+of the night. The verses and the book quotes are not translations: code
+copies them from the stored Quran and the stored passages, as on the
+English pages. Read as much as you can, as far as you read Arabic; what you
+have not read belongs under "Limitations" in the written note.
+
+- [ ] On your Mac, open the test mosque that lists all 30 nights (README,
+      Step 10) and tap **العربية**. On a few nights, read the short summary,
+      the themes, the longer summary and the quiz beside the verses, as in
+      part A. Look at the line under the word of the night too.
+- [ ] Read the lines the AI readers added for the Arabic, each with its
+      reason: <!-- count --> lines in `data/hidden.txt`. For each, decide as
+      in part A: leave it, or take it out.
+- [ ] Know what is missing in Arabic as written: nights 6, 11, 27 and 28
+      have no longer summary, because the AI's Arabic kept repeating the
+      verses' own words and code left it out; night 7 has no quiz; and
+      eight nights have a paragraph or more fewer than the English
+      (README, "The demo mosque"). Nothing can bring these back short of
+      writing those nights again in Arabic, and what came back would have to
+      be read again: ask Claude Code what that would take before deciding.
+- [ ] Look at the interface words in Arabic (the buttons, the card names,
+      "How this was made"). AI wrote them and no native speaker has read
+      them. In Arabic the app is called موجز التراويح and a primer is موجز.
+      On an Arabic page a surah's meaning, and the meaning of the word of
+      the night, are shown in English: the stored surah names and the word
+      list have no Arabic meanings.
+- [ ] **To hide something in Arabic only**, run
+      `python scripts/check_bundles.py --parts`, find the thing under the
+      night's `.ar.json` file, copy its ID and put it on a line of its own in
+      `data/hidden.txt` with `ar:` in front of it, for example
+      `ar:quiz-<surah>-<ayah>-<8 characters>`. Do this for a quiz question
+      (`quiz-`), a paragraph of the longer summary (`para-`) or a whole
+      longer summary (`detail-`), and for a lesson, a quote or a du'a verse
+      as well. Without `ar:` the line hides the English and the Urdu too.
+      A sentence of the short summary (`brief-`), a theme's short line
+      (`gist-`) and the line under the word (`why-`) already have an ID for
+      the Arabic wording alone: copy the one under the `.ar.json` file as it
+      is, with no `ar:`. Then run `python scripts/check_bundles.py`: it must
+      still end `RESULT: every shipped bundle is sound.` and list no line
+      that matches nothing.
+
 
 ## 5. Testers (only you)
 
@@ -485,6 +586,11 @@ that shipped). The brief's outline:
 6. "How this was made", and the rule that the AI never writes scripture.
 7. One line on what comes next: live khutbah translation.
 
+Since 12 Dec 2026 the language button on an English page goes to Arabic,
+not to Urdu, so step 4 becomes the switch to Arabic. It can show a verse
+standing alone and a book quote in its own Arabic, then the globe menu, to
+show that Urdu is still there.
+
 The longer summary and the quiz shipped after the brief's outline was written.
 If you show them, they fit after step 2; say that AI wrote them from the named
 translation, as the page itself does. On 11 Dec 2026 both are on the demo's
@@ -495,7 +601,7 @@ words you could say, is the Claude Doc "Taraweeh Primer: demo video script
 (draft)": https://claude.ai/artifact/18p7QGP4gUZyGcD2yyw5EE . Its button names
 were checked against the demo's pages on 11 Dec 2026, and again on 12 Dec
 2026, when night 8 gained its play buttons, surah names and word of the
-night. Check them again on the
+night. Its language step may predate Arabic. Check them again on the
 published app before you record.
 
 - [ ] The video is 4 minutes or less.
@@ -509,9 +615,10 @@ published app before you record.
 - [ ] Key decisions: scripture only from sources, pinned and cited scholars, a
       mosque-set range, the story format.
 - [ ] Limitations and next steps.
-- [ ] Accessibility: phones first, text size, right-to-left pages, two
-      languages, a large-print sheet, and a door poster for people outside the
-      group chat. A whole night, the longer summary and the quiz included,
+- [ ] Accessibility: phones first, text size, right-to-left pages, three
+      languages (English, Arabic and Urdu, with a page opening in the
+      browser's own language), a large-print sheet, and a door poster for
+      people outside the group chat. A whole night, the longer summary and the quiz included,
       can be read with the keyboard alone and without JavaScript, and nothing
       moves for a reader whose device asks for reduced motion.
 - [ ] The AI tools, services, data and assets used. From this repository on 11
@@ -519,9 +626,11 @@ published app before you record.
   - Claude and Claude Code (the build, and the AI agents' readings of the
     nights), and the Anthropic API (the model named in `LLM_MODEL` writes
     the summaries, the longer summary, the themes and the quiz questions,
-    and translates quotes)
+    translates them into Arabic and Urdu, and translates quotes into English
+    and Urdu)
   - Quran text and translations from the Quranic Universal Library (QUL) by
-    Tarteel: Saheeh International (English) and Bayan-ul-Quran (Urdu)
+    Tarteel: Saheeh International (English) and Bayan-ul-Quran (Urdu). Arabic
+    pages show the verse alone, with no translation
   - The Quran Foundation API: verse audio, the Uthmani script, word data
   - Qaf: the quotes from classical books, namely Tafsir Ibn Kathir, Tafsir
     al-Sa'di, al-Mufradat fi Gharib al-Qur'an by al-Raghib al-Asfahani, and

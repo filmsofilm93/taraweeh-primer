@@ -45,7 +45,8 @@ and is used to cross-check. Its credentials are the production pair since
 12 Dec 2026 (`QF_ENV=production`); before that they were pre-live, which
 reaches surahs 1 and 2 only. Qaf (classical books) and the model stay live.
 The translations are Saheeh International (English, QUL 193) and
-Bayan-ul-Quran (Urdu, QUL 183).
+Bayan-ul-Quran (Urdu, QUL 183). Arabic has none (Qasim, 12 Dec 2026: "The
+verse alone"): an Arabic page shows each verse alone on its paper panel.
 
 ## Stack
 
@@ -71,31 +72,31 @@ python main.py            # http://localhost:5000
 | `app/quran_meta.py` | Verse-key arithmetic from `data/quarters.json` |
 | `app/nights.py` | Pure night-range rules (`compute_nights`) |
 | `app/schedule.py` | Tonight, time zones, frozen past nights |
-| `app/versions.py` | Stage versions and the primer key |
+| `app/versions.py` | Stage versions, `LANGUAGES` (`en`, `ur`, `ar`), `LANGUAGE_VERSIONS` (a language's own versions) and the primer key |
 | `app/quotes.py` | Sentence splitting and quote slicing |
-| `app/sources.py` | Named sources from `data/sources.json` |
+| `app/sources.py` | Named sources from `data/sources.json`; `verse_translation(lang)` is None where the translation id is 0 (`NO_TRANSLATION`, Arabic today) |
 | `app/quran_store.py` | The stored Quran: QUL import, API gap-filling, reads |
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
-| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`) |
-| `app/strings/` | Interface strings: `common`, `reader`, `lead` |
+| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`). A line may begin with a language code (`ar:quiz-...`) and then hides in that language only: a page decides inside `with hidden.scoped(language):` (`language_of`, `hidden_by`) |
+| `app/strings/` | Interface strings: `common`, `reader`, `lead` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
-| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), the wording rules both must pass (`wording.py`), checks; `replies.py` makes a failed build forget its cached model replies |
+| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), the wording rules both must pass (`wording.py`, which also holds `QuranWording`, the Arabic rule against the Quran's own words), checks; `replies.py` makes a failed build forget its cached model replies |
 | `app/generation.py` | Queue, caps, worker, seed loading |
 | `app/security.py` | Edit PIN, lead session, CSRF, lockout |
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
 | `app/routes/reader.py` | Reader pages |
 | `app/routes/lead.py` | Home, create a mosque, lead pages, prep sheet, poster, link image |
-| `app/routes/language.py` | Which language a page is shown in |
+| `app/routes/language.py` | Which language a page is shown in: `?lang=`, then the cookie, then the browser's preference, then English. `other_language` is the quick switch (Arabic on an English page, English on the others); `language_choices` fills the menu |
 | `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at start-up when `DEMO_PIN` is set |
 | `app/og.py`, `app/poster.py` | The link-preview picture and the door poster |
-| `app/i18n.py` | Merges `app/strings/`; `t(lang, key)` |
+| `app/i18n.py` | `LANGUAGES` (English, العربية, اردو, in that order), `SECOND_LANGUAGE` (`ar`), `RTL_LANGUAGES`; merges `app/strings/`; `t(lang, key)` falls back to English, then to the key; `has_text` |
 | `data/qul/` | QUL files, byte for byte as downloaded |
 | `tests/fixtures/` | Real API responses (`qf/`, `qaf/`) saved to files |
-| `data/primers/` | Pre-generated primers, upserted at start-up |
+| `data/primers/` | Pre-generated primers (`<range>.en.json`, `.ur.json`, `.ar.json`), upserted at start-up |
 | `data/review.md` | Quotes waiting for Qasim's approval (written by `generate.py`) |
-| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out. A `brief-`, `gist-` or `why-` line hides the words of one language; every other line hides in both |
+| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out. A `brief-`, `gist-` or `why-` line hides the words of one language; every other line hides in all three, unless it begins `ar:` (or `en:`, `ur:`), which keeps it to that language |
 | `data/cost_report.md` | What the model and Qaf searches really cost (written by `cost_report.py --write`) |
 | `scripts/` | `verse_test.py`, `generate.py`, `add_word.py`, `cost_report.py`, `check_bundles.py`, `check_quotes.py`, helpers |
 | `docs/` | `submission-checklist.md` |
@@ -105,17 +106,54 @@ python main.py            # http://localhost:5000
 - Verse keys are strings like `"2:255"`. Use `quran_meta.get_meta()` for any
   arithmetic on them; never hard-code surah lengths.
 - Night numbers start at 1. Sentence numbers and word positions start at 1.
-- Languages are `"en"` and `"ur"`. Urdu pages are fully right-to-left.
+- Languages are `"en"`, `"ar"` and `"ur"` (Qasim, 12 Dec 2026: Arabic is the
+  language beside English, and the others stay on offer). Wherever languages
+  are listed for people the order is English, العربية, اردو; in code,
+  `versions.LANGUAGES` is `("en", "ur", "ar")`. Arabic and Urdu pages are
+  fully right-to-left. The quick switch offers Arabic on an English page and
+  English on the others; the menu beside it lists all three.
+- An Arabic primer is translated from the stored English one (Prompts 3, 11
+  and 10; `python scripts/generate.py --languages ar` writes only Arabic and
+  never rebuilds English or Urdu). It has two rules of its own. Its book
+  quotes carry no `quote_translation` and Prompt 7 is not asked: an Arabic
+  page shows the quote's own sentences, cut by number from the stored
+  passage (`checks.QUOTES_AS_WRITTEN`). And every line the model writes is
+  plain Arabic: no Latin letters, no honorific sign, no ornate bracket, no
+  two vowelled words side by side (a single vowelled word loses its marks),
+  and no run of four or more words that stands in the night's stored Quran
+  text, compared by letters (`wording.QuranWording`, `QURAN_RUN_WORDS`). A
+  summary paragraph still at fault is taken out of the Arabic alone.
+  `check_bundles.py` checks the four-word rule again on every Arabic bundle.
+- `data/sources.json` gives `translations.ar` the id 0, which means "no
+  translation beside the verse". Code treats 0 as none, never as Arabic
+  forever: Qasim may name Tafsir al-Muyassar later, and then the entry gets
+  its real id. Ask `sources.verse_translation(lang)`, which is None for 0.
 - Raise a number in `versions.STAGE_VERSIONS` whenever a prompt changes.
   A stored night loads only while its key matches, so a raised number orphans
   every bundle in `data/primers/`: run `python scripts/check_bundles.py` after.
+  An Arabic primer's key adds its own string from
+  `versions.LANGUAGE_VERSIONS["ar"]` (`.arabic1`). Raise that number when
+  the Arabic rules or the Arabic prompts change: it orphans the 30 Arabic
+  bundles only, never the English or the Urdu.
+- A new interface key needs an Arabic value wherever it has an Urdu one
+  (`tests/test_arabic_strings.py` fails otherwise), with the English
+  placeholders, Western digits, Arabic punctuation and no vowel marks. A key
+  `t("ar", ...)` lacks is shown in English, never raises. Arabic puts a
+  counted noun in the dual for 2, so a count that can be 2 has a `..._two`
+  key in all three languages beside `..._one` and `..._many`, and the
+  template picks it when the count is 2 (`reader_detail_minutes_two`,
+  `reader_quiz_invite_two`, `reader_quiz_invite_two_past`).
 - Before submitting or after touching the pipeline, `python scripts/check_bundles.py`
   must end with "every shipped bundle is sound" and list no ID in
   `data/hidden.txt` that matches nothing.
-- All 30 nights of the one-juz plan are stored in `data/primers/` (11 Dec 2026).
-  What the model wrote in them was read by AI readers beside the stored
-  translation, not yet by Qasim. The words of the night of nights 4 to 30
-  were added after that reading, on 12 Dec 2026. Never hand-edit a bundle, and do not build a
+- All 30 nights of the one-juz plan are stored in `data/primers/`, in three
+  languages: 90 bundles, 30 for each. The English and the Urdu (11 Dec 2026)
+  were read by AI readers beside the stored translation, not yet by Qasim.
+  The words of the night of nights 4 to 30 were added after that reading,
+  on 12 Dec 2026. The 30 Arabic bundles were written on 12 Dec 2026 from
+  the stored English (`--nights all --languages ar --saved-searches`: 153
+  model calls, $2.99, no Qaf search) and read by AI readers that day, not by
+  Qasim. Never hand-edit a bundle, and do not build a
   night again without need: a part that is written again has new IDs, so the
   lines that hid its faults match nothing and the new text is shown unread.
   After any rebuild, read the new parts and run both check scripts.
@@ -129,26 +167,35 @@ python main.py            # http://localhost:5000
   (one theme's gist) and `why-<surah>-<ayah>-<word position>-<8 hex>` (the
   word of the night's one line; the word itself still shows). `python scripts/check_bundles.py --parts` prints every
   ID and marks the hidden ones.
+- Every ID but `brief-`, `gist-` and `why-` is the same in the English, the
+  Urdu and the Arabic primer, so a plain line hides the thing in all three.
+  A line that begins with a language code and a colon (`ar:para-...`,
+  `ar:quiz-...`, `ar:detail-...`) hides it on that language's pages only:
+  use `ar:` for a fault in the Arabic wording alone. A prefix that is not
+  `en`, `ur` or `ar` (or is in capitals) hides nothing, and
+  `check_bundles.py` lists it, and an `ar:` line no Arabic bundle has, as
+  matching nothing. `--parts` marks a prefixed hide "Arabic only".
 - A `brief-`, `gist-` or `why-` ID is for one language. Nothing stored ties an
-  English sentence to its Urdu one, so `app/hidden.py` builds the ID from the
-  words themselves (`brief_id`, `gist_id`, `why_id`; `brief_sentences` splits a
-  paragraph in either language) and the two languages have different IDs: to
-  hide both, list both. Copy these IDs from `--parts`, never write one by
-  hand. There is no floor: a language with every sentence hidden has no
+  English sentence to its Urdu or Arabic one, so `app/hidden.py` builds the ID
+  from the words themselves (`brief_id`, `gist_id`, `why_id`; `brief_sentences`
+  splits a paragraph in any of the three) and each language has its own IDs:
+  to hide a thing in every language, list each language's ID. Copy these IDs
+  from `--parts`, never write one by hand. There is no floor: a language with every sentence hidden has no
   Summary card, and with it no way in to the in-depth summary. Before hiding
   a sentence, read the one after it.
 - A paragraph of an in-depth summary has an ID that code builds from its
   English words (`checks.paragraph_id`). A bundle stores `paragraph_ids` beside
-  `paragraphs`, the Urdu primer carries the English IDs, and a bundle whose IDs
-  do not match its words is refused.
+  `paragraphs`, the Urdu and the Arabic primer carry the English IDs, and a
+  bundle whose IDs do not match its words is refused.
 - `detail_cut` in `versions.STAGE_VERSIONS` names no prompt. Raise it when the
   code that takes sentences out of a summary or builds its IDs changes what a
   stored night could hold. The stage string must fit `Primer.stage_versions`
-  (200 characters; it is 181).
+  (200 characters; it is 181, and an Arabic primer's, with `.arabic1`, is 189).
 - A du'a on a page is an entry, not a verse: listed verses that follow one
   another in one surah are one entry (`viewmodel.dua_runs`), and the counts
   count entries. Each verse keeps its own Arabic element, its own stored
-  translation and its own audio; never join two verses' text.
+  translation (none on an Arabic page) and its own audio; never join two
+  verses' text.
 - After bundles change, run `python scripts/check_quotes.py`. It compares, by
   letters, every piece of Quran quoted inside a shown book quote with the
   stored Quran and prints what differs. It is a report, never a gate, and it
@@ -164,7 +211,9 @@ python main.py            # http://localhost:5000
   requests carry the verse as the page shows it, and the Urdu strings go to
   the model as one list, so a forced rebuild asks for the lesson, the
   occasions and every Urdu line afresh, even with `data/cache/`: read text
-  and the hide lines for it are replaced by unread text.
+  and the hide lines for it are replaced by unread text. Without
+  `--languages`, `generate.py` now plans all three languages, so a forced
+  night is written again in Arabic too; `--languages ar` touches Arabic alone.
 - `scripts/add_word.py` adds the word of the night to a stored night that
   lacks it and changes nothing else: it fills the stored Quran for the range,
   reads the outline from the saved replies (and leaves the night alone if it
@@ -176,7 +225,10 @@ python main.py            # http://localhost:5000
   searches). `--dry-run` asks the model nothing and writes no bundle. A
   word's one line of "why" is hidden by its `why-` ID (26 of the 60 lines
   were, after two AI readings on 12 Dec 2026); its dictionary quote stays
-  hidden until approved.
+  hidden until approved. The Arabic nights were written with their word
+  already in the English, so `add_word.py` has never run in Arabic. Its
+  Arabic path (the line alone, checked against the night's Quran text; no
+  quote translation) has been neither run nor tested.
 - The art (12 Dec 2026) is concept 2, "Shamsa", drawn in code by the art
   thread and chosen by Qasim. `app/static/img/art/`,
   `app/static/img/apple-touch-icon.png` and `app/templates/reader/_shamsa.html`

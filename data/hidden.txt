@@ -1,17 +1,20 @@
 # Things that must not be shown, one ID per line. Everything after a "#" is a note.
 # Nine kinds of thing can be hidden. An ID of the first six kinds is the same in
-# English and Urdu, so one line hides the thing in both:
+# English, Urdu and Arabic, so one line hides the thing in all three:
 #   a quiz question:                    quiz-<surah>-<ayah>-<8 letters and digits>
 #   one paragraph of a longer summary:  para-<surah>-<ayah>-<8 letters and digits>
 #   a night's whole in-depth summary:   detail-<first surah>-<ayah>-<last surah>-<ayah>
 #   a night's lesson:                   lesson-<surah>-<ayah>-<8 letters and digits>
 #   one quote "From the scholars":      deeper-<surah>-<ayah>-<surah>-<ayah>-<8 letters and digits>
 #   one verse on the list of du'as:     dua-<surah>-<ayah>        (dua-20-45 is verse 20:45)
+# A line may begin with a language code and a colon (ar:quiz-..., ar:para-...,
+# ar:detail-...): it then hides the thing on that language's pages only. Use ar:
+# for a fault in the Arabic wording alone; en: and ur: work the same way.
 # The last three kinds are for ONE LANGUAGE each. Nothing is stored that ties an
 # English sentence to its Urdu translation, so these IDs are built from the words
-# themselves: the English wording has one ID and the Urdu wording another. A line
-# hides the wording it names and leaves the other language as it is. To hide a
-# thing in both languages, list both IDs:
+# themselves: the English, the Urdu and the Arabic wording each have their own ID.
+# A line hides the wording it names and leaves the other languages as they are.
+# To hide a thing in every language, list each language's ID:
 #   one sentence of a night's short summary (the Summary card):
 #                                       brief-<first surah>-<ayah>-<last surah>-<ayah>-<8 letters and digits>
 #                                       (the night's first and last verse)

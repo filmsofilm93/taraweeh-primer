@@ -1,6 +1,6 @@
 # Taraweeh Primer
 
-Tonight's taraweeh in 2 minutes: a short read, in English or Urdu, of what the mosque will recite tonight.
+Tonight's taraweeh in 2 minutes: a short read, in English, Arabic or Urdu, of what the mosque will recite tonight.
 One person per mosque sets the night's ayah range; everyone else opens a share link with no login.
 Built for BuildGood 2026 (Quran track), 10 to 13 December 2026.
 
@@ -65,11 +65,11 @@ go in the submission form for the judges, and nowhere else.
 | `app/pipeline/` | The steps that write a primer, and the checks every primer must pass |
 | `app/static/fonts/` | The fonts the pages use, with their licences |
 | `data/qul/` | The Quran text and the two translations, exactly as downloaded from QUL |
-| `data/primers/` | Primers that are already written. The app loads them each time it starts |
+| `data/primers/` | Primers that are already written, one file for each night and language (`.en.json`, `.ar.json`, `.ur.json`). The app loads them each time it starts |
 | `data/sources.json` | The named sources: translations, reciter, the books quoted |
 | `data/review.md` | Quotes waiting for your approval, with their IDs |
 | `data/approved.txt` | The IDs you have approved |
-| `data/hidden.txt` | The IDs of things that must not be shown: a quiz question, a longer summary or one paragraph of it, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, the short line under a theme. A line there hides one in both languages, except a line of the last two kinds, which hides the words of one language only; the file's own first lines say how |
+| `data/hidden.txt` | The IDs of things that must not be shown: a quiz question, a longer summary or one paragraph of it, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, the short line under a theme, the line under the word of the night. A line there hides one in all three languages, except a line of the last three kinds, which hides the words of one language only, and a line that begins `ar:`, which hides on Arabic pages only; the file's own first lines say how |
 | `data/verse_test.md` | The result of the last verse test |
 | `data/cost_report.md` | What the model and the Qaf searches really cost while the app was built |
 | `scripts/` | Small tools you run by hand (see [Everyday jobs](#everyday-jobs)) |
@@ -86,7 +86,7 @@ go in the submission form for the judges, and nowhere else.
 
 You need about 15 minutes. Nothing here costs money, and no key is needed to
 look around: all 30 nights of the one-juz-a-night plan are already written, in
-English and in Urdu, and come with the code.
+English, in Arabic and in Urdu, and come with the code.
 
 ### Step 1. Open Terminal (Mac step, not run here)
 
@@ -337,6 +337,11 @@ have both. A few nights lack one of them:
 [The demo mosque](#the-demo-mosque) says which did when this guide was last
 brought up to date. Both are described in
 [What a reader gets](#what-a-reader-gets).
+
+At the top of the page, the button that reads **العربية** shows the same
+night in Arabic, and the globe button beside it opens a small menu of the
+three languages: English, العربية and اردو. A browser whose own language is
+Arabic or Urdu opens the page in that language first.
 
 "Tonight" changes at noon in the mosque's time zone, not at midnight. If the
 page says "Taraweeh has not started at this mosque yet", the first night you
@@ -702,15 +707,20 @@ Four things to know about a republish:
 
 When a lead saves a mosque or a range, the app queues tonight's primer and
 tomorrow's if they are not written yet, and writes them in the background.
-Each night is written in English and in Urdu. That uses the Qaf and Anthropic
-keys and costs money. Measured over all 30 nights by 11 Dec 2026, one build
-of a night in the two languages together comes to about 77 US cents: that is
-the cost report's average, which counts every stage of a night at its
-dearest real run. Nights 9 to 30, the 22 written last, cost 17.19 dollars in
-all, second tries included, which is about 78 cents a night. Both figures
-are in `data/cost_report.md`: the first under "Average for one build of a
-night", the second in the note near its top. Where that file and this line
-differ, the file is right.
+Each night is written in English, in Arabic and in Urdu: one save queues all
+three, and it counts as one run against the limits below. The English is
+written first; the Arabic and the Urdu are each translated from it. That uses
+the Qaf and Anthropic keys and costs money. Measured over all 30 nights by
+11 Dec 2026, one build of a night in English and Urdu came to about 77 US
+cents: that is the cost report's average, which counts every stage of a
+night at its dearest real run. Nights 9 to 30, the 22 written last, cost
+17.19 dollars in all, second tries included, which is about 78 cents a
+night. Both figures are in `data/cost_report.md`: the first under "Average
+for one build of a night", the second in the note near its top. Where that
+file and this line differ, the file is right. Arabic adds about 10 cents a
+night: the 30 Arabic nights written on 12 Dec 2026 cost $2.99 in 153 model
+calls and sent no Qaf search. So a night written fresh in all three
+languages comes to about 90 cents.
 
 A mosque on the "One juz a night" plan whose lead leaves the ranges alone
 starts no writing and costs nothing: all 30 of its nights are written and
@@ -725,8 +735,8 @@ Three limits in the code keep the cost bounded: 3 such runs per mosque per
 day, 40 across the whole app per day, and a stop at 2,000 Qaf searches in a
 week. Once 2,000 searches have been sent within seven days, a night that
 still needs a search is not written until that count has fallen again; an
-Urdu translation of a night already written in English needs no search and
-is still finished.
+Arabic or Urdu translation of a night already written in English needs no
+search and is still finished.
 
 If a night could not be written, its page says "Tonight's primer is not ready
 yet", and a lead who has entered the PIN also sees a "Try again" button
@@ -802,8 +812,10 @@ to write and counts as one of the mosque's 3 runs for the day (see
 [Set up the first mosque](#set-up-the-first-mosque)). The one time this was
 tried with the real keys, on 10 Dec 2026 with a range of 50 ayahs, the
 English page was ready a little over three minutes after the save and the
-Urdu page about four and a half. Until then a reader sees "Preparing
-tonight's primer", and the page checks again by itself. That run is in
+Urdu page about four and a half. (That was before Arabic was added. The
+Arabic is written after the English, as the Urdu is; a live save has not
+been timed with it.) Until then a reader sees "Preparing tonight's primer",
+and the page checks again by itself. That run is in
 `data/cost_report.md` under its own name.
 
 Two things follow a saved range onto the reader's pages:
@@ -831,6 +843,35 @@ recitation starts and ends), tonight in brief, the themes, verses to listen
 for, one scholar's explanation where the night has one, and a last card with
 the share button.
 
+**Three languages.** Every page comes in English, Arabic and Urdu. Arabic
+is the language beside English, as you decided on 12 Dec 2026: on an
+English page the language button at the top reads **العربية**, and on an
+Arabic or Urdu page it reads **English**. Beside it, a globe button opens a
+small menu that lists English, العربية and اردو, with a tick beside the
+page's own. A link with `?lang=ar` (or `en`, `ur`) at the end opens that
+language, and the choice is remembered in that browser. Without one, the
+page opens in the browser's own language when it is one of the three, and
+in English otherwise. Arabic and Urdu pages run right to left.
+
+An Arabic page differs from the other two in two ways, by your choice of 12
+Dec 2026 ("The verse alone"):
+
+- **Each verse stands alone** on its paper panel, in the stored Arabic, with
+  no translation beside it (`data/sources.json` names none for Arabic). The
+  verse shown under a quiz answer stands alone too.
+- **Each book quote is shown as the book writes it**: the quoted sentences,
+  cut by code from the stored passage, with no translation.
+
+Everything the AI wrote (the summaries, the themes, the notes, the quiz and
+the line under the word of the night) is a translation into Arabic of the
+English, made by AI, and the lines on the page that name the AI say so. A night that has no Arabic
+primer says so and offers the English one, as a night with no Urdu primer
+does. The large-print sheet and the imam's prep sheet come in all three
+languages too, and each links to the other two. The lead's own pages (the
+home page, setting up a mosque, the edit page) stay in English; the home
+page repeats its heading in Arabic, and the door poster repeats its title
+and its two short lines in Arabic.
+
 Two more parts were added on 10 Dec 2026. A night shows each one only when it
 was written for that night, passed its checks, and is not listed in
 `data/hidden.txt`. Where a night has no longer summary or no quiz, its button
@@ -844,15 +885,15 @@ is simply not there:
   the night's verses, one at a time, each with three answers. After a choice
   the page says whether it matched, gives one sentence why, and shows the
   verse the answer comes from, in Arabic with the named translation beside
-  it. At the end it gives the number that matched and one kind sentence.
-  There is no grade.
+  it (on an Arabic page, the verse alone). At the end it gives the number
+  that matched and one kind sentence. There is no grade.
 
 What is true of both:
 
 - **They are written by AI from the named translation and say so.** The
-  English is written from the Saheeh International translation; the Urdu is a
-  translation of that English, also by AI. Each part carries a line saying
-  this, with a link to "How this was made".
+  English is written from the Saheeh International translation; the Arabic
+  and the Urdu are translations of that English, also by AI. Each part
+  carries a line saying this, with a link to "How this was made".
 - **They are checked twice before a reader sees them, by code and by a
   second AI pass.** The parts of the longer summary must cover the night's
   verses in order with none left out, and may call a verse, a people or a
@@ -869,7 +910,15 @@ What is true of both:
   by code in its turn: a paragraph whose Urdu fails twice is left out of the
   Urdu alone, and the whole Urdu summary is left out when a heading fails, a
   part would be left empty or fewer than two thirds of the paragraphs would
-  be left. A quiz question is kept only when a second AI pass, shown the
+  be left. The Arabic is checked in the same way, and more strictly, because
+  Arabic is the Quran's own language: every line the AI writes in Arabic
+  must be plain Arabic without vowel marks, and may not repeat four or more
+  words in a row of the night's own verses (code compares them letter by
+  letter, whatever the spelling). What fails is asked for once more, each
+  line is taken from a reply in which it passed, and a paragraph at fault in
+  both is left out of the Arabic alone. The Arabic quiz's second AI pass
+  reads the verses' own Arabic, which is what an Arabic reader sees beside
+  the answer. A quiz question is kept only when a second AI pass, shown the
   question and its verses but not the answer, arrives at the same answer and
   finds the other two answers plainly wrong. That pass is also given the
   whole night, and a question is dropped when one of its wrong answers is
@@ -886,11 +935,13 @@ What is true of both:
   write it.
 - **A person can still take one away.** A quiz question, one paragraph of a
   longer summary or a night's whole longer summary whose ID is on a line of
-  `data/hidden.txt` is not shown, in either language. Nothing is deleted:
+  `data/hidden.txt` is not shown, in any of the three languages. A line that
+  begins `ar:` (for example `ar:quiz-...`) hides it on Arabic pages only,
+  for a fault in the Arabic wording alone. Nothing is deleted:
   take the line out and it shows again the next time the app starts. When
   hiding leaves a night with fewer than three questions, that night has no
   quiz. Every paragraph has an ID built from its English words
-  (`para-<surah>-<ayah>-<8 characters>`), the same in English and Urdu. A
+  (`para-<surah>-<ayah>-<8 characters>`), the same in all three languages. A
   part with no paragraph left is not shown, and a summary left with fewer
   than three parts or fewer than two thirds of its paragraphs is not offered
   at all. A paragraph that is written again gets a new ID, so its old line
@@ -919,9 +970,10 @@ Since 11 Dec 2026 two parts of the overview can be taken away as well: one
 sentence of the short summary (the card "Tonight in brief"), and the short
 line under a theme on the themes card. These two work differently from all
 the others: **a line hides the words of one language only.** Nothing is
-stored that ties an English sentence to its Urdu translation, so code builds
-each ID from the words themselves, and the English wording and the Urdu
-wording have different IDs. To hide a thing in both languages, list both.
+stored that ties an English sentence to its Arabic or Urdu translation, so
+code builds each ID from the words themselves, and the English, the Arabic
+and the Urdu wording each have their own ID. To hide a thing in every
+language, list each language's ID.
 
 - A sentence of the short summary has an ID that starts `brief-`, then the
   night's first and last verse, then 8 characters, for example
@@ -1030,7 +1082,8 @@ data/hidden.txt" and the summary at the end), and with `--parts` it lists
 every summary, paragraph and question night by night. Trust it over this
 table. The same command names any night that has no primer, under "Nights of
 the one-juz preset with no bundle yet"; on 11 Dec 2026 it said "none: all
-are made" for both languages.
+are made" for both languages, and on 12 Dec 2026, once the Arabic nights
+were written, it said so for all three.
 
 Since 12 Dec 2026 all 30 nights, the demo's tonight among them, show their
 verses in the fully vowelled (Uthmani) script, with a play button on each
@@ -1050,6 +1103,35 @@ quote, which stays hidden until you approve it
 Dec 2026: 26 of the 60 lines (12 English, 14 Urdu) are hidden in
 `data/hidden.txt` with the reason beside each, and 8 dictionary quotes whose
 translation they found at fault stay hidden even if approved.
+
+Later on 12 Dec 2026 all 30 nights were written in Arabic as well, each
+translated by AI from the stored English night (see
+[Generate more nights](#generate-more-nights)), so the demo's tonight and
+every other night open in Arabic. AI readers read the Arabic that day, beside
+the verses; you have not. As the Arabic nights were written, before those
+readers' lines were added to `data/hidden.txt`:
+
+- Nights 6, 11, 27 and 28 have no longer summary in Arabic. In both of its
+  replies the AI's Arabic repeated four or more words of the night's verses
+  in too many places, and code left the summary out. The English and the
+  Urdu have theirs.
+- Night 7 has no quiz in Arabic: only two of its questions passed the
+  Arabic checks, and a quiz needs three. (Its English and Urdu quiz is not
+  shown either, for the reason in the table above.)
+- On nights 5, 7, 15, 16, 22, 24, 26 and 30 the Arabic longer summary has
+  fewer paragraphs than the English (four fewer on night 7, three on night
+  26, two on night 30, one on each of the others), taken out by code.
+- The lines already in `data/hidden.txt` hide in Arabic too. So nights 12,
+  14 and 24 have no Arabic quiz, as in English and Urdu, and night 28 has
+  none in Arabic only: its Arabic quiz has one question fewer than the
+  English, and the two lines that leave the English three questions leave
+  the Arabic two.
+
+What the AI readers would not show in Arabic is in `data/hidden.txt`, each
+line with its reason: <!-- count --> lines. A line that hides the Arabic
+alone begins `ar:`, or is the `brief-`, `gist-` or `why-` ID of the Arabic
+wording. `python scripts/check_bundles.py` prints what each language shows
+today.
 
 ### Check the wrong-PIN lock after publishing
 
@@ -1173,6 +1255,10 @@ the night".
 4. The app reads `data/approved.txt` when it starts. On your Mac, stop and
    start it (Step 11). For the live app, republish.
 
+`data/review.md` gives no Arabic translation, because an Arabic page needs
+none: there an approved quote is shown as the book writes it. One ID
+approves the quote in all three languages.
+
 After the restart, an approved dictionary entry appears on that night's page
 under "Word of the night", headed "One sense of this word, from" and the
 book's name. An approved "Why it was revealed" report shows only at a mosque
@@ -1185,8 +1271,9 @@ whenever a run builds something.
 
 `scripts/generate.py` writes the primers for the one-juz-a-night plan and
 saves them in `data/primers/`, so that the app can show them without writing
-them again. On 11 Dec 2026 all 30 nights are there, in English and in Urdu;
-`python scripts/check_bundles.py` says which are there today. So there is
+them again. All 30 nights are there: in English and in Urdu since 11 Dec
+2026, and in Arabic since 12 Dec 2026. `python scripts/check_bundles.py`
+says which are there today. So there is
 nothing left to generate. This part is for the day a night has to be written
 again, for example after a source is changed
 ([Change a named source](#change-a-named-source)). Read
@@ -1203,10 +1290,10 @@ With every night written, you should see this, with an amount wherever
 `$...` stands here:
 
 ```
-Nights: 9, 10, 11   Languages: en, ur
-To build: 0 primer(s); 6 already ready.
+Nights: 9, 10, 11   Languages: en, ur, ar
+To build: 0 primer(s); 9 already ready.
 Projected model cost: about $0.00, the figure checked against the $20 limit
-  (per night: en $..., ur $...; a cautious estimate: this database holds no earlier run).
+  (per night: ar $..., en $..., ur $...; a cautious estimate: this database holds no earlier run).
 Qaf searches: at most 0 (12 a night); answers already cached cost none.
 Nothing to build.
 ```
@@ -1214,7 +1301,7 @@ Nothing to build.
 The script learns which nights are ready from the app's database, not from
 the files in `data/primers/`. If the app has never been started in this
 folder, a first line says "Dry run: there is no database with primers yet, so
-every night counts as not built", and the plan lists all six as still to
+every night counts as not built", and the plan lists all nine as still to
 build. Start the app once (Step 9), stop it (Step 11) and run the dry run
 again. A run without `--dry-run` does not make that mistake: its first step
 is to load the nights that came with the code into the database, as the app
@@ -1232,12 +1319,11 @@ You should see something like this. (The amounts change each time the cost
 report is brought up to date, so this guide does not repeat them.)
 
 ```
-Nights: 9, 10, 11   Languages: en, ur
-To build: 6 primer(s); 0 already ready.
+Nights: 9, 10, 11   Languages: en, ur, ar
+To build: 9 primer(s); 0 already ready.
 Projected model cost: about $..., the figure checked against the $20 limit
-  (per night: en $..., ur $...; a cautious estimate: this database holds no earlier run).
-At the measured average: about $...
-  (per night: en $... over 30 nights, ur $... over 30 nights; from data/cost_report.md).
+  (per night: ar $..., en $..., ur $...; a cautious estimate: this database holds no earlier run).
+At the measured average: not known (data/cost_report.md gives no average for every language asked for).
 Qaf searches: at most 36 (12 a night); answers already cached cost none.
 Dry run: nothing was built and nothing was written.
 ```
@@ -1247,7 +1333,10 @@ its 20-dollar limit. "A cautious estimate" means the script used its built-in
 guess, which is on the high side, because the database on your Mac has no
 record of an earlier run. The second is what the same nights would cost at
 the average really measured so far, read from `data/cost_report.md`. Expect
-the bill to be nearer the second figure, and plan for the first.
+the bill to be nearer the second figure, and plan for the first. While that
+file has no Arabic average (the Arabic nights of 12 Dec 2026 are not in it),
+the second figure says "not known" whenever Arabic is in the plan; add
+`--languages en,ur` to see it for those two.
 
 If the cost is one you accept, run the same command without `--dry-run`. This
 spends real money and real Qaf searches, and it needs all four keys in `.env`:
@@ -1287,12 +1376,13 @@ The options, read from the script itself:
 | Option | What it does |
 | --- | --- |
 | `--nights 1,2` or `--nights 1-5` or `--nights all` | Which nights. Without it: nights 1 and 2 |
-| `--languages en` | Which languages, English first. Without it: `en,ur` |
+| `--languages en` | Which languages, English first. Without it: `en,ur,ar`. `--languages ar` alone writes only the Arabic, from the English nights already stored |
 | `--dry-run` | Show the plan and the projected cost, then stop |
 | `--force` | Build a night again even when it is already ready |
 | `--query-style verse` or `verse+surah` | How the lesson search is worded. Without it: as `data/sources.json` says |
 | `--qasim-approved-cost` | Allow a run projected to cost over 20 US dollars. Without it the script refuses such a run |
 | `--saved-searches` | Send no Qaf search at all: use only the Qaf answers already saved in `data/cache/`. Needs no Qaf key |
+| `--bundles-dir DIR` | Write the primers, and a review list made from them, into the folder `DIR` instead of `data/primers/` and `data/review.md`: for a trial whose nights must not ship |
 
 `--saved-searches` is for building nights again after a change that needs no
 new search, as when the longer summary and the quiz were added to nights 1 to
@@ -1303,12 +1393,39 @@ not in the repository, so on a fresh download there are no saved answers and
 this option is of no use there.
 
 For scale: writing nights 9 to 30 on 10 and 11 Dec 2026 took 197 Qaf searches
-and 17.19 dollars for the 22 nights in both languages, second tries included
-(`data/cost_report.md`). All 30 nights at once are projected over the
-20-dollar limit, so `--nights all --force` is refused unless
-`--qasim-approved-cost` is added. The script stops by itself if the Qaf
-searches of the last seven days reach 2,000; run the same command again a few
-days later.
+and 17.19 dollars for the 22 nights in English and Urdu, second tries
+included (`data/cost_report.md`). Writing all 30 nights in Arabic on 12 Dec
+2026 took 153 model calls, $2.99 and no Qaf search. All 30 nights at once
+are projected over the 20-dollar limit, so `--nights all --force` is refused
+unless `--qasim-approved-cost` is added. The script stops by itself if the
+Qaf searches of the last seven days reach 2,000; run the same command again
+a few days later.
+
+**The Arabic nights.** An Arabic night is a translation, by AI, of the
+English night already stored: the short summary, the themes and the notes,
+the longer summary, the quiz and the line under the word of the night. The
+book quotes are not translated, because an Arabic page shows them as the
+books write them, so no Qaf search is sent. The 30 Arabic nights were
+written with this command:
+
+```
+python scripts/generate.py --nights all --languages ar --saved-searches
+```
+
+`--languages ar` never writes the English or the Urdu again, and it needs
+the English night to be ready. The dry run counts 18 cents a night for
+Arabic, Urdu's cautious figure; the real run came to about 10. Before an
+Arabic night is saved, code holds what the AI wrote to rules of its own:
+plain Arabic without vowel marks (a single marked word loses its marks; two
+marked words side by side are refused), no Latin letters, the honorific
+after a prophet's name written out in words, and never four or more words
+in a row of the night's own verses, compared letter by letter whatever the
+spelling. What fails is asked for once more. A paragraph of the longer
+summary or a quiz question still at fault is left out, and a longer summary
+or a quiz left too short is left out whole, in Arabic only. A line of the
+short summary, the themes or the notes still at fault stops the Arabic night
+from being saved at all. `python scripts/check_bundles.py` checks the
+four-word rule again on every Arabic file.
 
 Afterwards, the new files in `data/primers/` and the new `data/review.md` need
 to be committed and pushed to GitHub, then brought to the live app.
@@ -1390,11 +1507,12 @@ saying why it matters tonight, can be kept back by its `why-` ID in
 python scripts/check_bundles.py
 ```
 
-It reads every primer in `data/primers/` and says, night by night, whether it
-is sound: made under today's sources and prompts, passing the checks a primer
-must pass before it is saved, quoting only the named books, and loading the
-way the app loads it at start-up. Then it lists the quotes still waiting for
-your approval and names any night that has no primer. The last line should be:
+It reads every primer in `data/primers/` (90 files: 30 nights in English,
+Arabic and Urdu) and says, night by night, whether it is sound: made under
+today's sources and prompts, passing the checks a primer must pass before it
+is saved (for Arabic, the four-word rule too), quoting only the named books,
+and loading the way the app loads it at start-up. Then it lists the quotes
+still waiting for your approval and names any night that has no primer. The last line should be:
 
 ```
 RESULT: every shipped bundle is sound.
@@ -1430,8 +1548,9 @@ again. To bring it back, take the line out. A lesson and a quote have an ID
 that the list prints; a verse on the du'a list is written `dua-<surah>-<ayah>`,
 so `dua-20-45` takes verse 20:45 off the list on every night. A sentence of
 a short summary (`brief-...`), a theme's short line (`gist-...`) and the
-line under the word of the night (`why-...`) have an ID for each language: copy the one beside the wording you mean, and copy
-both to hide it in English and in Urdu. The summary lines near the end of
+line under the word of the night (`why-...`) have an ID for each language:
+copy the one beside the wording you mean, and copy each language's to hide
+it in more than one. The summary lines near the end of
 the plain `python scripts/check_bundles.py` say how many questions,
 summaries, paragraphs, lessons, quotes, du'a verses, sentences of a short
 summary and theme lines the file hides, how many primers that leaves without
@@ -1440,6 +1559,19 @@ summary, and any ID in the file that matches nothing. Before hiding a
 paragraph, read the one after it in the same part: if it opens with "They",
 "This", "But" or the like, it leans on the one being hidden and wants hiding
 too. The same goes for a sentence of a short summary.
+
+**Hiding something in Arabic only.** A quiz question, a paragraph, a whole
+longer summary, a lesson, a quote and a du'a verse have the same ID in all
+three languages, so a plain line hides them in all three. To hide one on
+Arabic pages only, for a fault in the Arabic wording alone, find it in the
+`--parts` list under the night's `.ar.json` file, copy its ID, and write
+`ar:` in front of it: `ar:quiz-<surah>-<ayah>-<8 characters>`. The English
+and the Urdu still show it. (`brief-`, `gist-` and `why-` IDs already belong to
+one language: copy the one under the `.ar.json` file as it is, with no
+`ar:`.) In `--parts`, what such a line hides is marked "Arabic only". The
+plain `check_bundles.py` lists, as matching nothing, an `ar:` line that no
+Arabic file has, and a line whose prefix is not `en:`, `ur:` or `ar:`, which
+hides nothing.
 
 **The Quran quoted inside the book quotes.** The books the app quotes
 themselves quote the Quran, and the copy of a book can be wrong.
@@ -1575,6 +1707,13 @@ book of occasions. The model never picks a source. These are your choices.
    nights must be generated again (see
    [Generate more nights](#generate-more-nights)), which costs money.
 
+The Arabic entry is the one exception to step 1: its id is 0, which means
+"no translation beside the verse", and its name is empty. If you decide to
+put a tafsir such as Tafsir al-Muyassar beside the verse on Arabic pages,
+ask Claude Code what it takes before changing anything. The Arabic id is
+part of each Arabic primer's key, so the 30 Arabic nights would have to be
+written again; the English and the Urdu would not.
+
 ### Re-run the verse test
 
 The verse test asks one question: can a Qaf search find the commentary on one
@@ -1621,11 +1760,12 @@ Foundation have confirmed their terms for storing and showing their text.**
 | Quarter (rub el hizb) boundaries | QUL, file `quran-metadata-rub.json` | Not confirmed |
 | English translation: Saheeh International | QUL resource 193, file `en-sahih-international-inline-footnotes.json` | Not confirmed. QUL lists it as "Not yet confirmed" |
 | Urdu translation: Bayan-ul-Quran | QUL resource 183, file `bayan-ul-quran-simple.json` | Not confirmed |
+| Arabic pages: no translation beside the verse | Your choice of 12 Dec 2026 ("The verse alone"): `data/sources.json` gives Arabic the translation id 0, which means none. Each verse is shown alone, and each book quote as the book writes it | Nothing to license. Tafsir al-Muyassar was the other choice named; it is not used |
 | English word-by-word meanings | QUL resource 92, file `english-wbw-translation.json` | Not confirmed |
 | Uthmani script, word data, surah names, verse audio | The Quran Foundation API, fetched and stored by the app (production credentials since 12 Dec 2026; the 30 written nights carry what their pages show) | Terms for storing and showing it: not confirmed |
 | Reciter: Mishari Rashid al-`Afasy | The Quran Foundation API (recitation 7) | A default you have not confirmed yet |
 | Book quotes: Tafsir Ibn Kathir; Tafsir al-Sa'di; al-Mufradat fi Gharib al-Qur'an (al-Raghib al-Asfahani); Asbab al-Nuzul (al-Wahidi) | Qaf, https://qaf.ai. Each quote links to its passage on Qaf and to the printed page | Not confirmed. Whether the app may store passage text, and whether the free allowance covers a public demo, are questions for Qaf (the build brief's checklist: email contact@qaf.ai). All four books are defaults you have not confirmed yet |
-| Summaries, the longer summary, quiz questions, themes and the translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
+| Summaries, the longer summary, quiz questions, themes, their Arabic and Urdu translations, and the English and Urdu translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
 | Art: the Shamsa medallion on the cover and home page, the paper frame, the home-page divider, the home-screen icon | Drawn in code (SVG) by Claude in this project's art thread; Qasim chose it on 12 Dec 2026 from four concepts. Files in `app/static/img/art/`, `app/static/img/apple-touch-icon.png`, `app/templates/reader/_shamsa.html` | Made for this app. No figures and no writing; eight- and twelve-pointed stars only |
 | Fonts: Amiri, Amiri Quran, Instrument Sans, Marcellus, Noto Nastaliq Urdu | Bundled in `app/static/fonts/` | SIL Open Font License 1.1. Each font's licence text is in `app/static/fonts/licences/` |
 
@@ -1662,16 +1802,21 @@ summarises and translates. Here is how the code holds it to that.
    the test is different: a line of the model's own Urdu that is written the
    way Quran text is (an ornate bracket, or a word carrying two or more
    Arabic vowel marks) is asked for once more and, if it comes back the same,
-   the Urdu primer is not saved.
+   the Urdu primer is not saved. The model's own Arabic is held more tightly
+   still: it must be plain Arabic without vowel marks, and it may not repeat
+   four or more words in a row of the night's verses, compared letter by
+   letter (`QuranWording` in `app/pipeline/wording.py`).
 4. **Quran words inside a translated quote are copied, not typed.** When a
    scholar quotes the Quran, the translation keeps those words in Arabic.
    `copy_quran_words` replaces them with the same words cut from the stored
    passage, and refuses the reply if they are not in the quoted sentences.
    `arabic_not_copied` checks this again, letter for letter, when a primer is
-   saved and when a ready-made one is loaded.
+   saved and when a ready-made one is loaded. An Arabic page needs none of
+   this: it shows the quote itself, cut by code, with no translation.
 5. **A translation beside a verse is the published one, unchanged.** It is read
    from the QUL file as it is. `app/translations.py` only separates the
-   translator's footnotes from the line.
+   translator's footnotes from the line. On an Arabic page there is none:
+   the verse stands alone.
 6. **The Quran files are verified.** Each file in `data/qul/` must match the
    fingerprint in `manifest.json` or it is not imported, and
    `scripts/cross_check.py` compares the stored text with the Quran Foundation
