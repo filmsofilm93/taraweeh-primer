@@ -183,10 +183,15 @@ def test_the_shipped_bundles_hold_arabic_only_where_code_copied_it_from_the_pass
 
     shipped = bundles.read_bundles()
     assert len(shipped) >= 16
-    copied = {"en": 0, "ur": 0}
+    copied = {language: 0 for language in ("en", "ur", "ar")}
     for path, bundle in shipped:
         primer = bundle["primer"]
         stored = {p["passage_id"]: p["sentences"] for p in bundle["passages"]}
+        if primer["language"] == "ar":
+            # An Arabic page shows a quote as the book's own sentences: no translation is
+            # stored beside it (scripts/check_bundles.py checks the model's Arabic wording).
+            assert all("quote_translation" not in q for _, q, _ in checks.iter_quotes(primer["content"])), path.name
+            continue
         found = arabic_in(primer["content"], stored, primer["language"])
         assert found.problems == [], f"{path.name}: {found.problems[:3]}"
         copied[primer["language"]] += found.copied

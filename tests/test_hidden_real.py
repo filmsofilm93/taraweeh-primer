@@ -103,7 +103,10 @@ def test_on_every_shipped_night_what_the_list_hides_is_gone_and_the_duas_add_up(
             assert not {"dua-" + verse.ref.key.replace(":", "-") for verse in view.duas.verses} & hidden_ids, where
             # Each verse of an entry is its own verse, with its own stored words.
             assert all(verse.arabic for verse in view.duas.verses), where
-            assert all(verse.translation is not None for verse in view.duas.verses), where
+            if view.shows_translation:
+                assert all(verse.translation is not None for verse in view.duas.verses), where
+            else:  # Arabic names no translation: each verse stands alone
+                assert all(verse.translation is None for verse in view.duas.verses), where
 
     if not checked:
         pytest.skip("no shipped bundle loads under today's stage versions")
