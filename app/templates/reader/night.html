@@ -8,10 +8,14 @@
 {% block page_head %}
   {{ super() }}
   {% if view.detail or view.quiz %}<link rel="stylesheet" href="{{ url_for('static', filename='css/extras.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lanterns.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/share-picture.css') }}">
 {% endblock %}
 {% block scripts %}
   {{ super() }}
   {% if view.quiz %}<script src="{{ url_for('static', filename='js/quiz.js') }}" defer></script>{% endif %}
+  <script src="{{ url_for('static', filename='js/lanterns.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/share-picture.js') }}" defer></script>
 {% endblock %}
 {% block page %}
 <div class="app" id="app">

@@ -4,6 +4,14 @@
 {% from "reader/_macros.html" import icon, ref, tools %}
 {% from "reader/_moon.html" import moon_stage, moon_mini %}
 {% block page_class %}reader--single{% endblock %}
+{% block page_head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lanterns.css') }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ url_for('static', filename='js/lanterns.js') }}" defer></script>
+{% endblock %}
 {% block page %}
 <div class="app" id="app">
   {#- Inside the frame, so it goes quiet with everything else while a sheet is open. -#}
@@ -29,6 +37,8 @@
       <h1 class="card-title card-title--list">{{ t(lang, 'reader_nights_heading') }}</h1>
       {% endif %}
 
+      {% include "reader/_lanterns.html" %}
+
       {% if view.rows %}
       <ol class="nights" reversed>
         {% for row in view.rows %}
@@ -49,6 +59,8 @@
       {% else %}
       <p class="empty">{{ t(lang, 'reader_nights_empty') }}</p>
       {% endif %}
+
+      {% include "reader/_progress_link.html" %}
 
       {% if view.tonight or view.before %}
       <p class="single-links single-links--start">
