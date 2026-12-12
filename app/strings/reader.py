@@ -153,7 +153,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # How this was made
         "reader_how_intro": "The AI in this app never writes Quran text, hadith or commentary. It summarises and translates; code copies every quotation from its source.",
         "reader_how_1_title": "Quran text",
-        "reader_how_1_body": "Imported from the Quranic Universal Library (QUL) by Tarteel. The Quran Foundation API supplies the recitation audio and, for some verses, the fully vowelled script. Never typed by AI.",
+        "reader_how_1_body": "Imported from the Quranic Universal Library (QUL) by Tarteel. The Quran Foundation API supplies the recitation audio and the fully vowelled script. Never typed by AI.",
         "reader_how_2_title": "Translation",
         "reader_how_2_body": "{translation}, shown as published.",
         "reader_how_2_body_from": "{translation}, from {source}, shown as published.",
@@ -410,7 +410,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # How this was made
         "reader_how_intro": "اس ایپ میں اے آئی قرآن کا متن، حدیث یا تفسیر کبھی خود نہیں لکھتی۔ وہ صرف خلاصہ اور ترجمہ کرتی ہے؛ ہر اقتباس کوڈ کے ذریعے اصل ماخذ سے نقل ہوتا ہے۔",
         "reader_how_1_title": "قرآن کا متن",
-        "reader_how_1_body": "ترتیل کی قرآنک یونیورسل لائبریری (QUL) سے لیا گیا ہے۔ تلاوت کی آواز، اور کچھ آیات کا مکمل اعراب والا متن، قرآن فاؤنڈیشن کے API سے آتا ہے۔ اے آئی نے اسے کبھی ٹائپ نہیں کیا۔",
+        "reader_how_1_body": "ترتیل کی قرآنک یونیورسل لائبریری (QUL) سے لیا گیا ہے۔ تلاوت کی آواز، اور مکمل اعراب والا متن، قرآن فاؤنڈیشن کے API سے آتا ہے۔ اے آئی نے اسے کبھی ٹائپ نہیں کیا۔",
         "reader_how_2_title": "ترجمہ",
         "reader_how_2_body": "{translation}، جیسا شائع ہوا ویسا ہی۔",
         "reader_how_2_body_from": "{translation}، {source} سے، جیسا شائع ہوا ویسا ہی۔",

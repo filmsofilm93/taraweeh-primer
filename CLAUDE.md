@@ -77,7 +77,7 @@ python main.py            # http://localhost:5000
 | `app/quran_store.py` | The stored Quran: QUL import, API gap-filling, reads |
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
-| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last two from the words of one language (`brief_sentences`, `brief_id`, `gist_id`) |
+| `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`) |
 | `app/strings/` | Interface strings: `common`, `reader`, `lead` |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
@@ -95,7 +95,7 @@ python main.py            # http://localhost:5000
 | `tests/fixtures/` | Real API responses (`qf/`, `qaf/`) saved to files |
 | `data/primers/` | Pre-generated primers, upserted at start-up |
 | `data/review.md` | Quotes waiting for Qasim's approval (written by `generate.py`) |
-| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out. A `brief-` or `gist-` line hides the words of one language; every other line hides in both |
+| `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out. A `brief-`, `gist-` or `why-` line hides the words of one language; every other line hides in both |
 | `data/cost_report.md` | What the model and Qaf searches really cost (written by `cost_report.py --write`) |
 | `scripts/` | `verse_test.py`, `generate.py`, `add_word.py`, `cost_report.py`, `check_bundles.py`, `check_quotes.py`, helpers |
 | `docs/` | `submission-checklist.md` |
@@ -125,12 +125,13 @@ python main.py            # http://localhost:5000
   (one paragraph of an in-depth summary), `detail-<range>` (a whole summary),
   `lesson-...`, `deeper-...`, `dua-<surah>-<ayah>` (written from the verse
   key; nothing is stored for it), `brief-<night's range>-<8 hex>` (one
-  sentence of a night's short summary) and `gist-<theme's range>-<8 hex>`
-  (one theme's gist). `python scripts/check_bundles.py --parts` prints every
+  sentence of a night's short summary), `gist-<theme's range>-<8 hex>`
+  (one theme's gist) and `why-<surah>-<ayah>-<word position>-<8 hex>` (the
+  word of the night's one line; the word itself still shows). `python scripts/check_bundles.py --parts` prints every
   ID and marks the hidden ones.
-- A `brief-` or `gist-` ID is for one language. Nothing stored ties an
+- A `brief-`, `gist-` or `why-` ID is for one language. Nothing stored ties an
   English sentence to its Urdu one, so `app/hidden.py` builds the ID from the
-  words themselves (`brief_id`, `gist_id`; `brief_sentences` splits a
+  words themselves (`brief_id`, `gist_id`, `why_id`; `brief_sentences` splits a
   paragraph in either language) and the two languages have different IDs: to
   hide both, list both. Copy these IDs from `--parts`, never write one by
   hand. There is no floor: a language with every sentence hidden has no
@@ -173,7 +174,19 @@ python main.py            # http://localhost:5000
   bundles with their first build time. Run on 12 Dec 2026 over all 30
   nights (nights 4 to 30 gained a word; 143 calls, 0.93 dollars, 26
   searches). `--dry-run` asks the model nothing and writes no bundle. A
-  word's one line of "why" has no hide ID; its dictionary quote stays hidden
-  until approved.
+  word's one line of "why" is hidden by its `why-` ID (26 of the 60 lines
+  were, after two AI readings on 12 Dec 2026); its dictionary quote stays
+  hidden until approved.
+- The art (12 Dec 2026) is concept 2, "Shamsa", drawn in code by the art
+  thread and chosen by Qasim. `app/static/img/art/`,
+  `app/static/img/apple-touch-icon.png` and `app/templates/reader/_shamsa.html`
+  are its files byte for byte: never edit them (`tests/test_art.py` holds
+  their checksums); a changed drawing comes from the art thread as a new
+  file. The medallion is drawn by `moon_stage(..., shamsa=true)`, which only
+  the reader's cover and the home page pass; its crown has 30 scallops, one
+  per ring segment, so a change to the ring in `app/moon.py` needs a new
+  drawing. The paper frame is on screen only, on the reader's panels; print,
+  forced colours and the prep sheet keep the plain rule. The browser tab
+  keeps `icon.svg`; a phone's home screen gets `apple-touch-icon.png`.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

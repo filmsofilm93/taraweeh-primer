@@ -930,6 +930,11 @@ wording have different IDs. To hide a thing in both languages, list both.
 - A theme's short line has an ID that starts `gist-`, then the theme's own
   first and last verse, then 8 characters. A theme whose line is hidden keeps
   its title, its verses and its quotes.
+- The one line under the word of the night, saying why the word matters
+  tonight, has an ID that starts `why-`, then the word's verse and its place
+  in the verse, then 8 characters, for example `why-39-53-8-0f19a5ee`. A night
+  whose line is hidden still shows the word, its sound, its meaning and its
+  verse; only the line goes.
 - There is no lower limit here. If every sentence of a night's short summary
   is hidden in one language, that night has no Summary card in that language,
   and the button **Read the longer summary** goes with the card.
@@ -1041,7 +1046,10 @@ from its first start, with or without a working Quran Foundation key. What
 is new on those nights and has not been read by you: each word's one line
 saying why it matters tonight (written by AI), and each word's dictionary
 quote, which stays hidden until you approve it
-([Approve quotes](#approve-quotes)).
+([Approve quotes](#approve-quotes)). Two AI readers read the new lines on 12
+Dec 2026: 26 of the 60 lines (12 English, 14 Urdu) are hidden in
+`data/hidden.txt` with the reason beside each, and 8 dictionary quotes whose
+translation they found at fault stay hidden even if approved.
 
 ### Check the wrong-PIN lock after publishing
 
@@ -1373,10 +1381,8 @@ Foundation, Qaf and Anthropic keys. For each night that lacks its word it:
 
 The word's dictionary quote stays hidden until you approve its ID, and the
 script writes `data/review.md` again at the end. The one line under the word,
-saying why it matters tonight, has no ID of its own in `data/hidden.txt`, so
-no line there can keep it back. If one should not be shown, ask Claude Code:
-taking a word off a night is not something any script does today, and a
-night's file is never edited by hand.
+saying why it matters tonight, can be kept back by its `why-` ID in
+`data/hidden.txt` (one ID for each language): the word itself still shows.
 
 ### Check the shipped primers
 
@@ -1423,8 +1429,8 @@ To take one away, open `data/hidden.txt`, add its ID on a line of its own
 again. To bring it back, take the line out. A lesson and a quote have an ID
 that the list prints; a verse on the du'a list is written `dua-<surah>-<ayah>`,
 so `dua-20-45` takes verse 20:45 off the list on every night. A sentence of
-a short summary (`brief-...`) and a theme's short line (`gist-...`) have an
-ID for each language: copy the one beside the wording you mean, and copy
+a short summary (`brief-...`), a theme's short line (`gist-...`) and the
+line under the word of the night (`why-...`) have an ID for each language: copy the one beside the wording you mean, and copy
 both to hide it in English and in Urdu. The summary lines near the end of
 the plain `python scripts/check_bundles.py` say how many questions,
 summaries, paragraphs, lessons, quotes, du'a verses, sentences of a short
@@ -1620,6 +1626,7 @@ Foundation have confirmed their terms for storing and showing their text.**
 | Reciter: Mishari Rashid al-`Afasy | The Quran Foundation API (recitation 7) | A default you have not confirmed yet |
 | Book quotes: Tafsir Ibn Kathir; Tafsir al-Sa'di; al-Mufradat fi Gharib al-Qur'an (al-Raghib al-Asfahani); Asbab al-Nuzul (al-Wahidi) | Qaf, https://qaf.ai. Each quote links to its passage on Qaf and to the printed page | Not confirmed. Whether the app may store passage text, and whether the free allowance covers a public demo, are questions for Qaf (the build brief's checklist: email contact@qaf.ai). All four books are defaults you have not confirmed yet |
 | Summaries, the longer summary, quiz questions, themes and the translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
+| Art: the Shamsa medallion on the cover and home page, the paper frame, the home-page divider, the home-screen icon | Drawn in code (SVG) by Claude in this project's art thread; Qasim chose it on 12 Dec 2026 from four concepts. Files in `app/static/img/art/`, `app/static/img/apple-touch-icon.png`, `app/templates/reader/_shamsa.html` | Made for this app. No figures and no writing; eight- and twelve-pointed stars only |
 | Fonts: Amiri, Amiri Quran, Instrument Sans, Marcellus, Noto Nastaliq Urdu | Bundled in `app/static/fonts/` | SIL Open Font License 1.1. Each font's licence text is in `app/static/fonts/licences/` |
 
 Three things follow from the table:
