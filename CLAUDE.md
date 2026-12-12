@@ -41,7 +41,9 @@ names. If something is unclear or looks wrong, ask Qasim.
 The whole Quran is imported from files Qasim downloaded from the Quranic
 Universal Library (QUL, qul.tarteel.ai) into `data/qul/` (see its
 `manifest.json`). The Quran Foundation API adds verse audio and fills gaps,
-and is used to cross-check. Qaf (classical books) and the model stay live.
+and is used to cross-check. Its credentials are the production pair since
+12 Dec 2026 (`QF_ENV=production`); before that they were pre-live, which
+reaches surahs 1 and 2 only. Qaf (classical books) and the model stay live.
 The translations are Saheeh International (English, QUL 193) and
 Bayan-ul-Quran (Urdu, QUL 183).
 
@@ -95,7 +97,7 @@ python main.py            # http://localhost:5000
 | `data/review.md` | Quotes waiting for Qasim's approval (written by `generate.py`) |
 | `data/hidden.txt` | IDs that must not be shown, one per line with its reason. A line only hides; Qasim can take it out. A `brief-` or `gist-` line hides the words of one language; every other line hides in both |
 | `data/cost_report.md` | What the model and Qaf searches really cost (written by `cost_report.py --write`) |
-| `scripts/` | `verse_test.py`, `generate.py`, `cost_report.py`, `check_bundles.py`, `check_quotes.py`, helpers |
+| `scripts/` | `verse_test.py`, `generate.py`, `add_word.py`, `cost_report.py`, `check_bundles.py`, `check_quotes.py`, helpers |
 | `docs/` | `submission-checklist.md` |
 
 ## Conventions
@@ -112,7 +114,8 @@ python main.py            # http://localhost:5000
   `data/hidden.txt` that matches nothing.
 - All 30 nights of the one-juz plan are stored in `data/primers/` (11 Dec 2026).
   What the model wrote in them was read by AI readers beside the stored
-  translation, not yet by Qasim. Never hand-edit a bundle, and do not build a
+  translation, not yet by Qasim. The words of the night of nights 4 to 30
+  were added after that reading, on 12 Dec 2026. Never hand-edit a bundle, and do not build a
   night again without need: a part that is written again has new IDs, so the
   lines that hid its faults match nothing and the new text is shown unread.
   After any rebuild, read the new parts and run both check scripts.
@@ -154,5 +157,23 @@ python main.py            # http://localhost:5000
   plans, so a ready night is never written again unless `--force` is given.
   `--saved-searches` builds from the Qaf answers in the git-ignored
   `data/cache/` and sends no search.
+- Never `--force` a night that has been read without need. Nights 3 to 30
+  were first written while the stored Quran held only the simple script for
+  them; it now holds the Uthmani script. The lesson's and the occasions'
+  requests carry the verse as the page shows it, and the Urdu strings go to
+  the model as one list, so a forced rebuild asks for the lesson, the
+  occasions and every Urdu line afresh, even with `data/cache/`: read text
+  and the hide lines for it are replaced by unread text.
+- `scripts/add_word.py` adds the word of the night to a stored night that
+  lacks it and changes nothing else: it fills the stored Quran for the range,
+  reads the outline from the saved replies (and leaves the night alone if it
+  is missing or differs from the stored one), runs only the word stage, puts
+  the word's line and quote into Urdu with the translation stage's own
+  requests, checks that every other part is identical, and writes the
+  bundles with their first build time. Run on 12 Dec 2026 over all 30
+  nights (nights 4 to 30 gained a word; 143 calls, 0.93 dollars, 26
+  searches). `--dry-run` asks the model nothing and writes no bundle. A
+  word's one line of "why" has no hide ID; its dictionary quote stays hidden
+  until approved.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

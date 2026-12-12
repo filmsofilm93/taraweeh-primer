@@ -10,11 +10,13 @@ The setup code and the demo PIN go in the submission form. Keys never do, and
 nothing secret goes in a chat, the video or a screenshot.
 
 
-## Where things stood on 11 Dec 2026
+## Where things stood on 12 Dec 2026
 
-Written again on 11 Dec 2026, after the last 22 nights were written, so that
-nothing here is assumed done. Cross each one off as it changes. Where a line
-gives a count, `python scripts/check_bundles.py` prints today's.
+Written again on 11 Dec 2026, after the last 22 nights were written, and
+brought up to date on 12 Dec 2026, after the production Quran Foundation
+credentials came, so that nothing here is assumed done. Cross each one off
+as it changes. Where a line gives a count, `python scripts/check_bundles.py`
+prints today's.
 
 - All 30 nights of the one-juz-a-night plan are written, in English and in
   Urdu: 60 files in `data/primers/`. The brief asks for all 30. The demo
@@ -69,8 +71,9 @@ gives a count, `python scripts/check_bundles.py` prints today's.
   its title, its verses and its quotes. They are still yours to decide
   (part 4, C).
 - `python scripts/check_quotes.py` compares the Quran quoted inside the book
-  quotes with the stored Quran, letter by letter. On 11 Dec 2026 it read 150
-  quotes and 261 pieces of quoted Quran: 258 match and 3 differ. Two of the
+  quotes with the stored Quran, letter by letter. On 12 Dec 2026 it read 177
+  quotes and 287 pieces of quoted Quran: 284 match and 3 differ (the 27
+  more than on 11 Dec are the new words' dictionary entries). Two of the
   three are hidden already. The third, in the lesson of night 12, is shown
   and waits for you (part 4, C).
 - The lead can set where tonight starts as well as where it ends (README,
@@ -82,13 +85,16 @@ gives a count, `python scripts/check_bundles.py` prints today's.
   night is exactly that juz. For a range a lead has set, and for the nights
   of nine quarters on the plans that finish on the 27th or the 29th, it says
   "In juz 1 of 30" or "In juz 2–3 of 30".
-- The Quran Foundation credentials in use are pre-live: surahs 1 and 2 only.
-  So nights 4 to 30, the demo's tonight among them, show their verses in the
-  simple script with no vowel marks, and have no play button and no "Word of
-  the night". Nights 1 and 2 have all three; night 3 has them for its verses
-  from surah 2. Changing this needs production access (or QUL files for the
-  Uthmani script and the word data; audio comes only from the API). What
-  would follow is in part 4, D.
+- The Quran Foundation credentials are the production pair since 12 Dec
+  2026, 1:21 AM Edmonton (tested at 1:35 AM: every surah, the vowelled
+  script, the word data, the recitation and the surah names). Every one of
+  the 30 nights, the demo's tonight among them, now shows its verses in the
+  fully vowelled script, with a play button on each verse, the surahs' names
+  and a "Word of the night". Until then only nights 1 and 2, and night 3's
+  verses from surah 2, had them. Nights 4 to 30 got their word from
+  `scripts/add_word.py`, which changed nothing else in them: every part that
+  had been read is word for word as it was (README, "Add a missing word of
+  the night"). Part 4, D says what is new to read.
 - In `data/sources.json` the reciter, the four books and the fallback tafsir
   entry are still defaults marked `"confirmed": false`.
 - Every licence in `data/qul/manifest.json` says "Not confirmed".
@@ -97,14 +103,16 @@ gives a count, `python scripts/check_bundles.py` prints today's.
 - The wrong-PIN lock has not been tested on the published app. Until it is,
   nobody knows whether one visitor's wrong PINs lock out only that visitor
   (README, "Check the wrong-PIN lock after publishing").
-- Thirteen items are waiting in `data/review.md`: three "Word of the night"
-  dictionary entries (nights 1 to 3) and ten "Why it was revealed" reports
-  (two on night 4, and one each on nights 5, 9, 11, 14, 18, 22, 24 and 26).
-  `data/approved.txt` approves none of them yet, so none shows on a page.
+- Forty items are waiting in `data/review.md`: thirty "Word of the night"
+  dictionary entries (one on each night) and ten "Why it was revealed"
+  reports (two on night 4, and one each on nights 5, 9, 11, 14, 18, 22, 24
+  and 26). `data/approved.txt` approves none of them yet, so none shows on a
+  page.
 - What the building has cost, from the call logs (`data/cost_report.md`):
-  39.52 US dollars and 328 Qaf searches in all. Nights 9 to 30 took 17.19
-  dollars and 197 searches of that. One night written fresh, in both
-  languages, comes to about 77 cents on average.
+  40.45 US dollars and 354 Qaf searches in all. Nights 9 to 30 took 17.19
+  dollars and 197 searches of that, and the words of the night added on 12
+  Dec 2026 took 0.93 dollars and 26 searches. One night written fresh, in
+  both languages, comes to about 79 cents on average.
 - The AI readers also kept longer notes of smaller things they did not hide,
   under the heading "For Qasim's eye". Those notes are not in this
   repository. They are with the Claude Code session that built the nights:
@@ -123,9 +131,8 @@ letters given here.
 3. **Make the choices that are yours** (part 4, C): the books and the
    reciter, harsh wording, what belongs on a du'a list, and the three things
    in the overview that are hidden for now.
-4. **Production keys or QUL files, and the rebuild that follows them** (part
-   4, D). Whether to do this before you submit at all is the first thing to
-   decide there.
+4. **Read what the production keys brought** (part 4, D): the word of the
+   night on nights 4 to 30. Nothing has to be built again.
 5. **Publish**, or republish if the app is live already (README, "Put it on
    Replit" and "Update the live app later"). Then do part 3 on the live app.
 
@@ -138,8 +145,8 @@ Three things to know about this order:
   tafsir author means every night is written again (README, "Change a named
   source"), and the new nights have to be read from the start. If you
   already think you want another book, settle that first.
-- Step 4 builds some nights again. After it, steps 1 and 2 are done once
-  more, for what changed only. Part 4, D says what that is.
+- The words of the night added on 12 Dec 2026 bring 27 of the 40 quotes in
+  step 2, so steps 2 and 4 can be done together, night by night.
 
 
 ## 1. The deadline (only you)
@@ -205,9 +212,10 @@ Replit.
       back on the link that opened it. In the quiz, Tab to an answer, press
       Enter, Tab to **Next question**, press Enter. You should never lose
       sight of where you are: the thing in focus has a gold outline.
-- [ ] Play one verse and hear it. Do this on night 1 or night 2, opened from
-      "Past nights": the demo's tonight, night 8, has no play buttons while
-      the Quran Foundation credentials are pre-live.
+- [ ] Play one verse and hear it. Every night has play buttons since 12 Dec
+      2026, the demo's tonight, night 8, among them. (The recording comes
+      from the Quran Foundation's site, so this is the one check that needs
+      the published app and a network.)
 - [ ] Open one theme to "From the scholars", then "Read on in Arabic".
 - [ ] Switch to Urdu. The whole page turns right to left.
 - [ ] Open the large-print sheet.
@@ -228,7 +236,7 @@ Replit.
       written, so the app writes nothing and nothing is spent. On the other
       two plans, whose nights of nine quarters are not written, or when a
       lead moves a range, it is real: the app writes tonight and tomorrow
-      wherever that range is not written yet, which costs about 77 cents a
+      wherever that range is not written yet, which costs about 79 cents a
       night on average (`data/cost_report.md`) and takes a few minutes. The
       daily limits are in the README, "Set up the first mosque".
 - [ ] See that nights 9 to 30 are on the live app. On the demo's edit page,
@@ -318,9 +326,11 @@ pages, use the test mosque that lists all 30 (README, Step 10).
 
 ### B. The quotes waiting for approval
 
-- [ ] Go through `data/review.md`: thirteen items on 11 Dec 2026, listed
-      under "Where things stood". For each, check the Arabic against the
-      linked source and read both translations (README, "Approve quotes").
+- [ ] Go through `data/review.md`: forty items on 12 Dec 2026, listed
+      under "Where things stood". Twenty-seven of them came with the words
+      of the night added that day (part D). For each, check the Arabic
+      against the linked source and read both translations (README,
+      "Approve quotes").
       To approve one, copy its ID onto a line of its own in
       `data/approved.txt`. To refuse one, do nothing: it stays hidden. An
       approved "Why it was revealed" report shows only at a mosque whose lead
@@ -390,10 +400,11 @@ Nothing here has been decided for you. Each line says what is known.
       stored and then gives a second reading of two words. It is shown.
       Whether it stays is yours (README, "Check the shipped primers").
 - [ ] **The passages behind "Read on in Arabic".** Run
-      `python scripts/check_quotes.py --read-on`. On 11 Dec 2026 it listed
-      166 pieces of quoted Quran in those longer passages that do not match
-      the stored text letter for letter. The agent that wrote the check
-      judged most of them to be the Quran's older spelling; nobody has
+      `python scripts/check_quotes.py --read-on`. On 12 Dec 2026 it listed
+      188 pieces of quoted Quran in those longer passages that do not match
+      the stored text letter for letter: 166 on 11 Dec, and 22 more in the
+      passages of the new words' dictionary quotes. The agent that wrote the
+      check judged most of them to be the Quran's older spelling; nobody has
       sorted them. It named four to look at first, as leads and not as
       findings: 12:101 under `deeper-12-102-12-111-c883875a` (night 13),
       27:70 under `lesson-27-62-8f6f15f3` (night 20), what appears to be
@@ -401,51 +412,41 @@ Nothing here has been decided for you. Each line says what is known.
       `deeper-40-1-40-56-63d86d0e` (night 24). None of the four is on a
       card: a reader meets them only after opening "Read on in Arabic".
 
-### D. Production keys or QUL files, and the rebuild after them
+### D. What the production keys brought
 
-Today only nights 1 and 2, and part of night 3, have the fully vowelled
-script, play buttons and a "Word of the night". Giving them to the other
-nights needs something only you can get: production credentials from the
-Quran Foundation (all three), or QUL files for the Uthmani script and the
-word data (no audio: that comes only from the API). None of what follows
-has been tried. It is read from the code.
+On 12 Dec 2026 the production Quran Foundation credentials came, and every
+night now has the fully vowelled script, play buttons, the surahs' names and
+a "Word of the night" (README, "The demo mosque"). Nothing was written again:
+the word was added to nights 4 to 30 by `scripts/add_word.py`, and every part
+of those nights that the AI readers had read is word for word as it was.
+Nothing has to be rebuilt. What is new, and yours to read:
 
-- [ ] Decide whether to do this before you submit. If production access has
-      not come by the freeze, there is nothing to do: the nights stay as
-      they are, and it is one more line under "Limitations" in the written
-      note.
-- [ ] If you go ahead, the new credentials go where the old ones are (`.env`
-      and Replit's Secrets, never a chat), with `QF_ENV` set to
-      `production`. Then ask Claude Code, in the session that built the
-      nights, to show you the plan and its cost first (a dry run). That
-      session holds the saved answers (`data/cache/`), which are not in the
-      repository. Nights 3 to 30 are then built again, and this is what the
-      code says will happen:
-  - Most of each night comes back from the saved answers, word for word, at
-    no cost.
-  - The lesson and the "Why it was revealed" reports are asked for again,
-    because their prompt holds the verse's Arabic as the database shows it,
-    and that changes with the script. When nights 9 to 30 were first
-    written those two parts cost about 61 cents for all 22 nights in
-    English; the Urdu of whatever comes out different is asked for again
-    as well.
-  - A lesson can come out different. A different lesson has a new ID, so
-    no line in `data/hidden.txt` covers it and nobody has read it. One
-    with the same ID can still have a newly worded translation.
-  - The "Word of the night" is new on each of those nights: one more Qaf
-    search and some model calls, and a new dictionary entry waiting in
-    `data/review.md`.
-  - Anywhere else there are no saved answers, and every night is paid for
-    in full: about 77 cents a night on average, and its Qaf searches again.
-  - A QUL file for the script is different: the app loads the files in
-    `data/qul/` every time it starts (README, "Add a new QUL file"), so the
-    vowelled script alone may need no rebuild. Ask Claude Code to try it on
-    a copy first.
-- [ ] After such a rebuild, do steps 1 and 2 again for what changed. Run
-      `python scripts/check_bundles.py`: it lists every line of
-      `data/hidden.txt` that no longer matches anything. Run
-      `python scripts/check_quotes.py`. Read each new lesson, and go through
-      the new items in `data/review.md`.
+- [ ] **The word of the night on nights 4 to 30**, in English and in Urdu.
+      On the page it is the Arabic word, its meaning from the stored word
+      list, its verse, and one short line, written by AI, saying why the word
+      matters tonight. Read that line beside the verse. It has no ID in
+      `data/hidden.txt`, so no line there can keep it back: if one should not
+      be shown, tell Claude Code which night. The line is on the night's
+      page only: open each night from "Preview a night" on the demo's edit
+      page, once in English and once in Urdu. (`data/review.md` shows each
+      word and its dictionary quote but not the line, and neither
+      `python scripts/check_bundles.py --parts` nor the reading pack in
+      `/mnt/project-files/all-30-nights/`, made before 12 Dec 2026, has it.)
+- [ ] **The 27 dictionary quotes that came with them** are in
+      `data/review.md` with the others (part B). Each one stays hidden until
+      you approve its ID.
+- [ ] **On the published app**, the three Quran Foundation secrets hold the
+      production pair, with `QF_ENV` set to `production` (README, "Replit
+      step 4"). The 30 written nights do not need them: their files carry
+      what their pages show. A night the app writes itself does: a lead's
+      own range, or a plan whose nights are not written yet.
+
+One rule follows, for Claude Code more than for you: a night that has been
+read is never built again with `--force` without need. Since the stored
+Quran holds the vowelled script, a forced rebuild of nights 3 to 30 would
+ask for the lesson, the "Why it was revealed" reports and every Urdu line
+afresh, and what came back would be unread (README, "Generate more nights",
+"Before you build a night again").
 
 ### E. Licences and terms
 
@@ -474,7 +475,7 @@ that shipped). The brief's outline:
 1. The problem in one line: an hour of Quran that many people cannot follow.
 2. A reader opens the mosque's link from a chat and taps through the six cards.
 3. One verse played; one theme opened to "From the scholars", then "Read on in
-   Arabic". (Play the verse on night 1 or night 2: see part 3.)
+   Arabic". (Night 8 has play buttons since 12 Dec 2026: see part 3.)
 4. The switch to Urdu.
 5. The mosque lead moves where tonight starts or ends, then opens the prep
    sheet and the door poster.
@@ -489,7 +490,9 @@ tonight, night 8 (see "Where things stood").
 A shot-by-shot draft of this video, with the button to tap at each step and
 words you could say, is the Claude Doc "Taraweeh Primer: demo video script
 (draft)": https://claude.ai/artifact/18p7QGP4gUZyGcD2yyw5EE . Its button names
-were checked against the demo's pages on 11 Dec 2026. Check them again on the
+were checked against the demo's pages on 11 Dec 2026, and again on 12 Dec
+2026, when night 8 gained its play buttons, surah names and word of the
+night. Check them again on the
 published app before you record.
 
 - [ ] The video is 4 minutes or less.

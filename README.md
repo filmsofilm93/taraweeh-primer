@@ -319,10 +319,10 @@ If something else happens:
 4. **Time zone**: start typing your nearest big city and pick it from the list.
 5. **How the Quran is divided over the nights**: leave "One juz a night".
 6. **First night of taraweeh**: choose **yesterday's date**. This makes
-   tonight night 1 or night 2, the two nights whose pages have everything:
-   the fully vowelled script, play buttons on the verses and the "Word of the
-   night". (Why the later nights are plainer is under
-   [The demo mosque](#the-demo-mosque).)
+   tonight night 1 or night 2. (Every night's page has the fully vowelled
+   script, a play button on each verse and a "Word of the night": they come
+   with the written nights in `data/primers/`, so your Mac needs no Quran
+   Foundation key to show them.)
 7. **Choose an edit PIN**: 6 digits or more.
 8. Click **Create the mosque**.
 
@@ -484,7 +484,7 @@ create a `.env` file on Replit.
 | --- | --- |
 | `QF_CLIENT_ID` | Your Quran Foundation client ID |
 | `QF_CLIENT_SECRET` | Your Quran Foundation client secret |
-| `QF_ENV` | `production`, or `prelive` if those two are pre-live credentials |
+| `QF_ENV` | `production` (your pair has been the production one since 12 Dec 2026) |
 | `QAF_API_KEY` | Your Qaf API key |
 | `ANTHROPIC_API_KEY` | Your Anthropic API key (the one with the spending cap) |
 | `SECRET_KEY` | A long random string. See below |
@@ -492,6 +492,16 @@ create a `.env` file on Replit.
 | `REPORT_EMAIL` | The email address for "Report a problem" |
 | `SETUP_CODE` | The setup code you made up |
 | `DEMO_PIN` | The demo PIN you made up: 6 to 12 digits |
+
+What the three Quran Foundation secrets are for on the published app: the
+30 written nights do not need them, because their vowelled script, audio
+links, word data and surah names come with the files in `data/primers/`. A
+night that the app writes itself does: when a lead sets a range of their own,
+or picks a plan whose nights are not written yet, the app fetches those
+verses from the Quran Foundation as it writes. Without the secrets, or with
+`QF_ENV` wrong, such a night is still written, but its verses that no
+written night has brought in stay in the simple script with no play button,
+and the night may have no "Word of the night".
 
 To make the random string for `SECRET_KEY`, run this in the Shell and copy the
 line it prints. It prints 64 random letters and digits, new every time:
@@ -1017,15 +1027,21 @@ table. The same command names any night that has no primer, under "Nights of
 the one-juz preset with no bundle yet"; on 11 Dec 2026 it said "none: all
 are made" for both languages.
 
-Nights 4 to 30, the demo's tonight among them, look plainer than nights 1 to
-3. Their verses are in the simple script from QUL, which has no vowel marks,
-and they have no play button and no "Word of the night". (Night 3 has them only
-for its verses from surah 2.) The reason is the Quran Foundation credentials
-the app holds today: they are the pre-live ones, which cover surahs 1 and 2
-only, and the Uthmani script, the audio and the word data all come from that
-service. Production credentials are what changes this. What would follow,
-and what it would cost, is in the checklist
-([docs/submission-checklist.md](docs/submission-checklist.md), part 4, D).
+Since 12 Dec 2026 all 30 nights, the demo's tonight among them, show their
+verses in the fully vowelled (Uthmani) script, with a play button on each
+verse, the surahs' names, and a "Word of the night". Until then only nights 1
+and 2, and night 3's verses from surah 2, had them, because the Quran
+Foundation credentials were the pre-live ones, which cover surahs 1 and 2
+only. With the production credentials the stored Quran was filled for every
+night, and `scripts/add_word.py` added the word of the night to nights 4 to
+30 and changed nothing else in them (see
+[Add a missing word of the night](#add-a-missing-word-of-the-night)). All of
+it travels in the files in `data/primers/`, so the published app shows it
+from its first start, with or without a working Quran Foundation key. What
+is new on those nights and has not been read by you: each word's one line
+saying why it matters tonight (written by AI), and each word's dictionary
+quote, which stays hidden until you approve it
+([Approve quotes](#approve-quotes)).
 
 ### Check the wrong-PIN lock after publishing
 
@@ -1232,10 +1248,11 @@ spends real money and real Qaf searches, and it needs all four keys in `.env`:
 python scripts/generate.py --nights 9-11 --force
 ```
 
-With the pre-live Quran Foundation credentials the app holds today, a night
-past surah 2 is still written, but without the Uthmani script, the audio and
-the "Word of the night", as nights 4 to 30 are now. Those need production
-access.
+A night gets the Uthmani script, the audio and the "Word of the night" only
+where the Quran Foundation credentials reach its surahs. Production
+credentials (the app's since 12 Dec 2026, with `QF_ENV` set to `production`)
+reach all 114. With pre-live ones, a night past surah 2 is still written,
+but without those three.
 
 It works in batches of five nights. After each batch it prints a flag report:
 failed checks, dropped items, term-filter hits and items waiting for your
@@ -1301,8 +1318,65 @@ reason:
   (`data/cache/`, which is not in the repository) is paid for in full, Qaf
   searches included.
 
+And one more for nights 3 to 30. They were first written while the stored
+Quran had only the simple script for them; it now holds the Uthmani script.
+The requests for a night's lesson and its "Why it was revealed" reports
+carry the verse as the page shows it, so with `--force` those two are asked
+for afresh even on the machine that holds the saved answers. So is every
+Urdu line of the night, because the Urdu is asked for as one list and the
+list now holds one more line, the word of the night's. What comes back is
+unread, and the hide lines for the old wording match nothing. Never use
+`--force` on a night that has been read unless that night has to change.
+
 Run `python scripts/check_bundles.py` and `python scripts/check_quotes.py`
 after every build (see the next part).
+
+### Add a missing word of the night
+
+`scripts/add_word.py` gives a written night the one part it lacks when it was
+written before the stored Quran had word data, and changes nothing else in
+it. It was made on 12 Dec 2026, when the production Quran Foundation
+credentials came, and run once over all 30 nights: nights 4 to 30 gained
+their word in English and in Urdu, nights 1 to 3 already had theirs, and the
+files in `data/primers/` were written again with the vowelled script, the
+audio links and the surah names of the verses their pages show. That run
+made 143 model calls and 26 Qaf searches and cost 0.93 dollars
+(`data/cost_report.md`). There is nothing left for it to do today.
+
+Look first. This asks the model nothing, sends no search and no Quran API
+call, and writes no file in `data/primers/`:
+
+```
+python scripts/add_word.py --nights 4-30 --dry-run
+```
+
+For each night it says whether the night has its word already, and if not,
+whether the model's saved answer for its outline is there and is the one the
+night was built from (it needs `data/cache/`, so only the machine that built
+the nights can add a word). Without `--dry-run` it needs the Quran
+Foundation, Qaf and Anthropic keys. For each night that lacks its word it:
+
+1. fills the stored Quran for the night from the Quran Foundation API, as
+   every build does;
+2. reads the night's outline from the saved answers and checks that it is
+   the outline the night was built from (a night whose outline is missing or
+   different is left alone);
+3. runs the word stage alone, with a build's own prompts and checks: the
+   model chooses a word of the night's verses, code reads the word and its
+   meaning from the stored word data, and one search in the pinned dictionary
+   finds its entry;
+4. puts the word's one line and its dictionary quote into Urdu, those two
+   things alone;
+5. checks that every other part of the night is exactly as it was, runs the
+   checks a build runs before it saves, and writes the night's files again
+   with their first build time.
+
+The word's dictionary quote stays hidden until you approve its ID, and the
+script writes `data/review.md` again at the end. The one line under the word,
+saying why it matters tonight, has no ID of its own in `data/hidden.txt`, so
+no line there can keep it back. If one should not be shown, ask Claude Code:
+taking a word off a night is not something any script does today, and a
+night's file is never edited by hand.
 
 ### Check the shipped primers
 
@@ -1380,8 +1454,10 @@ quotes that explain a verse outside their night. It compares letters only.
 Vowel marks are not checked, and it cannot tell a miswriting from a reading
 that the book names, so a person reads each one.
 
-On 11 Dec 2026 it read 150 quotes and found 261 pieces of quoted Quran in
-them: 258 match and 3 differ. Two of the three (a quote on night 11 and the
+On 12 Dec 2026 it read 177 quotes and found 287 pieces of quoted Quran in
+them: 284 match and 3 differ. (The 27 quotes more than on 11 Dec are the
+dictionary entries of the words of the night added that day; none of their
+pieces differs.) Two of the three (a quote on night 11 and the
 lesson of night 19) are hidden by `data/hidden.txt`. The third is the lesson
 of night 12, `lesson-11-41-55cd4fa1`: its sentence quotes verse 11:41 as
 stored and then gives a second reading of two words, which the edition's own
@@ -1390,8 +1466,10 @@ stays is your decision. To keep a quote from readers, add its ID to
 `data/hidden.txt`.
 
 The passage a reader opens with "Read on in Arabic" is outside this check
-unless `--read-on` is added. On 11 Dec 2026 that longer run listed 166 more
-pieces that do not match. The agent that wrote the check judged most of them
+unless `--read-on` is added. On 12 Dec 2026 that longer run listed 188 more
+pieces that do not match: the 166 of 11 Dec, and 22 in the passages behind
+the dictionary quotes of the new words of the night (hidden until you
+approve them). The agent that wrote the check judged most of them
 to be the Quran's older spelling, and nobody has sorted them yet (see the
 checklist, part 4, C).
 
@@ -1455,7 +1533,10 @@ For example, another script of the Quran, or another translation.
    the files; without it, the script also asks the Quran Foundation API for
    what the files lack (the Uthmani script, the words of each verse, audio
    links and surah names) for surahs 1 and 2, or for the range you give with
-   `--from 1:1 --to 2:286`.
+   `--from 1:1 --to 2:286`. You do not need to do this for the 30 written
+   nights: their files carry those things for the verses their pages show,
+   and the app fetches the rest of a night's range itself when it writes
+   one.
 4. If the stored text may have changed, compare it with the Quran Foundation
    API, letter for letter (needs the two Quran Foundation values in `.env`):
 
@@ -1535,7 +1616,7 @@ Foundation have confirmed their terms for storing and showing their text.**
 | English translation: Saheeh International | QUL resource 193, file `en-sahih-international-inline-footnotes.json` | Not confirmed. QUL lists it as "Not yet confirmed" |
 | Urdu translation: Bayan-ul-Quran | QUL resource 183, file `bayan-ul-quran-simple.json` | Not confirmed |
 | English word-by-word meanings | QUL resource 92, file `english-wbw-translation.json` | Not confirmed |
-| Uthmani script, word data, surah names, verse audio | The Quran Foundation API, fetched and stored by the app | Terms for storing and showing it: not confirmed. On 10 Dec 2026 the app holds pre-live credentials, which cover surahs 1 and 2 only |
+| Uthmani script, word data, surah names, verse audio | The Quran Foundation API, fetched and stored by the app (production credentials since 12 Dec 2026; the 30 written nights carry what their pages show) | Terms for storing and showing it: not confirmed |
 | Reciter: Mishari Rashid al-`Afasy | The Quran Foundation API (recitation 7) | A default you have not confirmed yet |
 | Book quotes: Tafsir Ibn Kathir; Tafsir al-Sa'di; al-Mufradat fi Gharib al-Qur'an (al-Raghib al-Asfahani); Asbab al-Nuzul (al-Wahidi) | Qaf, https://qaf.ai. Each quote links to its passage on Qaf and to the printed page | Not confirmed. Whether the app may store passage text, and whether the free allowance covers a public demo, are questions for Qaf (the build brief's checklist: email contact@qaf.ai). All four books are defaults you have not confirmed yet |
 | Summaries, the longer summary, quiz questions, themes and the translations of book quotes | Written by the model named in `LLM_MODEL`, through the Anthropic API | The app's own text. The home page and the reader's "How this was made" sheet say which parts AI wrote |
