@@ -36,10 +36,11 @@ Then, for all of them together:
   list it keeps from readers, which nights that leaves without a lesson or
   without a du'a list, and how many du'as each list then shows (verses that
   follow one another in one surah are shown as one);
-- which sentences of a short summary and which themes' gists it keeps from
-  readers (these two kinds of id are built from the words in one language,
-  so the English and the Urdu bundle of a night have different ids), and
-  which bundles that leaves without a short summary;
+- which sentences of a short summary, which themes' gists and which lines
+  under the word of the night it keeps from readers (these three kinds of
+  id are built from the words in one language, so the English and the Urdu
+  bundle of a night have different ids), and which bundles that leaves
+  without a short summary;
 - which ids in data/hidden.txt match nothing in any bundle (a ``dua-`` line
   matches when some bundle's du'a list holds that verse);
 - whether the paragraphs of each Urdu summary carry the ids of the English
@@ -359,6 +360,19 @@ def gists_hidden(result: Checked) -> list[str]:
     return [own_id for _, _, _, own_id, _, _ in gist_parts(result) if hidden.is_hidden(own_id)]
 
 
+def why_part(result: Checked) -> tuple[str, int, str, str] | None:
+    """The word of the night's line: (verse, word position, id, words), or None when the bundle has none."""
+    content = ((result.bundle or {}).get("primer") or {}).get("content") or {}
+    word = content.get("word") if isinstance(content, dict) else None
+    if not isinstance(word, dict):
+        return None
+    why, key, position = str(word.get("why") or "").strip(), str(word.get("verse_key") or ""), word.get("position")
+    if not why or not key:
+        return None
+    key = _even(key)
+    return key, position, hidden.why_id(key, position, why), why
+
+
 def overview_summary(result: Checked) -> str:
     """ "short summary: 7 sentences (1 hidden, 6 shown in 2 paragraphs); theme gists: 5 (1 hidden)" for one bundle."""
     sentences = brief_parts(result)
@@ -391,6 +405,11 @@ def overview_part_lines(result: Checked) -> list[str]:
     for number, start, end, own_id, title, gist in gist_parts(result):
         mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
         lines.append(f"gist     theme {number}, {start} to {end} ({title}) [{own_id}]{mark}: {gist}")
+    why = why_part(result)
+    if why is not None:
+        key, position, own_id, words = why
+        mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
+        lines.append(f"why      word of the night, {key} word {position} [{own_id}]{mark}: {words}")
     return lines
 
 
@@ -723,8 +742,12 @@ def main(argv: list[str] | None = None) -> int:
     hidden_brief = sorted(listed & brief_ids)
     hidden_gists = sorted(listed & gist_ids)
     briefless = sorted((r for r in readable if brief_parts(r) and not brief_shown(r)), key=order)
+    # The word of the night's line: an id built from its words in one language.
+    why_ids = {part[2] for r in readable for part in [why_part(r)] if part is not None}
+    hidden_whys = sorted(listed & why_ids)
     hidden_orphans = sorted(
         listed - question_ids - detail_ids - paragraph_ids - set(quote_kinds) - dua_ids - brief_ids - gist_ids
+        - why_ids
     )
     lessonless = sorted((r for r in readable if lesson_hidden(r)), key=order)
     dualess = sorted((r for r in readable if dua_keys_of(r) and not dua_entries(r)), key=order)
@@ -893,6 +916,9 @@ def main(argv: list[str] | None = None) -> int:
           f"{sum(len(brief_parts(r)) for r in readable)}; gists shown: "
           f"{sum(len(gist_parts(r)) - len(gists_hidden(r)) for r in readable)} of "
           f"{sum(len(gist_parts(r)) for r in readable)}.")
+    print(f"  Lines under the word of the night kept from readers by data/hidden.txt: {len(hidden_whys)} id(s) "
+          f"(the word and its meaning still show; an id names the words of one language); "
+          f"lines shown: {len(why_ids) - len(hidden_whys)} of {len(why_ids)}.")
     print(f"  Du'a lists: {sum(1 for r in readable if dua_entries(r))} bundle(s) show one; "
           f"{sum(len(hidden.shown_duas(dua_keys_of(r))) for r in readable)} verse(s) shown as "
           f"{sum(len(dua_entries(r)) for r in readable)} du'a(s) across the bundles "

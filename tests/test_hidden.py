@@ -111,6 +111,9 @@ OLDER_ID = re.compile(
 #: The overview (11 Dec 2026): one sentence of a night's short summary and one theme's gist, each
 #: named by a range and a hash of the words in one language (tests/test_hidden_overview.py).
 OVERVIEW_ID = re.compile(r"^(?:brief|gist)-(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})-[0-9a-f]{8}$")
+#: The word of the night's one line (12 Dec 2026): its verse, its place in the verse and a hash of the
+#: line's words in one language (tests/test_hidden_why.py).
+WHY_ID = re.compile(r"^why-\d{1,3}-\d{1,3}-\d{1,3}-[0-9a-f]{8}$")
 
 
 def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
@@ -120,7 +123,7 @@ def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
     assert ids, "the list ships with at least the question hidden on 10 Dec 2026"
     assert all(
         checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) or checks.PARAGRAPH_ID.match(item) or OLDER_ID.match(item)
-        or OVERVIEW_ID.match(item)
+        or OVERVIEW_ID.match(item) or WHY_ID.match(item)
         for item in ids
     )
     assert len(ids) == len(set(ids))

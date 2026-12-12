@@ -7,7 +7,7 @@ opposite directions: a quote that needs approval stays hidden until its id
 is in the approved list, while everything named below is shown until its id
 is in this one. Where both lists name the same id, hidden wins.
 
-Eight kinds of id can stand here, and ``python scripts/check_bundles.py
+Nine kinds of id can stand here, and ``python scripts/check_bundles.py
 --parts`` prints all of them:
 
 - a quiz question: ``quiz-<surah>-<ayah>-<8 hex>``;
@@ -32,7 +32,11 @@ Eight kinds of id can stand here, and ``python scripts/check_bundles.py
   words (``brief_id``);
 - one theme's gist (the line under its title): ``gist-<first surah>-<ayah>-
   <last surah>-<ayah>-<8 hex>``, the theme's verses, then a short hash of
-  them and the gist's own words (``gist_id``).
+  them and the gist's own words (``gist_id``);
+- the one line under the word of the night that says why the word matters
+  tonight: ``why-<surah>-<ayah>-<word position>-<8 hex>``, the word's verse
+  and place in it, then a short hash of them and the line's own words
+  (``why_id``).
 
 A seventh use needs no new kind: the id of a report on why a verse was
 revealed (``occasion-...``) or of the dictionary quote under the word of
@@ -41,9 +45,10 @@ once its id is in ``data/approved.txt``; a line here keeps it hidden even
 then (``is_hidden`` is asked beside ``approvals.is_approved``).
 
 An id of the first six kinds is the same in the English and the Urdu
-primer, so one line hides the thing in both. The last two kinds are **per
-language**: nothing is stored for a sentence of the short summary or for a
-gist, so its id is built from the words as they stand in that language, and
+primer, so one line hides the thing in both. The last three kinds are **per
+language**: nothing is stored for a sentence of the short summary, for a
+gist or for the word's line, so its id is built from the words as they stand
+in that language, and
 the English wording and the Urdu wording each have an id of their own. A
 fault in one language is hidden there alone; hiding it in both takes two
 lines.
@@ -154,6 +159,17 @@ A theme whose gist is listed keeps its title, its verses and its quotes
 "From the scholars" and shows no gist line, on the Themes card, the
 large-print sheet and the imam's prep sheet. Like a sentence of the short
 summary, the id names the words in one language.
+
+The rule for the word of the night's line (``shown_why``)
+----------------------------------------------------------
+The word of the night is read from the stored word data (the Arabic word,
+its sound in Latin letters and its short meaning); the model wrote only the
+one line under it. A night whose line is listed keeps the word, its meaning
+and its verse, and shows no line. The dictionary quote under the word is a
+quote of its own (``word-...``), hidden until approved. Like a gist, the id
+names the words in one language. The words of nights 4 to 30 were added on
+12 Dec 2026 (``scripts/add_word.py``), after the nights were read, and these
+lines were the first to need hiding.
 
 Nothing is changed in a stored primer or in a bundle: the list only decides
 what is shown. Taking a line out of the file shows the thing again the next
@@ -448,3 +464,23 @@ def shown_gist(gist: str, from_key: str, to_key: str) -> str:
     if not isinstance(gist, str) or not gist.strip():
         return ""
     return "" if is_hidden(gist_id(from_key, to_key, gist)) else gist
+
+
+def why_id(verse_key: str, position, why: str) -> str:
+    """The id of the word of the night's one line: ``why-7-56-9-<8 hex>`` for word 9 of 7:56.
+
+    ``verse_key`` is evened out by the caller (``QuranMeta.normalize``). The
+    hash is of the verse, the word's place and the line's own words, so the
+    English line and its Urdu translation have different ids.
+    """
+    key = str(verse_key).strip()
+    words = " ".join(str(why).split()).casefold()
+    digest = hashlib.sha1(f"why|{key}|{position}|{words}".encode("utf-8")).hexdigest()[:8]
+    return f"why-{key.replace(':', '-')}-{position}-{digest}"
+
+
+def shown_why(why: str, verse_key: str, position) -> str:
+    """The word of the night's line, or "" when the hide list names it (the word then shows no line)."""
+    if not isinstance(why, str) or not why.strip():
+        return ""
+    return "" if is_hidden(why_id(verse_key, position, why)) else why

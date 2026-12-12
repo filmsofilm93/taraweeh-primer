@@ -47,7 +47,9 @@ Rules from the build brief that live here:
   sentence is left out of its paragraph and a listed gist leaves its theme
   without a gist line, before the cards, the large-print sheet's plan or
   the prep sheet see them. A summary no line names is the stored
-  paragraphs, untouched.
+  paragraphs, untouched. The word of the night's one line is named the
+  same way, and a listed line leaves the word, its meaning and its verse
+  without it.
 - The du'a stage stores verse keys. Verses of that list that follow one
   another in one surah (ayah n, n+1, ...) are shown as one du'a: one entry
   with one reference for the span, each verse still on its own with its
@@ -1110,7 +1112,7 @@ class _Builder:
             text=text,
             transliteration=_text(entry.get("transliteration")),
             meaning=_text(entry.get("translation")),
-            why=_text(raw.get("why")),
+            why=hidden.shown_why(_text(raw.get("why")), ref.key, position),
             ref=ref,
             verse_parts=_mark_word(stored.display_text, words, position, text),
             quote=quote,
