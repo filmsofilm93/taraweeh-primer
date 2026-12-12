@@ -484,3 +484,51 @@ def test_a_trial_run_writes_its_bundles_and_review_list_elsewhere(tmp_path, monk
     assert generate.write_review({}, tmp_path / "trial", tmp_path / "trial" / "review.md") is True
     assert (tmp_path / "trial" / "review.md").exists()
     assert not (tmp_path / "kept-review.md").exists()
+
+
+# -- the in-depth summary in Arabic ------------------------------------------------------------
+
+
+def _five_paragraphs() -> dict:
+    """A sound Prompt 8 answer whose first section has three paragraphs (five in all)."""
+    from tests.helpers_pipeline import DETAIL_SPANS, _words
+
+    return {
+        "sections": [
+            {
+                "from_key": a, "to_key": b, "heading": f"[section {n} heading]",
+                "paragraphs": [f"[section {n} paragraph {k}] {_words(34)}" for k in range(1, 4 if n == 1 else 2)],
+            }
+            for n, (a, b) in enumerate(DETAIL_SPANS, start=1)
+        ]
+    }
+
+
+def _arabic_detail_with(fault: str):
+    from tests.helpers_pipeline import part_strings_reply
+
+    def reply(prompt):
+        made = part_strings_reply(prompt)
+        if "into Arabic" in prompt:
+            for entry in made:
+                if entry["id"] == "s1.p2":
+                    entry["text"] = fault
+        return made
+
+    return reply
+
+
+@pytest.mark.parametrize("fault", [f"[نص] {_MARKED}", f"[نص] {FOUR_WORDS}"], ids=["vowel marks", "quran wording"])
+def test_a_paragraph_of_the_arabic_summary_still_at_fault_is_taken_out_and_the_rest_kept(seeded, fault):
+    llm = FakeLLM(detail=[_five_paragraphs()], detail_strings=_arabic_detail_with(fault))
+    primers, _ = build(seeded, llm=llm)
+    english, arabic = primers["en"].content["detail"], primers["ar"].content["detail"]
+    assert len(arabic_calls(llm, "detail_strings")) == 2
+    assert arabic is not None
+    assert [len(s["paragraphs"]) for s in english["sections"]] == [3, 1, 1]
+    assert [len(s["paragraphs"]) for s in arabic["sections"]] == [2, 1, 1]
+    gone = english["sections"][0]["paragraph_ids"][1]
+    assert gone not in arabic["sections"][0]["paragraph_ids"]
+    assert fault not in json.dumps(arabic, ensure_ascii=False)
+    # Urdu, held to its own rules, keeps all five.
+    assert [len(s["paragraphs"]) for s in primers["ur"].content["detail"]["sections"]] == [3, 1, 1]

@@ -495,6 +495,32 @@ def _part_texts(
     return {entry["id"]: " ".join(entry["text"].split()) for entry in _as_list(reply)}, None
 
 
+def quran_like(text: str, quran: wording.QuranWording | None) -> str | None:
+    """Why an Arabic line of the model's reads as Quran text, or None.
+
+    Written the way a mushaf writes it (an ornate bracket, a word with two
+    or more vowel marks), or four words in a row of the night's stored Quran
+    text. Neither is ever kept in Arabic; a paragraph of the in-depth summary
+    with either is taken out (``without_paragraphs_at_fault``).
+    """
+    if checks.written_like_quran_text(text):
+        return "it holds Arabic written with vowel marks or inside ornate brackets; write plain Arabic"
+    return quran.problem(text) if quran else None
+
+
+def _unmarked(detail: dict) -> dict:
+    """An Arabic summary with its vowel marks and ornate brackets taken off, for the check of its shape only."""
+    def plain(text: str) -> str:
+        return arabic.strip_vowel_marks(text).replace("\ufd3e", "").replace("\ufd3f", "")
+
+    return {
+        "sections": [
+            {**section, "heading": plain(section["heading"]), "paragraphs": [plain(p) for p in section["paragraphs"]]}
+            for section in detail["sections"]
+        ]
+    }
+
+
 def own_words_problems(
     texts: list[tuple[str, str, bool]], language: str, reading: list[str] | wording.QuranWording | None
 ) -> list[str]:
@@ -515,7 +541,7 @@ def own_words_problems(
     if not reading:
         return []
     if isinstance(reading, wording.QuranWording):
-        return [f"{where}: {found}" for where, text, _ in texts if (found := reading.problem(text))]
+        return [f"{where}: {found}" for where, text, _ in texts if (found := quran_like(text, reading))]
     stored = wording.Translation(reading)
     whole = "\n".join(reading)
     problems: list[str] = []
@@ -602,7 +628,12 @@ def translate_detail(
                 ]
             }
             problems = checks.detail_problems(translated, from_key, to_key, language=language)
-            if not problems:
+            if not problems or (
+                # Arabic: a paragraph written like Quran text is taken out on its own, below,
+                # like one that repeats the Quran's wording, when the rest is sound.
+                language == "ar"
+                and not checks.detail_problems(_unmarked(translated), from_key, to_key, language=language)
+            ):
                 last = translated
             problems += own_words_problems(
                 [
