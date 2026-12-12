@@ -701,3 +701,203 @@ word-51-56-6-3f4684ac
 # Night 29 (67:1): the Urdu writes both words of "milk is like the genus of
 # mulk" as mulk, so the sentence says mulk is the genus of mulk.
 word-67-1-4-a62181c2
+
+# ---------------------------------------------------------------------------
+# The Arabic nights (written 12 Dec 2026), read by six AI readers, two per
+# night, on 12 Dec 2026, not by Qasim. An "ar:" line hides in Arabic only.
+# Lines marked "echo" hold four words of the night's own verses in a row (a
+# joined wa or fa set aside) or the same four words in another order: the
+# build's check refused exact runs only, so the model's rewording sometimes
+# landed back on the verse. The model must never write the Quran's own words.
+# ---------------------------------------------------------------------------
+
+# Night 1: the theme 2 gist reads first as 'three kinds of people throw away the Book'.
+gist-2-1-2-20-17474b48
+
+# Night 1: echo of 3:7 (those firm in knowledge say).
+ar:para-3-1-9a7a3f36
+
+# Night 2: the quiz explanation says 'the Prophet said', which in Arabic reads as a hadith; in 2:248 it is the Israelites' prophet.
+ar:quiz-2-248-23cdc802
+
+# Night 3: echoes of 3:49 and 3:90.
+ar:para-3-33-7328f073
+ar:para-3-64-81acd9b1
+
+# Night 4: 4:10 almost word for word with 'unjustly' dropped, which widens the ruling (4:6 lets a poor guardian take a fair share).
+ar:para-4-1-f8225c06
+
+# Night 4: echo of 3:190.
+ar:para-3-176-423815b2
+
+# Night 5: the 4:136 list drops belief in Allah Himself and says 'the last day' for the Last Day.
+ar:para-4-135-830564da
+
+# Night 5: echo of 4:28.
+brief-4-24-4-147-c68d8bb3
+
+# Night 6: the question says 'conceal his brother's faults', an idiom for a virtue, where 5:31 is about burying the body.
+ar:quiz-5-31-56e09fa2
+
+# Night 7: the word line makes the 'easy to hear' claim hidden in English and Urdu, and calls the word a verse.
+why-6-95-4-d49e9093
+
+# Night 7: the theme 4 gist says Abraham was seeking the truth in 6:76-78, which commentators dispute (quiz-6-76 is hidden for this); the English and Urdu gists say the same.
+gist-6-74-6-94-440cc31d
+gist-6-74-6-94-b55b1687
+gist-6-74-6-94-a6e490c8
+
+# Night 7: echo of 6:95.
+ar:para-6-95-3daed9f5
+
+# Night 8: says in the summary's own voice that Hud 'is described as foolish'; it was his people who said it.
+ar:para-7-59-10410689
+
+# Night 8: echo of 6:121.
+brief-6-111-7-87-bdc5ccc2
+
+# Night 10: the word line makes the claim hidden in English and Urdu.
+why-8-46-13-f8a381eb
+
+# Night 10: 'qital' settles 9:73's striving against the hypocrites as armed fighting, a disputed matter; also an echo of 9:84.
+ar:para-9-73-a46f4789
+
+# Night 10: echo of 9:72.
+ar:quiz-9-72-75111cfc
+
+# Night 11: the word line makes the claims hidden in English and Urdu and calls the word itself the Quran's core gift.
+why-10-57-8-6fa6df17
+
+# Night 11: the explanation gives four words of 10:57 as 'what the verse says'.
+ar:quiz-10-57-8c782981
+
+# Night 12: the word line calls this the surah's key idea, as the hidden English and Urdu lines do.
+why-11-112-1-0477419b
+
+# Night 13: the word line says hearts find calm 'through this word' where the English says through remembrance.
+why-13-28-3-88b8b63f
+
+# Night 13: echoes of 13:28 and 13:3.
+ar:para-13-19-b50dc3dc
+ar:para-13-1-392c1e88
+
+# Night 14: echoes of 16:12 and 16:90.
+ar:para-16-1-08e652cb
+ar:para-16-84-acb5d99c
+ar:para-16-84-1a84c19c
+
+# Night 15: says the Quran is 'medicine and bounty' where 17:82 says healing and mercy.
+ar:para-17-82-b7727871
+
+# Night 15: echo of 18:4.
+ar:para-18-1-412c74f4
+
+# Night 16: the word line makes the claim hidden in English and Urdu.
+why-18-75-9-d01e278c
+
+# Night 16: with the Abraham paragraph dropped by code, this opens 'after them' with no one named, under a heading about Abraham.
+ar:para-19-41-13e4b75e
+
+# Night 16: echoes of 20:77 and 20:109.
+ar:para-20-1-794f2054
+ar:para-20-99-9446ac8e
+
+# Night 17: 'the first juz' reads as Juz 1 in a juz-a-night app.
+brief-21-1-22-78-d2efe46a
+
+# Night 17: echoes of 21:33 and 22:73.
+ar:para-21-1-bbd118f2
+ar:quiz-22-73-bcbb7f18
+
+# Night 18: says Moses and Aaron's own people denied them and were destroyed, as the hidden English and Urdu sentence does.
+brief-23-1-25-20-545503d3
+
+# Night 18: echoes of 23:27, 23:96, 25:1 and 23:21.
+ar:para-23-23-1da8e446
+ar:para-23-55-a8642ee6
+ar:para-25-1-80953714
+ar:quiz-23-21-ed45038d
+
+# Night 20: the word line makes the claims hidden in English and Urdu.
+why-27-62-9-6939a6cd
+
+# Night 20: the theme 3 gist says people heed the Quran; these verses are mostly about refusal.
+gist-28-44-28-75-403d1cdf
+
+# Night 20: puts Abraham's people among those seized by punishment, which Surah 29 does not say (English and Urdu too).
+para-29-1-015d13c9
+
+# Night 20: echo of 29:22.
+ar:para-29-1-ce73647e
+
+# Night 21: the theme 2 gist reads as 'the Romans' promise'; the verses call it Allah's promise (the Urdu gist is hidden for this).
+gist-30-1-30-60-4f37c9b5
+
+# Night 21: echo of 30:9.
+ar:para-30-1-277ab989
+
+# Night 22: the opening of 35:1 with one word swapped, written as the summary's own praise.
+ar:para-35-1-c0557c6a
+
+# Night 22: the pronoun makes the people who invoke, not those invoked, the ones who own nothing (34:22).
+ar:para-34-22-2416e8a2
+
+# Night 23: the word line names Ishmael (hidden in English and Urdu for this) and says the word means reward.
+why-39-10-18-dbbd3ed3
+
+# Night 23: makes Abraham, not his son, the one ransomed with the great sacrifice.
+ar:para-37-75-6f3b26cc
+
+# Night 24: the word line drops the 'do not', as the hidden English and Urdu lines do.
+why-39-53-8-d73c5c7d
+
+# Night 24: 40:60 with one pronoun changed, and an echo of 40:17.
+ar:para-40-57-7be3d762
+ar:para-40-1-67dea9aa
+
+# Night 25: the word line names a theme the night does not have, as the hidden English and Urdu lines do.
+why-44-3-5-6f6c1401
+
+# Night 25: the theme 3 gist reads 'and today, and the blessed night' on night 25.
+gist-43-57-44-59-bd2eabff
+
+# Night 25: echoes of 45:22 and 45:28.
+ar:para-43-1-5a441b1d
+ar:para-45-1-feaae95a
+ar:para-45-1-a57371ea
+
+# Night 26: 48:10 almost word for word.
+ar:para-48-1-54a56f71
+
+# Night 26: reads as 'avoid much of suspicion, spying and backbiting'; 49:12 forbids spying and backbiting outright.
+ar:para-49-1-2e171b38
+
+# Night 26: echo of 50:21.
+ar:para-50-1-89ee1591
+
+# Night 27: the word line widens 51:56 as the hidden English and Urdu lines do, and quotes a form of the verb the verse does not have.
+why-51-56-6-364bff3f
+
+# Night 28: the word line names a surah 'Family Rules' that does not exist.
+why-65-7-25-fccf1eee
+
+# Night 28: 'Hizbullah is the one that will succeed' reads as a political statement.
+brief-58-1-66-12-18ca5d23
+
+# Night 28: echo of 58:22.
+ar:quiz-58-22-a282bff5
+
+# Night 29: calls the Quran the speech (kalam) of a messenger; 69:40 says 'qawl', conveyed by him.
+ar:para-69-1-5ef5f618
+
+# Night 29: the theme 2 gist reads as 'the story of Paradise'; the garden owners of 68:17 are meant.
+gist-68-1-69-52-77ed5e9b
+
+# Night 30: the word line makes the claims hidden in English and Urdu; 'tasliya' reads as entertainment.
+why-94-5-4-2a0d155e
+
+# Night 30: the theme 4 gist makes the 'first revelation' claim hidden in English and Urdu.
+gist-93-1-104-9-14526726
+
+# Night 30: turns 109:6 into 'each of the disbelievers has his own religion'.
+ar:para-105-1-038b0455

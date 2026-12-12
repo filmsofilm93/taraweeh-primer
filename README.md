@@ -1128,7 +1128,16 @@ readers' lines were added to `data/hidden.txt`:
   the Arabic two.
 
 What the AI readers would not show in Arabic is in `data/hidden.txt`, each
-line with its reason: <!-- count --> lines. A line that hides the Arabic
+line with its reason: 73 lines, added on 12 Dec 2026 after six AI readers
+read the Arabic, two per night. 26 of them hide Arabic that echoes the
+night's own verses: four words in a row once a joined wa or fa is set
+aside, or the same four words in another order, which the build's own
+check (exact runs only) let through. Three of the 73 also hide the English
+or the Urdu, because the same fault is there: the night 20 paragraph that
+puts Abraham's people among those punished, and the English and Urdu gists
+of night 7's theme 4. With these lines, the Arabic longer summary of nights
+3, 10 and 18 keeps too little to be offered, and nights 2, 6, 10 and 11
+lose their Arabic quiz as well. A line that hides the Arabic
 alone begins `ar:`, or is the `brief-`, `gist-` or `why-` ID of the Arabic
 wording. `python scripts/check_bundles.py` prints what each language shows
 today.

@@ -110,8 +110,11 @@ prints today's.
   written, nights 6, 11, 27 and 28 have no longer summary in Arabic and
   night 7 has no Arabic quiz; the English and the Urdu of those nights are
   as they were. AI readers read the Arabic that day, beside the verses, and
-  `data/hidden.txt` holds <!-- count --> lines for what they would not show
-  in Arabic. You have not read any of the Arabic (part 4, F).
+  `data/hidden.txt` holds 73 lines for what they would not show in Arabic
+  (26 of them for wording that echoes the night's own verses). With them,
+  nights 3, 10 and 18 lose their Arabic longer summary too, and nights 2,
+  6, 10, 11, 12, 14, 24 and 28 show no Arabic quiz. You have not read any
+  of the Arabic (part 4, F).
 - In `data/sources.json` the reciter, the four books and the fallback tafsir
   entry are still defaults marked `"confirmed": false`. The Arabic entry
   names no translation (id 0, which means none), as you chose; it is marked
@@ -531,7 +534,8 @@ have not read belongs under "Limitations" in the written note.
       the themes, the longer summary and the quiz beside the verses, as in
       part A. Look at the line under the word of the night too.
 - [ ] Read the lines the AI readers added for the Arabic, each with its
-      reason: <!-- count --> lines in `data/hidden.txt`. For each, decide as
+      reason: 73 lines in `data/hidden.txt`, after the line "The Arabic
+      nights (written 12 Dec 2026)". For each, decide as
       in part A: leave it, or take it out.
 - [ ] Know what is missing in Arabic as written: nights 6, 11, 27 and 28
       have no longer summary, because the AI's Arabic kept repeating the
