@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   {% block head %}{% endblock %}
+  {#- Motion comes last, so it only adds to what each page's own styles move. The
+      fade from one page to the next (css/motion.css, part 1) is switched on here,
+      inside the page: a browser decides whether a page takes part before a
+      stylesheet may have arrived. Never for a reader who asked for less motion. -#}
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% block content %}{% endblock %}
@@ -32,6 +38,7 @@
       Array.prototype.forEach.call(d.querySelectorAll('[data-stage]'), function (stage) { watch.observe(stage); });
     })(document);
   </script>
+  <script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
