@@ -623,6 +623,7 @@ def translate_detail(
     items = detail_strings(detail)
     problems: list[str] = []
     last: dict | None = None  # the second reply as a summary, when only its own words are at fault
+    sound_shapes: list[dict] = []  # Arabic: each reply whose shape is sound, in order
     for attempt in (1, 2):
         try:
             texts, rejected = _part_texts(llm, "detail", DETAIL_STAGE, items, language, problems, label)
@@ -656,6 +657,7 @@ def translate_detail(
                 and not checks.detail_problems(_unmarked(translated), from_key, to_key, language=language)
             ):
                 last = translated
+                sound_shapes.append(translated)
             problems += own_words_problems(
                 [
                     (f"section {number}", text, False)
@@ -667,12 +669,56 @@ def translate_detail(
             if not problems:
                 return translated
         report.failed(DETAIL_STAGE, "in-depth summary", problems, attempt)
+    if language == "ar" and len(sound_shapes) > 1:
+        mixed = _sound_lines_first(sound_shapes, reading, from_key, to_key)
+        if mixed is not None and not any(
+            own_words_problems([("", text, False)], language, reading)
+            for section in mixed["sections"] for text in (section["heading"], *section["paragraphs"])
+        ):
+            report.note(DETAIL_STAGE, "each heading and paragraph was taken from the reply in which it passed: "
+                                      "neither reply passed as a whole")
+            return mixed
+        last = mixed or last
     if last is not None:
         kept = without_paragraphs_at_fault(last, detail, language, reading, report)
         if kept is not None:
             return kept
     report.drop(DETAIL_STAGE, "in-depth summary", "failed its checks twice: " + "; ".join(problems[:6]))
     return None
+
+
+def _sound_lines_first(
+    replies: list[dict], reading, from_key: str, to_key: str
+) -> dict | None:
+    """Arabic: one summary made of both replies, each heading and paragraph from a reply in which it is sound.
+
+    Each line is a translation of its own English line, so either reply's is
+    as good as the other's; the later reply is preferred (it was asked with
+    the reasons). A line at fault in both is the later one's, and is taken
+    out after (``without_paragraphs_at_fault``). None when the mixed summary
+    would not pass the check of its shape.
+    """
+    def sound(text: str) -> bool:
+        return not own_words_problems([("", text, False)], "ar", reading)
+
+    def pick(lines: list[str]) -> str:
+        return next((line for line in reversed(lines) if sound(line)), lines[-1])
+
+    sections = []
+    for number, section in enumerate(replies[-1]["sections"]):
+        others = [reply["sections"][number] for reply in replies]
+        sections.append({
+            **section,
+            "heading": pick([other["heading"] for other in others]),
+            "paragraphs": [
+                pick([other["paragraphs"][place] for other in others])
+                for place in range(len(section["paragraphs"]))
+            ],
+        })
+    mixed = {"sections": sections}
+    if checks.detail_problems(_unmarked(mixed), from_key, to_key, language="ar"):
+        return None
+    return mixed
 
 
 def without_paragraphs_at_fault(
@@ -802,6 +848,11 @@ def translate_quiz(
 
     least = checks.QUIZ_QUESTIONS[0]
     kept = max(reversed(tries), key=len) if tries else []
+    if language == "ar" and len(tries) > 1:
+        # Each question is translated on its own, so each may come from the reply
+        # in which it is sound (the later one first), as an Arabic summary's lines do.
+        found = {q["id"]: q for sound in tries for q in sound}
+        kept = [found[q["id"]] for q in quiz if q["id"] in found]
     for question in quiz:
         if tries and question["id"] not in {q["id"] for q in kept}:
             report.drop(QUIZ_STAGE, f"the question on {question['from_key']}",

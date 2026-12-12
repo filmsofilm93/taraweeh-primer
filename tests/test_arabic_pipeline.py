@@ -554,3 +554,47 @@ def test_an_arabic_string_with_one_vowelled_word_is_kept_without_its_marks(seede
     assert len(arabic_calls(llm, "strings")) == 1
     title = primers["ar"].content["themes"][0]["title"]
     assert title == "[نص] المدرسة"
+
+
+def test_each_paragraph_of_the_arabic_summary_may_come_from_either_reply(seeded):
+    from tests.helpers_pipeline import part_strings_reply
+
+    calls = {"n": 0}
+
+    def reply(prompt):
+        made = part_strings_reply(prompt)
+        if "into Arabic" in prompt:
+            calls["n"] += 1
+            bad = "s1.p1" if calls["n"] == 1 else "s1.p3"
+            for entry in made:
+                if entry["id"] == bad:
+                    entry["text"] = f"[نص] {FOUR_WORDS}"
+        return made
+
+    llm = FakeLLM(detail=[_five_paragraphs()], detail_strings=reply)
+    primers, _ = build(seeded, llm=llm)
+    arabic = primers["ar"].content["detail"]
+    assert [len(s["paragraphs"]) for s in arabic["sections"]] == [3, 1, 1]  # nothing taken out
+    assert FOUR_WORDS not in json.dumps(arabic, ensure_ascii=False)
+
+
+def test_each_arabic_quiz_question_may_come_from_either_reply(seeded):
+    from tests.helpers_pipeline import part_strings_reply
+
+    calls = {"n": 0}
+
+    def reply(prompt):
+        made = part_strings_reply(prompt)
+        if "into Arabic" in prompt:
+            calls["n"] += 1
+            bad = "q1.explain" if calls["n"] == 1 else "q2.explain"
+            for entry in made:
+                if entry["id"] == bad:
+                    entry["text"] = f"[نص] {FOUR_WORDS}"
+        return made
+
+    llm = FakeLLM(quiz_strings=reply)
+    primers, _ = build(seeded, llm=llm)
+    english, arabic = primers["en"].content["quiz"], primers["ar"].content["quiz"]
+    assert [q["id"] for q in arabic] == [q["id"] for q in english]
+    assert FOUR_WORDS not in json.dumps(arabic, ensure_ascii=False)
