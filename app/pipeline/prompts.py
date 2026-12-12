@@ -376,7 +376,11 @@ ARABIC_WRITING_RULES = """
   tonight's verses is refused."""
 ARABIC_RULES = ARABIC_WRITING_RULES + """
 - Keep verse keys such as 2:255 exactly as written, in Western
-  digits."""
+  digits.
+- "word.why" is shown under the word of the night, which the reader
+  sees in the verse's own Arabic. Where the English names that word
+  by its English meaning, call it "this word" (هذه الكلمة); never
+  put an Arabic word of your own in its place."""
 
 _PROMPT_3_URDU_RULES = """
 - In Urdu, follow a prophet's name with the written-out honorific.
