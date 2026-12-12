@@ -135,7 +135,7 @@ def test_each_night_shows_tonight_its_juz_and_the_honest_percentage(client, sess
     assert f"{after}%" in screen
     # During the day tonight is not recited yet: the large number says "once tonight is recited".
     assert t("en", "progress_percent_after") in screen
-    assert t("en", "progress_percent_before", percent=before) in screen
+    assert t("en", "progress_percent_before", percent=f"<bdi>{before}%</bdi>") in screen
     assert night.from_key in screen and night.to_key in screen
     # By surah name (from the saved API response) and verse number, never by verse text.
     names = {c["id"]: c["name_simple"] for c in h.fixture_json("qf/chapters_en.json")["chapters"]}

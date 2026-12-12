@@ -11,7 +11,8 @@ total, which is never 2.
 "Once tonight is recited" says what the cover's moon says: during the day
 tonight's part has not been recited yet, so the large number counts it as
 done only "once tonight is recited", and the line under it gives the share
-before tonight.
+before tonight. Its ``{percent}`` is the number with its sign ("23%"): the
+page puts it in a <bdi>, so it reads "23%" on every page, as the large one does.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "progress_description": "How far the khatm at {mosque} has come.",
         "progress_night_of": "Night {n} of {total}",
         "progress_percent_after": "of the Quran, once tonight is recited",
-        "progress_percent_before": "{percent}% before tonight",
+        "progress_percent_before": "{percent} before tonight",
         "progress_percent_complete": "of the Quran",
         "progress_tonight": "Tonight",
         "progress_counts_heading": "With tonight",
@@ -48,7 +49,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "progress_description": "إلى أين وصلت الختمة في {mosque}.",
         "progress_night_of": "الليلة {n} من {total}",
         "progress_percent_after": "من القرآن بانتهاء تلاوة الليلة",
-        "progress_percent_before": "{percent}% قبل الليلة",
+        "progress_percent_before": "{percent} قبل الليلة",
         "progress_percent_complete": "من القرآن",
         "progress_tonight": "تلاوة الليلة",
         "progress_counts_heading": "مع تلاوة الليلة",
@@ -74,7 +75,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "progress_description": "{mosque} میں ختمِ قرآن کہاں تک پہنچا۔",
         "progress_night_of": "رات {n}، کل {total}",
         "progress_percent_after": "قرآن، آج رات کی تلاوت کے بعد",
-        "progress_percent_before": "آج رات سے پہلے {percent}%",
+        "progress_percent_before": "آج رات سے پہلے {percent}",
         "progress_percent_complete": "قرآن",
         "progress_tonight": "آج رات",
         "progress_counts_heading": "آج رات سمیت",

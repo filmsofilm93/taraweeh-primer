@@ -57,7 +57,7 @@
     </div>
   </header>
 
-  <main class="progress progress--{{ view.state }}" id="progress" tabindex="-1" data-progress data-state="{{ view.state }}" data-refresh="{{ refresh_seconds }}"
+  <main class="khatm khatm--{{ view.state }}" id="progress" tabindex="-1" data-progress data-state="{{ view.state }}" data-refresh="{{ refresh_seconds }}"
         data-version="{{ view.state }} {{ view.night or 0 }} {{ view.range.keys|join('-') if view.range else '' }} {{ view.last_night }} {{ view.percent }} {{ view.khatm_date }}">
     <div class="progress-sky">
       {% if view.state == 'active' %}
@@ -71,7 +71,9 @@
         <span class="progress-percent-what">{{ t(lang, 'progress_percent_after' if view.state == 'active' else 'progress_percent_complete') }}</span>
       </p>
       {% if view.state == 'active' %}
-      <p class="progress-before">{{ t(lang, 'progress_percent_before', percent=view.percent_before) }}</p>
+      {#- The number goes in a <bdi>, so it reads "23%" in Arabic and Urdu too, as the large one does. -#}
+      {% set around = t(lang, 'progress_percent_before', percent='{percent}').split('{percent}') %}
+      <p class="progress-before">{{ around[0] }}<bdi>{{ view.percent_before }}%</bdi>{{ around[1:]|join('') }}</p>
       {% endif %}
       {% endif %}
     </div>
