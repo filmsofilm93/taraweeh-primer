@@ -16,7 +16,6 @@ from __future__ import annotations
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "lanterns_title": "Your lanterns",
-        "lanterns_list": "The plan's nights",
         "lanterns_read": "{night}, read",
         "lanterns_unread": "{night}, not read yet",
         "lanterns_tonight_read": "{night}, tonight, read",
@@ -31,7 +30,6 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "ar": {
         "lanterns_title": "فوانيسك",
-        "lanterns_list": "ليالي الخطة",
         "lanterns_read": "{night}، مقروءة",
         "lanterns_unread": "{night}، لم تقرأ بعد",
         "lanterns_tonight_read": "{night}، وهي الليلة، مقروءة",
@@ -46,7 +44,6 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "ur": {
         "lanterns_title": "آپ کی قندیلیں",
-        "lanterns_list": "پلان کی راتیں",
         "lanterns_read": "{night}، پڑھی گئی",
         "lanterns_unread": "{night}، ابھی نہیں پڑھی",
         "lanterns_tonight_read": "{night}، آج رات، پڑھی گئی",

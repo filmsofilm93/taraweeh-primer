@@ -40,8 +40,8 @@ html[lang="ur"] .lanterns-title, html[lang="ar"] .lanterns-title {
 /* The string each row hangs from: a hairline across the top of every lantern's cell. */
 .lantern { position: relative; display: flex; justify-content: center; }
 .lantern::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0;
-  border-top: 1px solid var(--hairline);
+  content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0;
+  border-top: 1px solid var(--hairline); pointer-events: none;
 }
 
 .lantern-mark {
@@ -104,7 +104,12 @@ html[lang="ar"] .lanterns-all { font-family: var(--font-arabic-heading); }
   }
 }
 
+/* Forced colours: the drawing takes the system's colours on a plain backing of
+   its own (the sky behind it stays dark whatever the theme), lit in Highlight;
+   only tonight's lantern keeps a frame. */
 @media (forced-colors: active) {
+  .lanterns-row { background: Canvas; }
+  .lantern-mark { border-color: Canvas; }
   .lantern-body { stroke: CanvasText; stroke-opacity: 1; }
   .lantern.is-lit .lantern-body { fill: none; stroke: Highlight; }
   .lantern.is-lit .lantern-flame { fill: Highlight; }
