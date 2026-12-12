@@ -1,0 +1,335 @@
+/* Motion: the small moments that make the app feel alive (Qasim, 12 Dec 2026:
+   "beautifying the UI and adding nice smooth animations throughout").
+
+   Loaded by base.html on every page, after the page's own stylesheets, so it
+   only adds to what tokens.css, reader.css, extras.css, recite.css and
+   lead.css already move (cards turning, paper laid down, sheets rising, the
+   ring filling, the quiz's steps). It changes no colour, size or place of
+   anything at rest: with motion off, every page looks exactly as before.
+
+   The house rules it keeps:
+   - everything that moves is inside the one block for readers who have not
+     asked for less motion (below); the rule in tokens.css that stops all
+     movement for the others is never overruled;
+   - only transform and opacity are animated (the page-to-page fade is the
+     browser's own view transition, see 1);
+   - timings and easings are named tokens: the shared ones from tokens.css and
+     the few this file adds just below;
+   - nothing here lies behind text for longer than a moment, so no text's
+     contrast changes once a page is still;
+   - right-to-left pages are mirrored wherever a movement has a side;
+   - anything that moves without end stops while a sheet is open, while the
+     tab is hidden, and while its part is off the screen (base.html).
+
+   Where each moment is set off:
+   1  pages: a fade from one page to the next, the moon carried across
+   2  the moon: the Shamsa unfolds as the ring fills, then a soft bloom
+   3  gold buttons: a sheen
+   4  the quiz: the right answer glows, a missed pick gives a small shake
+   5  the language menu, fold-outs and sheets
+   6  rows, links and the play button
+   7  lists and pages: the nights, the home page, the lead's pages, Recite
+   motion.js adds two classes the stylesheet cannot work out alone: .will-reveal
+   and .is-revealed (home page sections as they scroll into view) and .is-said
+   (a status line that has just changed, such as "Link copied"). */
+
+:root {
+  --t-page: 0.34s;          /* one page fading into the next */
+  --t-morph: 0.6s;          /* the moon carried from one page to the next */
+  --t-unfold: 1.5s;         /* the Shamsa opening behind the moon */
+  --t-bloom: 1.2s;          /* the ring's light, once it is full */
+  --t-after-ring: 1.45s;    /* when the ring's sweep has reached tonight */
+  --t-sheen: 1.05s;         /* light crossing a gold button */
+  --t-pop: 0.3s;            /* a menu or a mark appearing */
+  --t-nudge: 0.42s;         /* a missed answer's small shake */
+  --t-answer: 0.95s;        /* the right answer's glow; quiz.js keeps the moment 1.1 s */
+  --t-reveal: 0.7s;         /* a section rising into view */
+  --t-listen: 2.6s;         /* Recite's border breathing while it listens */
+  --t-drift: 7s;            /* the lost page's crescent */
+  --sheen: rgba(255, 250, 236, 0.55);
+  --glow-answer: rgba(230, 190, 122, 0.42);
+  --glow-ring: rgba(245, 214, 155, 0.55);
+  --glow-ring-soft: rgba(245, 214, 155, 0.2);
+}
+
+/* The parts a movement needs at rest: a place for a light to pass, a box for a
+   glow to follow. None of them moves or changes how anything looks. */
+.button--gold, .lead .btn--gold { position: relative; overflow: hidden; }
+.quiz-option, .play, .recite-live { position: relative; }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* -- 1 Pages ---------------------------------------------------------------
+
+     Going from one of the app's pages to another fades the old page into the
+     new one, instead of a blank cut (a view transition between documents:
+     Chrome, Edge and Safari 18.2+; elsewhere a link simply loads as before).
+     Every page has the same sky, so in the fade the sky holds still and only
+     the words change. The old and new pages fade by the same amount at every
+     moment, so the sky never dims halfway.
+
+     The fade itself is switched on in base.html, in a <style> of its own in
+     the page's head: Chrome decides whether a new page takes part when it
+     reaches the <body>, and a stylesheet still on its way then (this one, now
+     and then) counted as "no", so about one page change in four was cut.
+
+     The moon with the Shamsa (the home page and a night's cover) is carried
+     across as one piece: from the home page to tonight's cover it moves to its
+     new place and size; changing language on the cover, it stays put. */
+  ::view-transition-group(root) { animation-duration: var(--t-page); animation-timing-function: var(--ease-calm); }
+  .moon-stage--shamsa .cover-moon { view-transition-name: moon; }
+  ::view-transition-group(moon) { animation-duration: var(--t-morph); animation-timing-function: var(--ease-out); }
+
+  /* -- 2 The moon -------------------------------------------------------------
+
+     While the ring fills for the first time (tokens.css, .moonring--fill), the
+     Shamsa behind it opens: it grows a little and turns by exactly one of its
+     thirty scallops (12 degrees), so it comes to rest as it was drawn, each
+     scallop over its night. story.js takes the class away after the first
+     fill, so coming back to the cover does not play it again. */
+  .cover-moon:has(.moonring--fill) .art-shamsa {
+    animation: shamsa-unfold var(--t-unfold) var(--ease-out) backwards;
+  }
+  /* Once the ring is full: one soft bloom of its light, outwards, and gone. */
+  .cover-moon:has(.moonring--fill)::after {
+    content: ""; position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none; opacity: 0;
+    box-shadow: 0 0 0 1.5px var(--glow-ring), 0 0 26px 6px var(--glow-ring-soft);
+    animation: ring-bloom var(--t-bloom) var(--ease-out) var(--t-after-ring);
+  }
+
+  /* -- 3 Gold buttons ---------------------------------------------------------
+
+     A band of light crosses a gold button: once as the first page settles (the
+     cover's Begin, the home page's set-up button) and whenever a mouse comes
+     over one. It passes towards the way the page reads. */
+  .button--gold::after, .lead .btn--gold::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(105deg, transparent 32%, var(--sheen) 48%, transparent 64%);
+    transform: translateX(-110%);
+  }
+  [dir="rtl"] .button--gold::after, [dir="rtl"] .lead .btn--gold::after {
+    background: linear-gradient(75deg, transparent 36%, var(--sheen) 52%, transparent 68%);
+    transform: translateX(110%);
+  }
+  .card--cover:has(.moonring--fill) .button--gold::after,
+  .home-actions .btn--gold::after {
+    animation: sheen var(--t-sheen) var(--ease-calm) calc(var(--t-after-ring) + var(--t-press));
+  }
+  [dir="rtl"] .card--cover:has(.moonring--fill) .button--gold::after,
+  [dir="rtl"] .home-actions .btn--gold::after { animation-name: sheen-rtl; }
+  @media (hover: hover) {
+    .button--gold:hover::after, .lead .btn--gold:hover::after { animation: sheen var(--t-sheen) var(--ease-calm); }
+    [dir="rtl"] .button--gold:hover::after, [dir="rtl"] .lead .btn--gold:hover::after { animation-name: sheen-rtl; }
+  }
+
+  /* -- 4 The quiz -------------------------------------------------------------
+
+     quiz.js marks a question just answered with .is-fresh for a little over a
+     second. In that moment the right answer gives off a soft gold glow, a
+     missed pick gives a small shake (no more than a few pixels, the same both
+     ways, so it reads the same on a right-to-left page), and each mark (an
+     icon and its words) pops in where the stylesheet before only faded it. */
+  .quiz-item.is-fresh .quiz-option.is-right::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+    box-shadow: 0 0 0 2px var(--gold), 0 0 22px 2px var(--glow-answer);
+    animation: answer-glow var(--t-answer) var(--ease-out);
+  }
+  .quiz-item.is-fresh .quiz-option.is-chosen:not(.is-right) { animation: nudge var(--t-nudge) var(--ease-calm); }
+  .quiz-item.is-fresh .quiz-mark { animation: mark-pop var(--t-pop) var(--ease-spring) var(--t-press) backwards; }
+  /* A lit star of the result glints once as it arrives. */
+  .quiz-result.is-arriving .quiz-star.is-lit { animation-name: quiz-star-lit; }
+
+  /* -- 5 The language menu, fold-outs and sheets ------------------------------
+
+     The language menu grows out of its button (towards the line's start, as it
+     drops), its choices follow one after another, and the globe turns a little
+     while it is open. */
+  .lang-menu[open] > .lang-menu-panel {
+    transform-origin: 100% 0;
+    animation: menu-pop var(--t-pop) var(--ease-out) backwards;
+  }
+  [dir="rtl"] .lang-menu[open] > .lang-menu-panel { transform-origin: 0 0; }
+  .lang-menu[open] .lang-menu-list > li { animation: rise-small var(--t-turn) var(--ease-out) backwards; }
+  .lang-menu[open] .lang-menu-list > li:nth-child(1) { animation-delay: calc(var(--t-press) * 0.5); }
+  .lang-menu[open] .lang-menu-list > li:nth-child(2) { animation-delay: var(--t-press); }
+  .lang-menu[open] .lang-menu-list > li:nth-child(3) { animation-delay: calc(var(--t-press) * 1.5); }
+  .lang-menu > summary .icon { transition: transform var(--t-turn) var(--ease-out); }
+  .lang-menu[open] > summary .icon { transform: rotate(-24deg); }
+  [dir="rtl"] .lang-menu[open] > summary .icon { transform: rotate(24deg); }
+
+  /* A fold-out (a verse's notes, an occasion, a part's verses, a lead's
+     setting) eases open: what it holds comes down a little and fades in. */
+  details:not(.lang-menu)[open] > :not(summary) { animation: unfold var(--t-turn) var(--ease-out) backwards; }
+
+  /* A sheet's first few parts settle in, one after another, behind the panel
+     as it rises (reader.css), so the sheet arrives whole rather than in one
+     block. Closing a sheet takes .is-open away first, so nothing plays then. */
+  .js .sheet.is-open .sheet-body > :nth-child(-n+4) {
+    animation: rise var(--t-turn) var(--ease-out) var(--t-press) backwards;
+  }
+  .js .sheet.is-open .sheet-body > :nth-child(2) { animation-delay: calc(var(--t-press) * 1.6); }
+  .js .sheet.is-open .sheet-body > :nth-child(3) { animation-delay: calc(var(--t-press) * 2.2); }
+  .js .sheet.is-open .sheet-body > :nth-child(4) { animation-delay: calc(var(--t-press) * 2.8); }
+  .js .sheet.is-open .sheet-close .icon { animation: close-turn var(--t-sheet) var(--ease-out) backwards; }
+
+  /* -- 6 Rows, links and the play button ---------------------------------------
+
+     With a mouse, a row or a button lifts a hair under the pointer; pressed, it
+     gives a little (reader.css and lead.css already time that answer, and the
+     rows that had none now share it), and the lift does not hold it up. */
+  .nights a, .links a, .quiz-option { transition: transform var(--t-press) ease-out; }
+  .nights a:active, .links a:active { transform: scale(0.99); }
+  .quiz-option:not([aria-disabled="true"]):active { transform: scale(0.985); }
+  @media (hover: hover) {
+    .row-link a:hover:not(:active), .lead .btn:hover:not(:active), .quiz-option:not([aria-disabled="true"]):hover:not(:active) {
+      transform: translate3d(0, -2px, 0);
+    }
+    .tool:hover:not(:active), .chip:hover:not(:active), .quiet-button:hover:not(:active) { transform: translate3d(0, -1px, 0); }
+    .nights a .moon-mini { transition: transform var(--t-turn) var(--ease-spring); }
+    .nights a:hover .moon-mini { transform: scale(1.12); }
+  }
+
+  /* A verse that starts to play sends one ring of its colour out from the button. */
+  .play.is-playing::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+    border: 1.5px solid currentColor;
+    animation: ripple var(--t-settle) var(--ease-out);
+  }
+  .paper .play.is-playing::before { border-color: var(--ink); }
+
+  /* A status line that has just changed ("Link copied") comes in with a small pop
+     (motion.js sets .is-said for a moment). */
+  .is-said { animation: mark-pop var(--t-pop) var(--ease-spring) backwards; }
+  .is-copied { animation: bounce var(--t-pop) var(--ease-spring); }
+
+  /* -- 7 Lists and pages ------------------------------------------------------
+
+     The past nights: the rows come in one after another, as far down as a
+     phone's screen shows; the rest are already there when scrolled to. */
+  .nights > li { animation: rise var(--t-turn) var(--ease-out) backwards; }
+  .nights > li:nth-child(1) { animation-delay: calc(var(--t-press) * 0.6); }
+  .nights > li:nth-child(2) { animation-delay: calc(var(--t-press) * 1); }
+  .nights > li:nth-child(3) { animation-delay: calc(var(--t-press) * 1.4); }
+  .nights > li:nth-child(4) { animation-delay: calc(var(--t-press) * 1.8); }
+  .nights > li:nth-child(5) { animation-delay: calc(var(--t-press) * 2.2); }
+  .nights > li:nth-child(6) { animation-delay: calc(var(--t-press) * 2.6); }
+  .nights > li:nth-child(7) { animation-delay: calc(var(--t-press) * 3); }
+  .nights > li:nth-child(n+8) { animation-delay: calc(var(--t-press) * 3.4); }
+
+  /* The home page: the moon and its Shamsa open with the words (lead.css settles
+     the words), and the sections under the fold rise as they come into view
+     (motion.js). Each step of "How it works" follows the one before. */
+  .will-reveal {
+    opacity: 0; transform: translate3d(0, 18px, 0);
+    transition: opacity var(--t-reveal) var(--ease-out), transform var(--t-reveal) var(--ease-out);
+  }
+  .will-reveal.is-revealed { opacity: 1; transform: none; }
+  .will-reveal .home-steps > li {
+    opacity: 0; transform: translate3d(0, 12px, 0);
+    transition: opacity var(--t-reveal) var(--ease-out), transform var(--t-reveal) var(--ease-out);
+  }
+  .will-reveal.is-revealed .home-steps > li { opacity: 1; transform: none; }
+  .will-reveal.is-revealed .home-steps > li:nth-child(1) { transition-delay: calc(var(--t-press) * 1.5); }
+  .will-reveal.is-revealed .home-steps > li:nth-child(2) { transition-delay: calc(var(--t-press) * 3); }
+  .will-reveal.is-revealed .home-steps > li:nth-child(3) { transition-delay: calc(var(--t-press) * 4.5); }
+
+  /* The lead's pages (set up, PIN, edit, the new PIN): each part settles in, one
+     after another, as the page opens. The home page settles its own words. */
+  .lead-main:not(.lead-main--home) > * { animation: rise var(--t-settle) var(--ease-out) backwards; }
+  .lead-main:not(.lead-main--home) > :nth-child(2) { animation-delay: var(--t-press); }
+  .lead-main:not(.lead-main--home) > :nth-child(3) { animation-delay: calc(var(--t-press) * 2); }
+  .lead-main:not(.lead-main--home) > :nth-child(n+4) { animation-delay: calc(var(--t-press) * 3); }
+  /* The edit page's preview, each time a change brings a new one (lead.js puts
+     it in place): it comes up softly instead of flicking over. */
+  .preview-slot > * { animation: refresh var(--t-turn) var(--ease-out) backwards; }
+
+  /* Recite: each answer the page shows (the result, the verse found, the
+     questions) settles in, and while it listens its panel's edge breathes. */
+  .recite-live, .recite-result, .recite-found, .recite-questions, .recite-text {
+    animation: rise var(--t-turn) var(--ease-out) backwards;
+  }
+  .is-listening .recite-live::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 1px var(--gold), 0 0 18px var(--glow-answer);
+    animation: listen var(--t-listen) var(--ease-calm) infinite alternate;
+  }
+  body.has-sheet .recite-live::before { animation-play-state: paused; }
+
+  /* The page that could not be found: its crescent drifts, very slowly. */
+  .lost-sky .crescent { animation: drift var(--t-drift) var(--ease-calm) infinite alternate; }
+}
+
+@keyframes shamsa-unfold {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.86) rotate(-12deg); }
+}
+@keyframes ring-bloom {
+  0% { opacity: 0; transform: scale(0.97); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.07); }
+}
+@keyframes sheen {
+  from { transform: translate3d(-110%, 0, 0); }
+  to { transform: translate3d(110%, 0, 0); }
+}
+@keyframes sheen-rtl {
+  from { transform: translate3d(110%, 0, 0); }
+  to { transform: translate3d(-110%, 0, 0); }
+}
+@keyframes answer-glow {
+  0% { opacity: 0; transform: scale(0.985); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.025); }
+}
+@keyframes nudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 0, 0); }
+  40% { transform: translate3d(4px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(2px, 0, 0); }
+}
+@keyframes mark-pop {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes quiz-star-lit {
+  0% { opacity: 0; transform: translateY(var(--dy, 0px)) scale(0.4) rotate(-36deg); }
+  70% { opacity: 1; transform: translateY(var(--dy, 0px)) scale(1.18) rotate(4deg); }
+  100% { opacity: 1; transform: translateY(var(--dy, 0px)); }
+}
+@keyframes menu-pop {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.94); }
+}
+@keyframes rise-small {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+}
+@keyframes close-turn {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+}
+@keyframes ripple {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.18, 1.5); }
+}
+@keyframes bounce {
+  from { transform: scale(0.94); }
+}
+@keyframes refresh {
+  from { opacity: 0.35; transform: translate3d(0, 4px, 0); }
+}
+@keyframes listen {
+  from { opacity: 0.25; }
+  to { opacity: 0.85; }
+}
+@keyframes drift {
+  from { transform: translate3d(0, -3px, 0) rotate(-3deg); }
+  to { transform: translate3d(0, 3px, 0) rotate(3deg); }
+}
+
+/* On paper, every section stands where it would with no motion at all. */
+@media print {
+  .will-reveal, .will-reveal .home-steps > li { opacity: 1; transform: none; }
+}
