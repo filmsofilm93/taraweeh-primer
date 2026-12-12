@@ -114,6 +114,9 @@ OVERVIEW_ID = re.compile(r"^(?:brief|gist)-(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3
 #: The word of the night's one line (12 Dec 2026): its verse, its place in the verse and a hash of the
 #: line's words in one language (tests/test_hidden_why.py).
 WHY_ID = re.compile(r"^why-\d{1,3}-\d{1,3}-\d{1,3}-[0-9a-f]{8}$")
+#: A line for one language (12 Dec 2026): a language code and a colon before any id above
+#: (tests/test_hidden_language.py).
+LANGUAGE_PREFIX = re.compile(r"^(en|ur|ar):")
 
 
 def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
@@ -121,14 +124,15 @@ def test_the_shipped_file_holds_only_ids_of_questions_and_summaries():
     lines = hidden.HIDDEN_FILE.read_text(encoding="utf-8").splitlines()
     ids = [line.split("#", 1)[0].strip() for line in lines if line.split("#", 1)[0].strip()]
     assert ids, "the list ships with at least the question hidden on 10 Dec 2026"
+    plain = [LANGUAGE_PREFIX.sub("", item, count=1) for item in ids]
     assert all(
         checks.QUIZ_ID.match(item) or DETAIL_ID.match(item) or checks.PARAGRAPH_ID.match(item) or OLDER_ID.match(item)
         or OVERVIEW_ID.match(item) or WHY_ID.match(item)
-        for item in ids
+        for item in plain
     )
     assert len(ids) == len(set(ids))
     # An id that names a range names a real one: its first verse is not after its last.
-    for item in ids:
+    for item in plain:
         match = DETAIL_ID.match(item) or OVERVIEW_ID.match(item)
         if match:
             first, last = (int(match[1]), int(match[2])), (int(match[3]), int(match[4]))

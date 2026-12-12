@@ -1129,6 +1129,7 @@ class Quote:
     needs_approval: bool = False
     approved: bool = False
     hidden: bool = False
+    hidden_in: list[str] = field(default_factory=list)  # languages whose own line ("ar:<id>") hides it there alone
     pieces: list[Piece] = field(default_factory=list)
     retyped: list[Retyped] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -1231,6 +1232,10 @@ def read_quotes(directory: Path | None, read_on: bool = False) -> tuple[list[Quo
                 quotes[(from_key, to_key, quote_id)] = quote
             elif quote.arabic != arabic:
                 quote.notes.append(f"the {language} bundle chooses other sentences, or another passage, than the first one read")
+            if not quote.hidden and language not in quote.hidden_in:
+                with hidden.scoped(language):  # a line such as "ar:<id>" hides it on that language's pages alone
+                    if hidden.is_hidden(quote_id):
+                        quote.hidden_in.append(language)
             if raw_quote.get("quote_translation"):  # an Arabic primer carries none: the book's own words are shown
                 quote.translations[language] = str(raw_quote["quote_translation"])
     ordered = sorted(
@@ -1310,6 +1315,9 @@ def quote_label(quote: Quote) -> str:
         state.append("approved, so shown" if quote.approved else "not approved yet, so not shown")
     if quote.hidden:
         state.append("hidden by data/hidden.txt")
+    elif quote.hidden_in:
+        names = ", ".join(_LANGUAGES.get(language, language) for language in quote.hidden_in)
+        state.append(f"hidden by data/hidden.txt in {names} only")
     about = quote.about[0] if quote.about[0] == quote.about[1] else f"{quote.about[0]} to {quote.about[1]}"
     return (
         f"{quote.id}: {_KIND_NAMES.get(quote.kind, quote.kind)} on {about}, {night_label(quote)}; "

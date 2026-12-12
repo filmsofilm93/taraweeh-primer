@@ -50,6 +50,9 @@ Rules from the build brief that live here:
   paragraphs, untouched. The word of the night's one line is named the
   same way, and a listed line leaves the word, its meaning and its verse
   without it.
+- Every one of these decisions is made in the page's language
+  (``hidden.scoped``): a line that begins "ar:" (or "en:", "ur:") hides its
+  id on that language's pages only.
 - The du'a stage stores verse keys. Verses of that list that follow one
   another in one surah (ayah n, n+1, ...) are shown as one du'a: one entry
   with one reference for the span, each verse still on its own with its
@@ -1501,7 +1504,10 @@ def build_night(
 
     view.state = TONIGHT if view.is_tonight else PAST
     view.primer_id = primer.id
-    _fill_from_primer(view, builder, primer.content, mosque, night, max_duas)
+    # Every hide decision for the page is made in here, in the page's language:
+    # a line of data/hidden.txt such as "ar:quiz-..." hides on Arabic pages only.
+    with hidden.scoped(view.language):
+        _fill_from_primer(view, builder, primer.content, mosque, night, max_duas)
 
     following = schedule.night(night.number + 1)
     if following is not None:

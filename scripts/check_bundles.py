@@ -42,7 +42,12 @@ Then, for all of them together:
   bundle of a night have different ids), and which bundles that leaves
   without a short summary;
 - which ids in data/hidden.txt match nothing in any bundle (a ``dua-`` line
-  matches when some bundle's du'a list holds that verse);
+  matches when some bundle's du'a list holds that verse). A line for one
+  language (``ar:quiz-...``: app/hidden.py) is weighed against the bundles
+  of that language alone: it counts and is marked only there, the lists
+  name it with its language ("Arabic only"), it matches nothing when no
+  bundle of that language has the id, and a line whose prefix is not a
+  language of the app matches nothing;
 - whether the paragraphs of each Urdu summary carry the ids of the English
   summary of the same range (an id is built from the English words, so one
   line of data/hidden.txt hides a paragraph in both languages);
@@ -63,7 +68,7 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -106,6 +111,7 @@ class QuoteLine:
     hidden: bool | None  # None: this kind needs no approval
     where: str = ""  # the verse it is about, or its theme's verses ("26:192 to 26:227")
     translation: str = ""  # the app's own translation of it, as stored
+    language: str = ""  # the language of its bundle: a line such as "ar:lesson-..." hides it there alone
 
     @property
     def over(self) -> bool:
@@ -113,8 +119,15 @@ class QuoteLine:
 
     @property
     def listed(self) -> bool:
-        """Whether data/hidden.txt names this quote (whatever its kind, approved or not)."""
-        return hidden.is_hidden(self.id)
+        """Whether data/hidden.txt names this quote in its bundle's language (whatever its kind, approved or not)."""
+        with hidden.scoped(self.language or None):
+            return hidden.is_hidden(self.id)
+
+    @property
+    def mark(self) -> str:
+        """What ``--parts`` writes after its id: how data/hidden.txt hides it, or nothing."""
+        with hidden.scoped(self.language or None):
+            return hide_mark(self.id)
 
 
 @dataclass
@@ -148,11 +161,58 @@ def parts_meta():
     return get_meta()
 
 
+# -- one bundle's own language ---------------------------------------------------
+#
+# A line of data/hidden.txt may name one language ("ar:para-...": app/hidden.py).
+# Every decision about one bundle below is made in that bundle's language, the
+# way a page in that language makes it.
+
+
+def in_language(check):
+    """Make a check of one bundle (its first argument) in that bundle's language."""
+
+    @wraps(check)
+    def run(result, *args, **kwargs):
+        with hidden.scoped(getattr(result, "language", "") or None):
+            return check(result, *args, **kwargs)
+
+    return run
+
+
+HIDDEN_MARK = "  (HIDDEN by data/hidden.txt)"
+
+
+def hide_mark(own_id) -> str:
+    """``HIDDEN_MARK`` when a plain line hides this id here, a mark naming the language when only a line for it does."""
+    line = hidden.hidden_by(own_id if isinstance(own_id, str) else None)
+    if line is None:
+        return ""
+    if line == str(own_id).strip():
+        return HIDDEN_MARK
+    language = hidden.current_language() or ""
+    return f"  (HIDDEN by data/hidden.txt, {LANGUAGE_NAMES.get(language, language)} only: {line})"
+
+
+def listed_lines(result, own_ids: list[str]) -> tuple[list[str], str]:
+    """The lines of data/hidden.txt that hide these ids of one bundle, and that bundle's language as the lists name it.
+
+    A line is written as it stands in the file (``para-...`` or
+    ``ar:para-...``); the language reads "Arabic only" when every one of
+    them is a line for that language alone.
+    """
+    with hidden.scoped(result.language or None):
+        lines = [hidden.hidden_by(own_id) or own_id for own_id in own_ids]
+    name = LANGUAGE_NAMES.get(result.language, result.language)
+    only = bool(lines) and all(line != own_id for line, own_id in zip(lines, own_ids))
+    return lines, f"{name} only" if only else name
+
+
+@in_language
 def part_lines(result: Checked) -> list[str]:
     """One bundle's in-depth summary and quiz: every heading, every paragraph and every question, each with its id."""
     lines: list[str] = []
     if result.detail:
-        mark = "  (HIDDEN by data/hidden.txt)" if detail_hidden(result) else ""
+        mark = hide_mark(detail_id_of(result))
         lines.append(f"summary  {result.from_key} to {result.to_key} [{detail_id_of(result)}]{mark}")
         for section in result.detail.get("sections") or []:
             paragraphs = section.get("paragraphs") or []
@@ -164,12 +224,12 @@ def part_lines(result: Checked) -> list[str]:
             )
             for place, paragraph in enumerate(paragraphs):
                 own_id = ids[place] if place < len(ids) else "(no id)"
-                mark = "  (HIDDEN by data/hidden.txt)" if hidden.is_hidden(own_id) else ""
+                mark = hide_mark(own_id)
                 lines.append(f"  paragraph [{own_id}]{mark}: {paragraph}")
     for question in result.quiz or []:
         options = question.get("options") or []
         answer = question.get("answer")
-        mark = "  (HIDDEN by data/hidden.txt)" if hidden.is_hidden(question.get("id")) else ""
+        mark = hide_mark(question.get("id"))
         # Every option is listed, the right one marked: a fault in a question
         # is most often in what it offers as wrong.
         offered = "  |  ".join(
@@ -188,6 +248,7 @@ def detail_id_of(result: Checked) -> str:
     return hidden.detail_id(result.from_key, result.to_key)
 
 
+@in_language
 def detail_hidden(result: Checked) -> bool:
     """Whether this bundle has an in-depth summary that data/hidden.txt keeps whole from readers by its range."""
     return bool(result.detail) and hidden.is_hidden(detail_id_of(result))
@@ -202,27 +263,28 @@ def paragraph_ids_of(result: Checked) -> list[str]:
     return [own_id for section in detail_sections(result) for own_id in section.get("paragraph_ids") or []]
 
 
+@in_language
 def paragraphs_hidden(result: Checked) -> list[str]:
     """The ids of this bundle's paragraphs that data/hidden.txt names."""
     return hidden.hidden_paragraphs(detail_sections(result))
 
 
+@in_language
 def detail_shown(result: Checked) -> list[dict]:
     """The sections of a bundle's in-depth summary as a reader is offered them (none: it is not offered)."""
     return list(hidden.shown_detail(detail_sections(result), result.from_key, result.to_key) or [])
 
 
+@in_language
 def hidden_count(result: Checked) -> int:
     """How many of a bundle's quiz questions data/hidden.txt keeps from readers."""
     return sum(1 for question in result.quiz or [] if hidden.is_hidden(question.get("id")))
 
 
+@in_language
 def quiz_shown(result: Checked) -> int:
     """How many questions of a bundle's quiz a reader is offered (0: the quiz is not offered)."""
     return len(hidden.shown_questions(result.quiz) or [])
-
-
-HIDDEN_MARK = "  (HIDDEN by data/hidden.txt)"
 
 
 def lesson_of(result: Checked) -> QuoteLine | None:
@@ -248,16 +310,25 @@ def dua_keys_of(result: Checked) -> list[str]:
     return list(dict.fromkeys(keys))
 
 
+@in_language
 def duas_hidden(result: Checked) -> list[str]:
     """The verses of this bundle's du'a list that data/hidden.txt takes off it."""
     return [key for key in dua_keys_of(result) if hidden.is_hidden(hidden.dua_id(key))]
 
 
+@in_language
 def dua_entries(result: Checked) -> list[list[str]]:
     """The du'a list as a page shows it: what the hide list leaves, with neighbouring verses as one entry."""
     return dua_runs(hidden.shown_duas(dua_keys_of(result)), parts_meta())
 
 
+@in_language
+def duas_shown(result: Checked) -> list[str]:
+    """The verses of this bundle's du'a list that a reader is shown."""
+    return hidden.shown_duas(dua_keys_of(result))
+
+
+@in_language
 def older_summary(result: Checked) -> str:
     """ "lesson: shown; quotes from the scholars: 5 (1 hidden, 4 shown); du'a list: 18 verses ..." for one bundle."""
     lesson = lesson_of(result)
@@ -283,13 +354,14 @@ def _span_words(run: list[str]) -> str:
     return run[0] if len(run) == 1 else f"{run[0]} to {run[-1]} ({len(run)} verses)"
 
 
+@in_language
 def older_part_lines(result: Checked) -> list[str]:
     """One bundle's lesson, its quotes "From the scholars" and its du'a verses, each with its id."""
     lines: list[str] = []
     lesson = lesson_of(result)
     for quote in ([lesson] if lesson else []) + scholars_quotes(result):
         name = "lesson  " if quote.kind == "lesson" else "scholars"
-        lines.append(f"{name} {quote.where} [{quote.id}]{HIDDEN_MARK if quote.listed else ''}: {quote.translation}")
+        lines.append(f"{name} {quote.where} [{quote.id}]{quote.mark}: {quote.translation}")
     keys = dua_keys_of(result)
     if keys:
         entries = dua_entries(result)
@@ -299,7 +371,7 @@ def older_part_lines(result: Checked) -> list[str]:
         )
         for key in keys:
             own_id = hidden.dua_id(key)
-            lines.append(f"  du'a verse {key} [{own_id}]{HIDDEN_MARK if hidden.is_hidden(own_id) else ''}")
+            lines.append(f"  du'a verse {key} [{own_id}]{hide_mark(own_id)}")
     return lines
 
 
@@ -332,11 +404,13 @@ def brief_parts(result: Checked) -> list[tuple[int, int, str, str]]:
     ]
 
 
+@in_language
 def brief_hidden(result: Checked) -> list[str]:
     """The ids of this bundle's short-summary sentences that data/hidden.txt names, in reading order."""
     return hidden.hidden_brief(hidden.brief_paragraphs(result.summary), *brief_range(result))
 
 
+@in_language
 def brief_shown(result: Checked) -> tuple[str, ...]:
     """The short summary's paragraphs as a reader is shown them (none: no Summary card)."""
     return tuple(hidden.shown_brief(hidden.brief_paragraphs(result.summary), *brief_range(result)))
@@ -356,6 +430,7 @@ def gist_parts(result: Checked) -> list[tuple[int, str, str, str, str, str]]:
     return parts
 
 
+@in_language
 def gists_hidden(result: Checked) -> list[str]:
     """The ids of this bundle's gists that data/hidden.txt names, in the order of its themes."""
     return [own_id for _, _, _, own_id, _, _ in gist_parts(result) if hidden.is_hidden(own_id)]
@@ -374,6 +449,7 @@ def why_part(result: Checked) -> tuple[str, int, str, str] | None:
     return key, position, hidden.why_id(key, position, why), why
 
 
+@in_language
 def overview_summary(result: Checked) -> str:
     """ "short summary: 7 sentences (1 hidden, 6 shown in 2 paragraphs); theme gists: 5 (1 hidden)" for one bundle."""
     sentences = brief_parts(result)
@@ -394,26 +470,28 @@ def overview_summary(result: Checked) -> str:
     return f"short summary: {brief}; theme gists: {said}"
 
 
+@in_language
 def overview_part_lines(result: Checked) -> list[str]:
     """One bundle's short summary, sentence by sentence, and its themes' gists, each with its id."""
     lines: list[str] = []
     first, last = brief_range(result)
     for paragraph, sentence, own_id, words in brief_parts(result):
-        mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
+        mark = hide_mark(own_id)
         lines.append(
             f"brief    {first} to {last}, paragraph {paragraph}, sentence {sentence} [{own_id}]{mark}: {words}"
         )
     for number, start, end, own_id, title, gist in gist_parts(result):
-        mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
+        mark = hide_mark(own_id)
         lines.append(f"gist     theme {number}, {start} to {end} ({title}) [{own_id}]{mark}: {gist}")
     why = why_part(result)
     if why is not None:
         key, position, own_id, words = why
-        mark = HIDDEN_MARK if hidden.is_hidden(own_id) else ""
+        mark = hide_mark(own_id)
         lines.append(f"why      word of the night, {key} word {position} [{own_id}]{mark}: {words}")
     return lines
 
 
+@in_language
 def parts_summary(result: Checked) -> str:
     """ "in-depth summary: 6 sections, 555 words; quiz: 5 questions" for one bundle."""
     if result.detail:
@@ -440,6 +518,98 @@ def parts_summary(result: Checked) -> str:
             else f"fewer than {hidden.QUIZ_LEAST} left, so readers are offered NO quiz)"
         )
     return f"in-depth summary: {summary}; quiz: {quiz}"
+
+
+def only_in(language: str) -> str:
+    """ "Arabic only": how the lists name a line for one language."""
+    return f"{LANGUAGE_NAMES.get(language, language)} only"
+
+
+def all_ids(results: list[Checked]) -> dict:
+    """Every id a line of data/hidden.txt could name in these bundles, by kind (``quote_kinds``: each quote's kind)."""
+    quote_kinds = {quote.id: quote.kind for r in results for quote in r.quotes}
+    return {
+        "quiz": {q.get("id") for r in results for q in r.quiz or []},
+        "detail": {detail_id_of(r) for r in results if r.detail},
+        "para": {own_id for r in results for own_id in paragraph_ids_of(r)},
+        "quote": set(quote_kinds),
+        "quote_kinds": quote_kinds,
+        "dua": {hidden.dua_id(key) for r in results for key in dua_keys_of(r)},
+        "brief": {own_id for r in results for _, _, own_id, _ in brief_parts(r)},
+        "gist": {own_id for r in results for _, _, _, own_id, _, _ in gist_parts(r)},
+        "why": {part[2] for r in results for part in [why_part(r)] if part is not None},
+    }
+
+
+#: The kinds of id ``all_ids`` gathers (``quote_kinds`` beside them says which kind each quote is).
+ID_KINDS = ("quiz", "detail", "para", "quote", "dua", "brief", "gist", "why")
+
+
+def weigh_hide_list(readable: list[Checked]) -> dict[str, list[tuple[str | None, str]]]:
+    """Each line of data/hidden.txt as ``(language or None, id)``, sorted by what it names in these bundles.
+
+    Keys: ``quiz``, ``detail``, ``para``, ``lesson``, ``deeper``,
+    ``approvable`` (a dictionary quote or an occasion report), ``dua``,
+    ``brief``, ``gist``, ``why`` and ``orphans`` (the lines that name
+    nothing). A plain line is weighed against every bundle; a line for one
+    language ("ar:quiz-...") against the bundles of that language alone, so
+    it is an orphan when none of them has the id, and so is a line whose
+    prefix is not in ``versions.LANGUAGES``. Plain lines come first, in the
+    order of their ids (the du'a verses in the order of the Quran).
+    """
+    entries = sorted(
+        (hidden.language_of(line) for line in hidden.hidden_ids()),
+        key=lambda entry: (entry[0] is not None, entry[0] or "", entry[1]),
+    )
+    every = all_ids(readable)
+    per_language = {
+        language: all_ids([r for r in readable if r.language == language]) for language in versions.LANGUAGES
+    }
+
+    def ids_for(prefix: str | None) -> dict | None:
+        return every if prefix is None else per_language.get(prefix)
+
+    def matching(kind: str, quote_kind=None) -> list[tuple[str | None, str]]:
+        found = []
+        for prefix, own_id in entries:
+            ids = ids_for(prefix)
+            if ids is None or own_id not in ids[kind]:
+                continue
+            if quote_kind is None or ids["quote_kinds"].get(own_id) in quote_kind:
+                found.append((prefix, own_id))
+        return found
+
+    return {
+        "quiz": matching("quiz"),
+        "detail": matching("detail"),
+        "para": matching("para"),
+        "lesson": matching("quote", ("lesson",)),
+        "deeper": matching("quote", ("deeper",)),
+        "approvable": matching("quote", ("word", "occasion")),
+        "dua": sorted(
+            matching("dua"),
+            key=lambda entry: (entry[0] is not None, entry[0] or "", tuple(int(n) for n in entry[1].split("-")[1:])),
+        ),
+        "brief": matching("brief"),
+        "gist": matching("gist"),
+        "why": matching("why"),
+        "orphans": [
+            (prefix, own_id)
+            for prefix, own_id in entries
+            if ids_for(prefix) is None or not any(own_id in ids_for(prefix)[kind] for kind in ID_KINDS)
+        ],
+    }
+
+
+def orphan_line(prefix: str | None, own_id: str) -> str:
+    """How the list of lines that match nothing names one: a plain id as it is; a prefixed one with why."""
+    if prefix is None:
+        return f"  {own_id}"
+    if prefix in versions.LANGUAGES:
+        name = LANGUAGE_NAMES.get(prefix, prefix)
+        return f"  {prefix}:{own_id}  (a line for {name} only: no {name} bundle has this id)"
+    return (f"  {prefix}:{own_id}  (\"{prefix}\" is not a language of the app ({', '.join(versions.LANGUAGES)}), "
+            "so this line hides nothing)")
 
 
 def paragraph_ids_across(results: list[Checked]) -> None:
@@ -620,6 +790,7 @@ def check_file(path: Path, session: Session) -> Checked:
             hidden=(quote.get("id") not in approved) if quote.get("id") in needs_approval else None,
             where=where.get(id(quote)) or str(quote.get("verse_key") or ""),
             translation=str(quote.get("quote_translation") or ""),
+            language=result.language,
         )
         result.quotes.append(line)
         if line.over:
@@ -759,34 +930,25 @@ def main(argv: list[str] | None = None) -> int:
         print("  none")
 
     # -- the hide list -------------------------------------------------------------
-    listed = hidden.hidden_ids()
-    question_ids = {q.get("id") for r in readable for q in r.quiz or []}
-    detail_ids = {detail_id_of(r) for r in readable if r.detail}
-    paragraph_ids = {own_id for r in readable for own_id in paragraph_ids_of(r)}
-    hidden_here = sorted(listed & question_ids)
-    hidden_details = sorted(listed & detail_ids)
-    hidden_paragraphs = sorted(listed & paragraph_ids)
+    weighed = weigh_hide_list(readable)
+    hidden_here = weighed["quiz"]
+    hidden_details = weighed["detail"]
+    hidden_paragraphs = weighed["para"]
     # The older parts: the lesson, the quotes "From the scholars", the du'a lists, and
     # the two kinds of quote that need approval (a line here outranks an approval).
-    quote_kinds = {quote.id: quote.kind for r in readable for quote in r.quotes}
-    dua_ids = {hidden.dua_id(key) for r in readable for key in dua_keys_of(r)}
-    hidden_lessons = sorted(i for i in listed if quote_kinds.get(i) == "lesson")
-    hidden_scholars = sorted(i for i in listed if quote_kinds.get(i) == "deeper")
-    hidden_approvable = sorted(i for i in listed if quote_kinds.get(i) in ("word", "occasion"))
-    hidden_duas = sorted(listed & dua_ids, key=lambda i: tuple(int(n) for n in i.split("-")[1:]))
+    quote_kinds = all_ids(readable)["quote_kinds"]
+    hidden_lessons = weighed["lesson"]
+    hidden_scholars = weighed["deeper"]
+    hidden_approvable = weighed["approvable"]
+    hidden_duas = weighed["dua"]
     # The short summary's sentences and the themes' gists: ids built from the words of one language.
-    brief_ids = {own_id for r in readable for _, _, own_id, _ in brief_parts(r)}
-    gist_ids = {own_id for r in readable for _, _, _, own_id, _, _ in gist_parts(r)}
-    hidden_brief = sorted(listed & brief_ids)
-    hidden_gists = sorted(listed & gist_ids)
+    hidden_brief = weighed["brief"]
+    hidden_gists = weighed["gist"]
     briefless = sorted((r for r in readable if brief_parts(r) and not brief_shown(r)), key=order)
     # The word of the night's line: an id built from its words in one language.
-    why_ids = {part[2] for r in readable for part in [why_part(r)] if part is not None}
-    hidden_whys = sorted(listed & why_ids)
-    hidden_orphans = sorted(
-        listed - question_ids - detail_ids - paragraph_ids - set(quote_kinds) - dua_ids - brief_ids - gist_ids
-        - why_ids
-    )
+    why_ids = all_ids(readable)["why"]
+    hidden_whys = weighed["why"]
+    hidden_orphans = weighed["orphans"]
     lessonless = sorted((r for r in readable if lesson_hidden(r)), key=order)
     dualess = sorted((r for r in readable if dua_keys_of(r) and not dua_entries(r)), key=order)
     quizless = sorted(
@@ -803,13 +965,14 @@ def main(argv: list[str] | None = None) -> int:
         return f"Night {number}" if number else f"{r.from_key} to {r.to_key}"
 
     print("\nKept from readers by data/hidden.txt (to show one again, take its line out):")
-    for question_id in hidden_here:
-        print(f"  {question_id}")
+    for prefix, question_id in hidden_here:
+        print(f"  {question_id}" if prefix is None else f"  {prefix}:{question_id}  ({only_in(prefix)})")
     for r in sorted((r for r in readable if detail_hidden(r)), key=order):
-        print(f"  {detail_id_of(r)}  (the in-depth summary of {night_name(r)}, "
-              f"{LANGUAGE_NAMES.get(r.language, r.language)}: not offered)")
+        (line,), language = listed_lines(r, [detail_id_of(r)])
+        print(f"  {line}  (the in-depth summary of {night_name(r)}, {language}: not offered)")
     for r in sorted((r for r in readable if paragraphs_hidden(r)), key=order):
         gone = paragraphs_hidden(r)
+        named, language = listed_lines(r, gone)
         shown = detail_shown(r)
         sections = detail_sections(r)
         total = sum(len(section.get("paragraphs") or []) for section in sections)
@@ -818,39 +981,47 @@ def main(argv: list[str] | None = None) -> int:
             else f"{len(shown)} of {len(sections)} sections and {total - len(gone)} of {total} paragraphs shown" if shown
             else "too little left: not offered"
         )
-        print(f"  {', '.join(gone)}  ({len(gone)} paragraph(s) of the in-depth summary of {night_name(r)}, "
-              f"{LANGUAGE_NAMES.get(r.language, r.language)}: {state})")
+        print(f"  {', '.join(named)}  ({len(gone)} paragraph(s) of the in-depth summary of {night_name(r)}, "
+              f"{language}: {state})")
     for r in lessonless:
-        print(f"  {lesson_of(r).id}  (the lesson of {night_name(r)}, on {lesson_of(r).where}, "
-              f"{LANGUAGE_NAMES.get(r.language, r.language)}: no lesson card)")
+        (line,), language = listed_lines(r, [lesson_of(r).id])
+        print(f"  {line}  (the lesson of {night_name(r)}, on {lesson_of(r).where}, {language}: no lesson card)")
     for r in sorted((r for r in readable if any(q.listed for q in scholars_quotes(r))), key=order):
         quotes = scholars_quotes(r)
         gone = [q for q in quotes if q.listed]
-        print(f"  {', '.join(q.id for q in gone)}  ({len(gone)} quote(s) \"From the scholars\" of {night_name(r)}, "
-              f"{LANGUAGE_NAMES.get(r.language, r.language)}: {len(quotes) - len(gone)} of {len(quotes)} shown)")
+        named, language = listed_lines(r, [q.id for q in gone])
+        print(f"  {', '.join(named)}  ({len(gone)} quote(s) \"From the scholars\" of {night_name(r)}, "
+              f"{language}: {len(quotes) - len(gone)} of {len(quotes)} shown)")
     for r in sorted((r for r in readable if duas_hidden(r)), key=order):
         gone, keys, entries = duas_hidden(r), dua_keys_of(r), dua_entries(r)
         state = (
             f"{len(keys) - len(gone)} of {len(keys)} verses left, shown as {len(entries)} du'a(s)" if entries
             else f"none of {len(keys)} verse(s) left: no du'a list"
         )
-        print(f"  {', '.join(hidden.dua_id(key) for key in gone)}  ({len(gone)} verse(s) of the du'a list of "
-              f"{night_name(r)}, {LANGUAGE_NAMES.get(r.language, r.language)}: {state})")
-    for quote_id in hidden_approvable:
-        kind_name = "word of the night" if quote_kinds[quote_id] == "word" else "why it was revealed"
-        print(f"  {quote_id}  ({kind_name}: kept hidden even if its id is in data/approved.txt)")
+        named, language = listed_lines(r, [hidden.dua_id(key) for key in gone])
+        print(f"  {', '.join(named)}  ({len(gone)} verse(s) of the du'a list of {night_name(r)}, {language}: {state})")
+    for prefix, quote_id in hidden_approvable:
+        kind_name = "word of the night" if quote_kinds.get(quote_id) == "word" else "why it was revealed"
+        if prefix is None:
+            print(f"  {quote_id}  ({kind_name}: kept hidden even if its id is in data/approved.txt)")
+        else:
+            print(f"  {prefix}:{quote_id}  ({kind_name}, {only_in(prefix)}: kept hidden there even if its id is in "
+                  "data/approved.txt)")
     for r in sorted((r for r in readable if brief_hidden(r)), key=order):
         gone, total, shown = brief_hidden(r), len(brief_parts(r)), brief_shown(r)
         state = (
             f"{total - len(gone)} of {total} sentences shown, in {len(shown)} paragraph(s)" if shown
             else f"none of {total} sentence(s) left: no short summary"
         )
-        print(f"  {', '.join(gone)}  ({len(gone)} sentence(s) of the short summary of {night_name(r)}, "
+        named, _ = listed_lines(r, gone)
+        print(f"  {', '.join(named)}  ({len(gone)} sentence(s) of the short summary of {night_name(r)}, "
               f"{LANGUAGE_NAMES.get(r.language, r.language)} only: {state})")
     for r in sorted((r for r in readable if gists_hidden(r)), key=order):
+        hidden_here_too = set(gists_hidden(r))
         for number, start, end, own_id, _title, _gist in gist_parts(r):
-            if hidden.is_hidden(own_id):
-                print(f"  {own_id}  (the gist of theme {number}, {start} to {end}, of {night_name(r)}, "
+            if own_id in hidden_here_too:
+                (line,), _ = listed_lines(r, [own_id])
+                print(f"  {line}  (the gist of theme {number}, {start} to {end}, of {night_name(r)}, "
                       f"{LANGUAGE_NAMES.get(r.language, r.language)} only: the theme shows no gist line)")
     if not (hidden_here or hidden_details or hidden_paragraphs or hidden_lessons or hidden_scholars
             or hidden_duas or hidden_approvable or hidden_brief or hidden_gists):
@@ -867,8 +1038,8 @@ def main(argv: list[str] | None = None) -> int:
               "short summary hidden, so it has no Summary card (and no way in to its in-depth summary)")
     print("Ids in data/hidden.txt that match no quiz question, no paragraph, no in-depth summary, no lesson, "
           "no quote, no du'a verse, no sentence of a short summary and no theme's gist in any bundle:")
-    for question_id in hidden_orphans:
-        print(f"  {question_id}")
+    for prefix, own_id in hidden_orphans:
+        print(orphan_line(prefix, own_id))
     if not hidden_orphans:
         print("  none")
 
@@ -958,7 +1129,7 @@ def main(argv: list[str] | None = None) -> int:
           f"(the word and its meaning still show; an id names the words of one language); "
           f"lines shown: {len(why_ids) - len(hidden_whys)} of {len(why_ids)}.")
     print(f"  Du'a lists: {sum(1 for r in readable if dua_entries(r))} bundle(s) show one; "
-          f"{sum(len(hidden.shown_duas(dua_keys_of(r))) for r in readable)} verse(s) shown as "
+          f"{sum(len(duas_shown(r)) for r in readable)} verse(s) shown as "
           f"{sum(len(dua_entries(r)) for r in readable)} du'a(s) across the bundles "
           "(verses that follow one another in one surah are one du'a).")
     print("  Nights with no bundle yet: "

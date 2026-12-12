@@ -44,14 +44,31 @@ the night (``word-...``) may stand here too. Such a quote is shown only
 once its id is in ``data/approved.txt``; a line here keeps it hidden even
 then (``is_hidden`` is asked beside ``approvals.is_approved``).
 
-An id of the first six kinds is the same in the English and the Urdu
-primer, so one line hides the thing in both. The last three kinds are **per
-language**: nothing is stored for a sentence of the short summary, for a
-gist or for the word's line, so its id is built from the words as they stand
-in that language, and
-the English wording and the Urdu wording each have an id of their own. A
-fault in one language is hidden there alone; hiding it in both takes two
-lines.
+An id of the first six kinds is the same in the English, the Urdu and the
+Arabic primer, so one line hides the thing in all three. The last three
+kinds are **per language**: nothing is stored for a sentence of the short
+summary, for a gist or for the word's line, so its id is built from the
+words as they stand in that language, and the English, the Urdu and the
+Arabic wording each have an id of their own. A fault in one language is
+hidden there alone; hiding it in every language takes a line for each.
+
+A line for one language only (``language_of``)
+----------------------------------------------
+A line may begin with a language code and a colon, then an id of any of
+the kinds above: ``ar:para-2-1-1a2b3c4d``. Such a line hides that thing on
+the pages of that language only, and every other language still shows it.
+It is how a fault in the Arabic wording of a quiz question or of a
+paragraph (whose ids are shared with the English and the Urdu) is hidden
+without taking the English and the Urdu text away. The codes are those of
+``versions.LANGUAGES`` (``en``, ``ur``, ``ar``); a line with any other
+prefix hides nothing, and ``scripts/check_bundles.py`` lists it. A line
+without a prefix hides in every language, exactly as before.
+
+The page code says which language it is building for with
+``with hidden.scoped(language):``. Inside it, ``is_hidden`` and every
+``shown_...`` and ``hidden_...`` helper below honour that language's lines
+as well as the plain ones; outside any scope they honour the plain lines
+alone. ``hidden_ids()`` still returns the lines as listed, prefixes and all.
 
 The rule for a quiz (``shown_questions``)
 -----------------------------------------
@@ -70,8 +87,8 @@ Until 11 Dec 2026 a summary could only be hidden whole, and one wrong
 sentence cost a night its summary. Now a reader who finds a wrong sentence
 hides the paragraph it stands in:
 
-1. A paragraph whose id is listed is not shown, in either language. Its id
-   is built from its English words, so the line hides exactly the words that
+1. A paragraph whose id is listed is not shown, in any language (an
+   ``ar:`` line: in Arabic only). Its id is built from its English words, so the line hides exactly the words that
    were read: a paragraph that is written again has another id and is shown
    until somebody reads it and lists it.
 2. A section left with no paragraph is not shown, heading and all. The page
@@ -84,7 +101,7 @@ hides the paragraph it stands in:
    (``DETAIL_LEAST_SHARE``). What is left then is a few remarks, not "what
    was recited tonight".
 4. A ``detail-...`` line still hides the whole summary of that range, in
-   either language. That id names the range and not the wording, so a
+   every language (an ``ar:detail-...`` line: in Arabic only). That id names the range and not the wording, so a
    summary written again for the same range stays hidden until the line is
    taken out: someone reads the new one first.
 5. A summary that no listed id touches is left exactly as it is.
@@ -98,7 +115,7 @@ The rule for the lesson (``shown_lesson``)
 ------------------------------------------
 A night has one lesson: a few sentences of a named book on one verse, with
 the app's translation. When its id is listed the night has no lesson, in
-either language, exactly as a night whose lesson could not be made: no
+every language, exactly as a night whose lesson could not be made: no
 lesson card, nothing of it on the large-print sheet or the imam's prep
 sheet, no "Read on in Arabic" sheet for it. The id ends in a hash of the
 passage and the sentences chosen, so a lesson that is made again from
@@ -107,7 +124,7 @@ other sentences has another id and is shown until somebody reads it.
 The rule for a quote "From the scholars" (``shown_quotes``)
 -----------------------------------------------------------
 A theme carries up to two quotes. A quote whose id is listed is not shown,
-in either language; the theme shows the quotes that are left, and a theme
+in any language; the theme shows the quotes that are left, and a theme
 left with none shows none (on the reader's page it then has no "From the
 scholars" button; the prep sheet says it has no quote). A hidden quote has
 no "Read on in Arabic" sheet either: it is taken out before anything is
@@ -180,7 +197,10 @@ from __future__ import annotations
 
 import hashlib
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
+from typing import Iterator
 
 from .config import DATA_DIR
 
@@ -189,9 +209,13 @@ HIDDEN_FILE = DATA_DIR / "hidden.txt"
 #: The fewest questions a quiz may be left with by this list and still be offered.
 QUIZ_LEAST = 3
 
+#: The language of the page being built (``scoped``); None outside any scope.
+_LANGUAGE: ContextVar[str | None] = ContextVar("hidden_language", default=None)
+
 
 @lru_cache(maxsize=1)
 def hidden_ids() -> frozenset[str]:
+    """Every line of the list as it stands, a language prefix included (``ar:quiz-...``)."""
     if not HIDDEN_FILE.exists():
         return frozenset()
     lines = HIDDEN_FILE.read_text(encoding="utf-8").splitlines()
@@ -200,16 +224,84 @@ def hidden_ids() -> frozenset[str]:
     )
 
 
+def language_of(line: str) -> tuple[str | None, str]:
+    """A listed line split into ``(language, id)``: ``("ar", "quiz-2-5-...")``, or ``(None, id)`` without a prefix.
+
+    No id of any kind holds a colon (a verse key's colon is written "-"), so
+    whatever stands before the first colon is the prefix. It is returned as
+    written, known language or not: ``scripts/check_bundles.py`` names a
+    prefix that is not in ``versions.LANGUAGES``.
+    """
+    text = str(line).strip()
+    if ":" not in text:
+        return None, text
+    prefix, own_id = text.split(":", 1)
+    return prefix.strip(), own_id.strip()
+
+
+@lru_cache(maxsize=32)
+def _lines_for(listed: frozenset[str], language: str | None) -> dict[str, str]:
+    """The ids the list hides on a page in ``language`` (None: in no scope), each with the line that names it.
+
+    A plain line wins over a prefixed one for the same id.
+    """
+    found: dict[str, str] = {}
+    for line in sorted(listed):
+        prefix, own_id = language_of(line)
+        if not own_id:
+            continue
+        if prefix is None:
+            found[own_id] = own_id
+        elif language is not None and prefix == language:
+            found.setdefault(own_id, f"{prefix}:{own_id}")
+    return found
+
+
+def _listed() -> dict[str, str]:
+    """What is hidden here: the plain lines, and the lines of the scope's language (``scoped``)."""
+    return _lines_for(hidden_ids(), _LANGUAGE.get())
+
+
+@contextmanager
+def scoped(language: str | None) -> Iterator[None]:
+    """Decide what is hidden for a page in ``language``: its own ``<language>:`` lines count too.
+
+    The scope ends with the ``with`` block, an error included, and scopes
+    may be nested (the inner one wins until it ends).
+    """
+    token = _LANGUAGE.set(language or None)
+    try:
+        yield
+    finally:
+        _LANGUAGE.reset(token)
+
+
+def current_language() -> str | None:
+    """The language of the scope this runs in (``scoped``), or None outside any."""
+    return _LANGUAGE.get()
+
+
 def is_hidden(item_id: str | None) -> bool:
-    """Whether this id is on the list. Something that is not an id (None, "", a number) never is."""
+    """Whether this id is hidden here: listed plain, or listed for the scope's language.
+
+    Something that is not an id (None, "", a number) never is.
+    """
     if not isinstance(item_id, str):
         return False
     item_id = item_id.strip()
-    return bool(item_id) and item_id in hidden_ids()
+    return bool(item_id) and item_id in _listed()
+
+
+def hidden_by(item_id: str | None) -> str | None:
+    """The line that hides this id here, as it would be written (``para-...`` or ``ar:para-...``), or None."""
+    if not isinstance(item_id, str) or not item_id.strip():
+        return None
+    return _listed().get(item_id.strip())
 
 
 def reset_hidden() -> None:
     hidden_ids.cache_clear()
+    _lines_for.cache_clear()
 
 
 def shown_questions(questions: list[dict] | None) -> list[dict] | None:
@@ -253,7 +345,7 @@ def shown_detail(sections: list[dict] | None, from_key: str, to_key: str) -> lis
         return sections
     if is_hidden(detail_id(from_key, to_key)):
         return None
-    listed = hidden_ids()
+    listed = _listed()
     left: list[dict] = []
     total = kept_count = 0
     touched = False
@@ -286,7 +378,7 @@ def shown_detail(sections: list[dict] | None, from_key: str, to_key: str) -> lis
 
 def hidden_paragraphs(sections: list[dict] | None) -> list[str]:
     """The ids of a summary's paragraphs that the hide list names, in reading order."""
-    listed = hidden_ids()
+    listed = _listed()
     return [
         own_id
         for section in sections or []
@@ -433,7 +525,7 @@ def shown_brief(paragraphs, from_key: str, to_key: str):
     """
     if not paragraphs:
         return paragraphs
-    listed = hidden_ids()
+    listed = _listed()
     left: list[str] = []
     touched = False
     for paragraph in paragraphs:
@@ -450,7 +542,7 @@ def shown_brief(paragraphs, from_key: str, to_key: str):
 
 def hidden_brief(paragraphs, from_key: str, to_key: str) -> list[str]:
     """The ids of a short summary's sentences that the hide list names, in reading order."""
-    listed = hidden_ids()
+    listed = _listed()
     ids = [
         brief_id(from_key, to_key, sentence)
         for paragraph in paragraphs or ()
