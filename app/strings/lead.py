@@ -3,9 +3,10 @@
 The lead is a volunteer at a mosque, not a programmer, so every line here is
 plain. The pages are in English, with two exceptions: the door poster is
 bilingual, and the imam's prep sheet follows the reader's language, so their
-lines also exist in Urdu. The lines added on 10 Dec 2026 for setting tonight's
-range (from and to) exist in Urdu as well, ready for the day the edit page
-follows the reader's language; today that page is shown in English.
+lines also exist in Urdu and Arabic. The lines added on 10 Dec 2026 for setting
+tonight's range (from and to) exist in Urdu and Arabic as well, ready for the
+day the edit page follows the reader's language; today that page is shown in
+English.
 
 One line is fixed by the build brief and must keep its meaning: "Passages for
 tonight's short talk. Check each against its source before quoting."
@@ -512,5 +513,127 @@ STRINGS: dict[str, dict[str, str]] = {
         # The door poster is bilingual.
         "lead_poster_scan": "اپنے فون کے کیمرے سے اسکین کریں",
         "lead_poster_free": "نہ کوئی ایپ، نہ لاگ اِن۔",
+    },
+    # Arabic (12 Dec 2026): the same lines as the Urdu, in the English order.
+    # "Range" is "مقدار التلاوة"; a quarter of a hizb is "ربع الحزب".
+    "ar": {
+        # Setting tonight's range, from and to. The edit page is shown in English
+        # today; these are ready for when it is not.
+        "lead_edit_ayahs_one": "آية واحدة",
+        "lead_size": "نحو {quarters} من أرباع الحزب ({juz} جزء)",
+        "lead_size_one": "نحو ربع حزب واحد (1/8 جزء)",
+        "lead_size_small": "أقل من نصف ربع حزب",
+        "lead_edit_usual": "هذا ما تقتضيه خطة «{preset}».",
+        "lead_edit_overridden_range": (
+            "حددت هذا المقدار بنفسك. والخطة من {from_key} إلى {to_key}."
+        ),
+        "lead_edit_range_help": (
+            "اختر من أين تبدأ تلاوة الليلة وأين تنتهي. "
+            "ولن يتغير شيء حتى تضغط زر الحفظ."
+        ),
+        "lead_edit_from_legend": "البداية: من أين تبدأ الليلة",
+        "lead_edit_from_hint": (
+            "حسب الخطة تبدأ الليلة عند {planned}. لا تغير هذا إلا إذا كان مسجدك "
+            "سيبدأ الليلة من موضع آخر."
+        ),
+        "lead_edit_end_legend": "النهاية: أين تنتهي الليلة",
+        "lead_edit_end_hint": (
+            "يمكن أن تنتهي الليلة في أي موضع من بدايتها إلى جزء ونصف بعدها. "
+            "وإذا غيرت البداية وتركت هذا كما هو، تحركت النهاية معها."
+        ),
+        "lead_edit_quick_juz": "أو ابدأ من أول أحد الأجزاء",
+        "lead_edit_quick_juz_none": "اختر جزءا",
+        "lead_edit_quick_juz_n": "الجزء {n} (يبدأ عند {start})",
+        "lead_edit_quick_use": "استخدم",
+        "lead_edit_quick_use_juz": "استخدم هذا الجزء",
+        "lead_edit_quick_end": "أو اختر مقدارا من البداية",
+        "lead_edit_quick_end_none": "اختر مقدارا",
+        "lead_edit_quick_end_quarter": "إلى نهاية الربع",
+        "lead_edit_quick_end_juz": "8 أرباع (جزء واحد)",
+        "lead_edit_quick_end_most": "12 ربعا (أقصى مقدار لليلة واحدة)",
+        "lead_edit_quick_use_end": "استخدم هذا المقدار",
+        "lead_edit_save_range": "احفظ مقدار الليلة",
+        "lead_edit_reset": "العودة إلى الخطة (من {from_key} إلى {to_key})",
+        "lead_err_start_invalid": "اختر سورة وآية تبدأ منها.",
+        "lead_err_end_before": "ستبدأ الليلة عند {start}، فلا يمكن أن تنتهي قبل ذلك.",
+        "lead_err_confirm_last": (
+            "لم يحفظ شيء بعد. ضع علامة في المربع أدناه لتؤكد أن الليلة هي الليلة "
+            "الأخيرة، ثم احفظ مرة أخرى."
+        ),
+        "lead_saved_range": "تم الحفظ. تمتد الليلة الآن من {start} إلى {end}.",
+        "lead_saved_reset": "تم الحفظ. عادت الليلة إلى الخطة: من {start} إلى {end}.",
+        "lead_saved_primer": "إذا كان هذا المقدار جديدا، فإن كتابة موجزه تستغرق بضع دقائق.",
+        "lead_preview_same_range": "هذا هو مقدار الليلة كما هو، فلن يتغير شيء.",
+        "lead_preview_tonight": "ستمتد الليلة (الليلة {n}) من {from_key} إلى {to_key}: {ayahs}.",
+        "lead_preview_tonight_was": "وهي الآن {ayahs}.",
+        "lead_preview_size": "وهذا {size}.",
+        "lead_preview_on_plan": "هذه هي خطة الليلة.",
+        "lead_preview_vs_more": (
+            "وهذا يزيد على الخطة (من {from_key} إلى {to_key}) بمقدار {ayahs}."
+        ),
+        "lead_preview_vs_less": (
+            "وهذا ينقص عن الخطة (من {from_key} إلى {to_key}) بمقدار {ayahs}."
+        ),
+        "lead_preview_vs_same": (
+            "وهذا بعدد آيات الخطة نفسه (من {from_key} إلى {to_key})."
+        ),
+        "lead_preview_skipped": (
+            "يبدأ هذا بعد بداية الخطة بمقدار {ayahs}، فلن يكون المقطع من {from_key} "
+            "إلى {to_key} في الليلة ولا في أي ليلة بعدها."
+        ),
+        "lead_preview_again": (
+            "يبدأ هذا قبل بداية الخطة ({plan_from}) بمقدار {ayahs}، فستشمل الليالي "
+            "من الليلة فصاعدا المقطع من {from_key} إلى {to_key} أيضا."
+        ),
+        "lead_preview_last_tonight": (
+            "ستكون الليلة هي الأخيرة: فهذا المقدار ينتهي عند آخر آية في القرآن. ومن "
+            "الغد ستعرض الصفحة «تم ختم القرآن»، ولن يبقى مقدار لتحديده."
+        ),
+        "lead_preview_confirm_last": "نعم، الليلة هي الليلة الأخيرة في هذا المسجد",
+        # The imam's prep sheet follows the reader's language.
+        "lead_prep_title": "ورقة تحضير الإمام",
+        "lead_prep_intro": (
+            "مقاطع لخاطرة الليلة القصيرة. "
+            "قابل كل مقطع بمصدره قبل أن تقتبس منه."
+        ),
+        "lead_prep_back": "العودة إلى صفحة التعديل",
+        "lead_prep_print": "اطبع هذه الورقة",
+        "lead_prep_themes": "الموضوعات، مع مقاطع من كلام العلماء",
+        "lead_prep_no_quote": "لا مقطع مقتبس لهذا الموضوع.",
+        "lead_prep_listen": "آيات تستحق الإنصات",
+        "lead_prep_duas_one": "دعاء واحد في هذه التلاوة",
+        "lead_prep_duas_many": "الأدعية في هذه التلاوة ({n})",
+        "lead_prep_lesson": "شرح أحد العلماء",
+        "lead_prep_copy": "انسخ مع ذكر المصدر",
+        "lead_prep_copied": "تم النسخ",
+        "lead_prep_copy_failed": "تعذر النسخ. حدد النص بنفسك.",
+        "lead_prep_on_qaf": "في Qaf:",
+        "lead_prep_titles": "عناوين الموضوعات والتعليقات:",
+        "lead_prep_made": (
+            "نص القرآن وترجمة {translation} معروضان كما صدرا. "
+            "وكل مقطع نقلته الشيفرة البرمجية من الكتاب المسمى، بنصه العربي. "
+            "أما عناوين الموضوعات والتعليقات القصيرة بجانب الموضوعات والآيات "
+            "فكتبها الذكاء الاصطناعي بالإنجليزية ثم ترجمها إلى العربية."
+        ),
+        "lead_prep_empty_before": "لم تبدأ التراويح في هذا المسجد بعد.",
+        "lead_prep_empty_complete": (
+            "تم ختم القرآن في هذا المسجد، فلا ليلة للتحضير لها."
+        ),
+        "lead_prep_empty_preparing": (
+            "ما زال موجز هذه الليلة قيد الكتابة. وستظهر مقاطعه هنا حين يجهز، "
+            "عادة في غضون بضع دقائق."
+        ),
+        "lead_prep_empty_failed": (
+            "موجز هذه الليلة غير جاهز، فلا مقاطع لعرضها بعد."
+        ),
+        "lead_prep_empty_language": (
+            "موجز هذه الليلة غير متوفر بالعربية بعد. والورقة الإنجليزية جاهزة."
+        ),
+        "lead_prep_open_language": "افتحها بلغة {language}",
+        "lead_prep_open_night": "افتح ورقة {night}",
+        "lead_prep_look_again": "تحقق مرة أخرى",
+        # The door poster.
+        "lead_poster_scan": "وجه كاميرا هاتفك إلى هنا",
+        "lead_poster_free": "بلا تطبيق، وبلا تسجيل دخول.",
     },
 }

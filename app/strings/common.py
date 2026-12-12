@@ -1,4 +1,4 @@
-"""Wording shared by every page."""
+"""Wording shared by every page, in English, Urdu and Arabic."""
 
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
@@ -8,5 +8,9 @@ STRINGS: dict[str, dict[str, str]] = {
     "ur": {
         "app_name": "تراویح پرائمر",
         "tagline": "آج کی تراویح، دو منٹ میں",
+    },
+    "ar": {
+        "app_name": "موجز التراويح",
+        "tagline": "تراويح الليلة في دقيقتين",
     },
 }
