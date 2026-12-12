@@ -5,6 +5,9 @@
 {% from "reader/_moon.html" import night_sky %}
 {% block title %}{{ t(lang, 'reader_title') }}{% if mosque %} · {{ mosque.name }}{% endif %}{% endblock %}
 {% block head %}
+  {#- The name a phone gives this page on its home screen. -#}
+  <meta name="application-name" content="{{ t(lang, 'app_name') }}">
+  <meta name="apple-mobile-web-app-title" content="{{ t(lang, 'app_name') }}">
   {% if og %}
   <meta name="description" content="{{ og.description }}">
   <meta property="og:type" content="website">

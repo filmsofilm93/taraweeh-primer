@@ -33,6 +33,12 @@
       <span>{{ t('en', 'lead_poster_free') }}</span>
       <span lang="{{ second_lang }}" dir="rtl" translate="no">{{ t(second_lang, 'lead_poster_free') }}</span>
     </p>
+
+    {#- The app's name (Layali, 12 Dec 2026), small at the foot: the mosque and tonight lead. -#}
+    <p class="poster__brand">
+      <span translate="no">{{ t('en', 'app_name') }}</span>
+      <span lang="{{ second_lang }}" dir="rtl" translate="no">{{ t(second_lang, 'app_name') }}</span>
+    </p>
   </main>
 {% endblock %}
 {% block scripts %}

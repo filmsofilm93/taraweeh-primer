@@ -2,15 +2,15 @@
 
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
-        "app_name": "Taraweeh Primer",
+        "app_name": "Layali",
         "tagline": "Tonight's taraweeh in 2 minutes",
     },
     "ur": {
-        "app_name": "تراویح پرائمر",
+        "app_name": "لیالی",
         "tagline": "آج کی تراویح، دو منٹ میں",
     },
     "ar": {
-        "app_name": "موجز التراويح",
+        "app_name": "ليالي",
         "tagline": "تراويح الليلة في دقيقتين",
     },
 }

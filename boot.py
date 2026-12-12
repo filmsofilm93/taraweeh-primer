@@ -77,13 +77,13 @@ _PAGE = """<!doctype html>
 
 STARTING_PAGE = _PAGE.format(
     refresh=REFRESH_SECONDS,
-    heading="Taraweeh Primer is starting",
+    heading="Layali is starting",
     line="It will be ready in a moment. This page reloads by itself.",
 ).encode("utf-8")
 
 FAILED_PAGE = _PAGE.format(
     refresh=REFRESH_SECONDS,
-    heading="Taraweeh Primer could not start",
+    heading="Layali could not start",
     line="It keeps trying, and this page reloads by itself. "
     "If you run this app, the reason is in its logs.",
 ).encode("utf-8")

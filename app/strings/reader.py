@@ -167,7 +167,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_how_4_body": "Written by AI from the {translation} translation, then checked by code.",
         "reader_how_4_body_translated": "Written by AI in English from the {translation} translation, checked by code, then translated into Urdu by AI.",
         "reader_report": "Report a problem",
-        "reader_report_subject": "Taraweeh Primer: a problem on {mosque}, {night}",
+        "reader_report_subject": "Layali: a problem on {mosque}, {night}",
         # States
         "reader_before_heading": "Taraweeh has not started at this mosque yet",
         "reader_before_date": "The first night is {date}.",
@@ -202,7 +202,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_no_page_note": "Check the address, or start again from a link you were sent.",
         "reader_error_heading": "Something went wrong",
         "reader_error_note": "The page could not be shown. Please try again in a minute.",
-        "reader_home": "About Taraweeh Primer",
+        "reader_home": "About Layali",
         # Past nights
         "reader_nights_heading": "Past nights",
         "reader_nights_empty": "No past nights yet. They appear here as the month goes on.",
@@ -427,7 +427,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_how_4_body": "اے آئی نے {translation} ترجمے سے لکھے، پھر کوڈ نے جانچے۔",
         "reader_how_4_body_translated": "اے آئی نے {translation} ترجمے سے انگریزی میں لکھے، کوڈ نے جانچے، پھر اے آئی نے اردو میں ترجمہ کیا۔",
         "reader_report": "مسئلے کی اطلاع دیں",
-        "reader_report_subject": "Taraweeh Primer: a problem on {mosque}, {night}",
+        "reader_report_subject": "Layali: a problem on {mosque}, {night}",
         # States
         "reader_before_heading": "اس مسجد میں تراویح ابھی شروع نہیں ہوئی",
         "reader_before_date": "پہلی رات {date} کو ہے۔",
@@ -462,7 +462,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_no_page_note": "پتہ دوبارہ دیکھیں، یا اس لنک سے دوبارہ شروع کریں جو آپ کو بھیجا گیا تھا۔",
         "reader_error_heading": "کچھ غلط ہو گیا",
         "reader_error_note": "صفحہ نہیں دکھایا جا سکا۔ براہِ کرم ایک منٹ بعد دوبارہ کوشش کریں۔",
-        "reader_home": "تراویح پرائمر کے بارے میں",
+        "reader_home": "لیالی کے بارے میں",
         # Past nights
         "reader_nights_heading": "گزشتہ راتیں",
         "reader_nights_empty": "ابھی کوئی گزشتہ رات نہیں۔ مہینہ آگے بڑھنے کے ساتھ راتیں یہاں نظر آئیں گی۔",
@@ -535,7 +535,7 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     # Arabic (12 Dec 2026). Modern Standard Arabic without vowel marks, Western
     # digits as in the Urdu, the Arabic comma, semicolon and question mark.
-    # "Primer" is "موجز" (a brief) and the app is "موجز التراويح". An Arabic page
+    # "Primer" is "موجز" (a brief) and the app is "ليالي" (Layali). An Arabic page
     # shows each verse alone, without a translation, and a book quote in its own
     # Arabic; the lines that say so are written for that. A count that can be 2
     # or more than 10 is written "label ({n})" or "عدد ...: {n}", which reads
@@ -696,7 +696,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_how_4_body_translated": "كتبها الذكاء الاصطناعي بالإنجليزية اعتمادا على ترجمة {translation}، وتحققت منها الشيفرة البرمجية، ثم ترجمها الذكاء الاصطناعي إلى العربية.",
         "reader_report": "أبلغ عن مشكلة",
         # The subject of an e-mail to whoever runs the app: kept in English, as the Urdu does.
-        "reader_report_subject": "Taraweeh Primer: a problem on {mosque}, {night}",
+        "reader_report_subject": "Layali: a problem on {mosque}, {night}",
         # States
         "reader_before_heading": "لم تبدأ التراويح في هذا المسجد بعد",
         "reader_before_date": "الليلة الأولى: {date}.",
@@ -731,7 +731,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "reader_no_page_note": "تحقق من العنوان، أو ابدأ من جديد من رابط أرسل إليك.",
         "reader_error_heading": "حدث خطأ ما",
         "reader_error_note": "تعذر عرض الصفحة. يرجى المحاولة مرة أخرى بعد دقيقة.",
-        "reader_home": "عن موجز التراويح",
+        "reader_home": "عن ليالي",
         # Past nights
         "reader_nights_heading": "الليالي الماضية",
         "reader_nights_empty": "لا ليالي ماضية بعد. ستظهر هنا مع مضي الشهر.",

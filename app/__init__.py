@@ -1,4 +1,4 @@
-"""Taraweeh Primer: tonight's taraweeh in 2 minutes.
+"""Layali (formerly Taraweeh Primer): tonight's taraweeh in 2 minutes.
 
 ``create_app`` builds the app and runs the start-up steps:
 

@@ -1,4 +1,10 @@
-# Taraweeh Primer: notes for Claude Code
+# Layali: notes for Claude Code
+
+**Layali** (ليالي; Urdu لیالی) is the app's name since 12 Dec 2026 (Qasim). It was
+"Taraweeh Primer"; the repository, the folder, the `tp-` storage keys and the
+model prompts keep the old words. Never edit the prompts for the name: a prompt
+change raises `STAGE_VERSIONS` and orphans every stored bundle. A shown name
+comes from `t(lang, "app_name")`.
 
 Tonight's taraweeh in 2 minutes. One person per mosque sets the night's ayah
 range; everyone else opens `/m/<slug>/tonight` with no login. Built for
@@ -79,7 +85,7 @@ python main.py            # http://localhost:5000
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
 | `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`). A line may begin with a language code (`ar:quiz-...`) and then hides in that language only: a page decides inside `with hidden.scoped(language):` (`language_of`, `hidden_by`) |
-| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
+| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite`, `lanterns`, `share_picture`, `progress` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
 | `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), questions on recited verses (`recital_quiz.py`), the wording rules both must pass (`wording.py`, which also holds `QuranWording`, the Arabic rule against the Quran's own words), checks; `replies.py` makes a failed build forget its cached model replies |
@@ -92,6 +98,9 @@ python main.py            # http://localhost:5000
 | `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at start-up when `DEMO_PIN` is set |
 | `app/recite.py`, `app/routes/recite.py` | Recite (Tilawa): `/m/<slug>/recite` and `/m/<slug>/night/<n>/recite` (revise a night's verses, or find a verse heard), the found verse, and questions on recited verses (`RecitalQuiz` table, own caps) |
 | `app/static/vendor/tilawa/` | The Tilawa engine (`@tilawa/core` 2.4.0, MIT) bundled into one file, with its licence and how it was made; `static/js/recite.js` drives it |
+| `reader/_lanterns.html`, `static/css/lanterns.css`, `static/js/lanterns.js` | The lanterns on the Share card and the past-nights page: the plan's nights, lit in this browser only (localStorage `tp-lanterns:<slug>`) as each night's Share card is reached. `viewmodel.lanterns_view` decides which nights open |
+| `app/share_picture.py`, `app/routes/share_picture.py` | The share picture: a night as a 1080 by 1350 PNG at `/m/<slug>/night/<n>/picture/<lang>.png`, sent from "Share as a picture" on the Share card (`reader/_share_picture.html`, `static/js/share-picture.js`). It answers when the night page does and that language's primer is ready |
+| `app/progress.py`, `app/routes/progress.py` | The progress page `/m/<slug>/progress` for a screen in the prayer hall (`reader/progress.html`, `static/css/progress.css`, `static/js/progress.js`). Only nights reached; every count from `quran_meta` |
 | `app/og.py`, `app/poster.py` | The link-preview picture and the door poster |
 | `app/i18n.py` | `LANGUAGES` (English, العربية, اردو, in that order), `SECOND_LANGUAGE` (`ar`), `RTL_LANGUAGES`; merges `app/strings/`; `t(lang, key)` falls back to English, then to the key; `has_text` |
 | `data/qul/` | QUL files, byte for byte as downloaded |
@@ -262,5 +271,18 @@ python main.py            # http://localhost:5000
   and blind second pass, and keeps no book text (sources are links). Fewer
   than 12 recited verses are widened to their neighbours. It is versioned on
   its own (`recital_quiz.VERSION`); it adds nothing to `STAGE_VERSIONS`.
+- **Lanterns, share picture, progress page (12 Dec 2026, Qasim's choice).**
+  Nothing about what a reader has read reaches the server: a lantern is lit
+  in that browser's storage only, and without scripts or storage none is lit
+  and the row says so. The share picture names verses by surah and number and
+  never holds a verse's text (Qasim: "Verse name, not its text"); its one
+  line is the first summary sentence the page shows (hidden ones are already
+  out), marked "Written with AI". Without Raqm it leaves out any line in
+  Arabic script rather than draw it unshaped. Raise `share_picture.VERSION`
+  when the drawing changes. The progress page reloads itself every 10
+  minutes (a `<noscript>` refresh tag; with scripts `progress.js` swaps
+  `<main>` when `data-version` changes, so full screen survives).
+  `reader.css` owns `.progress` (the cards' bar), so the page's main is
+  `.khatm`. None of the three calls the model or Qaf.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

@@ -601,7 +601,7 @@ translation, as the page itself does. On 11 Dec 2026 both are on the demo's
 tonight, night 8 (see "Where things stood").
 
 A shot-by-shot draft of this video, with the button to tap at each step and
-words you could say, is the Claude Doc "Taraweeh Primer: demo video script
+words you could say, is the Claude Doc "Layali: demo video script
 (draft)": https://claude.ai/artifact/18p7QGP4gUZyGcD2yyw5EE . Its button names
 were checked against the demo's pages on 11 Dec 2026, and again on 12 Dec
 2026, when night 8 gained its play buttons, surah names and word of the

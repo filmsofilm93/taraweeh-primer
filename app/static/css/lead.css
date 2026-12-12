@@ -1167,6 +1167,28 @@ body.poster-page {
   font-size: 3.9cqw;
 }
 
+.poster__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 3cqw;
+  margin-top: 1.2cqw !important;
+  font-family: var(--font-heading);
+  font-size: 3vw;
+  font-size: 3.2cqw;
+}
+
+.poster__brand [lang="ur"] {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
+}
+
+.poster__brand [lang="ar"] {
+  font-family: var(--font-arabic);
+  line-height: 1.6;
+}
+
 .poster__free [lang="ur"] {
   font-family: var(--font-urdu);
   line-height: 2.1;

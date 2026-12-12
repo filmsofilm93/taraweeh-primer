@@ -99,7 +99,7 @@ def test_while_the_app_is_being_built_the_home_page_and_the_health_check_say_sta
     status, headers, body = ask(app, "/")
     assert status == "200 OK"
     assert headers["Content-Type"] == "text/html; charset=utf-8"
-    assert body == boot.STARTING_PAGE and b"Taraweeh Primer is starting" in body
+    assert body == boot.STARTING_PAGE and b"Layali is starting" in body
     assert headers["Content-Length"] == str(len(body))
     # Nothing keeps a copy of this page, and no search engine lists it.
     assert headers["Cache-Control"] == "no-store" and headers["X-Robots-Tag"] == "noindex"
@@ -349,7 +349,7 @@ ready = main.app.wait_until_ready(240)
 health, home = ask("/healthz"), ask("/")
 print(json.dumps({
     "at_once": at_once, "ready": ready, "health": health,
-    "home_status": home[0], "home_is_the_app": "is starting" not in home[1] and "Taraweeh Primer" in home[1],
+    "home_status": home[0], "home_is_the_app": "is starting" not in home[1] and "Layali" in home[1],
 }))
 """
 

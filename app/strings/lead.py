@@ -16,7 +16,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "en": {
         # Shared by the lead's pages
         "lead_skip": "Skip to the page",
-        "lead_home_link": "Taraweeh Primer, home",
+        "lead_home_link": "Layali, home",
         "lead_foot_report": "Report a problem",
         "lead_copy": "Copy the link",
         "lead_copied": "Copied",
@@ -27,7 +27,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "tonight. Open it on the way in."
         ),
         "lead_home_image_alt": (
-            "Taraweeh Primer: a moon inside a ring of thirty segments, one for each night."
+            "Layali: a moon inside a ring of thirty segments, one for each night."
         ),
         "lead_home_setup": "Set up your mosque",
         "lead_home_demo": "See tonight at the demo mosque",

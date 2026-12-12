@@ -366,7 +366,7 @@ def test_the_home_picture_is_drawn_from_interface_wording_only(monkeypatch, tmp_
     monkeypatch.setattr(og, "home_image_path", lambda: tmp_path / "home.png")  # leave the kept file alone
     written = og.write_home_image()
     (args,) = seen
-    assert args[0] == "Taraweeh Primer"
+    assert args[0] == "Layali"
     assert args[1] == "Tonight's taraweeh in 2 minutes"
     assert "what your mosque will recite tonight" in args[2]
     # Latin letters only: no Arabic script of any kind goes into it.
