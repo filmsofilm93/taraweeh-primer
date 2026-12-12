@@ -14,6 +14,11 @@ from .config import DATA_DIR
 
 SOURCES_FILE = DATA_DIR / "sources.json"
 
+#: A translation id that names no translation: the verse is shown alone.
+#: Code treats it as "none", never as an id to load or fetch; Qasim may name a
+#: real translation for that language later, and then its entry gets a real id.
+NO_TRANSLATION = 0
+
 
 @dataclass(frozen=True)
 class NamedSource:
@@ -30,7 +35,7 @@ class NamedSource:
 @dataclass(frozen=True)
 class Sources:
     quran_provider: str  # "qul" (files in data/qul/) or "quran_foundation"
-    translations: dict[str, NamedSource]  # by language: "en", "ur"
+    translations: dict[str, NamedSource]  # by language: "en", "ur", "ar" (id 0: none)
     reciter: NamedSource
     tafsir_genre: str
     tafsir_authors: tuple[NamedSource, ...]
@@ -40,8 +45,21 @@ class Sources:
     raw: dict = field(default_factory=dict, compare=False)
 
     def translation_id(self, language: str) -> int | None:
+        """The id a primer's key carries for this language (0: no translation beside the verse)."""
         source = self.translations.get(language)
         return source.id if source else None
+
+    def verse_translation(self, language: str) -> NamedSource | None:
+        """The named translation shown beside a verse in this language, or None.
+
+        None when the language names none, or names id 0 (``NO_TRANSLATION``):
+        then a verse stands alone on its page, and nothing is loaded, fetched
+        or cited for it. Arabic is such a language since 12 Dec 2026.
+        """
+        source = self.translations.get(language)
+        if source is None or source.id is None or source.id == NO_TRANSLATION:
+            return None
+        return source
 
     @property
     def tafsir_author_ids(self) -> list[int]:

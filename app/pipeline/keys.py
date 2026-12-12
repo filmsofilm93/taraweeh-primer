@@ -35,5 +35,6 @@ def current_primer_key(
     if translation_id is None:
         raise ValueError(f"no translation is named for language {language!r}")
     return versions.primer_key(
-        from_key, to_key, language, translation_id, pinned_author_set(sources)
+        from_key, to_key, language, translation_id, pinned_author_set(sources),
+        versions.primer_stage_versions(language),
     )

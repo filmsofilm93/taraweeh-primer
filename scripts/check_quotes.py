@@ -1231,7 +1231,8 @@ def read_quotes(directory: Path | None, read_on: bool = False) -> tuple[list[Quo
                 quotes[(from_key, to_key, quote_id)] = quote
             elif quote.arabic != arabic:
                 quote.notes.append(f"the {language} bundle chooses other sentences, or another passage, than the first one read")
-            quote.translations[language] = str(raw_quote.get("quote_translation") or "")
+            if raw_quote.get("quote_translation"):  # an Arabic primer carries none: the book's own words are shown
+                quote.translations[language] = str(raw_quote["quote_translation"])
     ordered = sorted(
         quotes.values(),
         key=lambda quote: (parse_key(quote.from_key), parse_key(quote.to_key), _KIND_ORDER.get(quote.kind, 9), quote.id),
@@ -1555,7 +1556,7 @@ def report(quotes: list[Quote], stored: Stored, problems: list[str], *, show_all
     return out
 
 
-_LANGUAGES = {"en": "English", "ur": "Urdu"}
+_LANGUAGES = {"en": "English", "ur": "Urdu", "ar": "Arabic"}
 
 
 def main(argv: list[str] | None = None) -> int:

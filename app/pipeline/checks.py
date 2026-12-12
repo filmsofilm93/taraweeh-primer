@@ -368,7 +368,13 @@ def choice_unusable(reply, purpose: Purpose) -> str | None:
 
 #: Languages written in Arabic script, where code cannot tell the
 #: translation's own words from Quran words by their letters.
-ARABIC_SCRIPT_LANGUAGES = frozenset({"ur"})
+ARABIC_SCRIPT_LANGUAGES = frozenset({"ur", "ar"})
+#: Languages whose primers carry each book quote as the book writes it, with no
+#: translation (``quote_translation`` is absent): the quote's own Arabic is what
+#: a reader of that language is shown. Arabic, since 12 Dec 2026.
+QUOTES_AS_WRITTEN = frozenset({"ar"})
+#: What a line in each Arabic-script language must be written in, for messages.
+SCRIPT_LANGUAGE_NAMES = {"ur": "Urdu", "ar": "Arabic"}
 
 
 def copy_quran_words(translation: str, quote_text: str, language: str = "en") -> tuple[str, list[str]]:
@@ -571,13 +577,13 @@ def word_problem(
 DETAIL_SECTIONS = (3, 8)
 DETAIL_PARAGRAPHS = (1, 3)
 #: Prompt 8 asks for headings of at most 45 characters. Urdu runs longer.
-DETAIL_HEADING_CHARS = {"en": 60, "ur": 110}
+DETAIL_HEADING_CHARS = {"en": 60, "ur": 110, "ar": 110}
 #: The most words a stored in-depth summary may hold. The stage holds a
 #: reply to a narrower band set from the size of the range (detail.py);
 #: this is the outer wall for content that is loaded from a file.
-DETAIL_WORDS_MOST = {"en": 750, "ur": 1200}
+DETAIL_WORDS_MOST = {"en": 750, "ur": 1200, "ar": 1200}
 #: A paragraph is short: Prompt 8 asks for up to three in a section.
-DETAIL_PARAGRAPH_WORDS = {"en": 170, "ur": 280}
+DETAIL_PARAGRAPH_WORDS = {"en": 170, "ur": 280, "ar": 280}
 
 #: The id of one paragraph of an in-depth summary, built by code (``paragraph_id``).
 PARAGRAPH_ID = re.compile(r"^para-(\d{1,3})-(\d{1,3})-[0-9a-f]{8}$")
@@ -591,6 +597,7 @@ QUIZ_RUN_VERSES = 3
 QUIZ_CHARS = {
     "en": {"question": 170, "option": 90, "explain": 260},
     "ur": {"question": 320, "option": 180, "explain": 480},
+    "ar": {"question": 320, "option": 180, "explain": 480},
 }
 QUIZ_ID = re.compile(r"^quiz-(\d{1,3})-(\d{1,3})-[0-9a-f]{8}$")
 
@@ -603,6 +610,10 @@ _VERSE_REFERENCE = re.compile(
     r"|\b(?:verses?|ayahs?|ayaat|ayat|ayas?)\s+(?:number\s+)?\d"
     "|(?:آیت|آیات)\\s*(?:نمبر\\s*)?[0-9٠-٩۰-۹]",
     re.IGNORECASE,
+)
+#: The same in Arabic: a verse named by its number ("the verse 5", "verses 3").
+_ARABIC_VERSE_REFERENCE = re.compile(
+    "(?:الآية|الآيات|الآيتين|الآيتان|آية|آيات|الاية|الايات|اية|ايات)\\s*(?:رقم\\s*)?[0-9٠-٩۰-۹]"
 )
 #: Characters no line of the model's may hold: control characters (NUL among
 #: them) and the marks that embed, override or isolate the direction of text.
@@ -641,15 +652,16 @@ def model_text_problem(text, language: str = "en") -> str | None:
         return "it holds a control character or a mark that overrides the direction of text"
     if _QUOTATION_MARKS.search(text):
         return "it uses quotation marks; paraphrase, and quote nothing"
-    if _VERSE_REFERENCE.search(text):
+    if _VERSE_REFERENCE.search(text) or (language == "ar" and _ARABIC_VERSE_REFERENCE.search(text)):
         return "it names a verse by key or number; the page shows the verses from the keys"
     if language in ARABIC_SCRIPT_LANGUAGES:
+        name = SCRIPT_LANGUAGE_NAMES.get(language, language)
         if written_like_quran_text(text):
-            return "it holds Arabic written with vowel marks or inside ornate brackets; write plain Urdu"
+            return f"it holds Arabic written with vowel marks or inside ornate brackets; write plain {name}"
         if arabic.has_honorific_sign(text):
             return "write the honorific after a prophet's name out in words, not as a small sign"
         if _LATIN_LETTER.search(text):
-            return "write every word in Urdu script; leave none in Latin letters"
+            return f"write every word in {name} script; leave none in Latin letters"
     elif arabic.has_arabic(text):
         return "it contains Arabic script; write English only"
     return None
@@ -1093,6 +1105,31 @@ CONTENT_SCHEMA = {
 }
 
 
+def content_schema(language: str = "en") -> dict:
+    """``CONTENT_SCHEMA`` as it applies to a language.
+
+    In a language of ``QUOTES_AS_WRITTEN`` a quote has no ``quote_translation``
+    (``content_problems`` refuses one that has it); everything else is the same.
+    """
+    if language not in QUOTES_AS_WRITTEN:
+        return CONTENT_SCHEMA
+    return _AS_WRITTEN_SCHEMA
+
+
+def _without_translation(schema):
+    """A copy of a schema in which no quote requires ``quote_translation``."""
+    if isinstance(schema, list):
+        return [_without_translation(item) for item in schema if item != "quote_translation"]
+    if not isinstance(schema, dict):
+        return schema
+    copied = {}
+    for name, value in schema.items():
+        if name == "dependentRequired":
+            value = {k: v for k, v in value.items() if k != "quote_translation"}
+        copied[name] = _without_translation(value)
+    return copied
+
+
 def iter_quotes(content: dict):
     """Every book quote in a primer: ``(kind, holder, max_sentences)``.
 
@@ -1136,7 +1173,7 @@ def content_problems(
 
     meta = meta or get_meta()
     errors = sorted(
-        jsonschema.Draft202012Validator(CONTENT_SCHEMA).iter_errors(content),
+        jsonschema.Draft202012Validator(content_schema(language)).iter_errors(content),
         key=lambda e: list(e.absolute_path),
     )
     if errors:
@@ -1176,6 +1213,11 @@ def content_problems(
         if quote["id"] in ids:
             problems.append(f"{kind} {quote['id']}: the id is used twice")
         ids.add(quote["id"])
+        if language in QUOTES_AS_WRITTEN:
+            # The quote is shown as the book writes it: nothing of the model's goes with it.
+            if "quote_translation" in quote:
+                problems.append(f"{kind} {quote['id']}: a {language} primer carries no translation of a quote")
+            continue
         text = quotes.slice_quote(sentences, quote["sentences"]).text
         for problem in arabic_not_copied(quote["quote_translation"], text, language):
             problems.append(f"{kind} {quote['id']}: {problem}")
@@ -1297,3 +1339,6 @@ def written_like_quran_text(text: str) -> bool:
     Urdu they may not carry what marks Quran text on a page.
     """
     return arabic.has_ornate_bracket(text) or arabic.vocalised_words(text) > 0
+
+
+_AS_WRITTEN_SCHEMA = _without_translation(CONTENT_SCHEMA)

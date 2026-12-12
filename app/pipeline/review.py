@@ -83,7 +83,8 @@ def _review_entries(by_language: dict[str, dict]) -> list[dict]:
                     "word": None,
                 },
             )
-            entry["translations"][language] = quote["quote_translation"]
+            if quote.get("quote_translation"):  # an Arabic primer shows the quote as the book writes it
+                entry["translations"][language] = quote["quote_translation"]
             if kind == "word" and entry["word"] is None:
                 words = (verses.get(quote["verse_key"]) or {}).get("words") or []
                 entry["word"] = next(

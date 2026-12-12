@@ -46,7 +46,7 @@ from ..models import Chapter, EventLog, Passage, Primer, Verse, VerseTranslation
 from ..providers.types import LLM, QafBudgetReached, QafClient
 from ..quran_meta import get_meta
 from ..sources import Sources, get_sources
-from . import checks, deeper, detail, duas, lesson, occasions, outline, quiz, translate, word
+from . import checks, deeper, detail, duas, lesson, occasions, outline, quiz, translate, word, wording
 from .costs import BUILT_EVENT
 from .errors import PipelineError
 from .keys import current_primer_key, normal_range, pinned_author_set
@@ -356,13 +356,15 @@ def build_translation(
             passages[quote["passage_id"]] = row
 
     label = run_label(from_key, to_key, language)
+    # Arabic: the night's stored Quran text, which no line of the model's may repeat.
+    quran = quran_wording(session, from_key, to_key, meta) if language == "ar" else None
     content = translate.translate_content(
-        llm, english, language, passages=passages, label=label, report=report,
+        llm, english, language, passages=passages, label=label, report=report, quran=quran,
     )
 
     # The in-depth summary and the quiz, each by a request of its own and
     # each optional: one that cannot be kept is left out of this language.
-    reading = range_reading(session, from_key, to_key, language, meta)
+    reading = quran if language == "ar" else range_reading(session, from_key, to_key, language, meta)
     if english.get("detail"):
         content["detail"] = optional_part(
             llm, report, translate.DETAIL_STAGE, "in-depth summary",
@@ -377,7 +379,7 @@ def build_translation(
             lambda own: translate.translate_quiz(
                 own, english["quiz"], language, from_key=from_key, to_key=to_key,
                 translations=cited_translations(session, english["quiz"], language, meta),
-                translation_name=get_sources().translations[language].name,
+                translation_name=cited_name(language),
                 label=label, report=report, reading=reading,
             ),
         )
@@ -408,8 +410,9 @@ def other_translations(
     for a check; nothing of them is stored with the English primer.
     """
     found = []
-    for language, translation in sorted(sources.translations.items()):
-        if language == versions.SOURCE_LANGUAGE or translation.id is None:
+    for language in sorted(sources.translations):
+        translation = sources.verse_translation(language)  # None for Arabic: no translation
+        if language == versions.SOURCE_LANGUAGE or translation is None:
             continue
         rows = session.execute(
             select(VerseTranslation.verse_key, VerseTranslation.text).where(
@@ -430,8 +433,8 @@ def range_reading(session: Session, from_key: str, to_key: str, language: str, m
     """
     from ..translations import plain_text
 
-    translation = get_sources().translations.get(language)
-    if translation is None or translation.id is None:
+    translation = get_sources().verse_translation(language)
+    if translation is None:
         return None
     keys = meta.keys(from_key, to_key)
     rows = dict(
@@ -447,12 +450,31 @@ def range_reading(session: Session, from_key: str, to_key: str, language: str, m
     return [plain_text(rows[key]) for key in keys]
 
 
+#: What the second pass over an Arabic quiz is told it reads (``cited_name``).
+QURAN_ARABIC_NAME = "the Arabic text of the Quran, as the app stores it"
+
+
+def cited_name(language: str) -> str:
+    """The name of what a translated quiz is checked against (``cited_translations``)."""
+    translation = get_sources().verse_translation(language)
+    return translation.name if translation is not None else QURAN_ARABIC_NAME
+
+
 def cited_translations(session: Session, quiz_part: list[dict], language: str, meta) -> dict[str, str]:
-    """The verses a quiz cites, in the language's own named translation, as stored."""
-    translation = get_sources().translations.get(language)
-    if translation is None or translation.id is None:
-        return {}
+    """The verses a quiz cites, in the language's own named translation, as stored.
+
+    A language with no translation beside the verse (Arabic: its page shows
+    the verse alone) is checked against what its page shows: the verses'
+    own Arabic, as stored (``Verse.display_text``). It goes to the second
+    pass as data, like a translation; nothing of it is stored with the quiz.
+    """
     keys = [key for question in quiz_part for key in meta.keys(question["from_key"], question["to_key"])]
+    translation = get_sources().verse_translation(language)
+    if translation is None:
+        if language != "ar":
+            return {}
+        rows = session.scalars(select(Verse).where(Verse.verse_key.in_(keys)))
+        return {row.verse_key: row.display_text for row in rows if row.display_text}
     rows = session.execute(
         select(VerseTranslation.verse_key, VerseTranslation.text).where(
             VerseTranslation.translation_id == translation.id,
@@ -460,6 +482,36 @@ def cited_translations(session: Session, quiz_part: list[dict], language: str, m
         )
     ).all()
     return {key: text for key, text in rows}
+
+
+def quran_wording(session: Session, from_key: str, to_key: str, meta) -> wording.QuranWording:
+    """The night's stored Quran text, in each script the app stores, for the Arabic check.
+
+    Read from the ``verse`` table. When its rows for the range are missing,
+    the QUL files are read into it first (offline: no API is called). Raises
+    PipelineError when the range still has no stored text, because an Arabic
+    primer is never written unchecked.
+    """
+    keys = meta.keys(from_key, to_key)
+    low, high = meta.index(from_key), meta.index(to_key)
+
+    def rows() -> list[Verse]:
+        return list(session.scalars(select(Verse).where(Verse.idx.between(low, high)).order_by(Verse.idx)))
+
+    verses = rows()
+    if len(verses) < len(keys) or not all(v.text_simple or v.text_uthmani for v in verses):
+        from .. import quran_store
+
+        quran_store.load_local(session, force=True)
+        session.commit()
+        verses = rows()
+    if len(verses) < len(keys) or not all(v.text_simple or v.text_uthmani for v in verses):
+        raise PipelineError(
+            f"the stored Quran lacks the text of {from_key} to {to_key}, so the Arabic cannot be checked"
+        )
+    lines = [(v.verse_key, v.text_simple) for v in verses if v.text_simple]
+    lines += [(v.verse_key, v.text_uthmani) for v in verses if v.text_uthmani]
+    return wording.QuranWording(lines)
 
 
 def find_current(session: Session, from_key: str, to_key: str, language: str,
@@ -490,7 +542,7 @@ def save_primer(
             language=language,
             translation_id=sources.translation_id(language),
             author_set=pinned_author_set(sources),
-            stage_versions=versions.stage_versions_string(),
+            stage_versions=versions.primer_stage_versions(language),
         )
         session.add(row)
     row.content = content

@@ -20,6 +20,7 @@ from app.models import Chapter, EventLog, Meta, Mosque, Passage, Primer, Verse
 from app.pipeline import build_range, bundles, current_primer_key
 from app.providers import ProviderNotConfigured
 from app.providers.types import QafBudgetReached
+from tests.helpers_pipeline import en_and_ur_only  # noqa: F401 - a fixture
 from tests.helpers_pipeline import (
     FROM_KEY,
     TO_KEY,
@@ -32,6 +33,9 @@ from tests.helpers_pipeline import (
     seed_verses,
 )
 
+
+#: Written for English and Urdu; Arabic beside them: tests/test_arabic_pipeline.py.
+pytestmark = pytest.mark.usefixtures("en_and_ur_only")
 
 #: The real function, kept before the fixture below puts stand-ins in its place.
 REAL_PROVIDERS = generation._providers

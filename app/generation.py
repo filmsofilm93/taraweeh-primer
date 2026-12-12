@@ -208,7 +208,7 @@ def _new_row(from_key: str, to_key: str, language: str) -> Primer:
         language=language,
         translation_id=sources.translation_id(language),
         author_set=pinned_author_set(sources),
-        stage_versions=versions.stage_versions_string(),
+        stage_versions=versions.primer_stage_versions(language),
         status=Primer.QUEUED,
     )
 
@@ -292,15 +292,18 @@ def retry_failed(session: Session, primer: Primer, *, mosque: Mosque | None = No
         return next((r for r in rows if r.language == primer.language), primer)
 
     check_caps(session, mosque)
-    siblings = session.scalars(
+    # The other languages' failed primers of the range under today's keys. Not
+    # matched by their stage string: an Arabic primer's carries a version of
+    # its own (versions.LANGUAGE_VERSIONS), so it differs from the English one's.
+    candidates = session.scalars(
         select(Primer).where(
             Primer.from_key == primer.from_key,
             Primer.to_key == primer.to_key,
-            Primer.stage_versions == primer.stage_versions,
             Primer.author_set == primer.author_set,
             Primer.status == Primer.FAILED,
         )
     ).all()
+    siblings = [row for row in candidates if _is_current(row)]
     for row in {primer, *siblings}:
         row.status = Primer.QUEUED
         row.error = None
@@ -308,6 +311,14 @@ def retry_failed(session: Session, primer: Primer, *, mosque: Mosque | None = No
     session.commit()
     _wake.set()
     return primer
+
+
+def _is_current(row: Primer) -> bool:
+    """True when the row carries today's key for its range and language."""
+    try:
+        return row.primer_key == current_primer_key(row.from_key, row.to_key, row.language)
+    except ValueError:  # its language names no translation today
+        return False
 
 
 # --------------------------------------------------------------------------

@@ -21,6 +21,12 @@
       "source": "qul",
       "file": "bayan-ul-quran-simple.json",
       "confirmed": true
+    },
+    "ar": {
+      "id": 0,
+      "name": "",
+      "confirmed": false,
+      "note": "Qasim, 12 Dec 2026: Arabic is the language beside English. Id 0 means no translation beside the verse: an Arabic page shows each verse alone, and its quotes from the books as the books write them. Qasim may choose a tafsir to stand beside the verse later (Tafsir al-Muyassar was named); then this entry gets its real id."
     }
   },
   "reciter": {

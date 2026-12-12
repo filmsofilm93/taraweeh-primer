@@ -6,6 +6,7 @@ Run it from the project folder, with the virtual environment on:
     python scripts/generate.py --nights 1-5 --languages en
     python scripts/generate.py --nights all --qasim-approved-cost
     python scripts/generate.py --nights 1-8 --saved-searches
+    python scripts/generate.py --nights all --languages ar --dry-run
 
 What it does, in batches of five nights:
 
@@ -30,6 +31,17 @@ It prints two figures: the one checked against the 20-dollar limit (a cautious
 estimate, until this database holds a run of its own), and beside it what the
 same nights would cost at the average measured so far, read from
 data/cost_report.md.
+
+--languages ar builds only the Arabic primers, each translated from the
+English primer already stored for its night (shipped in data/primers/ and
+loaded first), and never builds English or Urdu again. An Arabic primer asks
+the model for its strings, its in-depth summary and its quiz (Prompts 3, 11
+and 10) and sends no Qaf search: its book quotes are shown as the books write
+them, so Prompt 7 is not asked.
+
+--bundles-dir writes the bundles, and the review list made from them, into
+another folder instead of data/primers/ and data/review.md: for a trial run
+whose primers must not ship.
 
 --saved-searches builds with the Qaf answers already saved in data/cache/ and
 can send no search: it needs no Qaf key. It is for building nights again after
@@ -91,7 +103,10 @@ COST_REPORT_FILE = DATA_DIR / "cost_report.md"
 #: to $19.80, just under the limit; all thirty at once come to $27.00, over it,
 #: and are to be built in two runs. Once a real run is in this database's call
 #: log, its measured average is used instead.
-ESTIMATED_DOLLARS = {"en": 0.72, "ur": 0.18}
+#: Arabic (12 Dec 2026) is asked what Urdu is asked but for Prompt 7, the
+#: translation of each book quote, so it costs less than Urdu; until a run
+#: is measured it is given Urdu's cautious figure.
+ESTIMATED_DOLLARS = {"en": 0.72, "ur": 0.18, "ar": 0.18}
 
 #: One line of "Average for one build of a night" in data/cost_report.md, as
 #: scripts/cost_report.py writes it: "  en: $0.288 a night over 8 night(s) -> ...".
@@ -201,7 +216,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pre-generate primers for the one-juz-a-night preset.")
     parser.add_argument("--nights", default="1,2", help='which nights: "1,2", "1-5" or "all" (default: 1,2)')
     parser.add_argument("--languages", default=",".join(versions.LANGUAGES),
-                        help="which languages, English first (default: en,ur)")
+                        help=f"which languages, English first (default: {','.join(versions.LANGUAGES)}); "
+                             "ar alone translates the stored English primers into Arabic")
+    parser.add_argument("--bundles-dir", type=Path, default=None,
+                        help="write bundles and their review list here, not to data/primers/ (a trial run)")
     parser.add_argument("--force", action="store_true", help="build again even when a night is ready")
     parser.add_argument("--qasim-approved-cost", action="store_true",
                         help=f"Qasim has approved a run projected over {COST_LIMIT_DOLLARS:.0f} US dollars")
@@ -300,9 +318,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("Dry run: nothing was built and nothing was written." if todo else "Nothing to build.")
         return 0
+    out_dir, review_file = bundles.PRIMERS_DIR, REVIEW_FILE
+    if args.bundles_dir is not None and args.bundles_dir.resolve() != bundles.PRIMERS_DIR.resolve():
+        out_dir = args.bundles_dir.resolve()
+        review_file = out_dir / "review.md"
+        print(f"Bundles go to {_shown(out_dir)}, and their review list to {_shown(review_file)}.")
     if not todo:
         print("Nothing to build.")
-        write_review(numbers)
+        write_review(numbers, out_dir, review_file)
         return 0
 
     from app.providers import get_llm, get_qaf, get_qaf_offline
@@ -340,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
                 for language in languages:
                     primer = find_current(session, night.from_key, night.to_key, language)
                     if primer is not None and primer.status == Primer.READY and primer.content:
-                        path = bundles.write_bundle(session, primer)
+                        path = bundles.write_bundle(session, primer, out_dir)
                         batch_bundles.append(bundles.export_bundle(session, primer))
                         written.append(language)
                         print(f"  wrote {_shown(path)}")
@@ -363,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         if stopped:
             break
 
-    write_review(numbers)
+    write_review(numbers, out_dir, review_file)
     with db.session_scope() as session:
         spent = costs.total(costs.summarise(model_events(session, started)).values())
         sent = search_count(session, started)
@@ -391,25 +414,32 @@ def _shown(path: Path) -> str:
         return str(path)
 
 
-def write_review(numbers: dict[tuple[str, str], int]) -> bool:
+def write_review(
+    numbers: dict[tuple[str, str], int], directory: Path | None = None, review_file: Path | None = None
+) -> bool:
     """Rewrite data/review.md from every bundle in data/primers/. False when it was left as it was.
+
+    ``directory`` and ``review_file`` name another folder of bundles and the
+    review list made from it (``--bundles-dir``).
 
     The file carries the moment it was written. When nothing else would
     change it is not written again, so a run that built nothing leaves no
     change behind for git to show.
     """
-    found = [bundle for _, bundle in bundles.read_bundles()]
+    directory = directory or bundles.PRIMERS_DIR
+    review_file = review_file or REVIEW_FILE
+    found = [bundle for _, bundle in bundles.read_bundles(directory)]
     text = review.review_markdown(found, numbers)
     try:
-        current = REVIEW_FILE.read_text(encoding="utf-8")
+        current = review_file.read_text(encoding="utf-8")
     except OSError:
         current = None
     if current is not None and review.without_date(current) == review.without_date(text):
-        print(f"\n{_shown(REVIEW_FILE)} already says what the {len(found)} bundle(s) in data/primers/ "
+        print(f"\n{_shown(review_file)} already says what the {len(found)} bundle(s) in {_shown(directory)}/ "
               "hold: left as it was.")
         return False
-    REVIEW_FILE.write_text(text, encoding="utf-8")
-    print(f"\nWrote {_shown(REVIEW_FILE)} from {len(found)} bundle(s) in data/primers/.")
+    review_file.write_text(text, encoding="utf-8")
+    print(f"\nWrote {_shown(review_file)} from {len(found)} bundle(s) in {_shown(directory)}/.")
     return True
 
 

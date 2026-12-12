@@ -66,6 +66,20 @@ def collect_strings(content: dict) -> list[dict]:
     return items
 
 
+def model_lines(content: dict) -> list[tuple[str, str]]:
+    """Every model-written line of a stored primer as ``(where, text)``: Prompt 3's strings and both parts.
+
+    For the checks made on a whole stored primer (scripts/check_bundles.py
+    holds an Arabic one to ``wording.QuranWording``).
+    """
+    lines = [(item["id"], item["text"]) for item in collect_strings(content)]
+    if isinstance(content.get("detail"), dict):
+        lines += [(f"detail {i['id']}", i["text"]) for i in detail_strings(content["detail"])]
+    if isinstance(content.get("quiz"), list):
+        lines += [(f"quiz {i['id']}", i["text"]) for i in quiz_strings(content["quiz"])]
+    return lines
+
+
 def apply_strings(content: dict, texts: dict[str, str]) -> None:
     """Put translated strings back where ``collect_strings`` took them from."""
     content["summary"] = texts["summary"]
@@ -103,8 +117,14 @@ def ids_problem(items: list[dict], reply) -> str | None:
     return None
 
 
-def wording_problems(items: list[dict], texts: dict[str, str], language: str) -> list[str]:
-    """Smaller faults in a translation: changed verse keys, lost paragraphs, and Urdu's own rules."""
+def wording_problems(
+    items: list[dict], texts: dict[str, str], language: str, quran: wording.QuranWording | None = None
+) -> list[str]:
+    """Smaller faults in a translation: changed verse keys, lost paragraphs, and Urdu's or Arabic's own rules.
+
+    In Arabic, ``quran`` (the stored Quran text of the night) is what no
+    line may repeat four words of in a row (``wording.QuranWording``).
+    """
     problems: list[str] = []
     for item in items:
         source, target = item["text"], texts[item["id"]]
@@ -112,6 +132,9 @@ def wording_problems(items: list[dict], texts: dict[str, str], language: str) ->
             problems.append(f'"{item["id"]}": verse keys and numbers must stay unchanged')
         if len(checks.paragraphs(source)) != len(checks.paragraphs(target)):
             problems.append(f'"{item["id"]}": keep the same paragraphs, with a blank line between them')
+        if language == "ar":
+            problems += arabic_problems(item["id"], target, quran)
+            continue
         if language != "ur":
             continue
         if arabic.has_honorific_sign(target):
@@ -131,6 +154,40 @@ def wording_problems(items: list[dict], texts: dict[str, str], language: str) ->
                 f"({arabic.vocalised_words(target)} word(s) carry them)"
             )
     return problems
+
+
+def arabic_problems(where: str, text: str, quran: wording.QuranWording | None) -> list[str]:
+    """Arabic's own rules for one model-written line (Prompts 3 and 11).
+
+    No small honorific sign, no Latin letters, nothing written the way
+    Quran text is (an ornate bracket, a word with two or more vowel marks),
+    and no run of the Quran's own wording (``quran``; not checked when the
+    night's Quran text is not given).
+    """
+    problems: list[str] = []
+    if arabic.has_honorific_sign(text):
+        problems.append(f'"{where}": write the honorific after a prophet\'s name out in words, not as a small sign')
+    if _LATIN.search(text):
+        problems.append(f'"{where}": write every word in Arabic script; leave none in Latin letters')
+    if quran_signs(text):
+        problems.append(f'"{where}": {_QURAN_SIGNS}; write plain Arabic')
+    elif arabic.vocalised_words(text):
+        problems.append(
+            f'"{where}": write plain Arabic without vowel marks '
+            f"({arabic.vocalised_words(text)} word(s) carry them)"
+        )
+    found = quran.problem(text) if quran else None
+    if found:
+        problems.append(f'"{where}": {found}')
+    return problems
+
+
+def refused_in_arabic(texts: dict[str, str], quran: wording.QuranWording | None) -> list[str]:
+    """The ids of Arabic strings that may never be kept: written like Quran text, or the Quran's own wording."""
+    return [
+        key for key, text in texts.items()
+        if checks.written_like_quran_text(text) or (quran and quran.problem(text))
+    ]
 
 
 def quran_signs(text: str) -> bool:
@@ -155,7 +212,8 @@ def written_as_quran_text(texts: dict[str, str]) -> list[str]:
 
 
 def translate_strings(
-    llm: LLM, items: list[dict], language: str, *, label: str, report: Report
+    llm: LLM, items: list[dict], language: str, *, label: str, report: Report,
+    quran: wording.QuranWording | None = None,
 ) -> dict[str, str]:
     """Prompt 3. Returns the translated text by id.
 
@@ -166,6 +224,12 @@ def translate_strings(
     (an ornate bracket, or a word with two or more vowel marks). Of two
     replies the one free of it is used; when neither is, those strings have
     failed their check twice and the translation fails.
+
+    Arabic (``quran`` is the night's stored Quran text) never keeps that
+    fault either, nor a line that repeats the Quran's own wording. Each
+    string is a translation of its own English line, so when neither reply
+    is free of them as a whole, each string is taken from a reply in which
+    it is; a string at fault in both fails the translation.
     """
     base = prompts.strings_prompt(language, items)
     problems: list[str] = []
@@ -189,7 +253,7 @@ def translate_strings(
         texts = {entry["id"]: entry["text"].strip() for entry in _as_list(reply)}
         if "summary" in texts:
             texts["summary"] = "\n\n".join(checks.paragraphs(texts["summary"]))
-        faults = wording_problems(items, texts, language)
+        faults = wording_problems(items, texts, language, quran)
         if not faults:
             return texts
         report.failed(STAGE, "strings", faults, attempt)
@@ -205,10 +269,40 @@ def translate_strings(
                 f"the Urdu strings {_QURAN_SIGNS}, after a second try "
                 f"(failed: {', '.join(refused[-1])})"
             )
+    elif language == "ar":
+        answers = _arabic_answers(items, answers, quran, report)
     # The reply with fewer faults is kept; the later one when they are level.
     kept, kept_faults = min(reversed(answers), key=lambda answer: len(answer[1]))
     report.note(STAGE, "kept with these faults for review: " + "; ".join(kept_faults))
     return kept
+
+
+def _arabic_answers(
+    items: list[dict], answers: list[tuple[dict[str, str], list[str]]],
+    quran: wording.QuranWording | None, report: Report,
+) -> list[tuple[dict[str, str], list[str]]]:
+    """The Arabic replies that may be kept, or one made of their sound strings. Raises when none can be."""
+    refused = [set(refused_in_arabic(texts, quran)) for texts, _ in answers]
+    whole = [answer for answer, ids in zip(answers, refused) if not ids]
+    if whole:
+        return whole
+    mixed: dict[str, str] = {}
+    for item in items:
+        # The later reply first: it was asked with the reasons the first one failed.
+        for (texts, _), ids in reversed(list(zip(answers, refused))):
+            if item["id"] not in ids:
+                mixed[item["id"]] = texts[item["id"]]
+                break
+    missing = [item["id"] for item in items if item["id"] not in mixed]
+    if missing:
+        raise PipelineError(
+            "the Arabic strings are written like Quran text or repeat the Quran's wording, "
+            f"after a second try (failed: {', '.join(missing)})"
+        )
+    report.note(STAGE, "each Arabic string was taken from the reply in which it passed: "
+                       "neither reply passed as a whole")
+    faults = wording_problems(items, mixed, "ar", quran)
+    return [(mixed, faults)]
 
 
 def quote_translation_problems(text, quote_text: str, language: str) -> tuple[list[str], list[str], str]:
@@ -316,20 +410,31 @@ def translate_content(
     passages: dict[str, Passage],
     label: str,
     report: Report,
+    quran: wording.QuranWording | None = None,
 ) -> dict:
-    """The primer in another language: same keys, ids and sentence numbers, translated strings."""
+    """The primer in another language: same keys, ids and sentence numbers, translated strings.
+
+    In a language whose readers are shown a book quote as the book writes it
+    (``checks.QUOTES_AS_WRITTEN``: Arabic) no quote is translated: each keeps
+    its id, passage and sentence numbers and loses its English translation,
+    and Prompt 7 is not asked. ``quran`` is the night's stored Quran text,
+    which an Arabic line may not repeat (``translate_strings``).
+    """
     # The in-depth summary and the quiz are not copied across: they are
     # translated by their own requests (``translate_detail``, ``translate_quiz``).
     apart = ("report", *checks.OPTIONAL_PARTS)
     content = copy.deepcopy({k: v for k, v in english.items() if k not in apart})
     items = collect_strings(content)
-    apply_strings(content, translate_strings(llm, items, language, label=label, report=report))
+    apply_strings(content, translate_strings(llm, items, language, label=label, report=report, quran=quran))
 
     for kind, quote, _ in list(checks.iter_quotes(content)):
         passage = passages.get(quote["passage_id"])
         translated = None
         if passage is None:
             report.drop(STAGE, quote["id"], "its passage is not stored")
+        elif language in checks.QUOTES_AS_WRITTEN:
+            quote.pop("quote_translation", None)  # shown as the book writes it
+            continue
         else:
             translated = translate_quote(
                 llm, language=language, passage=passage, sentences=quote["sentences"],
@@ -390,8 +495,14 @@ def _part_texts(
     return {entry["id"]: " ".join(entry["text"].split()) for entry in _as_list(reply)}, None
 
 
-def own_words_problems(texts: list[tuple[str, str, bool]], language: str, reading: list[str] | None) -> list[str]:
+def own_words_problems(
+    texts: list[tuple[str, str, bool]], language: str, reading: list[str] | wording.QuranWording | None
+) -> list[str]:
     """What is wrong with translated lines as the stored translation of the night shows it.
+
+    In Arabic ``reading`` is the night's stored Quran text itself
+    (``wording.QuranWording``; there is no translation beside the verse),
+    and a line that repeats four of its words in a row is listed.
 
     ``texts`` are ``(where, text, whether it is a quiz option)``;
     ``reading`` is the night's range in this language's own named
@@ -403,6 +514,8 @@ def own_words_problems(texts: list[tuple[str, str, bool]], language: str, readin
     """
     if not reading:
         return []
+    if isinstance(reading, wording.QuranWording):
+        return [f"{where}: {found}" for where, text, _ in texts if (found := reading.problem(text))]
     stored = wording.Translation(reading)
     whole = "\n".join(reading)
     problems: list[str] = []
@@ -433,7 +546,7 @@ def translate_detail(
     to_key: str,
     label: str,
     report: Report,
-    reading: list[str] | None = None,
+    reading: list[str] | wording.QuranWording | None = None,
 ) -> dict | None:
     """The in-depth summary in another language, or None when no sound translation came back.
 
@@ -511,7 +624,7 @@ def translate_detail(
 
 
 def without_paragraphs_at_fault(
-    translated: dict, english: dict, language: str, reading: list[str] | None, report: Report
+    translated: dict, english: dict, language: str, reading: list[str] | wording.QuranWording | None, report: Report
 ) -> dict | None:
     """A translated summary without the paragraphs whose own words are still at fault, or None.
 
@@ -579,7 +692,7 @@ def translate_quiz(
     translation_name: str,
     label: str,
     report: Report,
-    reading: list[str] | None = None,
+    reading: list[str] | wording.QuranWording | None = None,
 ) -> list[dict] | None:
     """The quiz in another language, or None when fewer than three questions can be kept.
 

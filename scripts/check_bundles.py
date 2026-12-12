@@ -63,6 +63,7 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,18 +73,18 @@ from sqlalchemy import create_engine, func, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from app import db, hidden, nights, versions  # noqa: E402
+from app import db, hidden, nights, quran_store, versions  # noqa: E402
 from app.approvals import approved_ids  # noqa: E402
 from app.config import DATA_DIR  # noqa: E402
 from app.models import Primer  # noqa: E402
-from app.pipeline import bundles, checks, review  # noqa: E402
+from app.pipeline import bundles, checks, review, translate, wording  # noqa: E402
 from app.pipeline.build import approval_ids  # noqa: E402
 from app.pipeline.keys import current_primer_key  # noqa: E402
 from app.sources import get_sources  # noqa: E402
 from app.viewmodel import dua_runs, theme_id_keys  # noqa: E402
 
 REVIEW_FILE = DATA_DIR / "review.md"
-LANGUAGE_NAMES = {"en": "English", "ur": "Urdu"}
+LANGUAGE_NAMES = {"en": "English", "ur": "Urdu", "ar": "Arabic"}
 
 #: The limits of each kind of quote, as ``checks.iter_quotes`` names the kinds.
 PURPOSES = {
@@ -491,6 +492,39 @@ def book_names() -> dict[str, str]:
     }
 
 
+@lru_cache(maxsize=1)
+def quran_scripts() -> dict[str, dict[str, str]]:
+    """The Quran text of the QUL files in data/qul/, by script: what the app imports at start-up."""
+    return quran_store.read_local(kinds={"script"}).scripts
+
+
+def quran_wording_faults(content: dict, bundle: dict) -> list[str]:
+    """An Arabic bundle's model-written lines that repeat four words in a row of the night's Quran text.
+
+    The night's text is read from the QUL files, and from the Uthmani text the
+    bundle carries for the verses its pages show. The reason names the verse
+    and the place of the words, never the words.
+    """
+    meta = parts_meta()
+    first, last = content["range"]["from"], content["range"]["to"]
+    keys = meta.keys(first, last)
+    lines: list[tuple[str, str]] = []
+    for column in sorted(quran_scripts()):
+        texts = quran_scripts()[column]
+        lines += [(key, texts[key]) for key in keys if texts.get(key)]
+    shown = {verse.get("verse_key"): verse.get("text_uthmani") for verse in bundle.get("verses") or []}
+    lines += [(key, shown[key]) for key in keys if shown.get(key)]
+    if not lines:
+        return ["the Quran text of its range is not in data/qul/, so its Arabic could not be checked"]
+    quran = wording.QuranWording(lines)
+    faults = []
+    for where, text in translate.model_lines(content):
+        found = quran.problem(text) if isinstance(text, str) else None
+        if found:
+            faults.append(f"{where}: {found}")
+    return faults
+
+
 def check_file(path: Path, session: Session) -> Checked:
     """Everything this script says about one bundle. ``session`` is an empty database of its own."""
     result = Checked(name=path.name)
@@ -522,7 +556,7 @@ def check_file(path: Path, session: Session) -> Checked:
             made_under = raw.get("stage_versions") or "(not recorded)"
             result.faults.append(
                 "its key is not current: it was made under other sources or prompts "
-                f"(stage versions then: {made_under}; now: {versions.stage_versions_string()})"
+                f"(stage versions then: {made_under}; now: {versions.primer_stage_versions(result.language)})"
             )
 
     # -- the content checks, against the passages the bundle itself carries ----
@@ -539,6 +573,10 @@ def check_file(path: Path, session: Session) -> Checked:
     except Exception as exc:  # noqa: BLE001 - a broken bundle must not stop the others being checked
         result.faults.append(f"its content could not be checked ({type(exc).__name__}: {exc})")
         return result
+
+    # -- Arabic: no line of the model's repeats the Quran's own wording -----------
+    if result.language == "ar":
+        result.faults += quran_wording_faults(content, bundle)
 
     # -- the two optional parts (content_problems has checked them whole) --------
     result.detail = content.get("detail") or None

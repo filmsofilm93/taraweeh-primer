@@ -36,6 +36,7 @@ from app.providers.types import LLMError, QafBudgetReached
 from app.quran_meta import get_meta
 from app.sources import get_sources
 from scripts import add_word, generate
+from tests.helpers_pipeline import en_and_ur_only  # noqa: F401 - a fixture
 from tests.helpers_pipeline import (
     FROM_KEY,
     TO_KEY,
@@ -47,6 +48,9 @@ from tests.helpers_pipeline import (
     urdu_text,
 )
 from tests.helpers_providers import FakeAnthropic
+
+#: Written for English and Urdu; Arabic beside them: tests/test_arabic_pipeline.py.
+pytestmark = pytest.mark.usefixtures("en_and_ur_only")
 
 KEY_SETTINGS = ("QAF_API_KEY", "PRIMER_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "QF_CLIENT_ID", "QF_CLIENT_SECRET")
 

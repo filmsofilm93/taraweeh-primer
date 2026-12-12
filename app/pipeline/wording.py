@@ -780,3 +780,98 @@ def terms_not_in(text: str, translation: str) -> list[str]:
         if plain in line and plain not in source and term not in found:
             found.append(term)
     return found
+
+
+# -- Arabic: no wording of the Quran typed by the model (12 Dec 2026) ----------------
+#
+# An Arabic primer is the model's own Arabic beside the Quran's Arabic, in the
+# same script, and the brief's first rule is that the model never supplies
+# Quran text. Vowel marks and ornate brackets (``checks.written_like_quran_text``)
+# catch a verse written out the way a mushaf writes it, but not one written
+# plain. So code compares the words themselves: a run of ``QURAN_RUN_WORDS``
+# words or more of a line that also stands, in a row, in the stored Quran
+# text of the night's range is refused. The two are compared by their letters
+# only (``quran_letters``), so vowel marks, stretching, the forms of alef,
+# hamza seats, alef maqsura and ta marbuta cannot hide a match, and the
+# Uthmani spelling (its small alef above, its silent alef) meets the plain
+# one. The reason given back names the verse and the place of the run in the
+# line, never its words: the report is stored with the primer, and it must
+# not carry Quran wording typed by a model.
+
+QURAN_RUN_WORDS = 4
+
+_ARABIC_LETTER_FORMS = str.maketrans({
+    "آ": "ا", "أ": "ا", "إ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه",
+    "ی": "ي", "ک": "ك", "ہ": "ه", "ھ": "ه",
+})
+#: Dropped from every word before it is compared: alef (the Uthmani script
+#: leaves out many an alef the plain spelling writes, or puts a small one
+#: above), the lone hamza, stretching, and the small letters U+06E5 and U+06E6.
+_DROPPED_LETTERS = frozenset("اءـۥۦ")
+
+
+def quran_letters(word: str) -> str:
+    """One Arabic word as it is compared with the Quran: its bare letters only."""
+    kept = (c for c in unicodedata.normalize("NFC", word or "") if unicodedata.category(c) not in ("Mn", "Me", "Cf"))
+    plain = "".join(kept).translate(_ARABIC_LETTER_FORMS)
+    return "".join(c for c in plain if c not in _DROPPED_LETTERS)
+
+
+def _arabic_line(text: str) -> list[str]:
+    from .arabic import arabic_words
+
+    return [w for w in (quran_letters(word) for word in arabic_words(text)) if w]
+
+
+class QuranWording:
+    """The stored Quran text of a night's range, ready to be compared with the model's Arabic.
+
+    ``verses`` are ``(verse key, text)`` in recitation order; a verse may be
+    given more than once, in each script the app stores (plain and Uthmani),
+    and each is read as a run of its own. A run may go on from the end of one
+    verse into the next, so the verses of one script are read in one line.
+    """
+
+    def __init__(self, verses: list[tuple[str, str]], least: int = QURAN_RUN_WORDS):
+        self.least = least
+        self.runs: dict[tuple[str, ...], str] = {}
+        line: list[tuple[str, str]] = []  # (letters, verse key)
+        seen: set[str] = set()
+        for key, text in verses:
+            if key in seen:  # the same range again, in another script: a new line
+                self._add(line)
+                line, seen = [], set()
+            seen.add(key)
+            line += [(word, key) for word in _arabic_line(text)]
+        self._add(line)
+
+    def _add(self, line: list[tuple[str, str]]) -> None:
+        for i in range(len(line) - self.least + 1):
+            run = tuple(word for word, _ in line[i:i + self.least])
+            self.runs.setdefault(run, line[i][1])
+
+    def __bool__(self) -> bool:
+        return bool(self.runs)
+
+    def problem(self, text: str) -> str | None:
+        """Why a line of the model's Arabic repeats the Quran's wording, or None.
+
+        The first run found is named by its verse and by the numbers of its
+        words in the line, counted from 1, so a second request can put it
+        another way without the words themselves being written down.
+        """
+        words = _arabic_line(text)
+        n = self.least
+        for i in range(len(words) - n + 1):
+            key = self.runs.get(tuple(words[i:i + n]))
+            if key is None:
+                continue
+            j = i + n
+            while j < len(words) and tuple(words[j - n + 1:j + 1]) in self.runs:
+                j += 1
+            return (
+                f"words {i + 1} to {j} of it repeat the wording of the Quran ({j - i} words in a row "
+                f"of verse {key}); the model may never write the Quran's own words: say what the "
+                "verse means in your own plain words"
+            )
+        return None

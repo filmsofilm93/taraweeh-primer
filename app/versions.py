@@ -45,13 +45,36 @@ STAGE_VERSIONS: dict[str, int] = {
     "translate_quiz": 2,  # Prompt 11, the quiz in another language
 }
 
-LANGUAGES = ("en", "ur")
+LANGUAGES = ("en", "ur", "ar")
 SOURCE_LANGUAGE = "en"  # primers are written in English, then translated
+
+#: Versions that one language's primers carry on top of ``STAGE_VERSIONS``.
+#: Arabic was added on 12 Dec 2026 (Qasim: Arabic is the language beside
+#: English; Urdu stays on offer). Its primer is translated from the English
+#: one by its own rules (no translation of book quotes, no vowel marks, no
+#: Quran wording typed by the model: see app/pipeline/translate.py), so a
+#: change to those rules raises this number and orphans Arabic primers only.
+#: The shared string above, and with it every English and Urdu key and every
+#: model reply saved for them, stays exactly as it was.
+LANGUAGE_VERSIONS: dict[str, dict[str, int]] = {
+    "ar": {"arabic": 1},  # Prompts 3 and 11 with the Arabic rules; no Prompt 7
+}
 
 
 def stage_versions_string(versions: dict[str, int] | None = None) -> str:
     versions = versions or STAGE_VERSIONS
     return ".".join(f"{name}{versions[name]}" for name in sorted(versions))
+
+
+def primer_stage_versions(language: str) -> str:
+    """The stage string a primer of this language is made under (and keyed by).
+
+    English and Urdu: ``stage_versions_string()``, unchanged. A language
+    with versions of its own (Arabic) adds them after it.
+    """
+    extra = LANGUAGE_VERSIONS.get(language)
+    base = stage_versions_string()
+    return f"{base}.{stage_versions_string(extra)}" if extra else base
 
 
 def author_set_string(author_ids: list[int] | tuple[int, ...]) -> str:

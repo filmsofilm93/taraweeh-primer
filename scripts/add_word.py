@@ -76,7 +76,7 @@ from app import db, generation, nights, quran_store, versions  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.models import EventLog, Passage, Primer  # noqa: E402
 from app.pipeline import bundles, checks, outline, translate, word  # noqa: E402
-from app.pipeline.build import approval_ids, find_current, load_range, run_label  # noqa: E402
+from app.pipeline.build import approval_ids, find_current, load_range, quran_wording, run_label  # noqa: E402
 from app.pipeline.costs import BUILT_EVENT  # noqa: E402
 from app.pipeline.errors import PipelineError  # noqa: E402
 from app.pipeline.quoting import PassageStore, Report, SearchBudget, quietly  # noqa: E402
@@ -264,15 +264,21 @@ def add_translation(session, row: Primer, english: dict, language: str, *, llm, 
     used = UsedReplies(llm)  # forgotten if this translation cannot be saved
     only = OnlyStages(used, TRANSLATION_STAGES)
     new = copy.deepcopy(english["word"])
+    meta = get_meta()
     try:
+        # Arabic: the night's stored Quran text, which the line may not repeat.
+        quran = quran_wording(session, row.from_key, row.to_key, meta) if language == "ar" else None
         texts = translate.translate_strings(
             only, [{"id": "word.why", "text": new["why"]}], language, label=label, report=report,
+            quran=quran,
         )
     except PipelineError as exc:
         used.forget()
         return False, [f"its line could not be translated ({exc})"]
     new["why"] = texts["word.why"]
-    if new.get("passage_id"):
+    if new.get("passage_id") and language in checks.QUOTES_AS_WRITTEN:
+        new.pop("quote_translation", None)  # shown as the book writes it: Prompt 7 is not asked
+    elif new.get("passage_id"):
         passage = session.get(Passage, new["passage_id"])
         translated = None
         if passage is None:

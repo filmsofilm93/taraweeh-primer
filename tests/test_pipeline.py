@@ -16,6 +16,7 @@ from app.pipeline.quoting import SEARCH_LIMITS, PassageStore, Report, SearchBudg
 from app.pipeline.translate import collect_strings, ids_problem
 from app.providers.types import LLMError, QafBudgetReached
 from app.sources import get_sources
+from tests.helpers_pipeline import en_and_ur_only  # noqa: F401 - a fixture
 from tests.helpers_pipeline import (
     DETAIL_SPANS,
     FROM_KEY,
@@ -45,6 +46,9 @@ from tests.helpers_pipeline import (
 )
 
 ARABIC = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
+
+#: Written for English and Urdu; Arabic beside them: tests/test_arabic_pipeline.py.
+pytestmark = pytest.mark.usefixtures("en_and_ur_only")
 
 
 def build(session, qaf=None, llm=None, **options):

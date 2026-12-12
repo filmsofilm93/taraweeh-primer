@@ -37,6 +37,7 @@ from app.pipeline import PipelineError, build_range, bundles, checks
 from app.pipeline.replies import UsedReplies
 from app.providers.http import DiskCache
 from app.providers.types import QafBudgetReached
+from tests.helpers_pipeline import en_and_ur_only  # noqa: F401 - a fixture
 from tests.helpers_pipeline import (
     FROM_KEY,
     FakeLLM,
@@ -59,6 +60,9 @@ from tests.helpers_retry import (
     qaf_over_http,
     word_with_vowel_marks,
 )
+
+#: Written for English and Urdu; Arabic beside them: tests/test_arabic_pipeline.py.
+pytestmark = pytest.mark.usefixtures("en_and_ur_only")
 
 #: A lesson translation that the stand-in for a later, stricter check refuses.
 REFUSED = "[a translation the last check refuses]"

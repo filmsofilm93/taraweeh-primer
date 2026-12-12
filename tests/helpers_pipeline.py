@@ -16,6 +16,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import copy
 import json
 import re
@@ -703,3 +705,21 @@ def arabic_in(content: dict, passage_sentences: dict[str, list[str]], language: 
 
     outside(content)
     return found
+
+
+# --------------------------------------------------------------------------
+# The languages the older tests were written for
+
+
+@pytest.fixture
+def en_and_ur_only(monkeypatch):
+    """The app as it was before 12 Dec 2026: primers in English and Urdu only.
+
+    The tests written then count primers, requests and queue rows for those
+    two languages, and what they test is unchanged by a third. Arabic's own
+    flows (queued and built beside them, its retry, its keys, its checks) are
+    tested in tests/test_arabic_pipeline.py.
+    """
+    from app import versions
+
+    monkeypatch.setattr(versions, "LANGUAGES", ("en", "ur"))
