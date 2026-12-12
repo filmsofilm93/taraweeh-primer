@@ -54,7 +54,7 @@
   <div class="detail-end">
     {% if view.quiz %}
     {% set count = view.quiz.questions|length %}
-    {% set key = 'reader_quiz_invite_' ~ ('one' if count == 1 else 'many') ~ ('' if view.is_tonight else '_past') %}
+    {% set key = 'reader_quiz_invite_' ~ ('one' if count == 1 else ('two' if count == 2 else 'many')) ~ ('' if view.is_tonight else '_past') %}
     {{ way_in('#sheet-quiz', 'question', t(lang, 'reader_quiz_invite'), t(lang, key, n=count), extra='detail-next') }}
     {% endif %}
     {#- The script's way out; without scripts the sheet's own "Back to the cards" link follows. -#}

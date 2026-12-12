@@ -34,7 +34,7 @@
         stays the card's main action. It opens the quiz in a sheet. -#}
     {% if view.quiz %}
     {% set count = view.quiz.questions|length %}
-    {% set key = 'reader_quiz_invite_' ~ ('one' if count == 1 else 'many') ~ ('_past' if past else '') %}
+    {% set key = 'reader_quiz_invite_' ~ ('one' if count == 1 else ('two' if count == 2 else 'many')) ~ ('_past' if past else '') %}
     {{ way_in('#sheet-quiz', 'question', t(lang, 'reader_quiz_invite'), t(lang, key, n=count), extra='quiz-invite') }}
     {% endif %}
 

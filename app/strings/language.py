@@ -17,14 +17,14 @@ STRINGS: dict[str, dict[str, str]] = {
         # A page whose verses stand alone, without a translation beside them.
         "reader_how_2_body_alone": "None beside the verses: each verse is shown alone, in Arabic, as published.",
         "reader_print_made_alone": "How this was made: Quran text is shown in Arabic as published, with no translation beside it; book quotes are copied by code from the named books, in their own Arabic; the summary and themes are written by AI in English from the {source} translation, checked by code, then translated by AI.",
-        "lead_prep_made_alone": "Quran text is shown in Arabic as published, with no translation beside it. Each passage is copied by code from the named book, in its own Arabic. Theme titles and the one-line notes beside themes and verses are written by AI.",
+        "lead_prep_made_alone": "Quran text is shown in Arabic as published, with no translation beside it. Each passage is copied by code from the named book, in its own Arabic. Theme titles and the one-line notes beside themes and verses are written by AI in English, then translated by AI.",
     },
     "ar": {
         "language_menu": "اللغة",
         "language_menu_label": "اختر اللغة",
-        "reader_how_2_body_alone": "لا ترجمة بجانب الآيات: تعرض كل آية وحدها بنصها العربي كما نشرت.",
-        "reader_print_made_alone": "كيف أعد هذا: نص القرآن معروض بالعربية كما نشر، دون ترجمة إلى جانبه؛ والاقتباسات منقولة آليا من الكتب المذكورة بنصها العربي؛ والملخص والموضوعات كتبها الذكاء الاصطناعي بالإنجليزية اعتمادا على ترجمة {source}، وتحقق منها البرنامج، ثم ترجمها الذكاء الاصطناعي.",
-        "lead_prep_made_alone": "نص القرآن معروض بالعربية كما نشر، دون ترجمة إلى جانبه. وكل اقتباس منقول آليا من الكتاب المذكور بنصه العربي. وعناوين الموضوعات والملاحظات القصيرة بجانب الموضوعات والآيات كتبها الذكاء الاصطناعي.",
+        "reader_how_2_body_alone": "لا ترجمة بجانب الآيات: تظهر كل آية بنصها العربي وحده، كما صدرت.",
+        "reader_print_made_alone": "كيف أعددنا هذا: نص القرآن معروض بالعربية كما صدر، دون ترجمة بجانبه؛ والاقتباسات نقلتها الشيفرة البرمجية من الكتب المسماة بنصها العربي؛ والملخص والموضوعات كتبها الذكاء الاصطناعي بالإنجليزية اعتمادا على ترجمة {source}، وتحققت منها الشيفرة، ثم ترجمها الذكاء الاصطناعي إلى العربية.",
+        "lead_prep_made_alone": "نص القرآن معروض بالعربية كما صدر، دون ترجمة بجانبه. وكل مقطع نقلته الشيفرة البرمجية من الكتاب المسمى، بنصه العربي. أما عناوين الموضوعات والتعليقات القصيرة بجانب الموضوعات والآيات فكتبها الذكاء الاصطناعي بالإنجليزية ثم ترجمها إلى العربية.",
     },
     "ur": {
         "language_menu": "زبان",

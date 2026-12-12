@@ -12,7 +12,7 @@
         the same kind of row as the quiz's on the last card. -#}
     {% if view.detail %}
     {{ way_in('#sheet-detail', 'book', t(lang, 'reader_detail_open'),
-              t(lang, 'reader_detail_minutes_one') if view.detail.minutes == 1 else t(lang, 'reader_detail_minutes_many', n=view.detail.minutes),
+              t(lang, 'reader_detail_minutes_one') if view.detail.minutes == 1 else (t(lang, 'reader_detail_minutes_two') if view.detail.minutes == 2 else t(lang, 'reader_detail_minutes_many', n=view.detail.minutes)),
               extra='detail-open') }}
     {% endif %}
     {{ ai_label(view, lang) }}

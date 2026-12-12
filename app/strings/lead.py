@@ -23,7 +23,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # Home
         "lead_home_title": "Tonight's taraweeh in 2 minutes",
         "lead_home_lede": (
-            "A two-minute read, in English or Urdu, of what your mosque will recite "
+            "A two-minute read, in English, Arabic or Urdu, of what your mosque will recite "
             "tonight. Open it on the way in."
         ),
         "lead_home_image_alt": (

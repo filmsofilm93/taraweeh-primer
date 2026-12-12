@@ -8,6 +8,7 @@ punctuation and letters used to build the checks.
 
 from __future__ import annotations
 
+import pathlib
 import re
 import string
 
@@ -60,7 +61,7 @@ def test_every_urdu_key_has_arabic(module):
 
 def test_the_counts_written():
     assert len(common.STRINGS["ar"]) == 2
-    assert len(reader.STRINGS["ar"]) == 237
+    assert len(reader.STRINGS["ar"]) == 240
     assert len(lead.STRINGS["ar"]) == 68
 
 
@@ -174,3 +175,22 @@ def test_the_list_joiner_attaches_waw_to_the_next_item():
 def test_the_completed_khatm_is_named_the_same_on_both_pages():
     complete = reader.STRINGS["ar"]["reader_complete_heading"]
     assert f"«{complete}»" in lead.STRINGS["ar"]["lead_preview_last_tonight"]
+
+
+TWO_KEYS = ("reader_detail_minutes_two", "reader_quiz_invite_two", "reader_quiz_invite_two_past")
+
+
+@pytest.mark.parametrize("key", TWO_KEYS)
+def test_a_count_of_two_has_its_own_line(key):
+    # Arabic puts a counted noun in the dual for 2 ("دقيقتين", "سؤالان"), so the
+    # pages pick a line of its own when the count is 2 (summary card, quiz invite).
+    for lang in ("en", "ur", "ar"):
+        assert reader.STRINGS[lang][key].strip()
+        assert "{" not in reader.STRINGS[lang][key]
+
+
+def test_the_pages_pick_the_line_for_two():
+    root = pathlib.Path(__file__).resolve().parent.parent / "app" / "templates" / "reader"
+    for name in ("_detail.html", "cards/share.html"):
+        assert "'two' if count == 2" in (root / name).read_text(encoding="utf-8")
+    assert "reader_detail_minutes_two" in (root / "cards" / "summary.html").read_text(encoding="utf-8")
