@@ -183,7 +183,7 @@ def create_app(config: dict | None = None) -> Flask:
     engine = db.init_engine(app.config["DATABASE_URL"])
 
     from . import demo, generation, i18n, quran_store, security
-    from .routes import lead, reader, recite
+    from .routes import lead, progress, reader, recite, share_picture
 
     with _one_process_at_a_time(engine):
         _create_tables()
@@ -205,6 +205,8 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(lead.bp)
     app.register_blueprint(reader.bp)
     app.register_blueprint(recite.bp)
+    app.register_blueprint(progress.bp)
+    app.register_blueprint(share_picture.bp)
     app.jinja_env.globals.update(t=i18n.t, languages=i18n.LANGUAGES, text_dir=i18n.text_dir)
 
     @app.get("/healthz")
