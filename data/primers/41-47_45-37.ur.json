@@ -128,7 +128,18 @@
     44,
     45
    ],
-   "word": null,
+   "word": {
+    "id": "word-44-3-5-d84a7408",
+    "verse_key": "44:3",
+    "position": 5,
+    "why": "اس مبارک رات کا بیان کرتا ہے، جو دن اور مبارک رات کے مرکزی موضوع کا اہم حصہ ہے",
+    "passage_id": "c2f27cdb-6ee7-5ae6-8c40-c7d968f51096",
+    "sentences": [
+     2,
+     3
+    ],
+    "quote_translation": "اللہ تعالیٰ نے فرمایا: لَفَتَحْنا عَلَيْهِمْ بَرَكاتٍ مِنَ السَّماءِ وَالْأَرْضِ [الأعراف/ ٩٦]۔ اور اسے برکت اس لیے کہا گیا کہ اس میں خیر کا ثبوت اسی طرح ہے جس طرح پانی کا ثبوت حوض میں ہوتا ہے۔ اور مبارک وہ ہے جس میں یہ خیر پائی جائے، اسی بنا پر:"
+   },
    "occasions": [],
    "detail": {
     "sections": [
@@ -296,13 +307,20 @@
     "failed_checks": [],
     "dropped": [],
     "term_hits": [],
-    "notes": [],
+    "notes": [
+     {
+      "stage": "word",
+      "note": "word of the night added on 12 Dec 2026 by scripts/add_word.py from the English primer; every other part is as it was translated"
+     }
+    ],
     "searches": {},
     "generated_at": "2026-12-11T01:29:07+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
-    "needs_approval": []
+    "needs_approval": [
+     "word-44-3-5-d84a7408"
+    ]
    }
   }
  },
@@ -535,6 +553,102 @@
    }
   },
   {
+   "passage_id": "c2f27cdb-6ee7-5ae6-8c40-c7d968f51096",
+   "text": "# برك\n\nأصل البَرْك صدر البعير وإن استعمل في غيره، ويقال له: بركة، وبَرَكَ البعير: ألقى بركه، واعتبر منه معنى اللزوم، فقيل: ابْتَرَكُوا في الحرب، أي: ثبتوا ولازموا موضع الحرب، وبَرَاكَاء الحرب وبَرُوكَاؤُها للمكان الذي يلزمه الأبطال، وابْتَرَكَتِ الدابة: وقفت وقوفا كالبروك، وسمّي محبس الماء بِرْكَة، والبَرَكَةُ: ثبوت الخير الإلهي في الشيء.\nقال تعالى: لَفَتَحْنا عَلَيْهِمْ بَرَكاتٍ مِنَ السَّماءِ وَالْأَرْضِ [الأعراف/ ٩٦]، وسمّي بذلك لثبوت الخير فيه ثبوت الماء في البركة.\nوالمُبَارَك: ما فيه ذلك الخير، على ذلك:\nوَهذا ذِكْرٌ مُبارَكٌ أَنْزَلْناهُ [الأنبياء/ ٥٠] تنبيها على ما يفيض عليه من الخيرات الإلهية، وقال:\nكِتابٌ أَنْزَلْناهُ إِلَيْكَ مُبارَكٌ [الأنعام/ ١٥٥]، وقوله تعالى: وَجَعَلَنِي مُبارَكًا [مريم/ ٣١] أي: موضع الخيرات الإلهية، وقوله تعالى:\nإِنَّا أَنْزَلْناهُ فِي لَيْلَةٍ مُبارَكَةٍ [الدخان/ ٣]، رَبِّ أَنْزِلْنِي مُنْزَلًا مُبارَكًا [المؤمنون/ ٢٩] أي: حيث يوجد الخير الإلهي، وقوله تعالى:\nوَنَزَّلْنا مِنَ السَّماءِ ماءً مُبارَكًا [ق/ ٩] فبركة ماء السماء هي ما نبّه عليه بقوله: أَلَمْ تَرَ أَنَّ اللَّهَ أَنْزَلَ مِنَ السَّماءِ ماءً فَسَلَكَهُ يَنابِيعَ فِي الْأَرْضِ ثُمَّ يُخْرِجُ بِهِ زَرْعًا مُخْتَلِفًا أَلْوانُهُ [الزمر/ ٢١]، وبقوله تعالى: وَأَنْزَلْنا مِنَ السَّماءِ ماءً بِقَدَرٍ فَأَسْكَنَّاهُ فِي الْأَرْضِ [المؤمنون/ ١٨]، ولمّا كان الخير الإلهي يصدر من حيث لا يحسّ، وعلى وجه لا يحصى ولا يحصر قيل لكلّ ما يشاهد منه زيادة غير محسوسة: هو مُبَارَكٌ، وفيه بركة، وإلى هذه الزيادة أشير بما روي أنه:\n«لا ينقص مال من صدقة» «١» لا إلى النقصان المحسوس حسب ما قال بعض الخاسرين حيث قيل له ذلك، فقال: بيني وبينك الميزان.\nوقوله تعالى: تَبارَكَ الَّذِي جَعَلَ فِي السَّماءِ بُرُوجًا",
+   "sentences": [
+    "# برك\n\nأصل البَرْك صدر البعير وإن استعمل في غيره، ويقال له: بركة، وبَرَكَ البعير: ألقى بركه، واعتبر منه معنى اللزوم، فقيل: ابْتَرَكُوا في الحرب، أي: ثبتوا ولازموا موضع الحرب، وبَرَاكَاء الحرب وبَرُوكَاؤُها للمكان الذي يلزمه الأبطال، وابْتَرَكَتِ الدابة: وقفت وقوفا كالبروك، وسمّي محبس الماء بِرْكَة، والبَرَكَةُ: ثبوت الخير الإلهي في الشيء.\n",
+    "قال تعالى: لَفَتَحْنا عَلَيْهِمْ بَرَكاتٍ مِنَ السَّماءِ وَالْأَرْضِ [الأعراف/ ٩٦]، وسمّي بذلك لثبوت الخير فيه ثبوت الماء في البركة.\n",
+    "والمُبَارَك: ما فيه ذلك الخير، على ذلك:\n",
+    "وَهذا ذِكْرٌ مُبارَكٌ أَنْزَلْناهُ [الأنبياء/ ٥٠] تنبيها على ما يفيض عليه من الخيرات الإلهية، وقال:\n",
+    "كِتابٌ أَنْزَلْناهُ إِلَيْكَ مُبارَكٌ [الأنعام/ ١٥٥]، وقوله تعالى: وَجَعَلَنِي مُبارَكًا [مريم/ ٣١] أي: موضع الخيرات الإلهية، وقوله تعالى:\n",
+    "إِنَّا أَنْزَلْناهُ فِي لَيْلَةٍ مُبارَكَةٍ [الدخان/ ٣]، رَبِّ أَنْزِلْنِي مُنْزَلًا مُبارَكًا [المؤمنون/ ٢٩] أي: حيث يوجد الخير الإلهي، وقوله تعالى:\n",
+    "وَنَزَّلْنا مِنَ السَّماءِ ماءً مُبارَكًا [ق/ ٩] فبركة ماء السماء هي ما نبّه عليه بقوله: أَلَمْ تَرَ أَنَّ اللَّهَ أَنْزَلَ مِنَ السَّماءِ ماءً فَسَلَكَهُ يَنابِيعَ فِي الْأَرْضِ ثُمَّ يُخْرِجُ بِهِ زَرْعًا مُخْتَلِفًا أَلْوانُهُ [الزمر/ ٢١]، وبقوله تعالى: وَأَنْزَلْنا مِنَ السَّماءِ ماءً بِقَدَرٍ فَأَسْكَنَّاهُ فِي الْأَرْضِ [المؤمنون/ ١٨]، ولمّا كان الخير الإلهي يصدر من حيث لا يحسّ، وعلى وجه لا يحصى ولا يحصر قيل لكلّ ما يشاهد منه زيادة غير محسوسة: هو مُبَارَكٌ، وفيه بركة، وإلى هذه الزيادة أشير بما روي أنه:\n",
+    "«لا ينقص مال من صدقة» «١» لا إلى النقصان المحسوس حسب ما قال بعض الخاسرين حيث قيل له ذلك، فقال: بيني وبينك الميزان.\n",
+    "وقوله تعالى: تَبارَكَ الَّذِي جَعَلَ فِي السَّماءِ بُرُوجًا"
+   ],
+   "title_en": "al-Mufradat fi Gharib al-Qur'an — al-Raghib al-Asfahani, vol. 1, p. 119",
+   "title_ar": "المفردات في غريب القرآن — الراغب الأصفهاني، ج 1، ص 119",
+   "url": "https://qaf.ai/passages/c2f27cdb-6ee7-5ae6-8c40-c7d968f51096",
+   "turath_url": "https://app.turath.io/book/23636?print_page=1%2C119",
+   "book_id": "cddd254e-9ad6-5290-a5e0-67b87d3b7737",
+   "book_title": "al-Mufradat fi Gharib al-Qur'an",
+   "book_title_ar": "المفردات في غريب القرآن",
+   "author_id": 35,
+   "author_name": "al-Raghib al-Asfahani",
+   "author_name_ar": "الراغب الأصفهاني",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 119
+    },
+    {
+     "vol": "1",
+     "page": 120
+    }
+   ],
+   "footnotes": [
+    "(١) أجاز أبو عمر وأبو عبيدة: أبرق وأرعد ولم يجزه الأصمعي.",
+    "(٢) وهي قراءة نافع وأبي جعفر المدنيّين. راجع: الإتحاف ص ٤٢٨.",
+    "(٣) راجع المثل في المجمل ١/ ١٢١، وأساس البلاغة ص ٢٠، ومجمع الأمثال ١/ ٣٨٨.",
+    "(١) الحديث أخرجه مسلم في صحيحه، وروايته فيه: «ما نقصت صدقة من مال» في باب البر والصلة رقم (٢٥٨٨) .",
+    "(٢) هذا عجز بيت لزهير، وصدره:",
+    "يمينا لنعم السيدان وجدتما",
+    "وهو من معلقته الميمية، انظره: في ديوانه ص ٧٩، وشرح المعلقات ١/ ١٠٨، وأساس البلاغة ص ٢١.",
+    "(٣) انظر: اللسان (برم) .",
+    "(٤) قال ابن مالك:",
+    "وفعلة لاسم مفعول وإن فتحت ... من وزنه العين يرتدّ اسم من فعلا",
+    "وقال ابن المرّحّل أيضا:",
+    "إن ضحكت منك كثيرا فتية ... فأنت ضحكة وهم ضحكة",
+    "بضم فاء الكلّ مع إسكان ... عين في الأول بعكس الثاني"
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "cdaabafd-59ad-5706-ac1d-288cd670b601",
+      "text": "# برح\n\nالبَرَاح: المكان المتسع الظاهر الذي لا بناء فيه ولا شجر، فيعتبر تارة ظهوره فيقال: فعل كذا بَرَاحًا، أي: صراحا لا يستره شيء، وبَرِحَ الخفاء: ظهر، كأنه حصل في براح يرى «٥»، ومنه: بَرَاحُ الدار، وبَرِحَ: ذهب في البراح، ومنه: البَارِحُ للريح الشديدة، والبَارِحُ من الظباء والطير، لكن خصّ البارح بما ينحرف عن الرامي إلى جهة لا يمكنه فيها الرمي فيتشاءم به، وجمعه بَوَارِح، وخصّ السّانح بالمقبل من جهة يمكن رميه، ويتيمّن به، والبَارِحَة: الليلة الماضية، وما بَرِحَ: ثبت في البراح، ومنه قوله (عز وجل): لا أَبْرَحُ [الكهف/ ٦٠]، وخصّ بالإثبات، كقولهم: لا أزال، لأنّ برح وزال اقتضيا معنى النفي، و«لا» للنفي، والنفيان يحصل من اجتماعهما إثبات، وعلى ذلك قوله (عز وجل):\nلَنْ نَبْرَحَ عَلَيْهِ عاكِفِينَ [طه/ ٩١]، وقال تعالى: لا أَبْرَحُ حَتَّى أَبْلُغَ مَجْمَعَ الْبَحْرَيْنِ [الكهف/ ٦٠]، ولمّا تصوّر من البارح معنى التشاؤم اشتق منه التَّبْرِيح والتَّبَارِيح فقيل: برّح بي الأمر، وبرّح بي فلان في التقاضي، وضربه ضربا مُبَرِّحًا، وجاء فلان بالبرح، و:\n٤٧-\nأَبْرَحْتَ ربّا وأبرحت جارا\n«١» أي: أكرمت، وقيل للرامي إذا أخطأ: برحى «٢» دعاء عليه، وإذا أصاب: مرحى، دعاء له، ولقيت منه البرَحِينَ «٣» والبُرَحَاء، أي:\nالشدائد، وبُرَحَاء الحمّى: شدتها.\n\n# برد\n\nأصل البرد خلاف الحر، فتارة يعتبر ذاته فيقال: بَرَدَ كذا، أي: اكتسب بردا، وبرد الماء كذا، أي: أكسبه بردا، نحو:\n٤٨-\nستبرد أكبادا وتبكي بواكيا\n«٤» ويقال: بَرَّدَهُ أيضا، وقيل: قد جاء أَبْرَدَ، وليس بصحيح «٥»، ومنه البَرَّادَة لما يبرّد الماء، ويقال: بَرَدَ كذا، إذا ثبت «٦» ثبوت البرد، واختصاص للثبوت بالبرد كاختصاص الحرارة بالحرّ، فيقال: بَرَدَ كذا، أي: ثبت، كما يقال:\nبَرَدَ عليه دين. قال الشاعر:\n٤٩-\nاليوم يوم بارد سمومه"
+     },
+     {
+      "id": "087ae92b-f222-5ed9-87f2-ec4dd0170f19",
+      "text": "«٧» وقال الآخر:\n\n٥٠-\n.... قد برد المو ... ت على مصطلاه أيّ برود\n«١» أي: ثبت، يقال: لم يَبْرُدْ بيدي شيء، أي:\nلم يثبت، وبَرَدَ الإنسان: مات.\nوبَرَدَه: قتله، ومنه: السيوف البَوَارِد، وذلك لما يعرض للميت من عدم الحرارة بفقدان الروح، أو لما يعرض له من السكون، وقولهم للنوم، بَرْد، إمّا لما يعرض عليه من البرد في ظاهر جلده، أو لما يعرض له من السكون، وقد علم أنّ النوم من جنس الموت لقوله (عز وجل): اللَّهُ يَتَوَفَّى الْأَنْفُسَ حِينَ مَوْتِها وَالَّتِي لَمْ تَمُتْ فِي مَنامِها [الزمر/ ٤٢]، وقال: لا يَذُوقُونَ فِيها بَرْدًا وَلا شَرابًا\n[النبأ/ ٢٤] أي: نوما.\nوعيش بارد، أي: طيّب، اعتبارا بما يجد الإنسان في اللذة في الحرّ من البرد، أو بما يجد من السكون.\nوالأبردان: الغداة والعشي، لكونهما أبرد الأوقات في النهار، والبَرَدُ: ما يبرد من المطر في الهواء فيصلب، وبرد السحاب: اختصّ بالبرد، وسحاب أَبْرَد وبَرِد: ذو برد، قال الله تعالى:\nوَيُنَزِّلُ مِنَ السَّماءِ مِنْ جِبالٍ فِيها مِنْ بَرَدٍ [النور/ ٤٣] . والبرديّ: نبت ينسب إلى البرد لكونه نابتا به، وقيل: «أصل كلّ داء البَرَدَة» «٢» أي: التخمة، وسميت بذلك لكونها عارضة من البرودة الطبيعية التي تعجز عن الهضم.\nوالبَرُود يقال لما يبرد به، ولما يبرد، فيكون تارة فعولا في معنى فاعل، وتارة في معنى مفعول، نحو: ماء برود، وثغر برود، كقولهم للكحل: برود. وبَرَدْتُ الحديد: سحلته، من قولهم: بَرَدْتُهُ، أي: قتلته، والبُرَادَة ما يسقط، والمِبْرَدُ: الآلة التي يبرد بها.\nوالبُرُد في الطرق جمع البَرِيد، وهم الذين يلزم كل واحد منهم موضعا منه معلوما، ثم اعتبر فعله في تصرّفه في المكان المخصوص به، فقيل لكلّ سريع: هو يبرد، وقيل لجناحي الطائر:\nبَرِيدَاه، اعتبارا بأنّ ذلك منه يجري مجرى البريد من الناس في كونه متصرفا في طريقه، وذلك فرع على فرع حسب ما يبيّن في أصول الاشتقاق.\n\n"
+     },
+     {
+      "id": "1e98fa59-1e6a-56a9-8e18-39f57b06082f",
+      "text": "# برز\n\nالبَرَاز: الفضاء، وبَرَزَ: حصل في براز، وذلك إمّا أن يظهر بذاته نحو: وَتَرَى الْأَرْضَ بارِزَةً\n[الكهف/ ٤٧] تنبيها أنه تبطل فيها الأبنية وسكّانها، ومنه: المبارزة للقتال، وهي الظهور من الصف، قال تعالى: لَبَرَزَ الَّذِينَ كُتِبَ عَلَيْهِمُ الْقَتْلُ [آل عمران/ ١٥٤]، وقال (عز وجل): وَلَمَّا بَرَزُوا لِجالُوتَ وَجُنُودِهِ [البقرة/ ٢٥٠]، وإمّا أن يظهر بفضله، وهو أن يسبق في فعل محمود، وإمّا أن ينكشف عنه ما كان مستورا منه، ومنه قوله تعالى: وَبَرَزُوا لِلَّهِ الْواحِدِ الْقَهَّارِ [إبراهيم/ ٤٨]، وقال تعالى:\nيَوْمَ هُمْ بارِزُونَ [غافر/ ١٦]، وقوله: (عز وجل): وَبُرِّزَتِ الْجَحِيمُ لِلْغاوِينَ\n[الشعراء/ ٩١] تنبيها أنهم يعرضون عليها، ويقال: تَبَرَّزَ فلان، كناية عن التغوّط «١» . وامرأة بَرْزَة «٢»، عفيفة، لأنّ رفعتها بالعفة، لا أنّ اللفظة اقتضت ذلك.\n\n"
+     },
+     {
+      "id": "a5004cca-50fb-5533-8b9a-2ae0e4a780ff",
+      "text": "# برزخ\n\nالبَرْزَخ: الحاجز والحدّ بين الشيئين، وقيل:\nأصله برزه فعرّب، وقوله تعالى: بَيْنَهُما بَرْزَخٌ لا يَبْغِيانِ [الرحمن/ ٢٠]، والبرزخ في القيامة: الحائل بين الإنسان وبين بلوغ المنازل الرفيعة في الآخرة، وذلك إشارة إلى العقبة المذكورة في قوله (عز وجل): فَلَا اقْتَحَمَ الْعَقَبَةَ [البلد/ ١١]، قال تعالى: وَمِنْ وَرائِهِمْ بَرْزَخٌ إِلى يَوْمِ يُبْعَثُونَ [المؤمنون/ ١٠٠]، وتلك العقبة موانع من أحوال لا يصل إليها إلا الصالحون. وقيل: البرزخ ما بين الموت إلى القيامة.\n\n"
+     },
+     {
+      "id": "d966db98-31fd-5e8d-86f2-42dd13c56c59",
+      "text": "# برص\n\nالبَرَصُ معروف، وقيل للقمر: أَبْرَص، للنكتة التي عليه، وسام أَبْرَص «٣»، سمّي بذلك تشبيها بالبرص، والبَرِيصُ: الذي يلمع لمعان الأبرص، ويقارب البصيص «٤»، بصّ يبصّ: إذا# برق.\nبرق\nالبَرْقُ: لمعان السحاب، قال تعالى: فِيهِ ظُلُماتٌ وَرَعْدٌ وَبَرْقٌ [البقرة/ ١٩] . يقال:\n\nبَرِقَ وأَبْرَقَ «١»، وبَرَقَ يقال في كل ما يلمع، نحو: سيف بَارِقٌ، وبَرَقَ وبَرِقَ يقال في العين إذا اضطربت وجالت من خوف قال (عز وجل): فَإِذا بَرِقَ الْبَصَرُ [القيامة/ ٧]، وقرئ: (برق) «٢»، وتصوّر منه تارة اختلاف اللون فقيل البُرْقَة للأرض ذات حجارة مختلفة الألوان، والأبرق:\nالجبل فيه سواد وبياض، وسمّوا العين بَرْقَاء لذلك، وناقة بَرُوق: تلمع بذنبها، والبَرُوقَة:\nشجرة تخضر إذا رأت السحاب، وهي التي يقال فيها: أشكر من بروقة «٣» . وبَرَقَ طعامه بزيت:\nإذا جعل فيه قليلا يلمع منه، والبارقة والأُبَيْرِق:\nالسيف، للمعانه، والبُرَاق، قيل: هو دابة ركبها النبيّ ﷺ لمّا عرج به، والله أعلم بكيفيته، والإِبْريق معروف، وتصوّر من البرق ما يظهر من تجويفه، وقيل: بَرَقَ فلان ورعد، وأَبْرَقَ وأرعد:\nإذا تهدّد.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "bd41a013-2038-5b0e-82aa-b52d7e06eebc",
+      "text": "[الفرقان/ ٦١] فتنبيه على ما يفيضه علينا من نعمه بواسطة هذه البروج والنيّرات المذكورة في هذه الآية، وكلّ موضع ذكر فيه لفظ «تبارك» فهو تنبيه على اختصاصه تعالى بالخيرات المذكورة مع ذكر «تبارك» . وقوله تعالى:\nفَتَبارَكَ اللَّهُ أَحْسَنُ الْخالِقِينَ [المؤمنون/ ١٤]، تَبارَكَ الَّذِي نَزَّلَ الْفُرْقانَ [الفرقان/ ١]، تَبارَكَ الَّذِي إِنْ شاءَ جَعَلَ لَكَ خَيْرًا مِنْ ذلِكَ جَنَّاتٍ [الفرقان/ ١٠]، فَتَبارَكَ اللَّهُ رَبُّ الْعالَمِينَ [غافر/ ٦٤]، تَبارَكَ الَّذِي بِيَدِهِ الْمُلْكُ [الملك/ ١] . كلّ ذلك تنبيه على اختصاصه تعالى بالخيرات المذكورة مع ذكر «تبارك» .\n\n"
+     },
+     {
+      "id": "a40f71b3-6730-5f47-af10-edc8768c4163",
+      "text": "# برم\n\nالإِبْرَام: إحكام الأمر، قال تعالى: أَمْ أَبْرَمُوا أَمْرًا فَإِنَّا مُبْرِمُونَ [الزخرف/ ٧٩]، وأصله من إبرام الحبل، وهو ترديد فتله، قال الشاعر:\n٥١-\nعلى كلّ حال من سحيل ومبرم\n«٢» والبَرِيمُ: المُبْرَم، أي: المفتول فتلا محكما، يقال: أَبْرَمْتُهُ فبَرِمَ، ولهذا قيل للبخيل الذي لا يدخل في الميسر: بَرَم «٣»، كما يقال للبخيل:\nمغلول اليد.\nوالمُبْرِم: الذي يلحّ ويشدّد في الأمر تشبيها بمبرم الحبل، والبرم كذلك، ويقال لمن يأكل تمرتين تمرتين: بَرَمٌ، لشدة ما يتناوله بعضه على بعض، ولما كان البريم من الحبل قد يكون ذا لونين سمّي كلّ ذي لونين به من جيش مختلط أسود وأبيض، ولغنم مختلط، وغير ذلك.\nوالبُرْمَةُ في الأصل هي القدر المبرمة، وجمعها بِرَامٌ، نحو حفرة وحفار، وجعل على بناء المفعول، نحو: ضحكة وهزأة «٤» .\n\n"
+     },
+     {
+      "id": "92a51a94-44a9-5026-88e8-c516af325dac",
+      "text": "# بره\n\nالبُرْهَان: بيان للحجة، وهو فعلان مثل:\nالرّجحان والثنيان، وقال بعضهم: هو مصدر بَرِهَ يَبْرَهُ: إذا ابيضّ، ورجل أَبْرَهُ وامرأة بَرْهَاءُ، وقوم بُرْهٌ، وبَرَهْرَهَة «١»: شابة بيضاء.\nوالبُرْهَة: مدة من الزمان، فالبُرْهَان أوكد الأدلّة، وهو الذي يقتضي الصدق أبدا لا محالة، وذلك أنّ الأدلة خمسة أضرب:\n- دلالة تقتضي الصدق أبدا.\n- ودلالة تقتضي الكذب أبدا.\n- ودلالة إلى الصدق أقرب.\n- ودلالة إلى الكذب أقرب.\n- ودلالة هي إليهما سواء.\nقال تعالى: قُلْ: هاتُوا بُرْهانَكُمْ إِنْ كُنْتُمْ صادِقِينَ [البقرة/ ١١١]، قُلْ: هاتُوا بُرْهانَكُمْ هذا ذِكْرُ مَنْ مَعِيَ [الأنبياء/ ٢٤]، قَدْ جاءَكُمْ بُرْهانٌ مِنْ رَبِّكُمْ [النساء/ ١٧٤] .\n\n"
+     },
+     {
+      "id": "697d5b1e-d515-5bf0-bfad-c5c392da311d",
+      "text": "# برأ\n\nأصل البُرْءِ والبَرَاءِ والتَبَرِّي: التقصّي مما يكره مجاورته، ولذلك قيل: بَرَأْتُ «٢» من المرض وبَرِئْتُ من فلان وتَبَرَّأْتُ وأَبْرَأْتُهُ من كذا، وبَرَّأْتُهُ، ورجل بَرِيءٌ، وقوم بُرَآء وبَرِيئُون.\nقال (عز وجل): بَراءَةٌ مِنَ اللَّهِ وَرَسُولِهِ\n[التوبة/ ١]، أَنَّ اللَّهَ بَرِيءٌ مِنَ الْمُشْرِكِينَ وَرَسُولُهُ [التوبة/ ٣]، وقال: أَنْتُمْ بَرِيئُونَ مِمَّا أَعْمَلُ وَأَنَا بَرِيءٌ مِمَّا تَعْمَلُونَ [يونس/ ٤١]، إِنَّا بُرَآؤُا مِنْكُمْ وَمِمَّا تَعْبُدُونَ مِنْ دُونِ اللَّهِ [الممتحنة/ ٤]، وَإِذْ قالَ إِبْراهِيمُ لِأَبِيهِ وَقَوْمِهِ إِنَّنِي بَراءٌ مِمَّا تَعْبُدُونَ [الزخرف/ ٢٦]، فَبَرَّأَهُ اللَّهُ مِمَّا قالُوا [الأحزاب/ ٦٩]، وقال: إِذْ تَبَرَّأَ الَّذِينَ اتُّبِعُوا مِنَ الَّذِينَ اتَّبَعُوا [البقرة/ ١٦٦] .\nوالبارئ خصّ بوصف الله تعالى، نحو قوله:\nالْبارِئُ الْمُصَوِّرُ [الحشر/ ٢٤]، وقوله تعالى: فَتُوبُوا إِلى بارِئِكُمْ [البقرة/ ٥٤]، والبَرِيَّة: الخلق، قيل: أصله الهمز فترك «٣»، وقيل: بل ذلك من قولهم: بريت العود، وسمّيت بريّة لكونها مبريّة من البرى «٤» أي: التراب،\n\nبدلالة قوله تعالى: خَلَقَكُمْ مِنْ تُرابٍ [غافر/ ٦٧]، وقوله تعالى: أُولئِكَ هُمْ خَيْرُ الْبَرِيَّةِ [البينة/ ٧]، وقال: شَرُّ الْبَرِيَّةِ [البينة/ ٦] .\n\n"
+     },
+     {
+      "id": "39d3c772-c3b6-5d50-a2e7-2c9c9692c2e3",
+      "text": "# بزغ\n\nقال تعالى: فَلَمَّا رَأَى الشَّمْسَ بازِغَةً\n[الأنعام/ ٧٨]، فَلَمَّا رَأَى الْقَمَرَ بازِغًا [الأنعام/ ٧٧] أي: طالعا منتشر الضوء، وبَزَغَ النَّابُ، تشبيها به، وأصله من: بَزَغَ البيطارُ الدَّابَّةَ: أسال دمها فبزغ هو، أي: سال.\n\n# بسَ\n\nقال الله تعالى: وَبُسَّتِ الْجِبالُ بَسًّا\n[الواقعة/ ٥]، أي: فتّتت، من قولهم: بَسَسْتُ الحنطة والسويق بالماء: فتتّه به، وهي بَسِيسَةٌ، وقيل: معناه: سقت سوقا سريعا، من قولهم:\nانْبَسَّتِ الحيّات: انسابت انسيابا سريعا، فيكون كقوله (عز وجل): وَيَوْمَ نُسَيِّرُ الْجِبالَ [الكهف/ ٤٧]، وكقوله: وَتَرَى الْجِبالَ تَحْسَبُها جامِدَةً وَهِيَ تَمُرُّ مَرَّ السَّحابِ [النمل/ ٨٨] .\nوبَسَسْتُ الإبلَ: زجرتها عند السوق، وأَبْسَسْتُ بها عند الحلب، أي: رقّقت لها كلاما تسكن إليه، وناقة بَسُوس: لا تدرّ إلا على الإِبْسَاس، وفي الحديث: «جاء أهل اليمن يَبُسُّونَ عيالهم» «١» أي: كانوا يسوقونهم.\n\n"
+     }
+    ]
+   }
+  },
+  {
    "passage_id": "eb6a9e87-fef4-5b0d-8023-dcd7a65d9cb8",
    "text": "فلما جاءهم الحق، بطرقه الصحيحة، وقواعده التي هي قواعده، لم يكن ذلك هداية لهم، إذا اهتدى بذلك غيرهم، والذنب ذنبهم، حيث أغلقوا على أنفسهم باب الهدى، وفتحوا أبواب الضلال. # ﴿١٠، ١١﴾ ﴿وَلَقَدِ اسْتُهْزِئَ بِرُسُلٍ مِنْ قَبْلِكَ فَحَاقَ بِالَّذِينَ سَخِرُوا مِنْهُمْ مَا كَانُوا بِهِ يَسْتَهْزِئُونَ * قُلْ سِيرُوا فِي الأرْضِ ثُمَّ انْظُرُوا كَيْفَ كَانَ عَاقِبَةُ الْمُكَذِّبِينَ﴾ .\nيقول تعالى مسليا لرسوله ومصبرا، ومتهددا أعداءه ومتوعدا. ﴿وَلَقَدِ اسْتُهْزِئَ بِرُسُلٍ مِنْ قَبْلِكَ﴾ لما جاءوا أممهم بالبينات، كذبوهم واستهزأوا بهم وبما جاءوا به. فأهلكهم الله بذلك الكفر والتكذيب، ووفى لهم من العذاب أكمل نصيب. ﴿فَحَاقَ بِالَّذِينَ سَخِرُوا مِنْهُمْ مَا كَانُوا بِهِ يَسْتَهْزِئُونَ﴾ فاحذروا -أيها المكذبون- أن تستمروا على تكذيبكم، فيصيبكم ما أصابهم.\n\nفإن شككتم في ذلك، أو ارتبتم، فسيروا في الأرض، ثم انظروا، كيف كان عاقبة المكذبين، فلن تجدوا إلا قوما مهلكين، وأمما في المثلات تالفين، قد أوحشت منهم المنازل، وعدم من تلك الربوع كل متمتع بالسرور نازل، أبادهم الملك الجبار، وكان بناؤهم عبرة لأولي الأبصار. وهذا السير المأمور به، سير القلوب والأبدان، الذي يتولد منه الاعتبار. وأما مجرد النظر من غير اعتبار، فإن ذلك لا يفيد شيئا. # ﴿١٢﴾ ﴿قُلْ لِمَنْ مَا فِي السَّمَاوَاتِ وَالأرْضِ قُلْ لِلَّهِ كَتَبَ عَلَى نَفْسِهِ الرَّحْمَةَ لَيَجْمَعَنَّكُمْ إِلَى يَوْمِ الْقِيَامَةِ لا رَيْبَ فِيهِ الَّذِينَ خَسِرُوا أَنْفُسَهُمْ فَهُمْ لا يُؤْمِنُونَ﴾ .\nيقول تعالى لنبيه ﷺ ﴿قُلْ﴾ لهؤلاء المشركين بالله، مقررا لهم وملزما بالتوحيد: ﴿لِمَنْ مَا فِي السَّمَاوَاتِ وَالأرْضِ﴾ أي: مَن الخالق لذلك، المالك له، المتصرف فيه؟\n﴿قُلْ﴾ لهم: ﴿لِلَّهِ﴾ وهم مقرون بذلك لا ينكرونه، أفلا حين اعترفوا بانفراد الله بالملك والتدبير، أن يعترفوا له بالإخلاص والتوحيد؟».\n\n",
    "sentences": [
@@ -695,6 +809,959 @@
    }
   }
  ],
- "verses": [],
- "chapters": []
+ "verses": [
+  {
+   "verse_key": "42:13",
+   "text_uthmani": "۞ شَرَعَ لَكُم مِّنَ ٱلدِّينِ مَا وَصَّىٰ بِهِۦ نُوحًا وَٱلَّذِىٓ أَوْحَيْنَآ إِلَيْكَ وَمَا وَصَّيْنَا بِهِۦٓ إِبْرَٰهِيمَ وَمُوسَىٰ وَعِيسَىٰٓ ۖ أَنْ أَقِيمُوا۟ ٱلدِّينَ وَلَا تَتَفَرَّقُوا۟ فِيهِ ۚ كَبُرَ عَلَى ٱلْمُشْرِكِينَ مَا تَدْعُوهُمْ إِلَيْهِ ۚ ٱللَّهُ يَجْتَبِىٓ إِلَيْهِ مَن يَشَآءُ وَيَهْدِىٓ إِلَيْهِ مَن يُنِيبُ",
+   "words": [
+    {
+     "position": 1,
+     "text": "۞ شَرَعَ",
+     "char_type": "word",
+     "translation": "He has ordained",
+     "transliteration": "sharaʿa"
+    },
+    {
+     "position": 2,
+     "text": "لَكُم",
+     "char_type": "word",
+     "translation": "for you",
+     "transliteration": "lakum"
+    },
+    {
+     "position": 3,
+     "text": "مِّنَ",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "mina"
+    },
+    {
+     "position": 4,
+     "text": "ٱلدِّينِ",
+     "char_type": "word",
+     "translation": "the religion",
+     "transliteration": "l-dīni"
+    },
+    {
+     "position": 5,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 6,
+     "text": "وَصَّىٰ",
+     "char_type": "word",
+     "translation": "He enjoined",
+     "transliteration": "waṣṣā"
+    },
+    {
+     "position": 7,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "upon",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 8,
+     "text": "نُوحًۭا",
+     "char_type": "word",
+     "translation": "Nuh",
+     "transliteration": "nūḥan"
+    },
+    {
+     "position": 9,
+     "text": "وَٱلَّذِىٓ",
+     "char_type": "word",
+     "translation": "and that which",
+     "transliteration": "wa-alladhī"
+    },
+    {
+     "position": 10,
+     "text": "أَوْحَيْنَآ",
+     "char_type": "word",
+     "translation": "We have revealed",
+     "transliteration": "awḥaynā"
+    },
+    {
+     "position": 11,
+     "text": "إِلَيْكَ",
+     "char_type": "word",
+     "translation": "to you",
+     "transliteration": "ilayka"
+    },
+    {
+     "position": 12,
+     "text": "وَمَا",
+     "char_type": "word",
+     "translation": "and what",
+     "transliteration": "wamā"
+    },
+    {
+     "position": 13,
+     "text": "وَصَّيْنَا",
+     "char_type": "word",
+     "translation": "We enjoined",
+     "transliteration": "waṣṣaynā"
+    },
+    {
+     "position": 14,
+     "text": "بِهِۦٓ",
+     "char_type": "word",
+     "translation": "upon",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 15,
+     "text": "إِبْرَٰهِيمَ",
+     "char_type": "word",
+     "translation": "Ibrahim",
+     "transliteration": "ib'rāhīma"
+    },
+    {
+     "position": 16,
+     "text": "وَمُوسَىٰ",
+     "char_type": "word",
+     "translation": "and Musa",
+     "transliteration": "wamūsā"
+    },
+    {
+     "position": 17,
+     "text": "وَعِيسَىٰٓ ۖ",
+     "char_type": "word",
+     "translation": "and Isa",
+     "transliteration": "waʿīsā"
+    },
+    {
+     "position": 18,
+     "text": "أَنْ",
+     "char_type": "word",
+     "translation": "To",
+     "transliteration": "an"
+    },
+    {
+     "position": 19,
+     "text": "أَقِيمُوا۟",
+     "char_type": "word",
+     "translation": "establish",
+     "transliteration": "aqīmū"
+    },
+    {
+     "position": 20,
+     "text": "ٱلدِّينَ",
+     "char_type": "word",
+     "translation": "the religion",
+     "transliteration": "l-dīna"
+    },
+    {
+     "position": 21,
+     "text": "وَلَا",
+     "char_type": "word",
+     "translation": "and not",
+     "transliteration": "walā"
+    },
+    {
+     "position": 22,
+     "text": "تَتَفَرَّقُوا۟",
+     "char_type": "word",
+     "translation": "be divided",
+     "transliteration": "tatafarraqū"
+    },
+    {
+     "position": 23,
+     "text": "فِيهِ ۚ",
+     "char_type": "word",
+     "translation": "therein",
+     "transliteration": "fīhi"
+    },
+    {
+     "position": 24,
+     "text": "كَبُرَ",
+     "char_type": "word",
+     "translation": "Is difficult",
+     "transliteration": "kabura"
+    },
+    {
+     "position": 25,
+     "text": "عَلَى",
+     "char_type": "word",
+     "translation": "on",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 26,
+     "text": "ٱلْمُشْرِكِينَ",
+     "char_type": "word",
+     "translation": "the polytheists",
+     "transliteration": "l-mush'rikīna"
+    },
+    {
+     "position": 27,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 28,
+     "text": "تَدْعُوهُمْ",
+     "char_type": "word",
+     "translation": "you call them",
+     "transliteration": "tadʿūhum"
+    },
+    {
+     "position": 29,
+     "text": "إِلَيْهِ ۚ",
+     "char_type": "word",
+     "translation": "to it",
+     "transliteration": "ilayhi"
+    },
+    {
+     "position": 30,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 31,
+     "text": "يَجْتَبِىٓ",
+     "char_type": "word",
+     "translation": "chooses",
+     "transliteration": "yajtabī"
+    },
+    {
+     "position": 32,
+     "text": "إِلَيْهِ",
+     "char_type": "word",
+     "translation": "for Himself",
+     "transliteration": "ilayhi"
+    },
+    {
+     "position": 33,
+     "text": "مَن",
+     "char_type": "word",
+     "translation": "whom",
+     "transliteration": "man"
+    },
+    {
+     "position": 34,
+     "text": "يَشَآءُ",
+     "char_type": "word",
+     "translation": "He wills",
+     "transliteration": "yashāu"
+    },
+    {
+     "position": 35,
+     "text": "وَيَهْدِىٓ",
+     "char_type": "word",
+     "translation": "and guides",
+     "transliteration": "wayahdī"
+    },
+    {
+     "position": 36,
+     "text": "إِلَيْهِ",
+     "char_type": "word",
+     "translation": "to Himself",
+     "transliteration": "ilayhi"
+    },
+    {
+     "position": 37,
+     "text": "مَن",
+     "char_type": "word",
+     "translation": "whoever",
+     "transliteration": "man"
+    },
+    {
+     "position": 38,
+     "text": "يُنِيبُ",
+     "char_type": "word",
+     "translation": "turns",
+     "transliteration": "yunību"
+    },
+    {
+     "position": 39,
+     "text": "١٣",
+     "char_type": "end",
+     "translation": "(13)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/042013.mp3"
+  },
+  {
+   "verse_key": "42:32",
+   "text_uthmani": "وَمِنْ ءَايَـٰتِهِ ٱلْجَوَارِ فِى ٱلْبَحْرِ كَٱلْأَعْلَـٰمِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَمِنْ",
+     "char_type": "word",
+     "translation": "And among",
+     "transliteration": "wamin"
+    },
+    {
+     "position": 2,
+     "text": "ءَايَـٰتِهِ",
+     "char_type": "word",
+     "translation": "His Signs",
+     "transliteration": "āyātihi"
+    },
+    {
+     "position": 3,
+     "text": "ٱلْجَوَارِ",
+     "char_type": "word",
+     "translation": "(are) the ships",
+     "transliteration": "l-jawāri"
+    },
+    {
+     "position": 4,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 5,
+     "text": "ٱلْبَحْرِ",
+     "char_type": "word",
+     "translation": "the sea",
+     "transliteration": "l-baḥri"
+    },
+    {
+     "position": 6,
+     "text": "كَٱلْأَعْلَـٰمِ",
+     "char_type": "word",
+     "translation": "like [the] mountains",
+     "transliteration": "kal-aʿlāmi"
+    },
+    {
+     "position": 7,
+     "text": "٣٢",
+     "char_type": "end",
+     "translation": "(32)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/042032.mp3"
+  },
+  {
+   "verse_key": "43:10",
+   "text_uthmani": "ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ مَهْدًا وَجَعَلَ لَكُمْ فِيهَا سُبُلًا لَّعَلَّكُمْ تَهْتَدُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "The One Who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 2,
+     "text": "جَعَلَ",
+     "char_type": "word",
+     "translation": "made",
+     "transliteration": "jaʿala"
+    },
+    {
+     "position": 3,
+     "text": "لَكُمُ",
+     "char_type": "word",
+     "translation": "for you",
+     "transliteration": "lakumu"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْأَرْضَ",
+     "char_type": "word",
+     "translation": "the earth",
+     "transliteration": "l-arḍa"
+    },
+    {
+     "position": 5,
+     "text": "مَهْدًۭا",
+     "char_type": "word",
+     "translation": "a bed",
+     "transliteration": "mahdan"
+    },
+    {
+     "position": 6,
+     "text": "وَجَعَلَ",
+     "char_type": "word",
+     "translation": "and made",
+     "transliteration": "wajaʿala"
+    },
+    {
+     "position": 7,
+     "text": "لَكُمْ",
+     "char_type": "word",
+     "translation": "for you",
+     "transliteration": "lakum"
+    },
+    {
+     "position": 8,
+     "text": "فِيهَا",
+     "char_type": "word",
+     "translation": "therein",
+     "transliteration": "fīhā"
+    },
+    {
+     "position": 9,
+     "text": "سُبُلًۭا",
+     "char_type": "word",
+     "translation": "roads",
+     "transliteration": "subulan"
+    },
+    {
+     "position": 10,
+     "text": "لَّعَلَّكُمْ",
+     "char_type": "word",
+     "translation": "so that you may",
+     "transliteration": "laʿallakum"
+    },
+    {
+     "position": 11,
+     "text": "تَهْتَدُونَ",
+     "char_type": "word",
+     "translation": "(be) guided",
+     "transliteration": "tahtadūna"
+    },
+    {
+     "position": 12,
+     "text": "١٠",
+     "char_type": "end",
+     "translation": "(10)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/043010.mp3"
+  },
+  {
+   "verse_key": "43:11",
+   "text_uthmani": "وَٱلَّذِى نَزَّلَ مِنَ ٱلسَّمَآءِ مَآءًۢ بِقَدَرٍ فَأَنشَرْنَا بِهِۦ بَلْدَةً مَّيْتًا ۚ كَذَٰلِكَ تُخْرَجُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَٱلَّذِى",
+     "char_type": "word",
+     "translation": "And the One Who",
+     "transliteration": "wa-alladhī"
+    },
+    {
+     "position": 2,
+     "text": "نَزَّلَ",
+     "char_type": "word",
+     "translation": "sends down",
+     "transliteration": "nazzala"
+    },
+    {
+     "position": 3,
+     "text": "مِنَ",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "mina"
+    },
+    {
+     "position": 4,
+     "text": "ٱلسَّمَآءِ",
+     "char_type": "word",
+     "translation": "the sky",
+     "transliteration": "l-samāi"
+    },
+    {
+     "position": 5,
+     "text": "مَآءًۢ",
+     "char_type": "word",
+     "translation": "water",
+     "transliteration": "māan"
+    },
+    {
+     "position": 6,
+     "text": "بِقَدَرٍۢ",
+     "char_type": "word",
+     "translation": "in (due) measure",
+     "transliteration": "biqadarin"
+    },
+    {
+     "position": 7,
+     "text": "فَأَنشَرْنَا",
+     "char_type": "word",
+     "translation": "then We revive",
+     "transliteration": "fa-ansharnā"
+    },
+    {
+     "position": 8,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 9,
+     "text": "بَلْدَةًۭ",
+     "char_type": "word",
+     "translation": "a land",
+     "transliteration": "baldatan"
+    },
+    {
+     "position": 10,
+     "text": "مَّيْتًۭا ۚ",
+     "char_type": "word",
+     "translation": "dead",
+     "transliteration": "maytan"
+    },
+    {
+     "position": 11,
+     "text": "كَذَٰلِكَ",
+     "char_type": "word",
+     "translation": "thus",
+     "transliteration": "kadhālika"
+    },
+    {
+     "position": 12,
+     "text": "تُخْرَجُونَ",
+     "char_type": "word",
+     "translation": "you will be brought forth",
+     "transliteration": "tukh'rajūna"
+    },
+    {
+     "position": 13,
+     "text": "١١",
+     "char_type": "end",
+     "translation": "(11)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/043011.mp3"
+  },
+  {
+   "verse_key": "43:71",
+   "text_uthmani": "يُطَافُ عَلَيْهِم بِصِحَافٍ مِّن ذَهَبٍ وَأَكْوَابٍ ۖ وَفِيهَا مَا تَشْتَهِيهِ ٱلْأَنفُسُ وَتَلَذُّ ٱلْأَعْيُنُ ۖ وَأَنتُمْ فِيهَا خَـٰلِدُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "يُطَافُ",
+     "char_type": "word",
+     "translation": "Will be circulated",
+     "transliteration": "yuṭāfu"
+    },
+    {
+     "position": 2,
+     "text": "عَلَيْهِم",
+     "char_type": "word",
+     "translation": "for them",
+     "transliteration": "ʿalayhim"
+    },
+    {
+     "position": 3,
+     "text": "بِصِحَافٍۢ",
+     "char_type": "word",
+     "translation": "plates",
+     "transliteration": "biṣiḥāfin"
+    },
+    {
+     "position": 4,
+     "text": "مِّن",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 5,
+     "text": "ذَهَبٍۢ",
+     "char_type": "word",
+     "translation": "gold",
+     "transliteration": "dhahabin"
+    },
+    {
+     "position": 6,
+     "text": "وَأَكْوَابٍۢ ۖ",
+     "char_type": "word",
+     "translation": "and cups",
+     "transliteration": "wa-akwābin"
+    },
+    {
+     "position": 7,
+     "text": "وَفِيهَا",
+     "char_type": "word",
+     "translation": "And therein",
+     "transliteration": "wafīhā"
+    },
+    {
+     "position": 8,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "(is) what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 9,
+     "text": "تَشْتَهِيهِ",
+     "char_type": "word",
+     "translation": "desires",
+     "transliteration": "tashtahīhi"
+    },
+    {
+     "position": 10,
+     "text": "ٱلْأَنفُسُ",
+     "char_type": "word",
+     "translation": "the souls",
+     "transliteration": "l-anfusu"
+    },
+    {
+     "position": 11,
+     "text": "وَتَلَذُّ",
+     "char_type": "word",
+     "translation": "and delights",
+     "transliteration": "wataladhu"
+    },
+    {
+     "position": 12,
+     "text": "ٱلْأَعْيُنُ ۖ",
+     "char_type": "word",
+     "translation": "the eyes",
+     "transliteration": "l-aʿyunu"
+    },
+    {
+     "position": 13,
+     "text": "وَأَنتُمْ",
+     "char_type": "word",
+     "translation": "and you",
+     "transliteration": "wa-antum"
+    },
+    {
+     "position": 14,
+     "text": "فِيهَا",
+     "char_type": "word",
+     "translation": "therein",
+     "transliteration": "fīhā"
+    },
+    {
+     "position": 15,
+     "text": "خَـٰلِدُونَ",
+     "char_type": "word",
+     "translation": "will abide forever",
+     "transliteration": "khālidūna"
+    },
+    {
+     "position": 16,
+     "text": "٧١",
+     "char_type": "end",
+     "translation": "(71)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/043071.mp3"
+  },
+  {
+   "verse_key": "44:3",
+   "text_uthmani": "إِنَّآ أَنزَلْنَـٰهُ فِى لَيْلَةٍ مُّبَـٰرَكَةٍ ۚ إِنَّا كُنَّا مُنذِرِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "إِنَّآ",
+     "char_type": "word",
+     "translation": "Indeed, We",
+     "transliteration": "innā"
+    },
+    {
+     "position": 2,
+     "text": "أَنزَلْنَـٰهُ",
+     "char_type": "word",
+     "translation": "revealed it",
+     "transliteration": "anzalnāhu"
+    },
+    {
+     "position": 3,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 4,
+     "text": "لَيْلَةٍۢ",
+     "char_type": "word",
+     "translation": "a Night",
+     "transliteration": "laylatin"
+    },
+    {
+     "position": 5,
+     "text": "مُّبَـٰرَكَةٍ ۚ",
+     "char_type": "word",
+     "translation": "Blessed",
+     "transliteration": "mubārakatin"
+    },
+    {
+     "position": 6,
+     "text": "إِنَّا",
+     "char_type": "word",
+     "translation": "Indeed, We",
+     "transliteration": "innā"
+    },
+    {
+     "position": 7,
+     "text": "كُنَّا",
+     "char_type": "word",
+     "translation": "[We] are",
+     "transliteration": "kunnā"
+    },
+    {
+     "position": 8,
+     "text": "مُنذِرِينَ",
+     "char_type": "word",
+     "translation": "(ever) warning",
+     "transliteration": "mundhirīna"
+    },
+    {
+     "position": 9,
+     "text": "٣",
+     "char_type": "end",
+     "translation": "(3)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/044003.mp3"
+  },
+  {
+   "verse_key": "45:12",
+   "text_uthmani": "۞ ٱللَّهُ ٱلَّذِى سَخَّرَ لَكُمُ ٱلْبَحْرَ لِتَجْرِىَ ٱلْفُلْكُ فِيهِ بِأَمْرِهِۦ وَلِتَبْتَغُوا۟ مِن فَضْلِهِۦ وَلَعَلَّكُمْ تَشْكُرُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "۞ ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "al-lahu"
+    },
+    {
+     "position": 2,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "(is) the One Who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 3,
+     "text": "سَخَّرَ",
+     "char_type": "word",
+     "translation": "subjected",
+     "transliteration": "sakhara"
+    },
+    {
+     "position": 4,
+     "text": "لَكُمُ",
+     "char_type": "word",
+     "translation": "to you",
+     "transliteration": "lakumu"
+    },
+    {
+     "position": 5,
+     "text": "ٱلْبَحْرَ",
+     "char_type": "word",
+     "translation": "the sea",
+     "transliteration": "l-baḥra"
+    },
+    {
+     "position": 6,
+     "text": "لِتَجْرِىَ",
+     "char_type": "word",
+     "translation": "that may sail",
+     "transliteration": "litajriya"
+    },
+    {
+     "position": 7,
+     "text": "ٱلْفُلْكُ",
+     "char_type": "word",
+     "translation": "the ships",
+     "transliteration": "l-ful'ku"
+    },
+    {
+     "position": 8,
+     "text": "فِيهِ",
+     "char_type": "word",
+     "translation": "therein",
+     "transliteration": "fīhi"
+    },
+    {
+     "position": 9,
+     "text": "بِأَمْرِهِۦ",
+     "char_type": "word",
+     "translation": "by His Command",
+     "transliteration": "bi-amrihi"
+    },
+    {
+     "position": 10,
+     "text": "وَلِتَبْتَغُوا۟",
+     "char_type": "word",
+     "translation": "and that you may seek",
+     "transliteration": "walitabtaghū"
+    },
+    {
+     "position": 11,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 12,
+     "text": "فَضْلِهِۦ",
+     "char_type": "word",
+     "translation": "His Bounty",
+     "transliteration": "faḍlihi"
+    },
+    {
+     "position": 13,
+     "text": "وَلَعَلَّكُمْ",
+     "char_type": "word",
+     "translation": "and that you may",
+     "transliteration": "walaʿallakum"
+    },
+    {
+     "position": 14,
+     "text": "تَشْكُرُونَ",
+     "char_type": "word",
+     "translation": "give thanks",
+     "transliteration": "tashkurūna"
+    },
+    {
+     "position": 15,
+     "text": "١٢",
+     "char_type": "end",
+     "translation": "(12)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/045012.mp3"
+  },
+  {
+   "verse_key": "45:36",
+   "text_uthmani": "فَلِلَّهِ ٱلْحَمْدُ رَبِّ ٱلسَّمَـٰوَٰتِ وَرَبِّ ٱلْأَرْضِ رَبِّ ٱلْعَـٰلَمِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَلِلَّهِ",
+     "char_type": "word",
+     "translation": "Then for Allah",
+     "transliteration": "falillahi"
+    },
+    {
+     "position": 2,
+     "text": "ٱلْحَمْدُ",
+     "char_type": "word",
+     "translation": "(is) all the praise",
+     "transliteration": "l-ḥamdu"
+    },
+    {
+     "position": 3,
+     "text": "رَبِّ",
+     "char_type": "word",
+     "translation": "(the) Lord",
+     "transliteration": "rabbi"
+    },
+    {
+     "position": 4,
+     "text": "ٱلسَّمَـٰوَٰتِ",
+     "char_type": "word",
+     "translation": "(of) the heavens",
+     "transliteration": "l-samāwāti"
+    },
+    {
+     "position": 5,
+     "text": "وَرَبِّ",
+     "char_type": "word",
+     "translation": "and (the) Lord",
+     "transliteration": "warabbi"
+    },
+    {
+     "position": 6,
+     "text": "ٱلْأَرْضِ",
+     "char_type": "word",
+     "translation": "(of) the earth",
+     "transliteration": "l-arḍi"
+    },
+    {
+     "position": 7,
+     "text": "رَبِّ",
+     "char_type": "word",
+     "translation": "(the) lord",
+     "transliteration": "rabbi"
+    },
+    {
+     "position": 8,
+     "text": "ٱلْعَـٰلَمِينَ",
+     "char_type": "word",
+     "translation": "(of) the worlds",
+     "transliteration": "l-ʿālamīna"
+    },
+    {
+     "position": 9,
+     "text": "٣٦",
+     "char_type": "end",
+     "translation": "(36)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/045036.mp3"
+  }
+ ],
+ "chapters": [
+  {
+   "number": 41,
+   "name_arabic": "فصلت",
+   "name_simple": "Fussilat",
+   "meanings": {
+    "en": "Explained in Detail",
+    "ur": "مفصل"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 54
+  },
+  {
+   "number": 42,
+   "name_arabic": "الشورى",
+   "name_simple": "Ash-Shuraa",
+   "meanings": {
+    "en": "The Consultation",
+    "ur": "شورٰی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 53
+  },
+  {
+   "number": 43,
+   "name_arabic": "الزخرف",
+   "name_simple": "Az-Zukhruf",
+   "meanings": {
+    "en": "The Ornaments of Gold",
+    "ur": "سونے کی چمک"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 89
+  },
+  {
+   "number": 44,
+   "name_arabic": "الدخان",
+   "name_simple": "Ad-Dukhan",
+   "meanings": {
+    "en": "The Smoke",
+    "ur": "دھواں"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 59
+  },
+  {
+   "number": 45,
+   "name_arabic": "الجاثية",
+   "name_simple": "Al-Jathiyah",
+   "meanings": {
+    "en": "The Crouching",
+    "ur": "زانوٗوں کے بل گری ہوئی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 37
+  }
+ ]
 }

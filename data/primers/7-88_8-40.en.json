@@ -99,7 +99,18 @@
    "new_surahs": [
     8
    ],
-   "word": null,
+   "word": {
+    "id": "word-7-204-4-122b9658",
+    "verse_key": "7:204",
+    "position": 4,
+    "why": "Key verb 'listen' ties to the theme of hearing the Qur'an",
+    "passage_id": "32bbc726-729f-562e-867a-ae7bd099424c",
+    "sentences": [
+     1,
+     2
+    ],
+    "quote_translation": "Sam' (hearing): a power in the ear by which sounds are perceived, and its act is also called sam', and one says: he heard (sami'a), hearing (sam'an). At times sam' is used to express the ear, as in: خَتَمَ اللَّهُ عَلى قُلُوبِهِمْ وَعَلى سَمْعِهِمْ"
+   },
    "occasions": [
     {
      "id": "occasion-7-204-c4d283a5",
@@ -396,14 +407,22 @@
       "stage": "quiz",
       "item": "a question",
       "reason": "the question on 7:159 repeats an answer of the one on 7:145; no answer may be used in two questions"
+     },
+     {
+      "stage": "dictionary",
+      "item": "7:204 word 4",
+      "reason": "the passage is not about the subject",
+      "passage_id": "bfc139a8-0d59-5943-a774-1bd61528f78c"
+     },
+     {
+      "stage": "dictionary",
+      "item": "7:204 word 4",
+      "reason": "the passage is not about the subject",
+      "passage_id": "534be83d-c748-5626-9d06-e0ba931c29fe"
      }
     ],
     "term_hits": [],
     "notes": [
-     {
-      "stage": "word",
-      "note": "no word data for the candidate verses: word of the night skipped"
-     },
      {
       "stage": "occasions",
       "note": "7:99: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
@@ -423,24 +442,119 @@
      {
       "stage": "quiz",
       "note": "no question falls in the first third of the range"
+     },
+     {
+      "stage": "word",
+      "note": "word of the night added on 12 Dec 2026 by scripts/add_word.py, once the stored Quran had word data; every other part is as it was built"
      }
     ],
     "searches": {
      "lesson": 1,
      "deeper": 5,
-     "occasions": 3
+     "occasions": 3,
+     "word": 1
     },
     "generated_at": "2026-12-11T03:07:30+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
     "needs_approval": [
+     "word-7-204-4-122b9658",
      "occasion-7-204-c4d283a5"
     ]
    }
   }
  },
  "passages": [
+  {
+   "passage_id": "32bbc726-729f-562e-867a-ae7bd099424c",
+   "text": "# سمع\n\nالسَّمْعُ: قوّة في الأذن به يدرك الأصوات، وفعله يقال له السَّمْعُ أيضا، وقد سمع سمعا.\nويعبّر تارة بالسمّع عن الأذن نحو: خَتَمَ اللَّهُ عَلى قُلُوبِهِمْ وَعَلى سَمْعِهِمْ\n[البقرة/ ٧]، وتارة عن فعله كَالسَّمَاعِ نحو: إِنَّهُمْ عَنِ السَّمْعِ لَمَعْزُولُونَ\n[الشعراء/ ٢١٢]، وقال تعالى:\nأَوْ أَلْقَى السَّمْعَ وَهُوَ شَهِيدٌ\n[ق/ ٣٧]، وتارة عن الفهم، وتارة عن الطاعة، تقول: اسْمَعْ ما أقول لك، ولم تسمع ما قلت، وتعني لم تفهم، قال تعالى: وَإِذا تُتْلى عَلَيْهِمْ آياتُنا قالُوا قَدْ سَمِعْنا لَوْ نَشاءُ لَقُلْنا\n[الأنفال/ ٣١]، وقوله:\nسَمِعْنا وَعَصَيْنا [النساء/ ٤٦]، أي: فهمنا قولك ولم نأتمر لك، وكذلك قوله: سَمِعْنا وَأَطَعْنا [البقرة/ ٢٨٥]، أي: فهمنا وارتسمنا.\nوقوله: وَلا تَكُونُوا كَالَّذِينَ قالُوا سَمِعْنا وَهُمْ لا يَسْمَعُونَ\n[الأنفال/ ٢١]، يجوز أن يكون معناه: فهمنا وهم لا يفهمون، وأن يكون معناه:\nفهمنا وهم لا يعملون بموجبه، وإذا لم يعمل بموجبه فهو في حكم من لم يسمع. ثم قال تعالى:\nوَلَوْ عَلِمَ اللَّهُ فِيهِمْ خَيْرًا لَأَسْمَعَهُمْ وَلَوْ أَسْمَعَهُمْ لَتَوَلَّوْا\n[الأنفال/ ٢٣]، أي: أفهمهم بأن جعل لهم قوّة يفهمون بها، وقوله: وَاسْمَعْ غَيْرَ مُسْمَعٍ\n[النساء/ ٤٦]، يقال على وجهين:\nأحدهما: دعاء على الإنسان بالصّمم.\nوالثاني: دعاء له.\nفالأوّل نحو: أَسْمَعَكَ الله، أي: جعلك الله أصمّ.\n",
+   "sentences": [
+    "# سمع\n\nالسَّمْعُ: قوّة في الأذن به يدرك الأصوات، وفعله يقال له السَّمْعُ أيضا، وقد سمع سمعا.\n",
+    "ويعبّر تارة بالسمّع عن الأذن نحو: خَتَمَ اللَّهُ عَلى قُلُوبِهِمْ وَعَلى سَمْعِهِمْ\n",
+    "[البقرة/ ٧]، وتارة عن فعله كَالسَّمَاعِ نحو: إِنَّهُمْ عَنِ السَّمْعِ لَمَعْزُولُونَ\n",
+    "[الشعراء/ ٢١٢]، وقال تعالى:\n",
+    "أَوْ أَلْقَى السَّمْعَ وَهُوَ شَهِيدٌ\n",
+    "[ق/ ٣٧]، وتارة عن الفهم، وتارة عن الطاعة، تقول: اسْمَعْ ما أقول لك، ولم تسمع ما قلت، وتعني لم تفهم، قال تعالى: وَإِذا تُتْلى عَلَيْهِمْ آياتُنا قالُوا قَدْ سَمِعْنا لَوْ نَشاءُ لَقُلْنا\n[الأنفال/ ٣١]، وقوله:\n",
+    "سَمِعْنا وَعَصَيْنا [النساء/ ٤٦]، أي: فهمنا قولك ولم نأتمر لك، وكذلك قوله: سَمِعْنا وَأَطَعْنا [البقرة/ ٢٨٥]، أي: فهمنا وارتسمنا.\n",
+    "وقوله: وَلا تَكُونُوا كَالَّذِينَ قالُوا سَمِعْنا وَهُمْ لا يَسْمَعُونَ\n",
+    "[الأنفال/ ٢١]، يجوز أن يكون معناه: فهمنا وهم لا يفهمون، وأن يكون معناه:\n",
+    "فهمنا وهم لا يعملون بموجبه، وإذا لم يعمل بموجبه فهو في حكم من لم يسمع. ثم قال تعالى:\n",
+    "وَلَوْ عَلِمَ اللَّهُ فِيهِمْ خَيْرًا لَأَسْمَعَهُمْ وَلَوْ أَسْمَعَهُمْ لَتَوَلَّوْا\n",
+    "[الأنفال/ ٢٣]، أي: أفهمهم بأن جعل لهم قوّة يفهمون بها، وقوله: وَاسْمَعْ غَيْرَ مُسْمَعٍ\n",
+    "[النساء/ ٤٦]، يقال على وجهين:\n",
+    "أحدهما: دعاء على الإنسان بالصّمم.\nوالثاني: دعاء له.\n",
+    "فالأوّل نحو: أَسْمَعَكَ الله، أي: جعلك الله أصمّ.\n"
+   ],
+   "title_en": "al-Mufradat fi Gharib al-Qur'an — al-Raghib al-Asfahani, vol. 1, p. 425",
+   "title_ar": "المفردات في غريب القرآن — الراغب الأصفهاني، ج 1، ص 425",
+   "url": "https://qaf.ai/passages/32bbc726-729f-562e-867a-ae7bd099424c",
+   "turath_url": "https://app.turath.io/book/23636?print_page=1%2C425",
+   "book_id": "cddd254e-9ad6-5290-a5e0-67b87d3b7737",
+   "book_title": "al-Mufradat fi Gharib al-Qur'an",
+   "book_title_ar": "المفردات في غريب القرآن",
+   "author_id": 35,
+   "author_name": "al-Raghib al-Asfahani",
+   "author_name_ar": "الراغب الأصفهاني",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 425
+    }
+   ],
+   "footnotes": [
+    "(١) انظر: ديوان الأدب للفارابي ٢/ ٣٤٩.",
+    "(٢) المثل في المستقصى ٢/ ٢٤٣.",
+    "(٣) انظر: اللسان (سمر)، والمستقصى ٢/ ٢٤٩.",
+    "(٤) عن ابن زيد، كما أخرجه الطبري في تفسيره ٥/ ١١٨."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "15fbde84-713a-5068-b563-cb2ec24283da",
+      "text": "[الواقعة/ ٢٥- ٢٦]، فهذا لا يكون لهم بالقول فقط، بل ذلك بالقول والفعل جميعا. وعلى ذلك قوله تعالى: فَسَلامٌ لَكَ مِنْ أَصْحابِ الْيَمِينِ [الواقعة/ ٩١]، وقوله:\nوَقُلْ سَلامٌ [الزخرف/ ٨٩]، فهذا في الظاهر أن تُسَلِّمَ عليهم، وفي الحقيقة سؤال الله السَّلَامَةَ منهم، وقوله تعالى: سَلامٌ عَلى نُوحٍ فِي الْعالَمِينَ [الصافات/ ٧٩]، سَلامٌ عَلى مُوسى وَهارُونَ [الصافات/ ١٢٠]، سَلامٌ عَلى إِبْراهِيمَ [الصافات/ ١٠٩]، كلّ هذا تنبيه من الله تعالى أنّه جعلهم بحيث يثنى عليهم، ويدعى لهم. وقال تعالى: فَإِذا دَخَلْتُمْ بُيُوتًا فَسَلِّمُوا عَلى أَنْفُسِكُمْ\n[النور/ ٦١]، أي:\nليسلّم بعضكم على بعض. والسَّلَامُ والسِّلْمُ والسَّلَمُ: الصّلح قال: وَلا تَقُولُوا لِمَنْ أَلْقى إِلَيْكُمُ السَّلامَ لَسْتَ مُؤْمِنًا\n«١» [النساء/ ٩٤]، وقيل: نزلت فيمن قتل بعد إقراره بالإسلام ومطالبته بالصّلح «٢» وقوله تعالى: يا أَيُّهَا الَّذِينَ آمَنُوا ادْخُلُوا فِي السِّلْمِ كَافَّةً\n[البقرة/ ٢٠٨]، وَإِنْ جَنَحُوا لِلسَّلْمِ\n[الأنفال/ ٦١]، وقرئ لِلسَّلْمِ\n«٣» بالفتح، وقرئ: وَأَلْقَوْا إِلَى اللَّهِ يَوْمَئِذٍ السَّلَمَ «٤»، وقال: يُدْعَوْنَ إِلَى السُّجُودِ وَهُمْ سالِمُونَ\n[القلم/ ٤٣]، أي:\nمُسْتَسْلِمُونَ، وقوله: ورجلا سالما لرجل «٥» وقرئ سلما و(سَلَمًا)\n"
+     },
+     {
+      "id": "d7eb86e7-862c-5ae2-9caf-b35ff14cde41",
+      "text": "«٦»، وهما مصدران، وليسا بوصفين كحسن ونكد. يقول: سَلِمَ سَلَمًا وسِلْمًا، وربح ربحا وربحا. وقيل: السِّلْمُ اسم بإزاء حرب، والْإِسْلَامُ: الدّخول في السّلم، وهو أن يسلم كلّ واحد منهما أن يناله من ألم صاحبه، ومصدر أسلمت الشيء إلى فلان: إذا أخرجته إليه، ومنه: السَّلَمُ في البيع. والْإِسْلَامُ في الشّرع على ضربين:\nأحدهما: دون الإيمان، وهو الاعتراف باللسان، وبه يحقن الدّم، حصل معه الاعتقاد أو لم يحصل، وإيّاه قصد بقوله: قالَتِ الْأَعْرابُ آمَنَّا قُلْ لَمْ تُؤْمِنُوا وَلكِنْ قُولُوا أَسْلَمْنا\n[الحجرات/ ١٤] .\nوالثاني: فوق الإيمان، وهو أن يكون مع الاعتراف اعتقاد بالقلب، ووفاء بالفعل، واستسلام لله في جميع ما قضى وقدّر، كما ذكر عن إبراهيم (عليه السلام) في قوله: إِذْ قالَ لَهُ رَبُّهُ أَسْلِمْ قالَ أَسْلَمْتُ لِرَبِّ الْعالَمِينَ [البقرة/ ١٣١]، وقوله تعالى: إِنَّ الدِّينَ عِنْدَ اللَّهِ الْإِسْلامُ [آل عمران/ ١٩] .\nوقوله: تَوَفَّنِي مُسْلِمًا\n[يوسف/ ١٠١]، أي: اجعلني ممّن استسلم لرضاك، ويجوز أن يكون معناه: اجعلني سالما عن أسر الشّيطان حيث قال: لَأُغْوِيَنَّهُمْ أَجْمَعِينَ إِلَّا عِبادَكَ مِنْهُمُ الْمُخْلَصِينَ [الحجر/ ٤٠]، وقوله: إِنْ تُسْمِعُ إِلَّا مَنْ يُؤْمِنُ بِآياتِنا فَهُمْ مُسْلِمُونَ [النمل/ ٨١]، أي: منقادون للحقّ مذعنون له.\n\n"
+     },
+     {
+      "id": "8062bf8c-6d79-5d1b-b88f-efcb60c9a979",
+      "text": "وقوله: يَحْكُمُ بِهَا النَّبِيُّونَ الَّذِينَ أَسْلَمُوا [المائدة/ ٤٤]، أي: الذين انقادوا من الأنبياء الذين ليسوا من العزم لأولي العزم الذين يهتدون بأمر الله، ويأتون بالشّرائع. والسُّلَّمُ: ما يتوصّل به إلى الأمكنة العالية، فيرجى به ال# سّلامة، ثمّ جعل اسما لكلّ ما يتوصّل به إلى شيء رفيع كالسّبب، قال تعالى: أَمْ لَهُمْ سُلَّمٌ يَسْتَمِعُونَ فِيهِ [الطور/ ٣٨]، وقال: أَوْ سُلَّمًا فِي السَّماءِ [الأنعام/ ٣٥]، وقال الشاعر:\n٢٤٢-\nولو نال أسباب السماء بسلّم\n«١» والسَّلْمُ والسَّلَامُ: شجر عظيم، كأنه سمّي لاعتقادهم أنه سليم من الآفات، والسِّلَامُ:\nالحجارة الصّلبة.\n\nسلا\nقال تعالى: وَأَنْزَلْنا عَلَيْكُمُ الْمَنَّ وَالسَّلْوى\n[البقرة/ ٥٧]، أصلها ما يُسَلِّي الإنسانَ، ومنه: السُّلْوَانُ والتَّسَلِّي، وقيل: السَّلْوَى: طائر كالسّمانى. قال ابن عباس: المنّ الذي يسقط من السماء، والسَّلْوَى: طائر «٢»، قال بعضهم: أشار ابن عباس بذلك إلى ما رزق الله تعالى عباده من اللّحوم والنّبات وأورد بذلك مثالا، وأصل السّلوى من التّسلّي، يقال: سَلَّيْتُ عن كذا، وسَلَوْتُ عنه وتَسَلَّيْتُ: إذا زال عنك محبّته.\nقيل: والسُّلْوَانُ: ما يسلّي، وكانوا يتداوون من العشق بخرزة يحكّونها ويشربونها، ويسمّونها السُّلْوَانَ.\n\n"
+     },
+     {
+      "id": "7d1f4714-d3c7-542c-b5b0-b8ec742e9c6a",
+      "text": "# سمم\n\nالسَّمُّ والسُّمُّ: كلّ ثقب ضيّق كخرق الإبرة، وثقب الأنف، والأذن، وجمعه سُمُومٌ. قال تعالى:\nحَتَّى يَلِجَ الْجَمَلُ فِي سَمِّ الْخِياطِ\n[الأعراف/ ٤٠]، وقد سَمَّهُ، أي: دخل فيه، ومنه: السَّامَّةُ «٣» للخاصّة الذين يقال لهم:\nالدّخلل «٤»، الذين يتداخلون في بواطن الأمر، والسّمّ القاتل، وهو مصدر في معنى الفاعل، فإنه بلطف تأثيره يدخل بواطن البدن، والسَّمُومُ:\nالرّيح الحارّة التي تؤثّر تأثير السّمّ. قال تعالى:\nوَوَقانا عَذابَ السَّمُومِ [الطور/ ٢٧]، وقال:\nفِي سَمُومٍ وَحَمِيمٍ\n[الواقعة/ ٤٢]، وَالْجَانَّ خَلَقْناهُ مِنْ قَبْلُ مِنْ نارِ السَّمُومِ [الحجر/ ٢٧] .\n\n# سمد\n\nالسَّامِدُ: الّلاهي الرّافع رأسه، من قولهم: سَمَدَ البعير في سيره. قال: وَأَنْتُمْ سامِدُونَ\n[النجم/ ٦١]، وقولهم: سَمَدَ رَأْسَهُ وسبد «١» أي: استأصل شعره.\n\n"
+     },
+     {
+      "id": "8c24c116-86f9-5c7b-8356-9d74a6f233d7",
+      "text": "# سمر\n\nالسُّمْرَةُ أحد الألوان المركّبة بين البياض والسواد، والسَّمْرَاءُ كنّي بها عن الحنطة، والسَّمَارُ: اللّبن الرّقيق المتغيّر اللّون، والسَّمُرَةُ:\nشجرة تشبه أن تكون للونها سمّيت بذلك، والسَّمَرُ سواد اللّيل، ومنه قيل: لا آتيك السَّمَرَ والقمر «٢»، وقيل للحديث بالليل: السَّمَرُ، وسَمَرَ فلان: إذا تحدّث ليلا، ومنه قيل: لا آتيك ما سَمَرَ ابنا سمير «٣»، وقوله تعالى: مُسْتَكْبِرِينَ بِهِ سامِرًا تَهْجُرُونَ\n[المؤمنون/ ٦٧]، قيل معناه:\nسُمَّارًا، فوضع الواحد موضع الجمع، وقيل: بل السَّامِرُ: اللّيل المظلم. يقال: سَامِرٌ وسُمَّارٌ وسَمَرَةُ وسَامِرُونَ، وسَمَرْتُ الشيءَ، وإبل مُسْمَرَةٌ: مهملة، والسَّامِرِيُّ: منسوب إلى رجل.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "a2e140ee-9d12-5b65-bb2b-0abd3963893a",
+      "text": "والثاني: أن يقال: أَسْمَعْتُ فلانا: إذا سببته، وذلك متعارف في السّبّ، وروي «٤» أنّ أهل الكتاب كانوا يقولون ذلك للنبيّ ﷺ يوهمون أنهم يعظّمونه، ويدعون له وهم يدعون عليه بذلك.\nوكلّ موضع أثبت الله السّمع للمؤمنين، أو نفى عن الكافرين، أو حثّ على تحرّيه فالقصد به إلى تصوّر المعنى والتّفكر فيه، نحو: أَمْ لَهُمْ آذانٌ يَسْمَعُونَ بِها [الأعراف/ ١٩٥]، ونحو: صُمٌّ بُكْمٌ [البقرة/ ١٨]، ونحو:\nفِي آذانِهِمْ وَقْرٌ [فصلت/ ٤٤]، وإذا وصفت الله تعالى بِالسَّمْعِ فالمراد به علمه بِالْمَسْمُوعَاتِ، وتحرّيه بالمجازاة بها نحو: قَدْ سَمِعَ اللَّهُ قَوْلَ الَّتِي تُجادِلُكَ فِي زَوْجِها [المجادلة/ ١]، لَقَدْ سَمِعَ اللَّهُ قَوْلَ الَّذِينَ قالُوا [آل عمران/ ١٨١]، وقوله: إِنَّكَ لا تُسْمِعُ الْمَوْتى وَلا تُسْمِعُ الصُّمَّ الدُّعاءَ\n[النمل/ ٨٠]، أي: لا تفهمهم، لكونهم كالموتى في افتقادهم بسوء فعلهم القوّة العاقلة التي هي الحياة المختصّة بالإنسانيّة، وقوله: أَبْصِرْ بِهِ وَأَسْمِعْ\n"
+     },
+     {
+      "id": "6d0c7bd6-4470-510c-8245-48aad18426cf",
+      "text": "[الكهف/ ٢٦]، أي: يقول فيه تعالى ذلك من وقف على عجائب حكمته، ولا يقال فيه: ما أبصره وما أسمعه، لما تقدّم ذكره أنّ الله تعالى لا يوصف إلّا بما ورد به السّمع وقوله في صفة الكفّار: أَسْمِعْ بِهِمْ وَأَبْصِرْ يَوْمَ يَأْتُونَنا [مريم/ ٣٨]، معناه: أنهم يسمعون ويبصرون في ذلك اليوم ما خفي عليهم، وضلّوا عنه اليوم لظلمهم أنفسهم، وتركهم النّظر، وقال: خُذُوا ما آتَيْناكُمْ بِقُوَّةٍ وَاسْمَعُوا [البقرة/ ٩٣]، سَمَّاعُونَ لِلْكَذِبِ\n[المائدة/ ٤٢]، أي: يسمعون منك لأجل أن يكذبوا، سَمَّاعُونَ لِقَوْمٍ آخَرِينَ [المائدة/ ٤١]، أي: يسمعون لمكانهم، والِاسْتِمَاعُ: الإصغاء نحو: نَحْنُ أَعْلَمُ بِما يَسْتَمِعُونَ بِهِ، إِذْ يَسْتَمِعُونَ إِلَيْكَ\n[الإسراء/ ٤٧]، وَمِنْهُمْ مَنْ يَسْتَمِعُ إِلَيْكَ [محمد/ ١٦]، وَمِنْهُمْ مَنْ يَسْتَمِعُونَ إِلَيْكَ [يونس/ ٤٢]، وَاسْتَمِعْ يَوْمَ يُنادِ الْمُنادِ\n[ق/ ٤١]، وقوله: أَمَّنْ يَمْلِكُ السَّمْعَ وَالْأَبْصارَ [يونس/ ٣١]، أي:\nمن الموجد لِأَسْمَاعِهِمْ، وأبصارهم، والمتولّي لحفظها؟ والْمِسْمَعُ والْمَسْمَعُ: خرق الأذن، وبه شبّه حلقة مسمع الغرب «١» .\n\n"
+     },
+     {
+      "id": "28275a2f-ca0a-571f-8e9c-26fc41a2a4f9",
+      "text": "# سمك\n\nالسَّمْكُ: سَمْكُ البيت، وقد سَمَكَهُ أي:\nرفعه. قال: رَفَعَ سَمْكَها فَسَوَّاها\n[النازعات/ ٢٨]، وقال الشاعر:\n٢٤٣-\nإنّ الذي سَمَكَ السماء بنى لنا\n«٢» وفي بعض الأدعية: (يا بارئ السموات الْمَسْمُوكَات) «١»، وسنام سَامِكٌ: عال. وال# سِّمَاكُ:\nما سَمَكْتَ به البيت، والسِّمَاكُ: اسم نجم، والسَّمَكُ معروف.\n\n# سمن\n\nالسِّمَنُ: ضدّ الهزال، يقال: سَمِينٌ وسِمَانٌ، قال: أَفْتِنا فِي سَبْعِ بَقَراتٍ سِمانٍ [يوسف/ ٤٦]، وأَسْمَنْتُهُ وسَمَّنْتُهُ: جعلته سمينا، قال:\nلا يُسْمِنُ وَلا يُغْنِي مِنْ جُوعٍ\n[الغاشية/ ٧]، وأَسْمَنْتُهُ: اشتريته سمينا، أو أعطيته كذا، واسْتَسْمَنْتُهُ: وجدته سمينا: والسُّمْنَةُ: دواء يستجلب به السِّمَنُ، والسَّمْنُ سمّي به لكونه من جنس السِّمَنِ، وتولّده عنه. والسُّمَانَى: طائر.\n\n"
+     },
+     {
+      "id": "c70007b3-91af-527c-a485-d72f5f3a4816",
+      "text": "سما\nسَمَاءُ كلّ شيء: أعلاه، قال الشاعر في وصف فرس:\n٢٤٤-\nوأحمر كالدّيباج أمّا سَمَاؤُهُ ... فريّا وأمّا أرضه فمحول\n«٢» قال بعضهم: كلّ سماء بالإضافة إلى ما دونها فسماء، وبالإضافة إلى ما فوقها فأرض إلّا السّماء العليا فإنها سماء بلا أرض، وحمل على هذا قوله: اللَّهُ الَّذِي خَلَقَ سَبْعَ سَماواتٍ وَمِنَ الْأَرْضِ مِثْلَهُنَّ [الطلاق/ ١٢]، وسمّي المطر سَمَاءً لخروجه منها، قال بعضهم: إنما سمّي سماء ما لم يقع بالأرض اعتبارا بما تقدّم، وسمّي النّبات سَمَاءً، إمّا لكونه من المطر الذي هو سماء، وإمّا لارتفاعه عن الأرض. والسماء المقابل للأرض مؤنّثة، وقد تذكّر، ويستعمل للواحد والجمع، لقوله: ثُمَّ اسْتَوى إِلَى السَّماءِ فَسَوَّاهُنَّ [البقرة/ ٢٩]، وقد يقال في جمعها: سَمَوَاتٍ. قال: خَلْقِ السَّماواتِ [الزمر/ ٥]، قُلْ مَنْ رَبُّ السَّماواتِ [المؤمنون/ ٨٦]، وقال: السَّماءُ مُنْفَطِرٌ بِهِ [المزمل/ ١٨]، فذكّر، وقال: إِذَا السَّماءُ انْشَقَّتْ [الانشقاق/ ١]، إِذَا السَّماءُ انْفَطَرَتْ [الانفطار/ ١]، فأنّث، ووجه ذلك أنها كالنّخل في الشجر، وما يجري مجراه من أسماء الجنس الذي يذكّر ويؤنّث، ويخبر عنه بلفظ الواحد والجمع، والسماء الذي هو المطر يذكّر، ويجمع على أسمية. والسَّمَاوَةُ الشّخص العالي، قال الشاعر:\n٢٤٥-\nسماوة الهلال حتى احقوقفا\n«٣» وسَمَا لي «٤»: شخص، وسَمَا الفحل على الشّول سَمَاوَةَ «١» لتخلله إيّاها، والِاسْمُ: ما يعرف به ذات الشيء، وأصله سِمْوٌ، بدلالة قولهم: أسماء وسُمَيٌّ، وأصله من السُّمُوِّ وهو الذي به رفع ذكر الْمُسَمَّى فيعرف به، قال الله:\nبِسْمِ اللَّهِ [الفاتحة/ ١]، وقال: ارْكَبُوا فِيها بِسْمِ اللَّهِ مَجْراها [هود/ ٤١]، بِسْمِ اللَّهِ الرَّحْمنِ الرَّحِيمِ [النمل/ ٣٠]، وَعَلَّمَ آدَمَ الْأَسْماءَ [البقرة/ ٣١]، أي:\nالألفاظ والمعاني مفرداتها ومركّباتها. وبيان ذلك أنّ الاسم يستعمل على ضربين:\nأحدهما: بحسب الوضع الاصطلاحيّ، وذلك هو في المخبر عنه نحو: رجل وفرس.\nوالثاني: بحسب الوضع الأوّليّ."
+     },
+     {
+      "id": "c29c5dff-a59a-5503-832d-b7419ed85577",
+      "text": "ويقال ذلك للأنواع الثلاثة المخبر عنه، والخبر عنه، والرّابط بينهما المسمّى بالحرف، وهذا هو المراد بالآية، لأنّ آدم (عليه السلام) كما علم الاسم علم الفعل، والحرف، ولا يعرف الإنسان الاسم فيكون عارفا لمسمّاه إذا عرض عليه المسمّى، إلا إذا عرف ذاته. ألا ترى أنّا لو علمنا أَسَامِيَ أشياء بالهنديّة، أو بالرّوميّة، ولم نعرف صورة ما له تلك الأسماء لم نعرف الْمُسَمَّيَاتِ إذا شاهدناها بمعرفتنا الأسماء المجرّدة، بل كنّا عارفين بأصوات مجرّدة، فثبت أنّ معرفة الأسماء لا تحصل إلا بمعرفة المسمّى، وحصول صورته في الضّمير، فإذا المراد بقوله:\nوَعَلَّمَ آدَمَ الْأَسْماءَ كُلَّها [البقرة/ ٣١]، الأنواع الثلاثة من الكلام وصور المسمّيات في ذواتها، وقوله: ما تَعْبُدُونَ مِنْ دُونِهِ إِلَّا أَسْماءً سَمَّيْتُمُوها [يوسف/ ٤٠]، فمعناه أنّ الأسماء التي تذكرونها ليس لها مسمّيات، وإنما هي أسماء على غير مسمّى إذ كان حقيقة ما يعتقدون في الأصنام بحسب تلك الأسماء غير موجود فيها، وقوله: وَجَعَلُوا لِلَّهِ شُرَكاءَ قُلْ سَمُّوهُمْ [الرعد/ ٣٣]، فليس المراد أن يذكروا أساميها نحو اللّات والعزّى، وإنما المعنى إظهار تحقيق ما تدعونه إلها، وأنه هل يوجد معاني تلك الأسماء فيها، ولهذا قال بعده: أَمْ تُنَبِّئُونَهُ بِما لا يَعْلَمُ فِي الْأَرْضِ أَمْ بِظاهِرٍ مِنَ "
+     }
+    ]
+   }
+  },
   {
    "passage_id": "60ecb011-5193-50a2-af9c-8a753b1ee68a",
    "text": "﴿وَلَوْ أَنَّ أَهْلَ الْقُرَى آمَنُوا وَاتَّقَوْا لَفَتَحْنَا عَلَيْهِمْ بَرَكَاتٍ مِنَ السَّمَاءِ وَالْأَرْضِ وَلَكِنْ كَذَّبُوا فَأَخَذْنَاهُمْ بِمَا كَانُوا يَكْسِبُونَ ۝٩٦ أَفَأَمِنَ أَهْلُ الْقُرَى أَنْ يَأْتِيَهُمْ بَأْسُنَا بَيَاتًا وَهُمْ نَائِمُونَ ۝٩٧ أَوَأَمِنَ أَهْلُ الْقُرَى أَنْ يَأْتِيَهُمْ بَأْسُنَا ضُحًى وَهُمْ يَلْعَبُونَ ۝٩٨ أَفَأَمِنُوا مَكْرَ اللَّهِ فَلَا يَأْمَنُ مَكْرَ اللَّهِ إِلَّا الْقَوْمُ الْخَاسِرُونَ ۝٩٩﴾.\nيخبر تعالى عن قلة إيمان أهل القرى الذين أرسل فيهم الرسل، كقوله تعالى: ﴿فَلَوْلَا كَانَتْ قَرْيَةٌ آمَنَتْ فَنَفَعَهَا إِيمَانُهَا إِلَّا قَوْمَ يُونُسَ لَمَّا آمَنُوا كَشَفْنَا عَنْهُمْ عَذَابَ الْخِزْيِ فِي الْحَيَاةِ الدُّنْيَا وَمَتَّعْنَاهُمْ إِلَى حِينٍ ۝٩٨﴾ [يونس] أي: ما آمنت قرية بتمامها إلا قوم يونس، فإنهم آمنوا وذلك بعدما عاينوا العذاب، كما قال تعالى: ﴿وَأَرْسَلْنَاهُ إِلَى مِائَةِ أَلْفٍ أَوْ يَزِيدُونَ ۝١٤٧ فَآمَنُوا فَمَتَّعْنَاهُمْ إِلَى حِينٍ ۝١٤٨﴾ [الصافات] وقال تعالى: ﴿وَمَا أَرْسَلْنَا فِي قَرْيَةٍ مِنْ نَذِيرٍ إِلَّا قَالَ مُتْرَفُوهَا إِنَّا بِمَا أُرْسِلْتُمْ بِهِ كَافِرُونَ ۝٣٤﴾ [سبأ].\nوقوله تعالى: ﴿وَلَوْ أَنَّ أَهْلَ الْقُرَى آمَنُوا وَاتَّقَوْا﴾ أي: آمنت قلوبهم بما جاء به الرسل وصدقت به واتبعوه، واتقوا بفعل الطاعات وترك المحرمات ﴿لَفَتَحْنَا عَلَيْهِمْ بَرَكَاتٍ مِنَ السَّمَاءِ وَالْأَرْضِ﴾ أي: قطر السماء ونبات الأرض، قال تعالى: ﴿وَلَكِنْ كَذَّبُوا فَأَخَذْنَاهُمْ بِمَا كَانُوا يَكْسِبُونَ﴾ أي: ولكن كذبوا رسلهم فعاقبناهم بالهلاك على ما كسبوا من المآثم والمحارم.\n\nثم قال تعالى مخوفًا ومحذرًا من مخالفة أوامره والتجرؤ على زواجره: ﴿أَفَأَمِنَ أَهْلُ الْقُرَى﴾ أي: الكافرة ﴿أَنْ يَأْتِيَهُمْ بَأْسُنَا﴾ أي: عذابنا ونكالنا ﴿بَيَاتًا﴾ أي ليلًا ﴿وَهُمْ نَائِمُونَ ۝٩٧﴾\n\n﴿أَوَأَمِنَ أَهْلُ الْقُرَى أَنْ يَأْتِيَهُمْ بَأْسُنَا ضُحًى وَهُمْ يَلْعَبُونَ ۝٩٨﴾ أي: في حال شغلهم وغفلتهم\n\n﴿أَفَأَمِنُوا مَكْرَ اللَّهِ﴾ أي: بأسه ونقمته وقدرته عليهم وأخذه إياهم في حال سهوهم وغفلتهم ﴿فَلَا يَأْمَنُ مَكْرَ اللَّهِ إِلَّا الْقَوْمُ الْخَاسِرُونَ﴾ ولهذا قال الحسن البصري (رحمه الله): المؤمن يعمل بالطاعات وهو مشفق وجل خائف، والفاجر يعمل بالمعاصي وهو آمن.\n\n",
@@ -711,6 +825,2620 @@
    }
   }
  ],
- "verses": [],
- "chapters": []
+ "verses": [
+  {
+   "verse_key": "7:89",
+   "text_uthmani": "قَدِ ٱفْتَرَيْنَا عَلَى ٱللَّهِ كَذِبًا إِنْ عُدْنَا فِى مِلَّتِكُم بَعْدَ إِذْ نَجَّىٰنَا ٱللَّهُ مِنْهَا ۚ وَمَا يَكُونُ لَنَآ أَن نَّعُودَ فِيهَآ إِلَّآ أَن يَشَآءَ ٱللَّهُ رَبُّنَا ۚ وَسِعَ رَبُّنَا كُلَّ شَىْءٍ عِلْمًا ۚ عَلَى ٱللَّهِ تَوَكَّلْنَا ۚ رَبَّنَا ٱفْتَحْ بَيْنَنَا وَبَيْنَ قَوْمِنَا بِٱلْحَقِّ وَأَنتَ خَيْرُ ٱلْفَـٰتِحِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "قَدِ",
+     "char_type": "word",
+     "translation": "Verily",
+     "transliteration": "qadi"
+    },
+    {
+     "position": 2,
+     "text": "ٱفْتَرَيْنَا",
+     "char_type": "word",
+     "translation": "we would have fabricated",
+     "transliteration": "if'taraynā"
+    },
+    {
+     "position": 3,
+     "text": "عَلَى",
+     "char_type": "word",
+     "translation": "against",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 4,
+     "text": "ٱللَّهِ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 5,
+     "text": "كَذِبًا",
+     "char_type": "word",
+     "translation": "a lie",
+     "transliteration": "kadhiban"
+    },
+    {
+     "position": 6,
+     "text": "إِنْ",
+     "char_type": "word",
+     "translation": "if",
+     "transliteration": "in"
+    },
+    {
+     "position": 7,
+     "text": "عُدْنَا",
+     "char_type": "word",
+     "translation": "we returned",
+     "transliteration": "ʿud'nā"
+    },
+    {
+     "position": 8,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 9,
+     "text": "مِلَّتِكُم",
+     "char_type": "word",
+     "translation": "your religion",
+     "transliteration": "millatikum"
+    },
+    {
+     "position": 10,
+     "text": "بَعْدَ",
+     "char_type": "word",
+     "translation": "after",
+     "transliteration": "baʿda"
+    },
+    {
+     "position": 11,
+     "text": "إِذْ",
+     "char_type": "word",
+     "translation": "[when]",
+     "transliteration": "idh"
+    },
+    {
+     "position": 12,
+     "text": "نَجَّىٰنَا",
+     "char_type": "word",
+     "translation": "saved us",
+     "transliteration": "najjānā"
+    },
+    {
+     "position": 13,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 14,
+     "text": "مِنْهَا ۚ",
+     "char_type": "word",
+     "translation": "from it",
+     "transliteration": "min'hā"
+    },
+    {
+     "position": 15,
+     "text": "وَمَا",
+     "char_type": "word",
+     "translation": "And not",
+     "transliteration": "wamā"
+    },
+    {
+     "position": 16,
+     "text": "يَكُونُ",
+     "char_type": "word",
+     "translation": "it is",
+     "transliteration": "yakūnu"
+    },
+    {
+     "position": 17,
+     "text": "لَنَآ",
+     "char_type": "word",
+     "translation": "for us",
+     "transliteration": "lanā"
+    },
+    {
+     "position": 18,
+     "text": "أَن",
+     "char_type": "word",
+     "translation": "that",
+     "transliteration": "an"
+    },
+    {
+     "position": 19,
+     "text": "نَّعُودَ",
+     "char_type": "word",
+     "translation": "we return",
+     "transliteration": "naʿūda"
+    },
+    {
+     "position": 20,
+     "text": "فِيهَآ",
+     "char_type": "word",
+     "translation": "in it",
+     "transliteration": "fīhā"
+    },
+    {
+     "position": 21,
+     "text": "إِلَّآ",
+     "char_type": "word",
+     "translation": "except",
+     "transliteration": "illā"
+    },
+    {
+     "position": 22,
+     "text": "أَن",
+     "char_type": "word",
+     "translation": "that",
+     "transliteration": "an"
+    },
+    {
+     "position": 23,
+     "text": "يَشَآءَ",
+     "char_type": "word",
+     "translation": "wills",
+     "transliteration": "yashāa"
+    },
+    {
+     "position": 24,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah ",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 25,
+     "text": "رَبُّنَا ۚ",
+     "char_type": "word",
+     "translation": "our Lord",
+     "transliteration": "rabbunā"
+    },
+    {
+     "position": 26,
+     "text": "وَسِعَ",
+     "char_type": "word",
+     "translation": "Encompasses",
+     "transliteration": "wasiʿa"
+    },
+    {
+     "position": 27,
+     "text": "رَبُّنَا",
+     "char_type": "word",
+     "translation": "(by) Our Lord",
+     "transliteration": "rabbunā"
+    },
+    {
+     "position": 28,
+     "text": "كُلَّ",
+     "char_type": "word",
+     "translation": "every",
+     "transliteration": "kulla"
+    },
+    {
+     "position": 29,
+     "text": "شَىْءٍ",
+     "char_type": "word",
+     "translation": "thing",
+     "transliteration": "shayin"
+    },
+    {
+     "position": 30,
+     "text": "عِلْمًا ۚ",
+     "char_type": "word",
+     "translation": "(in) knowledge",
+     "transliteration": "ʿil'man"
+    },
+    {
+     "position": 31,
+     "text": "عَلَى",
+     "char_type": "word",
+     "translation": "Upon",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 32,
+     "text": "ٱللَّهِ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 33,
+     "text": "تَوَكَّلْنَا ۚ",
+     "char_type": "word",
+     "translation": "we put our trust",
+     "transliteration": "tawakkalnā"
+    },
+    {
+     "position": 34,
+     "text": "رَبَّنَا",
+     "char_type": "word",
+     "translation": "Our Lord",
+     "transliteration": "rabbanā"
+    },
+    {
+     "position": 35,
+     "text": "ٱفْتَحْ",
+     "char_type": "word",
+     "translation": "Decide",
+     "transliteration": "if'taḥ"
+    },
+    {
+     "position": 36,
+     "text": "بَيْنَنَا",
+     "char_type": "word",
+     "translation": "between us",
+     "transliteration": "baynanā"
+    },
+    {
+     "position": 37,
+     "text": "وَبَيْنَ",
+     "char_type": "word",
+     "translation": "and between",
+     "transliteration": "wabayna"
+    },
+    {
+     "position": 38,
+     "text": "قَوْمِنَا",
+     "char_type": "word",
+     "translation": "our people",
+     "transliteration": "qawminā"
+    },
+    {
+     "position": 39,
+     "text": "بِٱلْحَقِّ",
+     "char_type": "word",
+     "translation": "in truth",
+     "transliteration": "bil-ḥaqi"
+    },
+    {
+     "position": 40,
+     "text": "وَأَنتَ",
+     "char_type": "word",
+     "translation": "and You",
+     "transliteration": "wa-anta"
+    },
+    {
+     "position": 41,
+     "text": "خَيْرُ",
+     "char_type": "word",
+     "translation": "(are the) Best",
+     "transliteration": "khayru"
+    },
+    {
+     "position": 42,
+     "text": "ٱلْفَـٰتِحِينَ",
+     "char_type": "word",
+     "translation": "(of) those who Decide",
+     "transliteration": "l-fātiḥīna"
+    },
+    {
+     "position": 43,
+     "text": "٨٩",
+     "char_type": "end",
+     "translation": "(89)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007089.mp3"
+  },
+  {
+   "verse_key": "7:99",
+   "text_uthmani": "أَفَأَمِنُوا۟ مَكْرَ ٱللَّهِ ۚ فَلَا يَأْمَنُ مَكْرَ ٱللَّهِ إِلَّا ٱلْقَوْمُ ٱلْخَـٰسِرُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "أَفَأَمِنُوا۟",
+     "char_type": "word",
+     "translation": "Then did they feel secure",
+     "transliteration": "afa-aminū"
+    },
+    {
+     "position": 2,
+     "text": "مَكْرَ",
+     "char_type": "word",
+     "translation": "(from the) plan",
+     "transliteration": "makra"
+    },
+    {
+     "position": 3,
+     "text": "ٱللَّهِ ۚ",
+     "char_type": "word",
+     "translation": "(of) Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 4,
+     "text": "فَلَا",
+     "char_type": "word",
+     "translation": "But not",
+     "transliteration": "falā"
+    },
+    {
+     "position": 5,
+     "text": "يَأْمَنُ",
+     "char_type": "word",
+     "translation": "feel secure",
+     "transliteration": "yamanu"
+    },
+    {
+     "position": 6,
+     "text": "مَكْرَ",
+     "char_type": "word",
+     "translation": "(from the) plan",
+     "transliteration": "makra"
+    },
+    {
+     "position": 7,
+     "text": "ٱللَّهِ",
+     "char_type": "word",
+     "translation": "(of) Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 8,
+     "text": "إِلَّا",
+     "char_type": "word",
+     "translation": "except",
+     "transliteration": "illā"
+    },
+    {
+     "position": 9,
+     "text": "ٱلْقَوْمُ",
+     "char_type": "word",
+     "translation": "the people",
+     "transliteration": "l-qawmu"
+    },
+    {
+     "position": 10,
+     "text": "ٱلْخَـٰسِرُونَ",
+     "char_type": "word",
+     "translation": "(who are) the losers",
+     "transliteration": "l-khāsirūna"
+    },
+    {
+     "position": 11,
+     "text": "٩٩",
+     "char_type": "end",
+     "translation": "(99)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007099.mp3"
+  },
+  {
+   "verse_key": "7:126",
+   "text_uthmani": "وَمَا تَنقِمُ مِنَّآ إِلَّآ أَنْ ءَامَنَّا بِـَٔايَـٰتِ رَبِّنَا لَمَّا جَآءَتْنَا ۚ رَبَّنَآ أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَمَا",
+     "char_type": "word",
+     "translation": "And not",
+     "transliteration": "wamā"
+    },
+    {
+     "position": 2,
+     "text": "تَنقِمُ",
+     "char_type": "word",
+     "translation": "you take revenge",
+     "transliteration": "tanqimu"
+    },
+    {
+     "position": 3,
+     "text": "مِنَّآ",
+     "char_type": "word",
+     "translation": "from us",
+     "transliteration": "minnā"
+    },
+    {
+     "position": 4,
+     "text": "إِلَّآ",
+     "char_type": "word",
+     "translation": "except",
+     "transliteration": "illā"
+    },
+    {
+     "position": 5,
+     "text": "أَنْ",
+     "char_type": "word",
+     "translation": "that",
+     "transliteration": "an"
+    },
+    {
+     "position": 6,
+     "text": "ءَامَنَّا",
+     "char_type": "word",
+     "translation": "we believed",
+     "transliteration": "āmannā"
+    },
+    {
+     "position": 7,
+     "text": "بِـَٔايَـٰتِ",
+     "char_type": "word",
+     "translation": "in (the) Signs",
+     "transliteration": "biāyāti"
+    },
+    {
+     "position": 8,
+     "text": "رَبِّنَا",
+     "char_type": "word",
+     "translation": "(of) our Lord",
+     "transliteration": "rabbinā"
+    },
+    {
+     "position": 9,
+     "text": "لَمَّا",
+     "char_type": "word",
+     "translation": "when",
+     "transliteration": "lammā"
+    },
+    {
+     "position": 10,
+     "text": "جَآءَتْنَا ۚ",
+     "char_type": "word",
+     "translation": "they came to us",
+     "transliteration": "jāatnā"
+    },
+    {
+     "position": 11,
+     "text": "رَبَّنَآ",
+     "char_type": "word",
+     "translation": "Our Lord",
+     "transliteration": "rabbanā"
+    },
+    {
+     "position": 12,
+     "text": "أَفْرِغْ",
+     "char_type": "word",
+     "translation": "Pour",
+     "transliteration": "afrigh"
+    },
+    {
+     "position": 13,
+     "text": "عَلَيْنَا",
+     "char_type": "word",
+     "translation": "upon us",
+     "transliteration": "ʿalaynā"
+    },
+    {
+     "position": 14,
+     "text": "صَبْرًۭا",
+     "char_type": "word",
+     "translation": "patience",
+     "transliteration": "ṣabran"
+    },
+    {
+     "position": 15,
+     "text": "وَتَوَفَّنَا",
+     "char_type": "word",
+     "translation": "and cause us to die",
+     "transliteration": "watawaffanā"
+    },
+    {
+     "position": 16,
+     "text": "مُسْلِمِينَ",
+     "char_type": "word",
+     "translation": "(as) Muslims",
+     "transliteration": "mus'limīna"
+    },
+    {
+     "position": 17,
+     "text": "١٢٦",
+     "char_type": "end",
+     "translation": "(126)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007126.mp3"
+  },
+  {
+   "verse_key": "7:143",
+   "text_uthmani": "وَلَمَّا جَآءَ مُوسَىٰ لِمِيقَـٰتِنَا وَكَلَّمَهُۥ رَبُّهُۥ قَالَ رَبِّ أَرِنِىٓ أَنظُرْ إِلَيْكَ ۚ قَالَ لَن تَرَىٰنِى وَلَـٰكِنِ ٱنظُرْ إِلَى ٱلْجَبَلِ فَإِنِ ٱسْتَقَرَّ مَكَانَهُۥ فَسَوْفَ تَرَىٰنِى ۚ فَلَمَّا تَجَلَّىٰ رَبُّهُۥ لِلْجَبَلِ جَعَلَهُۥ دَكًّا وَخَرَّ مُوسَىٰ صَعِقًا ۚ فَلَمَّآ أَفَاقَ قَالَ سُبْحَـٰنَكَ تُبْتُ إِلَيْكَ وَأَنَا۠ أَوَّلُ ٱلْمُؤْمِنِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَلَمَّا",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "walammā"
+    },
+    {
+     "position": 2,
+     "text": "جَآءَ",
+     "char_type": "word",
+     "translation": "came",
+     "transliteration": "jāa"
+    },
+    {
+     "position": 3,
+     "text": "مُوسَىٰ",
+     "char_type": "word",
+     "translation": "Musa",
+     "transliteration": "mūsā"
+    },
+    {
+     "position": 4,
+     "text": "لِمِيقَـٰتِنَا",
+     "char_type": "word",
+     "translation": "to Our appointed place",
+     "transliteration": "limīqātinā"
+    },
+    {
+     "position": 5,
+     "text": "وَكَلَّمَهُۥ",
+     "char_type": "word",
+     "translation": "and spoke to him",
+     "transliteration": "wakallamahu"
+    },
+    {
+     "position": 6,
+     "text": "رَبُّهُۥ",
+     "char_type": "word",
+     "translation": "his Lord",
+     "transliteration": "rabbuhu"
+    },
+    {
+     "position": 7,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "he said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 8,
+     "text": "رَبِّ",
+     "char_type": "word",
+     "translation": "O my Lord",
+     "transliteration": "rabbi"
+    },
+    {
+     "position": 9,
+     "text": "أَرِنِىٓ",
+     "char_type": "word",
+     "translation": "Show me",
+     "transliteration": "arinī"
+    },
+    {
+     "position": 10,
+     "text": "أَنظُرْ",
+     "char_type": "word",
+     "translation": "(that) I may look",
+     "transliteration": "anẓur"
+    },
+    {
+     "position": 11,
+     "text": "إِلَيْكَ ۚ",
+     "char_type": "word",
+     "translation": "at You",
+     "transliteration": "ilayka"
+    },
+    {
+     "position": 12,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 13,
+     "text": "لَن",
+     "char_type": "word",
+     "translation": "Never",
+     "transliteration": "lan"
+    },
+    {
+     "position": 14,
+     "text": "تَرَىٰنِى",
+     "char_type": "word",
+     "translation": "you (can) see Me",
+     "transliteration": "tarānī"
+    },
+    {
+     "position": 15,
+     "text": "وَلَـٰكِنِ",
+     "char_type": "word",
+     "translation": "but",
+     "transliteration": "walākini"
+    },
+    {
+     "position": 16,
+     "text": "ٱنظُرْ",
+     "char_type": "word",
+     "translation": "look",
+     "transliteration": "unẓur"
+    },
+    {
+     "position": 17,
+     "text": "إِلَى",
+     "char_type": "word",
+     "translation": "at",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 18,
+     "text": "ٱلْجَبَلِ",
+     "char_type": "word",
+     "translation": "the mountain",
+     "transliteration": "l-jabali"
+    },
+    {
+     "position": 19,
+     "text": "فَإِنِ",
+     "char_type": "word",
+     "translation": "[then] if",
+     "transliteration": "fa-ini"
+    },
+    {
+     "position": 20,
+     "text": "ٱسْتَقَرَّ",
+     "char_type": "word",
+     "translation": "it remains",
+     "transliteration": "is'taqarra"
+    },
+    {
+     "position": 21,
+     "text": "مَكَانَهُۥ",
+     "char_type": "word",
+     "translation": "in its place",
+     "transliteration": "makānahu"
+    },
+    {
+     "position": 22,
+     "text": "فَسَوْفَ",
+     "char_type": "word",
+     "translation": "then",
+     "transliteration": "fasawfa"
+    },
+    {
+     "position": 23,
+     "text": "تَرَىٰنِى ۚ",
+     "char_type": "word",
+     "translation": "you (will) see Me",
+     "transliteration": "tarānī"
+    },
+    {
+     "position": 24,
+     "text": "فَلَمَّا",
+     "char_type": "word",
+     "translation": "But when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 25,
+     "text": "تَجَلَّىٰ",
+     "char_type": "word",
+     "translation": "revealed (His) Glory",
+     "transliteration": "tajallā"
+    },
+    {
+     "position": 26,
+     "text": "رَبُّهُۥ",
+     "char_type": "word",
+     "translation": "his Lord",
+     "transliteration": "rabbuhu"
+    },
+    {
+     "position": 27,
+     "text": "لِلْجَبَلِ",
+     "char_type": "word",
+     "translation": "to the mountain",
+     "transliteration": "lil'jabali"
+    },
+    {
+     "position": 28,
+     "text": "جَعَلَهُۥ",
+     "char_type": "word",
+     "translation": "He made it",
+     "transliteration": "jaʿalahu"
+    },
+    {
+     "position": 29,
+     "text": "دَكًّۭا",
+     "char_type": "word",
+     "translation": "crumbled to dust",
+     "transliteration": "dakkan"
+    },
+    {
+     "position": 30,
+     "text": "وَخَرَّ",
+     "char_type": "word",
+     "translation": "and fell down",
+     "transliteration": "wakharra"
+    },
+    {
+     "position": 31,
+     "text": "مُوسَىٰ",
+     "char_type": "word",
+     "translation": "Musa",
+     "transliteration": "mūsā"
+    },
+    {
+     "position": 32,
+     "text": "صَعِقًۭا ۚ",
+     "char_type": "word",
+     "translation": "unconscious",
+     "transliteration": "ṣaʿiqan"
+    },
+    {
+     "position": 33,
+     "text": "فَلَمَّآ",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 34,
+     "text": "أَفَاقَ",
+     "char_type": "word",
+     "translation": "he recovered",
+     "transliteration": "afāqa"
+    },
+    {
+     "position": 35,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "he said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 36,
+     "text": "سُبْحَـٰنَكَ",
+     "char_type": "word",
+     "translation": "Glory be to You",
+     "transliteration": "sub'ḥānaka"
+    },
+    {
+     "position": 37,
+     "text": "تُبْتُ",
+     "char_type": "word",
+     "translation": "I turn (in repentance)",
+     "transliteration": "tub'tu"
+    },
+    {
+     "position": 38,
+     "text": "إِلَيْكَ",
+     "char_type": "word",
+     "translation": "to you",
+     "transliteration": "ilayka"
+    },
+    {
+     "position": 39,
+     "text": "وَأَنَا۠",
+     "char_type": "word",
+     "translation": "and I am",
+     "transliteration": "wa-anā"
+    },
+    {
+     "position": 40,
+     "text": "أَوَّلُ",
+     "char_type": "word",
+     "translation": "(the) first",
+     "transliteration": "awwalu"
+    },
+    {
+     "position": 41,
+     "text": "ٱلْمُؤْمِنِينَ",
+     "char_type": "word",
+     "translation": "(of) the believers",
+     "transliteration": "l-mu'minīna"
+    },
+    {
+     "position": 42,
+     "text": "١٤٣",
+     "char_type": "end",
+     "translation": "(143)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007143.mp3"
+  },
+  {
+   "verse_key": "7:145",
+   "text_uthmani": "وَكَتَبْنَا لَهُۥ فِى ٱلْأَلْوَاحِ مِن كُلِّ شَىْءٍ مَّوْعِظَةً وَتَفْصِيلًا لِّكُلِّ شَىْءٍ فَخُذْهَا بِقُوَّةٍ وَأْمُرْ قَوْمَكَ يَأْخُذُوا۟ بِأَحْسَنِهَا ۚ سَأُو۟رِيكُمْ دَارَ ٱلْفَـٰسِقِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَكَتَبْنَا",
+     "char_type": "word",
+     "translation": "And We ordained (laws)",
+     "transliteration": "wakatabnā"
+    },
+    {
+     "position": 2,
+     "text": "لَهُۥ",
+     "char_type": "word",
+     "translation": "for him",
+     "transliteration": "lahu"
+    },
+    {
+     "position": 3,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْأَلْوَاحِ",
+     "char_type": "word",
+     "translation": "the tablets ",
+     "transliteration": "l-alwāḥi"
+    },
+    {
+     "position": 5,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 6,
+     "text": "كُلِّ",
+     "char_type": "word",
+     "translation": "every",
+     "transliteration": "kulli"
+    },
+    {
+     "position": 7,
+     "text": "شَىْءٍۢ",
+     "char_type": "word",
+     "translation": "thing",
+     "transliteration": "shayin"
+    },
+    {
+     "position": 8,
+     "text": "مَّوْعِظَةًۭ",
+     "char_type": "word",
+     "translation": "an instruction",
+     "transliteration": "mawʿiẓatan"
+    },
+    {
+     "position": 9,
+     "text": "وَتَفْصِيلًۭا",
+     "char_type": "word",
+     "translation": "and explanation",
+     "transliteration": "watafṣīlan"
+    },
+    {
+     "position": 10,
+     "text": "لِّكُلِّ",
+     "char_type": "word",
+     "translation": "for every",
+     "transliteration": "likulli"
+    },
+    {
+     "position": 11,
+     "text": "شَىْءٍۢ",
+     "char_type": "word",
+     "translation": "thing",
+     "transliteration": "shayin"
+    },
+    {
+     "position": 12,
+     "text": "فَخُذْهَا",
+     "char_type": "word",
+     "translation": "So take them",
+     "transliteration": "fakhudh'hā"
+    },
+    {
+     "position": 13,
+     "text": "بِقُوَّةٍۢ",
+     "char_type": "word",
+     "translation": "with firmness",
+     "transliteration": "biquwwatin"
+    },
+    {
+     "position": 14,
+     "text": "وَأْمُرْ",
+     "char_type": "word",
+     "translation": "and order",
+     "transliteration": "wamur"
+    },
+    {
+     "position": 15,
+     "text": "قَوْمَكَ",
+     "char_type": "word",
+     "translation": "your people",
+     "transliteration": "qawmaka"
+    },
+    {
+     "position": 16,
+     "text": "يَأْخُذُوا۟",
+     "char_type": "word",
+     "translation": "(to) take",
+     "transliteration": "yakhudhū"
+    },
+    {
+     "position": 17,
+     "text": "بِأَحْسَنِهَا ۚ",
+     "char_type": "word",
+     "translation": "(the) best of it",
+     "transliteration": "bi-aḥsanihā"
+    },
+    {
+     "position": 18,
+     "text": "سَأُو۟رِيكُمْ",
+     "char_type": "word",
+     "translation": "I will show you",
+     "transliteration": "sa-urīkum"
+    },
+    {
+     "position": 19,
+     "text": "دَارَ",
+     "char_type": "word",
+     "translation": "(the) home",
+     "transliteration": "dāra"
+    },
+    {
+     "position": 20,
+     "text": "ٱلْفَـٰسِقِينَ",
+     "char_type": "word",
+     "translation": "(of) the defiantly disobedient",
+     "transliteration": "l-fāsiqīna"
+    },
+    {
+     "position": 21,
+     "text": "١٤٥",
+     "char_type": "end",
+     "translation": "(145)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007145.mp3"
+  },
+  {
+   "verse_key": "7:149",
+   "text_uthmani": "وَلَمَّا سُقِطَ فِىٓ أَيْدِيهِمْ وَرَأَوْا۟ أَنَّهُمْ قَدْ ضَلُّوا۟ قَالُوا۟ لَئِن لَّمْ يَرْحَمْنَا رَبُّنَا وَيَغْفِرْ لَنَا لَنَكُونَنَّ مِنَ ٱلْخَـٰسِرِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَلَمَّا",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "walammā"
+    },
+    {
+     "position": 2,
+     "text": "سُقِطَ",
+     "char_type": "word",
+     "translation": "(it was made to) fall",
+     "transliteration": "suqiṭa"
+    },
+    {
+     "position": 3,
+     "text": "فِىٓ",
+     "char_type": "word",
+     "translation": "into",
+     "transliteration": "fī"
+    },
+    {
+     "position": 4,
+     "text": "أَيْدِيهِمْ",
+     "char_type": "word",
+     "translation": "their hands",
+     "transliteration": "aydīhim"
+    },
+    {
+     "position": 5,
+     "text": "وَرَأَوْا۟",
+     "char_type": "word",
+     "translation": "and they saw",
+     "transliteration": "wara-aw"
+    },
+    {
+     "position": 6,
+     "text": "أَنَّهُمْ",
+     "char_type": "word",
+     "translation": "that they",
+     "transliteration": "annahum"
+    },
+    {
+     "position": 7,
+     "text": "قَدْ",
+     "char_type": "word",
+     "translation": "(had) indeed",
+     "transliteration": "qad"
+    },
+    {
+     "position": 8,
+     "text": "ضَلُّوا۟",
+     "char_type": "word",
+     "translation": "gone astray",
+     "transliteration": "ḍallū"
+    },
+    {
+     "position": 9,
+     "text": "قَالُوا۟",
+     "char_type": "word",
+     "translation": "they said",
+     "transliteration": "qālū"
+    },
+    {
+     "position": 10,
+     "text": "لَئِن",
+     "char_type": "word",
+     "translation": "If",
+     "transliteration": "la-in"
+    },
+    {
+     "position": 11,
+     "text": "لَّمْ",
+     "char_type": "word",
+     "translation": "not",
+     "transliteration": "lam"
+    },
+    {
+     "position": 12,
+     "text": "يَرْحَمْنَا",
+     "char_type": "word",
+     "translation": "has Mercy on us",
+     "transliteration": "yarḥamnā"
+    },
+    {
+     "position": 13,
+     "text": "رَبُّنَا",
+     "char_type": "word",
+     "translation": "Our Lord",
+     "transliteration": "rabbunā"
+    },
+    {
+     "position": 14,
+     "text": "وَيَغْفِرْ",
+     "char_type": "word",
+     "translation": "and forgive",
+     "transliteration": "wayaghfir"
+    },
+    {
+     "position": 15,
+     "text": "لَنَا",
+     "char_type": "word",
+     "translation": "[for] us",
+     "transliteration": "lanā"
+    },
+    {
+     "position": 16,
+     "text": "لَنَكُونَنَّ",
+     "char_type": "word",
+     "translation": "we will surely be",
+     "transliteration": "lanakūnanna"
+    },
+    {
+     "position": 17,
+     "text": "مِنَ",
+     "char_type": "word",
+     "translation": "among",
+     "transliteration": "mina"
+    },
+    {
+     "position": 18,
+     "text": "ٱلْخَـٰسِرِينَ",
+     "char_type": "word",
+     "translation": "the losers",
+     "transliteration": "l-khāsirīna"
+    },
+    {
+     "position": 19,
+     "text": "١٤٩",
+     "char_type": "end",
+     "translation": "(149)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007149.mp3"
+  },
+  {
+   "verse_key": "7:151",
+   "text_uthmani": "قَالَ رَبِّ ٱغْفِرْ لِى وَلِأَخِى وَأَدْخِلْنَا فِى رَحْمَتِكَ ۖ وَأَنتَ أَرْحَمُ ٱلرَّٰحِمِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 2,
+     "text": "رَبِّ",
+     "char_type": "word",
+     "translation": "O my Lord",
+     "transliteration": "rabbi"
+    },
+    {
+     "position": 3,
+     "text": "ٱغْفِرْ",
+     "char_type": "word",
+     "translation": "Forgive",
+     "transliteration": "igh'fir"
+    },
+    {
+     "position": 4,
+     "text": "لِى",
+     "char_type": "word",
+     "translation": "me",
+     "transliteration": "lī"
+    },
+    {
+     "position": 5,
+     "text": "وَلِأَخِى",
+     "char_type": "word",
+     "translation": "and my brother",
+     "transliteration": "wali-akhī"
+    },
+    {
+     "position": 6,
+     "text": "وَأَدْخِلْنَا",
+     "char_type": "word",
+     "translation": "and admit us",
+     "transliteration": "wa-adkhil'nā"
+    },
+    {
+     "position": 7,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "into",
+     "transliteration": "fī"
+    },
+    {
+     "position": 8,
+     "text": "رَحْمَتِكَ ۖ",
+     "char_type": "word",
+     "translation": "Your Mercy",
+     "transliteration": "raḥmatika"
+    },
+    {
+     "position": 9,
+     "text": "وَأَنتَ",
+     "char_type": "word",
+     "translation": "for You",
+     "transliteration": "wa-anta"
+    },
+    {
+     "position": 10,
+     "text": "أَرْحَمُ",
+     "char_type": "word",
+     "translation": "(are) the Most Merciful",
+     "transliteration": "arḥamu"
+    },
+    {
+     "position": 11,
+     "text": "ٱلرَّٰحِمِينَ",
+     "char_type": "word",
+     "translation": "(of) the merciful",
+     "transliteration": "l-rāḥimīna"
+    },
+    {
+     "position": 12,
+     "text": "١٥١",
+     "char_type": "end",
+     "translation": "(151)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007151.mp3"
+  },
+  {
+   "verse_key": "7:154",
+   "text_uthmani": "وَلَمَّا سَكَتَ عَن مُّوسَى ٱلْغَضَبُ أَخَذَ ٱلْأَلْوَاحَ ۖ وَفِى نُسْخَتِهَا هُدًى وَرَحْمَةٌ لِّلَّذِينَ هُمْ لِرَبِّهِمْ يَرْهَبُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَلَمَّا",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "walammā"
+    },
+    {
+     "position": 2,
+     "text": "سَكَتَ",
+     "char_type": "word",
+     "translation": "was calmed",
+     "transliteration": "sakata"
+    },
+    {
+     "position": 3,
+     "text": "عَن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "ʿan"
+    },
+    {
+     "position": 4,
+     "text": "مُّوسَى",
+     "char_type": "word",
+     "translation": "Musa",
+     "transliteration": "mūsā"
+    },
+    {
+     "position": 5,
+     "text": "ٱلْغَضَبُ",
+     "char_type": "word",
+     "translation": "the anger",
+     "transliteration": "l-ghaḍabu"
+    },
+    {
+     "position": 6,
+     "text": "أَخَذَ",
+     "char_type": "word",
+     "translation": "he took (up)",
+     "transliteration": "akhadha"
+    },
+    {
+     "position": 7,
+     "text": "ٱلْأَلْوَاحَ ۖ",
+     "char_type": "word",
+     "translation": "the tablets",
+     "transliteration": "l-alwāḥa"
+    },
+    {
+     "position": 8,
+     "text": "وَفِى",
+     "char_type": "word",
+     "translation": "and in",
+     "transliteration": "wafī"
+    },
+    {
+     "position": 9,
+     "text": "نُسْخَتِهَا",
+     "char_type": "word",
+     "translation": "their inscription",
+     "transliteration": "nus'khatihā"
+    },
+    {
+     "position": 10,
+     "text": "هُدًۭى",
+     "char_type": "word",
+     "translation": "(was) guidance",
+     "transliteration": "hudan"
+    },
+    {
+     "position": 11,
+     "text": "وَرَحْمَةٌۭ",
+     "char_type": "word",
+     "translation": "and mercy",
+     "transliteration": "waraḥmatun"
+    },
+    {
+     "position": 12,
+     "text": "لِّلَّذِينَ",
+     "char_type": "word",
+     "translation": "for those who",
+     "transliteration": "lilladhīna"
+    },
+    {
+     "position": 13,
+     "text": "هُمْ",
+     "char_type": "word",
+     "translation": "[they]",
+     "transliteration": "hum"
+    },
+    {
+     "position": 14,
+     "text": "لِرَبِّهِمْ",
+     "char_type": "word",
+     "translation": "of their Lord",
+     "transliteration": "lirabbihim"
+    },
+    {
+     "position": 15,
+     "text": "يَرْهَبُونَ",
+     "char_type": "word",
+     "translation": "(are) fearful",
+     "transliteration": "yarhabūna"
+    },
+    {
+     "position": 16,
+     "text": "١٥٤",
+     "char_type": "end",
+     "translation": "(154)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007154.mp3"
+  },
+  {
+   "verse_key": "7:155",
+   "text_uthmani": "وَٱخْتَارَ مُوسَىٰ قَوْمَهُۥ سَبْعِينَ رَجُلًا لِّمِيقَـٰتِنَا ۖ فَلَمَّآ أَخَذَتْهُمُ ٱلرَّجْفَةُ قَالَ رَبِّ لَوْ شِئْتَ أَهْلَكْتَهُم مِّن قَبْلُ وَإِيَّـٰىَ ۖ أَتُهْلِكُنَا بِمَا فَعَلَ ٱلسُّفَهَآءُ مِنَّآ ۖ إِنْ هِىَ إِلَّا فِتْنَتُكَ تُضِلُّ بِهَا مَن تَشَآءُ وَتَهْدِى مَن تَشَآءُ ۖ أَنتَ وَلِيُّنَا فَٱغْفِرْ لَنَا وَٱرْحَمْنَا ۖ وَأَنتَ خَيْرُ ٱلْغَـٰفِرِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَٱخْتَارَ",
+     "char_type": "word",
+     "translation": "And chose",
+     "transliteration": "wa-ikh'tāra"
+    },
+    {
+     "position": 2,
+     "text": "مُوسَىٰ",
+     "char_type": "word",
+     "translation": "Musa",
+     "transliteration": "mūsā"
+    },
+    {
+     "position": 3,
+     "text": "قَوْمَهُۥ",
+     "char_type": "word",
+     "translation": "(from) his people",
+     "transliteration": "qawmahu"
+    },
+    {
+     "position": 4,
+     "text": "سَبْعِينَ",
+     "char_type": "word",
+     "translation": "seventy",
+     "transliteration": "sabʿīna"
+    },
+    {
+     "position": 5,
+     "text": "رَجُلًۭا",
+     "char_type": "word",
+     "translation": "men",
+     "transliteration": "rajulan"
+    },
+    {
+     "position": 6,
+     "text": "لِّمِيقَـٰتِنَا ۖ",
+     "char_type": "word",
+     "translation": "for Our appointment",
+     "transliteration": "limīqātinā"
+    },
+    {
+     "position": 7,
+     "text": "فَلَمَّآ",
+     "char_type": "word",
+     "translation": "Then when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 8,
+     "text": "أَخَذَتْهُمُ",
+     "char_type": "word",
+     "translation": "seized them",
+     "transliteration": "akhadhathumu"
+    },
+    {
+     "position": 9,
+     "text": "ٱلرَّجْفَةُ",
+     "char_type": "word",
+     "translation": "the earthquake",
+     "transliteration": "l-rajfatu"
+    },
+    {
+     "position": 10,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "he said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 11,
+     "text": "رَبِّ",
+     "char_type": "word",
+     "translation": "O my Lord",
+     "transliteration": "rabbi"
+    },
+    {
+     "position": 12,
+     "text": "لَوْ",
+     "char_type": "word",
+     "translation": "If",
+     "transliteration": "law"
+    },
+    {
+     "position": 13,
+     "text": "شِئْتَ",
+     "char_type": "word",
+     "translation": "you (had) willed",
+     "transliteration": "shi'ta"
+    },
+    {
+     "position": 14,
+     "text": "أَهْلَكْتَهُم",
+     "char_type": "word",
+     "translation": "You (could) have destroyed them",
+     "transliteration": "ahlaktahum"
+    },
+    {
+     "position": 15,
+     "text": "مِّن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "min"
+    },
+    {
+     "position": 16,
+     "text": "قَبْلُ",
+     "char_type": "word",
+     "translation": "before",
+     "transliteration": "qablu"
+    },
+    {
+     "position": 17,
+     "text": "وَإِيَّـٰىَ ۖ",
+     "char_type": "word",
+     "translation": "and me",
+     "transliteration": "wa-iyyāya"
+    },
+    {
+     "position": 18,
+     "text": "أَتُهْلِكُنَا",
+     "char_type": "word",
+     "translation": "Would You destroy us",
+     "transliteration": "atuh'likunā"
+    },
+    {
+     "position": 19,
+     "text": "بِمَا",
+     "char_type": "word",
+     "translation": "for what",
+     "transliteration": "bimā"
+    },
+    {
+     "position": 20,
+     "text": "فَعَلَ",
+     "char_type": "word",
+     "translation": "did",
+     "transliteration": "faʿala"
+    },
+    {
+     "position": 21,
+     "text": "ٱلسُّفَهَآءُ",
+     "char_type": "word",
+     "translation": "the foolish",
+     "transliteration": "l-sufahāu"
+    },
+    {
+     "position": 22,
+     "text": "مِنَّآ ۖ",
+     "char_type": "word",
+     "translation": "among us",
+     "transliteration": "minnā"
+    },
+    {
+     "position": 23,
+     "text": "إِنْ",
+     "char_type": "word",
+     "translation": "Not",
+     "transliteration": "in"
+    },
+    {
+     "position": 24,
+     "text": "هِىَ",
+     "char_type": "word",
+     "translation": "it (was)",
+     "transliteration": "hiya"
+    },
+    {
+     "position": 25,
+     "text": "إِلَّا",
+     "char_type": "word",
+     "translation": "but",
+     "transliteration": "illā"
+    },
+    {
+     "position": 26,
+     "text": "فِتْنَتُكَ",
+     "char_type": "word",
+     "translation": "Your trial",
+     "transliteration": "fit'natuka"
+    },
+    {
+     "position": 27,
+     "text": "تُضِلُّ",
+     "char_type": "word",
+     "translation": "You let go astray",
+     "transliteration": "tuḍillu"
+    },
+    {
+     "position": 28,
+     "text": "بِهَا",
+     "char_type": "word",
+     "translation": "by it",
+     "transliteration": "bihā"
+    },
+    {
+     "position": 29,
+     "text": "مَن",
+     "char_type": "word",
+     "translation": "whom",
+     "transliteration": "man"
+    },
+    {
+     "position": 30,
+     "text": "تَشَآءُ",
+     "char_type": "word",
+     "translation": "You will",
+     "transliteration": "tashāu"
+    },
+    {
+     "position": 31,
+     "text": "وَتَهْدِى",
+     "char_type": "word",
+     "translation": "and You guide",
+     "transliteration": "watahdī"
+    },
+    {
+     "position": 32,
+     "text": "مَن",
+     "char_type": "word",
+     "translation": "whom",
+     "transliteration": "man"
+    },
+    {
+     "position": 33,
+     "text": "تَشَآءُ ۖ",
+     "char_type": "word",
+     "translation": "You will",
+     "transliteration": "tashāu"
+    },
+    {
+     "position": 34,
+     "text": "أَنتَ",
+     "char_type": "word",
+     "translation": "You",
+     "transliteration": "anta"
+    },
+    {
+     "position": 35,
+     "text": "وَلِيُّنَا",
+     "char_type": "word",
+     "translation": "(are) our Protector",
+     "transliteration": "waliyyunā"
+    },
+    {
+     "position": 36,
+     "text": "فَٱغْفِرْ",
+     "char_type": "word",
+     "translation": "so forgive",
+     "transliteration": "fa-igh'fir"
+    },
+    {
+     "position": 37,
+     "text": "لَنَا",
+     "char_type": "word",
+     "translation": "us",
+     "transliteration": "lanā"
+    },
+    {
+     "position": 38,
+     "text": "وَٱرْحَمْنَا ۖ",
+     "char_type": "word",
+     "translation": "and have mercy upon us",
+     "transliteration": "wa-ir'ḥamnā"
+    },
+    {
+     "position": 39,
+     "text": "وَأَنتَ",
+     "char_type": "word",
+     "translation": "and You",
+     "transliteration": "wa-anta"
+    },
+    {
+     "position": 40,
+     "text": "خَيْرُ",
+     "char_type": "word",
+     "translation": "(are) Best",
+     "transliteration": "khayru"
+    },
+    {
+     "position": 41,
+     "text": "ٱلْغَـٰفِرِينَ",
+     "char_type": "word",
+     "translation": "(of) Forgivers",
+     "transliteration": "l-ghāfirīna"
+    },
+    {
+     "position": 42,
+     "text": "١٥٥",
+     "char_type": "end",
+     "translation": "(155)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007155.mp3"
+  },
+  {
+   "verse_key": "7:156",
+   "text_uthmani": "۞ وَٱكْتُبْ لَنَا فِى هَـٰذِهِ ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْـَٔاخِرَةِ إِنَّا هُدْنَآ إِلَيْكَ ۚ قَالَ عَذَابِىٓ أُصِيبُ بِهِۦ مَنْ أَشَآءُ ۖ وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ ۚ فَسَأَكْتُبُهَا لِلَّذِينَ يَتَّقُونَ وَيُؤْتُونَ ٱلزَّكَوٰةَ وَٱلَّذِينَ هُم بِـَٔايَـٰتِنَا يُؤْمِنُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "۞ وَٱكْتُبْ",
+     "char_type": "word",
+     "translation": "And ordain",
+     "transliteration": "wa-uk'tub"
+    },
+    {
+     "position": 2,
+     "text": "لَنَا",
+     "char_type": "word",
+     "translation": "for us",
+     "transliteration": "lanā"
+    },
+    {
+     "position": 3,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 4,
+     "text": "هَـٰذِهِ",
+     "char_type": "word",
+     "translation": "this",
+     "transliteration": "hādhihi"
+    },
+    {
+     "position": 5,
+     "text": "ٱلدُّنْيَا",
+     "char_type": "word",
+     "translation": "[the] world",
+     "transliteration": "l-dun'yā"
+    },
+    {
+     "position": 6,
+     "text": "حَسَنَةًۭ",
+     "char_type": "word",
+     "translation": "good",
+     "transliteration": "ḥasanatan"
+    },
+    {
+     "position": 7,
+     "text": "وَفِى",
+     "char_type": "word",
+     "translation": "and in",
+     "transliteration": "wafī"
+    },
+    {
+     "position": 8,
+     "text": "ٱلْـَٔاخِرَةِ",
+     "char_type": "word",
+     "translation": "the Hereafter",
+     "transliteration": "l-ākhirati"
+    },
+    {
+     "position": 9,
+     "text": "إِنَّا",
+     "char_type": "word",
+     "translation": "Indeed, we",
+     "transliteration": "innā"
+    },
+    {
+     "position": 10,
+     "text": "هُدْنَآ",
+     "char_type": "word",
+     "translation": "we have turned",
+     "transliteration": "hud'nā"
+    },
+    {
+     "position": 11,
+     "text": "إِلَيْكَ ۚ",
+     "char_type": "word",
+     "translation": "to You",
+     "transliteration": "ilayka"
+    },
+    {
+     "position": 12,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "He said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 13,
+     "text": "عَذَابِىٓ",
+     "char_type": "word",
+     "translation": "My punishment ",
+     "transliteration": "ʿadhābī"
+    },
+    {
+     "position": 14,
+     "text": "أُصِيبُ",
+     "char_type": "word",
+     "translation": "I afflict",
+     "transliteration": "uṣību"
+    },
+    {
+     "position": 15,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 16,
+     "text": "مَنْ",
+     "char_type": "word",
+     "translation": "whom",
+     "transliteration": "man"
+    },
+    {
+     "position": 17,
+     "text": "أَشَآءُ ۖ",
+     "char_type": "word",
+     "translation": "I will",
+     "transliteration": "ashāu"
+    },
+    {
+     "position": 18,
+     "text": "وَرَحْمَتِى",
+     "char_type": "word",
+     "translation": "but My Mercy",
+     "transliteration": "waraḥmatī"
+    },
+    {
+     "position": 19,
+     "text": "وَسِعَتْ",
+     "char_type": "word",
+     "translation": "encompasses",
+     "transliteration": "wasiʿat"
+    },
+    {
+     "position": 20,
+     "text": "كُلَّ",
+     "char_type": "word",
+     "translation": "every",
+     "transliteration": "kulla"
+    },
+    {
+     "position": 21,
+     "text": "شَىْءٍۢ ۚ",
+     "char_type": "word",
+     "translation": "thing",
+     "transliteration": "shayin"
+    },
+    {
+     "position": 22,
+     "text": "فَسَأَكْتُبُهَا",
+     "char_type": "word",
+     "translation": "So I will ordain it",
+     "transliteration": "fasa-aktubuhā"
+    },
+    {
+     "position": 23,
+     "text": "لِلَّذِينَ",
+     "char_type": "word",
+     "translation": "for those who",
+     "transliteration": "lilladhīna"
+    },
+    {
+     "position": 24,
+     "text": "يَتَّقُونَ",
+     "char_type": "word",
+     "translation": "(are) righteous",
+     "transliteration": "yattaqūna"
+    },
+    {
+     "position": 25,
+     "text": "وَيُؤْتُونَ",
+     "char_type": "word",
+     "translation": "and give",
+     "transliteration": "wayu'tūna"
+    },
+    {
+     "position": 26,
+     "text": "ٱلزَّكَوٰةَ",
+     "char_type": "word",
+     "translation": "zakah",
+     "transliteration": "l-zakata"
+    },
+    {
+     "position": 27,
+     "text": "وَٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "and those who",
+     "transliteration": "wa-alladhīna"
+    },
+    {
+     "position": 28,
+     "text": "هُم",
+     "char_type": "word",
+     "translation": "[they]",
+     "transliteration": "hum"
+    },
+    {
+     "position": 29,
+     "text": "بِـَٔايَـٰتِنَا",
+     "char_type": "word",
+     "translation": "in Our Verses",
+     "transliteration": "biāyātinā"
+    },
+    {
+     "position": 30,
+     "text": "يُؤْمِنُونَ",
+     "char_type": "word",
+     "translation": "they believe",
+     "transliteration": "yu'minūna"
+    },
+    {
+     "position": 31,
+     "text": "١٥٦",
+     "char_type": "end",
+     "translation": "(156)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007156.mp3"
+  },
+  {
+   "verse_key": "7:161",
+   "text_uthmani": "وَإِذْ قِيلَ لَهُمُ ٱسْكُنُوا۟ هَـٰذِهِ ٱلْقَرْيَةَ وَكُلُوا۟ مِنْهَا حَيْثُ شِئْتُمْ وَقُولُوا۟ حِطَّةٌ وَٱدْخُلُوا۟ ٱلْبَابَ سُجَّدًا نَّغْفِرْ لَكُمْ خَطِيٓـَٔـٰتِكُمْ ۚ سَنَزِيدُ ٱلْمُحْسِنِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَإِذْ",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "wa-idh"
+    },
+    {
+     "position": 2,
+     "text": "قِيلَ",
+     "char_type": "word",
+     "translation": "it was said",
+     "transliteration": "qīla"
+    },
+    {
+     "position": 3,
+     "text": "لَهُمُ",
+     "char_type": "word",
+     "translation": "to them",
+     "transliteration": "lahumu"
+    },
+    {
+     "position": 4,
+     "text": "ٱسْكُنُوا۟",
+     "char_type": "word",
+     "translation": "Live",
+     "transliteration": "us'kunū"
+    },
+    {
+     "position": 5,
+     "text": "هَـٰذِهِ",
+     "char_type": "word",
+     "translation": "(in) this",
+     "transliteration": "hādhihi"
+    },
+    {
+     "position": 6,
+     "text": "ٱلْقَرْيَةَ",
+     "char_type": "word",
+     "translation": "city",
+     "transliteration": "l-qaryata"
+    },
+    {
+     "position": 7,
+     "text": "وَكُلُوا۟",
+     "char_type": "word",
+     "translation": "and eat",
+     "transliteration": "wakulū"
+    },
+    {
+     "position": 8,
+     "text": "مِنْهَا",
+     "char_type": "word",
+     "translation": "from it",
+     "transliteration": "min'hā"
+    },
+    {
+     "position": 9,
+     "text": "حَيْثُ",
+     "char_type": "word",
+     "translation": "wherever",
+     "transliteration": "ḥaythu"
+    },
+    {
+     "position": 10,
+     "text": "شِئْتُمْ",
+     "char_type": "word",
+     "translation": "you wish",
+     "transliteration": "shi'tum"
+    },
+    {
+     "position": 11,
+     "text": "وَقُولُوا۟",
+     "char_type": "word",
+     "translation": "and say",
+     "transliteration": "waqūlū"
+    },
+    {
+     "position": 12,
+     "text": "حِطَّةٌۭ",
+     "char_type": "word",
+     "translation": "Repentance",
+     "transliteration": "ḥiṭṭatun"
+    },
+    {
+     "position": 13,
+     "text": "وَٱدْخُلُوا۟",
+     "char_type": "word",
+     "translation": "and enter",
+     "transliteration": "wa-ud'khulū"
+    },
+    {
+     "position": 14,
+     "text": "ٱلْبَابَ",
+     "char_type": "word",
+     "translation": "the gate",
+     "transliteration": "l-bāba"
+    },
+    {
+     "position": 15,
+     "text": "سُجَّدًۭا",
+     "char_type": "word",
+     "translation": "prostrating",
+     "transliteration": "sujjadan"
+    },
+    {
+     "position": 16,
+     "text": "نَّغْفِرْ",
+     "char_type": "word",
+     "translation": "We will forgive",
+     "transliteration": "naghfir"
+    },
+    {
+     "position": 17,
+     "text": "لَكُمْ",
+     "char_type": "word",
+     "translation": "for you",
+     "transliteration": "lakum"
+    },
+    {
+     "position": 18,
+     "text": "خَطِيٓـَٔـٰتِكُمْ ۚ",
+     "char_type": "word",
+     "translation": "your sins",
+     "transliteration": "khaṭīātikum"
+    },
+    {
+     "position": 19,
+     "text": "سَنَزِيدُ",
+     "char_type": "word",
+     "translation": "We will increase (reward)",
+     "transliteration": "sanazīdu"
+    },
+    {
+     "position": 20,
+     "text": "ٱلْمُحْسِنِينَ",
+     "char_type": "word",
+     "translation": "(of) the good-doers",
+     "transliteration": "l-muḥ'sinīna"
+    },
+    {
+     "position": 21,
+     "text": "١٦١",
+     "char_type": "end",
+     "translation": "(161)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007161.mp3"
+  },
+  {
+   "verse_key": "7:189",
+   "text_uthmani": "۞ هُوَ ٱلَّذِى خَلَقَكُم مِّن نَّفْسٍ وَٰحِدَةٍ وَجَعَلَ مِنْهَا زَوْجَهَا لِيَسْكُنَ إِلَيْهَا ۖ فَلَمَّا تَغَشَّىٰهَا حَمَلَتْ حَمْلًا خَفِيفًا فَمَرَّتْ بِهِۦ ۖ فَلَمَّآ أَثْقَلَت دَّعَوَا ٱللَّهَ رَبَّهُمَا لَئِنْ ءَاتَيْتَنَا صَـٰلِحًا لَّنَكُونَنَّ مِنَ ٱلشَّـٰكِرِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "۞ هُوَ",
+     "char_type": "word",
+     "translation": "He",
+     "transliteration": "huwa"
+    },
+    {
+     "position": 2,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "(is) the One Who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 3,
+     "text": "خَلَقَكُم",
+     "char_type": "word",
+     "translation": "created you",
+     "transliteration": "khalaqakum"
+    },
+    {
+     "position": 4,
+     "text": "مِّن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "min"
+    },
+    {
+     "position": 5,
+     "text": "نَّفْسٍۢ",
+     "char_type": "word",
+     "translation": "a soul",
+     "transliteration": "nafsin"
+    },
+    {
+     "position": 6,
+     "text": "وَٰحِدَةٍۢ",
+     "char_type": "word",
+     "translation": "single",
+     "transliteration": "wāḥidatin"
+    },
+    {
+     "position": 7,
+     "text": "وَجَعَلَ",
+     "char_type": "word",
+     "translation": "and made",
+     "transliteration": "wajaʿala"
+    },
+    {
+     "position": 8,
+     "text": "مِنْهَا",
+     "char_type": "word",
+     "translation": "from it",
+     "transliteration": "min'hā"
+    },
+    {
+     "position": 9,
+     "text": "زَوْجَهَا",
+     "char_type": "word",
+     "translation": "its mate",
+     "transliteration": "zawjahā"
+    },
+    {
+     "position": 10,
+     "text": "لِيَسْكُنَ",
+     "char_type": "word",
+     "translation": "that he might live",
+     "transliteration": "liyaskuna"
+    },
+    {
+     "position": 11,
+     "text": "إِلَيْهَا ۖ",
+     "char_type": "word",
+     "translation": "with her",
+     "transliteration": "ilayhā"
+    },
+    {
+     "position": 12,
+     "text": "فَلَمَّا",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 13,
+     "text": "تَغَشَّىٰهَا",
+     "char_type": "word",
+     "translation": "he covers her",
+     "transliteration": "taghashāhā"
+    },
+    {
+     "position": 14,
+     "text": "حَمَلَتْ",
+     "char_type": "word",
+     "translation": "she carries",
+     "transliteration": "ḥamalat"
+    },
+    {
+     "position": 15,
+     "text": "حَمْلًا",
+     "char_type": "word",
+     "translation": "a burden",
+     "transliteration": "ḥamlan"
+    },
+    {
+     "position": 16,
+     "text": "خَفِيفًۭا",
+     "char_type": "word",
+     "translation": "light",
+     "transliteration": "khafīfan"
+    },
+    {
+     "position": 17,
+     "text": "فَمَرَّتْ",
+     "char_type": "word",
+     "translation": "and continues",
+     "transliteration": "famarrat"
+    },
+    {
+     "position": 18,
+     "text": "بِهِۦ ۖ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 19,
+     "text": "فَلَمَّآ",
+     "char_type": "word",
+     "translation": "But when",
+     "transliteration": "falammā"
+    },
+    {
+     "position": 20,
+     "text": "أَثْقَلَت",
+     "char_type": "word",
+     "translation": "she grows heavy",
+     "transliteration": "athqalat"
+    },
+    {
+     "position": 21,
+     "text": "دَّعَوَا",
+     "char_type": "word",
+     "translation": "they both invoke",
+     "transliteration": "daʿawā"
+    },
+    {
+     "position": 22,
+     "text": "ٱللَّهَ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-laha"
+    },
+    {
+     "position": 23,
+     "text": "رَبَّهُمَا",
+     "char_type": "word",
+     "translation": "their Lord",
+     "transliteration": "rabbahumā"
+    },
+    {
+     "position": 24,
+     "text": "لَئِنْ",
+     "char_type": "word",
+     "translation": "If",
+     "transliteration": "la-in"
+    },
+    {
+     "position": 25,
+     "text": "ءَاتَيْتَنَا",
+     "char_type": "word",
+     "translation": "You give us",
+     "transliteration": "ātaytanā"
+    },
+    {
+     "position": 26,
+     "text": "صَـٰلِحًۭا",
+     "char_type": "word",
+     "translation": "a righteous (child)",
+     "transliteration": "ṣāliḥan"
+    },
+    {
+     "position": 27,
+     "text": "لَّنَكُونَنَّ",
+     "char_type": "word",
+     "translation": "surely we will be",
+     "transliteration": "lanakūnanna"
+    },
+    {
+     "position": 28,
+     "text": "مِنَ",
+     "char_type": "word",
+     "translation": "among",
+     "transliteration": "mina"
+    },
+    {
+     "position": 29,
+     "text": "ٱلشَّـٰكِرِينَ",
+     "char_type": "word",
+     "translation": "the thankful",
+     "transliteration": "l-shākirīna"
+    },
+    {
+     "position": 30,
+     "text": "١٨٩",
+     "char_type": "end",
+     "translation": "(189)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007189.mp3"
+  },
+  {
+   "verse_key": "7:204",
+   "text_uthmani": "وَإِذَا قُرِئَ ٱلْقُرْءَانُ فَٱسْتَمِعُوا۟ لَهُۥ وَأَنصِتُوا۟ لَعَلَّكُمْ تُرْحَمُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَإِذَا",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "wa-idhā"
+    },
+    {
+     "position": 2,
+     "text": "قُرِئَ",
+     "char_type": "word",
+     "translation": "is recited",
+     "transliteration": "quri-a"
+    },
+    {
+     "position": 3,
+     "text": "ٱلْقُرْءَانُ",
+     "char_type": "word",
+     "translation": "the Quran",
+     "transliteration": "l-qur'ānu"
+    },
+    {
+     "position": 4,
+     "text": "فَٱسْتَمِعُوا۟",
+     "char_type": "word",
+     "translation": "then listen",
+     "transliteration": "fa-is'tamiʿū"
+    },
+    {
+     "position": 5,
+     "text": "لَهُۥ",
+     "char_type": "word",
+     "translation": "to it",
+     "transliteration": "lahu"
+    },
+    {
+     "position": 6,
+     "text": "وَأَنصِتُوا۟",
+     "char_type": "word",
+     "translation": "and pay attention",
+     "transliteration": "wa-anṣitū"
+    },
+    {
+     "position": 7,
+     "text": "لَعَلَّكُمْ",
+     "char_type": "word",
+     "translation": "so that you may",
+     "transliteration": "laʿallakum"
+    },
+    {
+     "position": 8,
+     "text": "تُرْحَمُونَ",
+     "char_type": "word",
+     "translation": "receive mercy",
+     "transliteration": "tur'ḥamūna"
+    },
+    {
+     "position": 9,
+     "text": "٢٠٤",
+     "char_type": "end",
+     "translation": "(204)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/007204.mp3"
+  },
+  {
+   "verse_key": "8:2",
+   "text_uthmani": "إِنَّمَا ٱلْمُؤْمِنُونَ ٱلَّذِينَ إِذَا ذُكِرَ ٱللَّهُ وَجِلَتْ قُلُوبُهُمْ وَإِذَا تُلِيَتْ عَلَيْهِمْ ءَايَـٰتُهُۥ زَادَتْهُمْ إِيمَـٰنًا وَعَلَىٰ رَبِّهِمْ يَتَوَكَّلُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "إِنَّمَا",
+     "char_type": "word",
+     "translation": "Only",
+     "transliteration": "innamā"
+    },
+    {
+     "position": 2,
+     "text": "ٱلْمُؤْمِنُونَ",
+     "char_type": "word",
+     "translation": "the believers",
+     "transliteration": "l-mu'minūna"
+    },
+    {
+     "position": 3,
+     "text": "ٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "(are) those who",
+     "transliteration": "alladhīna"
+    },
+    {
+     "position": 4,
+     "text": "إِذَا",
+     "char_type": "word",
+     "translation": "when",
+     "transliteration": "idhā"
+    },
+    {
+     "position": 5,
+     "text": "ذُكِرَ",
+     "char_type": "word",
+     "translation": "is mentioned",
+     "transliteration": "dhukira"
+    },
+    {
+     "position": 6,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 7,
+     "text": "وَجِلَتْ",
+     "char_type": "word",
+     "translation": "feel fear",
+     "transliteration": "wajilat"
+    },
+    {
+     "position": 8,
+     "text": "قُلُوبُهُمْ",
+     "char_type": "word",
+     "translation": "their hearts",
+     "transliteration": "qulūbuhum"
+    },
+    {
+     "position": 9,
+     "text": "وَإِذَا",
+     "char_type": "word",
+     "translation": "and when",
+     "transliteration": "wa-idhā"
+    },
+    {
+     "position": 10,
+     "text": "تُلِيَتْ",
+     "char_type": "word",
+     "translation": "are recited",
+     "transliteration": "tuliyat"
+    },
+    {
+     "position": 11,
+     "text": "عَلَيْهِمْ",
+     "char_type": "word",
+     "translation": "to them",
+     "transliteration": "ʿalayhim"
+    },
+    {
+     "position": 12,
+     "text": "ءَايَـٰتُهُۥ",
+     "char_type": "word",
+     "translation": "His Verses",
+     "transliteration": "āyātuhu"
+    },
+    {
+     "position": 13,
+     "text": "زَادَتْهُمْ",
+     "char_type": "word",
+     "translation": "they increase them",
+     "transliteration": "zādathum"
+    },
+    {
+     "position": 14,
+     "text": "إِيمَـٰنًۭا",
+     "char_type": "word",
+     "translation": "(in) faith",
+     "transliteration": "īmānan"
+    },
+    {
+     "position": 15,
+     "text": "وَعَلَىٰ",
+     "char_type": "word",
+     "translation": "and upon",
+     "transliteration": "waʿalā"
+    },
+    {
+     "position": 16,
+     "text": "رَبِّهِمْ",
+     "char_type": "word",
+     "translation": "their Lord",
+     "transliteration": "rabbihim"
+    },
+    {
+     "position": 17,
+     "text": "يَتَوَكَّلُونَ",
+     "char_type": "word",
+     "translation": "they put their trust",
+     "transliteration": "yatawakkalūna"
+    },
+    {
+     "position": 18,
+     "text": "٢",
+     "char_type": "end",
+     "translation": "(2)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/008002.mp3"
+  },
+  {
+   "verse_key": "8:11",
+   "text_uthmani": "إِذْ يُغَشِّيكُمُ ٱلنُّعَاسَ أَمَنَةً مِّنْهُ وَيُنَزِّلُ عَلَيْكُم مِّنَ ٱلسَّمَآءِ مَآءً لِّيُطَهِّرَكُم بِهِۦ وَيُذْهِبَ عَنكُمْ رِجْزَ ٱلشَّيْطَـٰنِ وَلِيَرْبِطَ عَلَىٰ قُلُوبِكُمْ وَيُثَبِّتَ بِهِ ٱلْأَقْدَامَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "إِذْ",
+     "char_type": "word",
+     "translation": "When",
+     "transliteration": "idh"
+    },
+    {
+     "position": 2,
+     "text": "يُغَشِّيكُمُ",
+     "char_type": "word",
+     "translation": "He covered you",
+     "transliteration": "yughashīkumu"
+    },
+    {
+     "position": 3,
+     "text": "ٱلنُّعَاسَ",
+     "char_type": "word",
+     "translation": "with [the] slumber",
+     "transliteration": "l-nuʿāsa"
+    },
+    {
+     "position": 4,
+     "text": "أَمَنَةًۭ",
+     "char_type": "word",
+     "translation": "a security",
+     "transliteration": "amanatan"
+    },
+    {
+     "position": 5,
+     "text": "مِّنْهُ",
+     "char_type": "word",
+     "translation": "from Him",
+     "transliteration": "min'hu"
+    },
+    {
+     "position": 6,
+     "text": "وَيُنَزِّلُ",
+     "char_type": "word",
+     "translation": "and sent down",
+     "transliteration": "wayunazzilu"
+    },
+    {
+     "position": 7,
+     "text": "عَلَيْكُم",
+     "char_type": "word",
+     "translation": "upon you",
+     "transliteration": "ʿalaykum"
+    },
+    {
+     "position": 8,
+     "text": "مِّنَ",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "mina"
+    },
+    {
+     "position": 9,
+     "text": "ٱلسَّمَآءِ",
+     "char_type": "word",
+     "translation": "the sky",
+     "transliteration": "l-samāi"
+    },
+    {
+     "position": 10,
+     "text": "مَآءًۭ",
+     "char_type": "word",
+     "translation": "water",
+     "transliteration": "māan"
+    },
+    {
+     "position": 11,
+     "text": "لِّيُطَهِّرَكُم",
+     "char_type": "word",
+     "translation": "so that He may purify you",
+     "transliteration": "liyuṭahhirakum"
+    },
+    {
+     "position": 12,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 13,
+     "text": "وَيُذْهِبَ",
+     "char_type": "word",
+     "translation": "and take away",
+     "transliteration": "wayudh'hiba"
+    },
+    {
+     "position": 14,
+     "text": "عَنكُمْ",
+     "char_type": "word",
+     "translation": "from you",
+     "transliteration": "ʿankum"
+    },
+    {
+     "position": 15,
+     "text": "رِجْزَ",
+     "char_type": "word",
+     "translation": "evil (suggestions)",
+     "transliteration": "rij'za"
+    },
+    {
+     "position": 16,
+     "text": "ٱلشَّيْطَـٰنِ",
+     "char_type": "word",
+     "translation": "(of) the Shaitaan",
+     "transliteration": "l-shayṭāni"
+    },
+    {
+     "position": 17,
+     "text": "وَلِيَرْبِطَ",
+     "char_type": "word",
+     "translation": "And to strengthen",
+     "transliteration": "waliyarbiṭa"
+    },
+    {
+     "position": 18,
+     "text": "عَلَىٰ",
+     "char_type": "word",
+     "translation": "[on]",
+     "transliteration": "ʿalā"
+    },
+    {
+     "position": 19,
+     "text": "قُلُوبِكُمْ",
+     "char_type": "word",
+     "translation": "your hearts",
+     "transliteration": "qulūbikum"
+    },
+    {
+     "position": 20,
+     "text": "وَيُثَبِّتَ",
+     "char_type": "word",
+     "translation": "and make firm",
+     "transliteration": "wayuthabbita"
+    },
+    {
+     "position": 21,
+     "text": "بِهِ",
+     "char_type": "word",
+     "translation": "with it",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 22,
+     "text": "ٱلْأَقْدَامَ",
+     "char_type": "word",
+     "translation": "your feet",
+     "transliteration": "l-aqdāma"
+    },
+    {
+     "position": 23,
+     "text": "١١",
+     "char_type": "end",
+     "translation": "(11)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/008011.mp3"
+  }
+ ],
+ "chapters": [
+  {
+   "number": 7,
+   "name_arabic": "الأعراف",
+   "name_simple": "Al-A'raf",
+   "meanings": {
+    "en": "The Heights",
+    "ur": "اونچی جگہ"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 206
+  },
+  {
+   "number": 8,
+   "name_arabic": "الأنفال",
+   "name_simple": "Al-Anfal",
+   "meanings": {
+    "en": "The Spoils of War",
+    "ur": "مال غنیمت"
+   },
+   "revelation_place": "madinah",
+   "verses_count": 75
+  }
+ ]
 }

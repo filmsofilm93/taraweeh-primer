@@ -167,7 +167,18 @@
     113,
     114
    ],
-   "word": null,
+   "word": {
+    "id": "word-94-5-4-db69c162",
+    "verse_key": "94:5",
+    "position": 4,
+    "why": "آسانی: سکون و تسلی کا مرکزی موضوع، مختصر اور سننے میں آسان",
+    "passage_id": "762884ba-8376-5c8e-bd60-421d9dcc6382",
+    "sentences": [
+     1,
+     2
+    ],
+    "quote_translation": "# يسر\n\nیُسر: عُسر کی ضد ہے۔ اللہ تعالیٰ نے فرمایا: يُرِيدُ اللَّهُ بِكُمُ الْيُسْرَ وَلا يُرِيدُ بِكُمُ الْعُسْرَ [البقرة/ ١٨٥]، سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا"
+   },
    "occasions": [],
    "quiz": [
     {
@@ -264,13 +275,20 @@
      }
     ],
     "term_hits": [],
-    "notes": [],
+    "notes": [
+     {
+      "stage": "word",
+      "note": "word of the night added on 12 Dec 2026 by scripts/add_word.py from the English primer; every other part is as it was translated"
+     }
+    ],
     "searches": {},
     "generated_at": "2026-12-11T03:12:41+00:00",
     "language": "ur",
     "model": "claude-sonnet-5-5",
     "translated_from": "en",
-    "needs_approval": []
+    "needs_approval": [
+     "word-94-5-4-db69c162"
+    ]
    }
   }
  },
@@ -427,6 +445,112 @@
      {
       "id": "edf72e83-ba25-5cfe-afae-613ef696758a",
       "text": "وفي صحيح مسلم عن عبد الله بن عمرو عن رسول الله ﷺ أنه قال: «وقت المغرب ما لم يغب الشفق» (١) ففي هذا كله دليل على أن الشفق هو كما قاله الجوهري والخليل. ولكن صح عن مجاهد أنه قال في هذه الآية: ﴿فَلا أُقْسِمُ بِالشَّفَقِ﴾ هو النهار كله وفي رواية عنه أيضا أنه قال الشفق الشمس رواهما ابن أبي حاتم، وإنما حمله على هذا قرنه بقوله تعالى: ﴿وَاللَّيْلِ وَما وَسَقَ﴾ أي جمع كأنه أقسم بالضياء والظلام وقال ابن جرير (٢): أقسم الله بالنهار مدبرا وبالليل مقبلا. وقال ابن جرير: وقال آخرون: الشفق اسم للحمرة والبياض وقالوا هو من الأضداد. قال ابن عباس ومجاهد والحسن وقتادة: ﴿وَما وَسَقَ﴾ وما جمع، قال قتادة:\nوما جمع من نجم ودابة، واستشهد ابن عباس بقول الشاعر: [رجز]\n\n"
+     }
+    ]
+   }
+  },
+  {
+   "passage_id": "762884ba-8376-5c8e-bd60-421d9dcc6382",
+   "text": "# يسر\n\nاليُسْرُ: ضدّ العسر. قال تعالى: يُرِيدُ اللَّهُ بِكُمُ الْيُسْرَ وَلا يُرِيدُ بِكُمُ الْعُسْرَ [البقرة/ ١٨٥]، سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا\n[الطلاق/ ٧]، وَسَنَقُولُ لَهُ مِنْ أَمْرِنا يُسْرًا [الكهف/ ٨٨]، فَالْجارِياتِ يُسْرًا [الذاريات/ ٣] وتَيَسَّرَ كذا واسْتَيْسَرَ أي:\n\nتسهّل، قال: فَإِنْ أُحْصِرْتُمْ فَمَا اسْتَيْسَرَ مِنَ الْهَدْيِ [البقرة/ ١٩٦]، فَاقْرَؤُا ما تَيَسَّرَ مِنْهُ\n[المزمل/ ٢٠] أي: تسهّل وتهيّأ، ومنه:\nأَيْسَرَتِ المرأةُ، وتَيَسَّرَتْ في كذا. أي: سهَّلته وهيّأته، قال تعالى: وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ\n[القمر/ ١٧]، فَإِنَّما يَسَّرْناهُ بِلِسانِكَ\n[مريم/ ٩٧] واليُسْرَى: السّهل، وقوله: فَسَنُيَسِّرُهُ لِلْيُسْرى\n[الليل/ ٧]، فَسَنُيَسِّرُهُ لِلْعُسْرى [الليل/ ١٠] فهذا- وإن كان قد أعاره لفظ التَّيْسِيرِ- فهو على حسب ما قال (عز وجل): فَبَشِّرْهُمْ بِعَذابٍ أَلِيمٍ [آل عمران/ ٢١] . واليَسِيرُ والمَيْسُورُ: السّهلُ، قال تعالى: فَقُلْ لَهُمْ قَوْلًا مَيْسُورًا\n[الإسراء/ ٢٨] واليَسِيرُ يقال في الشيء القليل، فعلى الأوّل يحمل قوله: يُضاعَفْ لَهَا الْعَذابُ ضِعْفَيْنِ وَكانَ ذلِكَ عَلَى اللَّهِ يَسِيرًا\n[الأحزاب/ ٣٠]، وقوله: إِنَّ ذلِكَ عَلَى اللَّهِ يَسِيرٌ\n[الحج/ ٧٠] . وعلى الثاني يحمل قوله: وَما تَلَبَّثُوا بِها إِلَّا يَسِيرًا\n[الأحزاب/ ١٤] والمَيْسَرَةُ واليَسَارُ عبارةٌ عن الغنى. قال تعالى: فَنَظِرَةٌ إِلى مَيْسَرَةٍ\n[البقرة/ ٢٨٠] واليَسَارُ أختُ اليمين، وقيل: اليِسَارُ بالكسر، واليَسَرَاتُ: القوائمُ الخِفافُ، ومن اليُسْرِ المَيْسِرُ.\n\n# يأس\n\nاليَأْسُ: انتفاءُ الطّمعِ، يقال: يَئِسَ واسْتَيْأَسَ مثل: عجب واستعجب، وسخر واستسخر. قال تعالى: فَلَمَّا اسْتَيْأَسُوا مِنْهُ خَلَصُوا نَجِيًّا\n[يوسف/ ٨٠]، حَتَّى إِذَا اسْتَيْأَسَ الرُّسُلُ\n[يوسف/ ١١٠]، قَدْ يَئِسُوا مِنَ الْآخِرَةِ كَما يَئِسَ الْكُفَّارُ\n[الممتحنة/ ١٣]، إِنَّهُ لَيَؤُسٌ كَفُورٌ\n[هود/ ٩] وقوله: أَفَلَمْ يَيْأَسِ الَّذِينَ آمَنُوا\n[الرعد/ ٣١] قيل: معناه: أفلم يعلموا «١»، ولم يرد أنّ اليَأْسَ موضوع في كلامهم للعلم، وإنما قصد أنَّ يَأْسَ الذين آمنوا من ذلك يقتضي أن يحصل بعد العلم بانتفاء ذلك، فإذا ثبوت يَأْسِهِمْ يقتضي ثبوت حصول علمهم.\n\n",
+   "sentences": [
+    "# يسر\n\nاليُسْرُ: ضدّ العسر. ",
+    "قال تعالى: يُرِيدُ اللَّهُ بِكُمُ الْيُسْرَ وَلا يُرِيدُ بِكُمُ الْعُسْرَ [البقرة/ ١٨٥]، سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا\n",
+    "[الطلاق/ ٧]، وَسَنَقُولُ لَهُ مِنْ أَمْرِنا يُسْرًا [الكهف/ ٨٨]، فَالْجارِياتِ يُسْرًا [الذاريات/ ٣] وتَيَسَّرَ كذا واسْتَيْسَرَ أي:\n\n",
+    "تسهّل، قال: فَإِنْ أُحْصِرْتُمْ فَمَا اسْتَيْسَرَ مِنَ الْهَدْيِ [البقرة/ ١٩٦]، فَاقْرَؤُا ما تَيَسَّرَ مِنْهُ\n",
+    "[المزمل/ ٢٠] أي: تسهّل وتهيّأ، ومنه:\n",
+    "أَيْسَرَتِ المرأةُ، وتَيَسَّرَتْ في كذا. ",
+    "أي: سهَّلته وهيّأته، قال تعالى: وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ\n",
+    "[القمر/ ١٧]، فَإِنَّما يَسَّرْناهُ بِلِسانِكَ\n",
+    "[مريم/ ٩٧] واليُسْرَى: السّهل، وقوله: فَسَنُيَسِّرُهُ لِلْيُسْرى\n",
+    "[الليل/ ٧]، فَسَنُيَسِّرُهُ لِلْعُسْرى [الليل/ ١٠] فهذا- وإن كان قد أعاره لفظ التَّيْسِيرِ- فهو على حسب ما قال (عز وجل): فَبَشِّرْهُمْ بِعَذابٍ أَلِيمٍ [آل عمران/ ٢١] . ",
+    "واليَسِيرُ والمَيْسُورُ: السّهلُ، قال تعالى: فَقُلْ لَهُمْ قَوْلًا مَيْسُورًا\n",
+    "[الإسراء/ ٢٨] واليَسِيرُ يقال في الشيء القليل، فعلى الأوّل يحمل قوله: يُضاعَفْ لَهَا الْعَذابُ ضِعْفَيْنِ وَكانَ ذلِكَ عَلَى اللَّهِ يَسِيرًا\n",
+    "[الأحزاب/ ٣٠]، وقوله: إِنَّ ذلِكَ عَلَى اللَّهِ يَسِيرٌ\n[الحج/ ٧٠] . ",
+    "وعلى الثاني يحمل قوله: وَما تَلَبَّثُوا بِها إِلَّا يَسِيرًا\n",
+    "[الأحزاب/ ١٤] والمَيْسَرَةُ واليَسَارُ عبارةٌ عن الغنى. ",
+    "قال تعالى: فَنَظِرَةٌ إِلى مَيْسَرَةٍ\n",
+    "[البقرة/ ٢٨٠] واليَسَارُ أختُ اليمين، وقيل: اليِسَارُ بالكسر، واليَسَرَاتُ: القوائمُ الخِفافُ، ومن اليُسْرِ المَيْسِرُ.\n\n# يأس\n\n",
+    "اليَأْسُ: انتفاءُ الطّمعِ، يقال: يَئِسَ واسْتَيْأَسَ مثل: عجب واستعجب، وسخر واستسخر. ",
+    "قال تعالى: فَلَمَّا اسْتَيْأَسُوا مِنْهُ خَلَصُوا نَجِيًّا\n",
+    "[يوسف/ ٨٠]، حَتَّى إِذَا اسْتَيْأَسَ الرُّسُلُ\n",
+    "[يوسف/ ١١٠]، قَدْ يَئِسُوا مِنَ الْآخِرَةِ كَما يَئِسَ الْكُفَّارُ\n",
+    "[الممتحنة/ ١٣]، إِنَّهُ لَيَؤُسٌ كَفُورٌ\n",
+    "[هود/ ٩] وقوله: أَفَلَمْ يَيْأَسِ الَّذِينَ آمَنُوا\n",
+    "[الرعد/ ٣١] قيل: معناه: أفلم يعلموا «١»، ولم يرد أنّ اليَأْسَ موضوع في كلامهم للعلم، وإنما قصد أنَّ يَأْسَ الذين آمنوا من ذلك يقتضي أن يحصل بعد العلم بانتفاء ذلك، فإذا ثبوت يَأْسِهِمْ يقتضي ثبوت حصول علمهم.\n\n"
+   ],
+   "title_en": "al-Mufradat fi Gharib al-Qur'an — al-Raghib al-Asfahani, vol. 1, p. 891",
+   "title_ar": "المفردات في غريب القرآن — الراغب الأصفهاني، ج 1، ص 891",
+   "url": "https://qaf.ai/passages/762884ba-8376-5c8e-bd60-421d9dcc6382",
+   "turath_url": "https://app.turath.io/book/23636?print_page=1%2C891",
+   "book_id": "cddd254e-9ad6-5290-a5e0-67b87d3b7737",
+   "book_title": "al-Mufradat fi Gharib al-Qur'an",
+   "book_title_ar": "المفردات في غريب القرآن",
+   "author_id": 35,
+   "author_name": "al-Raghib al-Asfahani",
+   "author_name_ar": "الراغب الأصفهاني",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 891
+    },
+    {
+     "vol": "1",
+     "page": 892
+    }
+   ],
+   "footnotes": [
+    "(١) انظر: البصائر ٥/ ٣٨٣.",
+    "(٢) يقال: افعل هذا أثر ذات يدين، وذي يدين. اللسان (أثر) .",
+    "(٣) الحديث تقدم في مادة (قرب) .",
+    "(٤) مجاز القرآن ١/ ٣٣٦.",
+    "(١) مجاز القرآن ١/ ٣٣٢.",
+    "(٢) الآية: لَوْ تَعْلَمُونَ عِلْمَ الْيَقِينِ.",
+    "(٣) الآية: ثُمَّ لَتَرَوُنَّها عَيْنَ الْيَقِينِ.",
+    "(٤) الآية: إِنَّ هذا لَهُوَ حَقُّ الْيَقِينِ. فعلم اليَقِينِ كعلمنا بدخول الجنة، فإذا رأيناها فهو عين اليَقِينِ، فإذا دخلناها فهو حق اليَقِينِ."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "f9d968a3-07e1-5c99-95af-70a9245771ed",
+      "text": "# كتاب الياء\n\n# يبس\n\nيَبِسَ الشيءُ يَيْبَسُ، واليَبْسُ: يَابِسُ النّباتِ، وهو ما كان فيه رطوبة فذهبت، واليَبَسُ: المكانُ يكون فيه ماء فيذهب. قال تعالى: فَاضْرِبْ لَهُمْ طَرِيقًا فِي الْبَحْرِ يَبَسًا\n[طه/ ٧٧] والأَيْبَسَانِ «١»: ما لا لحم عليه من الساقين إلى الكعبين.\n\n# يتم\n\nاليُتْمُ: انقطاع الصَّبيِّ عن أبيه قبل بلوغه، وفي سائر الحيوانات من قِبَلِ أمّه. قال تعالى:\nأَلَمْ يَجِدْكَ يَتِيمًا فَآوى\n[الضحى/ ٦]، وَيَتِيمًا وَأَسِيرًا [الإنسان/ ٨] وجمعه:\nيَتَامَى. قال تعالى: وَآتُوا الْيَتامى أَمْوالَهُمْ\n[النساء/ ٢]، إِنَّ الَّذِينَ يَأْكُلُونَ أَمْوالَ الْيَتامى [النساء/ ١٠]، وَيَسْئَلُونَكَ عَنِ الْيَتامى [البقرة/ ٢٢٠] وكلُّ منفردٍ يَتِيمٌ، يقال: دُرَّةٌ يَتِيمَةٌ، تنبيها على أنّه انقطع مادّتها التي خرجت منها، وقيل: بَيْتٌ يَتِيمٌ تشبيها بالدّرّة اليَتِيمَةِ.\n\n"
+     },
+     {
+      "id": "10a264f1-dc24-55ba-b429-0a73917ee612",
+      "text": "# يد\n\nالْيَدُ: الجارحة، أصله: يَدْيٌ لقولهم في جمعه: أَيْدٍ ويَدِيٌّ «٢» . وأَفعُلٌ في جمع فَعْلٍ أكثرُ. نحو: أفلُس وأكلُب، وقيل: يَدِيٌّ نحو:\nعَبْدٍ وعَبِيدٍ، وقد جاء في جمع فَعَلٍ نحو: أَزمُن وأَجبُل. قال تعالى: إِذْ هَمَّ قَوْمٌ أَنْ يَبْسُطُوا إِلَيْكُمْ أَيْدِيَهُمْ فَكَفَّ أَيْدِيَهُمْ عَنْكُمْ\n[المائدة/ ١١]، أَمْ لَهُمْ أَيْدٍ يَبْطِشُونَ بِها\n[الأعراف/ ١٩٥] وقولهم: يَدَيَانِ على أنّ أصله يَدْيٌ على وزن فَعْلٍ، ويَدَيْتُهُ: ضربت يَدَهُ، واستعير اليَدُ للنّعمة، فقيل: يَدَيْتُ إليه. أي: أسديت إليه،\n\n"
+     },
+     {
+      "id": "53fbf27a-aff8-5444-b2dc-ebcef26a78bf",
+      "text": "وتجمع على أَيَادٍ، وقيل: يَدِيٌّ. قال الشاعر:\n٤٧٤-\nفإنّ له عندي يَدِيًّا وأَنْعُمًا\n«١» وللحوز والملك مرّة يقال: هذا في يَدِ فلانٍ.\nأي: في حوزه وملكه. قال تعالى: إِلَّا أَنْ يَعْفُونَ أَوْ يَعْفُوَا الَّذِي بِيَدِهِ عُقْدَةُ النِّكاحِ\n[البقرة/ ٢٣٧] وقولهم: وقع في يَدَيْ عَدْلٍ.\nوللقوّة مرّةً، يقال: لفلان يَدٌ على كذا، ومالي بكذا يَدٌ، ومالي به يَدَانِ. قال الشاعر:\n٤٧٥-\nفاعمد لما تعلو فمالك بالّذي ... لا تستطيع من الأمور يَدَانِ\n«٢» وشبّه الدّهر فجعل له يَدٌ في قولهم: يَدُ الدّهرِ، ويَدُ المِسْنَدِ، وكذلك الريح في قول الشاعر:\n٤٧٦-\nبِيَدِ الشّمال زمامها\n«٣» لما له من القوّة ومنه، قيل: أنا يَدُكَ، ويقال:\nوضع يَدَهُ في كذا: إذا شرع فيه. ويَدُهُ مطلقة:\nعبارة عن إيتاء النّعيم، ويَدٌ مَغْلُولَةٌ: عبارة عن إمساكها. وعلى ذلك قيل: وَقالَتِ الْيَهُودُ يَدُ اللَّهِ مَغْلُولَةٌ غُلَّتْ أَيْدِيهِمْ وَلُعِنُوا بِما قالُوا بَلْ يَداهُ مَبْسُوطَتانِ\n[المائدة/ ٦٤]، ويقال: نفضت يَدِي عن كذا. أي: خلّيت وقوله (عز وجل): إِذْ أَيَّدْتُكَ بِرُوحِ الْقُدُسِ\n[المائدة/ ١١٠]، أي:\nقوّيت يَدَكَ، وقوله: فَوَيْلٌ لَهُمْ مِمَّا كَتَبَتْ أَيْدِيهِمْ [البقرة/ ٧٩]، فنسبته إلى أَيْدِيهِمْ تنبيه على أنهم اختلقوه، وذلك كنسبة القول إلى أفواههم في قوله (عز وجل): ذلِكَ قَوْلُهُمْ بِأَفْواهِهِمْ [التوبة/ ٣٠]، تنبيها على اختلافهم.\n"
+     },
+     {
+      "id": "92d1623d-6fd6-57b4-802c-85bf10d8566a",
+      "text": "وقوله: أَمْ لَهُمْ أَيْدٍ يَبْطِشُونَ بِها\n[الأعراف/ ١٩٥]، وقوله: أُولِي الْأَيْدِي وَالْأَبْصارِ\n[ص/ ٤٥]، إشارة إلى القوّة الموجودة لهم. وقوله: وَاذْكُرْ عَبْدَنا داوُدَ ذَا الْأَيْدِ\n[ص/ ١٧]، أي: القوّة. وقوله: حَتَّى يُعْطُوا الْجِزْيَةَ عَنْ يَدٍ وَهُمْ صاغِرُونَ\n[التوبة/ ٢٩]، أي: يعطون ما يعطون عن مقابلة نعمة عليهم في مقارّتهم. وموضع قوله:\n\nعَنْ يَدٍ\nفي الإعراب. حال «١» . وقيل: بل اعتراف بأنّ أَيْدِيَكُمْ فوق أَيْدِيهِمْ. أي: يلتزمون الذّلّ.\nوخذ كذا أثر ذي يَدَيْنِ «٢»، ويقال: فلانٌ يَدُ فلانٍ أي: وَلِيُّهُ وناصرُهُ، ويقال لأولياء الله: هم أَيْدِي اللهِ، وعلى هذا الوجه قال (عز وجل): إِنَّ الَّذِينَ يُبايِعُونَكَ إِنَّما يُبايِعُونَ اللَّهَ يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ\n[الفتح/ ١٠]، فإذا يَدُهُ (عليه الصلاة والسلام) يَدُ اللهِ، وإذا كان يَدُهُ فوق أيديهم فيَدُ اللهِ فوق أيديهم، ويؤيّد ذلك ما روي: «لا يزال العبد يتقرّب إليّ بالنّوافل حتّى أحبّه، فإذا أحببته كنت سمعه الّذي يسمع به وبصره الذي يبصر به ويَدَهُ الّتي يبطش بها» «٣» وقوله تعالى: مِمَّا عَمِلَتْ أَيْدِينا\n[يس/ ٧١]، وقوله: لِما خَلَقْتُ بِيَدَيَ\n"
+     },
+     {
+      "id": "468663e5-a942-5cfb-8854-aa35ffde5093",
+      "text": "[ص/ ٧٥]، فعبارة عن تولّيه لخلقه باختراعه الذي ليس إلا له (عز وجل). وخصّ لفظ اليَدِ ليتصوّر لنا المعنى، إذ هو أجلّ الجوارح التي يتولّى بها الفعل فيما بيننا ليتصوّر لنا اختصاص المعنى لا لنتصوّر منه تشبيها، وقيل معناه: بنعمتي التي رشّحتها لهم، والباء فيه ليس كالباء في قولهم: قطعته بالسكّين، بل هو كقولهم: خرج بسيفه. أي: معه سيفه، معناه:\nخلقته ومعه نعمتاي الدّنيويّة والأخرويّة اللّتان إذا رعاهما بلغ بهما السّعادة الكبرى. وقوله: يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ\n[الفتح/ ١٠]، أي: نصرته ونعمته وقوّته، ويقال: رجل يَدِيٌّ، وامرأةٌ يَدِيَّةٌ.\nأي: صناع، وأما قوله تعالى: وَلَمَّا سُقِطَ فِي أَيْدِيهِمْ\n[الأعراف/ ١٤٩]، أي: ندموا، يقال:\nسقط في يَدِهِ وأسقط: عبارة عن المتحسّر، أي:\nعمّن يقلّب كفّيه كما قال (عز وجل): فَأَصْبَحَ يُقَلِّبُ كَفَّيْهِ عَلى ما أَنْفَقَ فِيها [الكهف/ ٤٢]، وقوله: فَرَدُّوا أَيْدِيَهُمْ فِي أَفْواهِهِمْ [إبراهيم/ ٩]، أي: كفّوا عمّا أمروا بقبوله من الحقّ، يقال: ردّ يَدَهُ في فمه. أي: أمسك ولم يجب «٤»، وقيل: ردّوا أَيْدِيَ الأنبياءِ في أفواههم.\nأي: قالوا ضعوا أناملكم على أفواهكم واسكتوا، وقيل: ردّوا نعم الله بأفواههم بتكذيبهم.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "a5d62f90-b712-545b-b769-da0572357246",
+      "text": "# يقن\n\nاليَقِينُ من صفة العلم فوق المعرفة والدّراية وأخواتها، يقال: علم يَقِينٍ، ولا يقال: معرفة يَقِينٍ، وهو سكون الفهم مع ثبات الحكم، وقال: عِلْمَ الْيَقِينِ\n[التكاثر/ ٥] «٢»، وعَيْنَ الْيَقِينِ\n[التكاثر/ ٧] «٣» وحَقُّ الْيَقِينِ\n[الواقعة/ ٩٥] «٤» وبينها فروق مذكورة في غير هذا الكتاب، يقال: اسْتَيْقَنَ وأَيْقَنَ، قال تعالى: إِنْ نَظُنُّ إِلَّا ظَنًّا وَما نَحْنُ بِمُسْتَيْقِنِينَ\n[الجاثية/ ٣٢]، وَفِي الْأَرْضِ آياتٌ لِلْمُوقِنِينَ\n[الذاريات/ ٢٠]، لِقَوْمٍ يُوقِنُونَ\n[البقرة/ ١١٨] وقوله (عز وجل): وَما قَتَلُوهُ يَقِينًا\n[النساء/ ١٥٧] أي: ما قتلوه قتلا تَيَقَّنُوهُ، بل إنما حكموا تخمينا ووهما.\n\n# اليم\n\nاليَمُّ: البحر. قال تعالى: فَأَلْقِيهِ فِي الْيَمِّ [القصص/ ٧] ويَمَّمْتُ كذا، وتَيَمَّمْتُهُ:\nقصدته، قال تعالى: فَتَيَمَّمُوا صَعِيدًا طَيِّبًا\n[النساء/ ٤٣] وتَيَمَّمْتُهُ برمحي: قصدته دون غيره. واليَمَامُ: طيرٌ أصغرُ من الورشان، ويَمَامَةُ:\nاسمُ امرأةٍ، وبها سمّيت مدينةُ اليَمَامَةِ.\n\n"
+     },
+     {
+      "id": "bcd82f0a-2928-5b0a-9a0b-20d27aa54731",
+      "text": "# يمن\n\nاليَمِينُ: أصله الجارحة، واستعماله في وصف الله تعالى في قوله: وَالسَّماواتُ مَطْوِيَّاتٌ بِيَمِينِهِ\n[الزمر/ ٦٧] على حدّ استعمال اليد فيه، وتخصيص اليَمِينِ في هذا المكان، والأرض بالقبضة حيث قال جلّ ذكره:\nوَالْأَرْضُ جَمِيعًا قَبْضَتُهُ يَوْمَ الْقِيامَةِ [الزمر/ ٦٧] «١» يختصّ بما بعد هذا الكتاب. وقوله:\nإِنَّكُمْ كُنْتُمْ تَأْتُونَنا عَنِ الْيَمِينِ\n[الصافات/ ٢٨] أي: عن الناحية التي كان منها الحقّ، فتصرفوننا عنها، وقوله: لَأَخَذْنا مِنْهُ بِالْيَمِينِ\n[الحاقة/ ٤٥] أي: منعناه ودفعناه. فعبّر عن ذلك الأخذ باليَمِينِ كقولك: خذ بِيَمِينِ فلانٍ عن تعاطي الهجاء، وقيل: معناه بأشرف جوارحه وأشرف أحواله، وقوله جلّ ذكره: وَأَصْحابُ الْيَمِينِ\n[الواقعة/ ٢٧] أي: أصحاب السّعادات والمَيَامِنِ، وذلك على حسب تعارف الناس في العبارة عن المَيَامِنِ باليَمِينِ، وعن المشائم بالشّمال. واستعير اليَمِينُ للتَّيَمُّنِ والسعادة، وعلى ذلك وَأَمَّا إِنْ كانَ مِنْ أَصْحابِ الْيَمِينِ فَسَلامٌ لَكَ مِنْ أَصْحابِ الْيَمِينِ [الواقعة/ ٩٠- ٩١]، وعلى هذا حمل:\n٤٧٧-\nإذا ما راية رفعت لمجد ... تلقّاها عرابة باليَمِينِ\n«٢» واليَمِينُ في الحلف مستعار من اليد اعتبارا بما يفعله المعاهد والمحالف وغيره. قال تعالى:\nأَمْ لَكُمْ أَيْمانٌ عَلَيْنا بالِغَةٌ إِلى يَوْمِ الْقِيامَةِ\n"
+     },
+     {
+      "id": "2d80e1c4-618a-5581-a33a-fe25244d960d",
+      "text": "[القلم/ ٣٩]، وَأَقْسَمُوا بِاللَّهِ جَهْدَ أَيْمانِهِمْ [النور/ ٥٣]، لا يُؤاخِذُكُمُ اللَّهُ بِاللَّغْوِ فِي أَيْمانِكُمْ\n[البقرة/ ٢٢٥]، وَإِنْ نَكَثُوا أَيْمانَهُمْ مِنْ بَعْدِ عَهْدِهِمْ\n[التوبة/ ١٢]، إِنَّهُمْ لا أَيْمانَ لَهُمْ\n[التوبة/ ١٢] وقولهم: يَمِينُ اللهِ، فإضافته إليه (عز وجل) هو إذا كان الحلف به.\nومولى اليَمِينِ: هو من بينك وبينه معاهدة، وقولهم: ملك يَمِينِي أنفذ وأبلغ من قولهم: في يدي، ولهذا قال تعالى: مِمَّا مَلَكَتْ أَيْمانُكُمْ\n[النور/ ٣٣] وقوله ﷺ آله: «الحجر الأسود يَمِينُ اللهِ» «١» أي: به يتوصّل إلى السّعادة المقرّبة إليه. ومن اليَمِينِ: تُنُووِلَ اليُمْنُ، يقال:\nهو مَيْمُونُ النّقيبة. أي: مبارك، والمَيْمَنَةُ: ناحيةُ اليَمِينِ.\n\n# ينع\n\nيَنَعَتِ الثمرةُ تَيْنَعُ يَنْعًا ويُنْعًا، وأَيْنَعَتْ إِينَاعًا، وهي يَانِعَةٌ ومُونِعَةٌ. قال: انْظُرُوا إِلى ثَمَرِهِ إِذا أَثْمَرَ وَيَنْعِهِ\n[الأنعام/ ٩٩] وقرأ ابن أبي إسحاق «٢» (ويُنْعِهِ) «٣»، وهو جمع يَانِعٍ، وهو المدرك البالغ.\n\n"
+     },
+     {
+      "id": "ffc8ee85-3799-51ae-a13e-c51109cd7b15",
+      "text": "# يوم\n\nاليَوْمُ يعبّر به عن وقت طلوع الشمس إلى غروبها. وقد يعبّر به عن مدّة من الزمان أيّ مدّة كانت، قال تعالى: إِنَّ الَّذِينَ تَوَلَّوْا مِنْكُمْ يَوْمَ الْتَقَى الْجَمْعانِ\n[آل عمران/ ١٥٥]، وَأَلْقَوْا إِلَى اللَّهِ يَوْمَئِذٍ السَّلَمَ\n[النحل/ ٨٧]، وقال:\nأَنْفِقُوا مِمَّا رَزَقْناكُمْ مِنْ قَبْلِ أَنْ يَأْتِيَ يَوْمٌ\n[البقرة/ ٢٥٤]، وغير ذلك، وقوله (عز وجل):\nوَذَكِّرْهُمْ بِأَيَّامِ اللَّهِ\n[إبراهيم/ ٥] فإضافة الأَيَّامِ إلى الله تعالى تشريف لأمرها لما أفاض الله عليهم من نعمه فيها. وقوله (عز وجل): قُلْ أَإِنَّكُمْ لَتَكْفُرُونَ بِالَّذِي خَلَقَ الْأَرْضَ فِي يَوْمَيْنِ\nالآية [فصلت/ ٩]، فالكلام في تحقيقه يختصّ بغير هذا الكتاب. ويركّب يَوْمٌ مع «إذ»، فيقال:\nيَوْمَئِذٍ نحو قوله (عز وجل): فَذلِكَ يَوْمَئِذٍ يَوْمٌ عَسِيرٌ [المدثر/ ٩] وربّما يعرب ويبنى، وإذا بني فللإضافة إلى إذ.\n\n# يس\n\nيس قيل معناه# يا إنسان «١»، والصحيح أنّ يس هو من حروف التّهجّي كسائر أوائل السّور،\nيا\n: يَا حرفُ النّداءِ «٢»، ويستعمل في البعيد وإذا استعمل في الله نحو: (يَا ربِّ) فتنبيه للدّاعي أنه بعيد من عون الله وتوفيقه تمّ ما كتبناه بحمد الله وتوفيقه وآخر دعوانا أن الحمد لله ربّ العالمين الفهارس الفنيّة\n\n"
+     },
+     {
+      "id": "cbe2d0b3-4f88-5fd7-baa5-f7bc7d394fd9",
+      "text": "# مقدّمة للفهارس الفنيّة وفيها زيادة على ما تقدّم في ترجمة المؤلف\n\nبسم الله الرّحمن الرّحيم الحمد لله ربّ العالمين، والصّلاة والسّلام على أشرف المرسلين، وعلى آله وصحبه أجمعين، وبعد:\nفإنّ كتاب «المفردات» للراغب الأصفهاني مع صغر حجمه جمّ الفوائد، كثير المسائل، غزير المنافع، وهو مرجع عظيم الأهميّة لجميع الباحثين والدّارسين الذين يشتغلون في علوم اللّغة العربية والتّفسير، فلذلك أحببت أن أسهّل على الباحثين مهمّة الرّجوع إليه لمراجعة أيّ كلمة، أو آية، أو مثل، أو حكمة، أو بيت من الشعر، أو مسألة عملية من مسائل العلم المختلفة، فعملت له فهارس علمية شاملة، جامعة وافية، لتحقّق المقصود، فكان مجموعها/ ٢٤/ فهرسا."
      }
     ]
    }
@@ -689,6 +813,1297 @@
    }
   }
  ],
- "verses": [],
- "chapters": []
+ "verses": [
+  {
+   "verse_key": "78:10",
+   "text_uthmani": "وَجَعَلْنَا ٱلَّيْلَ لِبَاسًا",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَجَعَلْنَا",
+     "char_type": "word",
+     "translation": "And We made",
+     "transliteration": "wajaʿalnā"
+    },
+    {
+     "position": 2,
+     "text": "ٱلَّيْلَ",
+     "char_type": "word",
+     "translation": "the night",
+     "transliteration": "al-layla"
+    },
+    {
+     "position": 3,
+     "text": "لِبَاسًۭا",
+     "char_type": "word",
+     "translation": "(as) covering",
+     "transliteration": "libāsan"
+    },
+    {
+     "position": 4,
+     "text": "١٠",
+     "char_type": "end",
+     "translation": "(10)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/078010.mp3"
+  },
+  {
+   "verse_key": "80:24",
+   "text_uthmani": "فَلْيَنظُرِ ٱلْإِنسَـٰنُ إِلَىٰ طَعَامِهِۦٓ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَلْيَنظُرِ",
+     "char_type": "word",
+     "translation": "Then let look",
+     "transliteration": "falyanẓuri"
+    },
+    {
+     "position": 2,
+     "text": "ٱلْإِنسَـٰنُ",
+     "char_type": "word",
+     "translation": "the man",
+     "transliteration": "l-insānu"
+    },
+    {
+     "position": 3,
+     "text": "إِلَىٰ",
+     "char_type": "word",
+     "translation": "at",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 4,
+     "text": "طَعَامِهِۦٓ",
+     "char_type": "word",
+     "translation": "his food",
+     "transliteration": "ṭaʿāmihi"
+    },
+    {
+     "position": 5,
+     "text": "٢٤",
+     "char_type": "end",
+     "translation": "(24)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/080024.mp3"
+  },
+  {
+   "verse_key": "85:11",
+   "text_uthmani": "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ لَهُمْ جَنَّـٰتٌ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَـٰرُ ۚ ذَٰلِكَ ٱلْفَوْزُ ٱلْكَبِيرُ",
+   "words": [
+    {
+     "position": 1,
+     "text": "إِنَّ",
+     "char_type": "word",
+     "translation": "Indeed",
+     "transliteration": "inna"
+    },
+    {
+     "position": 2,
+     "text": "ٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "those who",
+     "transliteration": "alladhīna"
+    },
+    {
+     "position": 3,
+     "text": "ءَامَنُوا۟",
+     "char_type": "word",
+     "translation": "believe",
+     "transliteration": "āmanū"
+    },
+    {
+     "position": 4,
+     "text": "وَعَمِلُوا۟",
+     "char_type": "word",
+     "translation": "and do",
+     "transliteration": "waʿamilū"
+    },
+    {
+     "position": 5,
+     "text": "ٱلصَّـٰلِحَـٰتِ",
+     "char_type": "word",
+     "translation": "the righteous deeds",
+     "transliteration": "l-ṣāliḥāti"
+    },
+    {
+     "position": 6,
+     "text": "لَهُمْ",
+     "char_type": "word",
+     "translation": "for them",
+     "transliteration": "lahum"
+    },
+    {
+     "position": 7,
+     "text": "جَنَّـٰتٌۭ",
+     "char_type": "word",
+     "translation": "(will be) Gardens",
+     "transliteration": "jannātun"
+    },
+    {
+     "position": 8,
+     "text": "تَجْرِى",
+     "char_type": "word",
+     "translation": "flow",
+     "transliteration": "tajrī"
+    },
+    {
+     "position": 9,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "from",
+     "transliteration": "min"
+    },
+    {
+     "position": 10,
+     "text": "تَحْتِهَا",
+     "char_type": "word",
+     "translation": "underneath it",
+     "transliteration": "taḥtihā"
+    },
+    {
+     "position": 11,
+     "text": "ٱلْأَنْهَـٰرُ ۚ",
+     "char_type": "word",
+     "translation": "the rivers",
+     "transliteration": "l-anhāru"
+    },
+    {
+     "position": 12,
+     "text": "ذَٰلِكَ",
+     "char_type": "word",
+     "translation": "That",
+     "transliteration": "dhālika"
+    },
+    {
+     "position": 13,
+     "text": "ٱلْفَوْزُ",
+     "char_type": "word",
+     "translation": "(is) the success",
+     "transliteration": "l-fawzu"
+    },
+    {
+     "position": 14,
+     "text": "ٱلْكَبِيرُ",
+     "char_type": "word",
+     "translation": "the great",
+     "transliteration": "l-kabīru"
+    },
+    {
+     "position": 15,
+     "text": "١١",
+     "char_type": "end",
+     "translation": "(11)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/085011.mp3"
+  },
+  {
+   "verse_key": "88:17",
+   "text_uthmani": "أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ",
+   "words": [
+    {
+     "position": 1,
+     "text": "أَفَلَا",
+     "char_type": "word",
+     "translation": "Then do not",
+     "transliteration": "afalā"
+    },
+    {
+     "position": 2,
+     "text": "يَنظُرُونَ",
+     "char_type": "word",
+     "translation": "they look",
+     "transliteration": "yanẓurūna"
+    },
+    {
+     "position": 3,
+     "text": "إِلَى",
+     "char_type": "word",
+     "translation": "towards",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْإِبِلِ",
+     "char_type": "word",
+     "translation": "the camels",
+     "transliteration": "l-ibili"
+    },
+    {
+     "position": 5,
+     "text": "كَيْفَ",
+     "char_type": "word",
+     "translation": "how",
+     "transliteration": "kayfa"
+    },
+    {
+     "position": 6,
+     "text": "خُلِقَتْ",
+     "char_type": "word",
+     "translation": "they are created",
+     "transliteration": "khuliqat"
+    },
+    {
+     "position": 7,
+     "text": "١٧",
+     "char_type": "end",
+     "translation": "(17)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/088017.mp3"
+  },
+  {
+   "verse_key": "90:8",
+   "text_uthmani": "أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "أَلَمْ",
+     "char_type": "word",
+     "translation": "Have not",
+     "transliteration": "alam"
+    },
+    {
+     "position": 2,
+     "text": "نَجْعَل",
+     "char_type": "word",
+     "translation": "We made",
+     "transliteration": "najʿal"
+    },
+    {
+     "position": 3,
+     "text": "لَّهُۥ",
+     "char_type": "word",
+     "translation": "for him",
+     "transliteration": "lahu"
+    },
+    {
+     "position": 4,
+     "text": "عَيْنَيْنِ",
+     "char_type": "word",
+     "translation": "two eyes",
+     "transliteration": "ʿaynayni"
+    },
+    {
+     "position": 5,
+     "text": "٨",
+     "char_type": "end",
+     "translation": "(8)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/090008.mp3"
+  },
+  {
+   "verse_key": "94:5",
+   "text_uthmani": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَإِنَّ",
+     "char_type": "word",
+     "translation": "So indeed",
+     "transliteration": "fa-inna"
+    },
+    {
+     "position": 2,
+     "text": "مَعَ",
+     "char_type": "word",
+     "translation": "with",
+     "transliteration": "maʿa"
+    },
+    {
+     "position": 3,
+     "text": "ٱلْعُسْرِ",
+     "char_type": "word",
+     "translation": "the hardship",
+     "transliteration": "l-ʿus'ri"
+    },
+    {
+     "position": 4,
+     "text": "يُسْرًا",
+     "char_type": "word",
+     "translation": "(is) ease",
+     "transliteration": "yus'ran"
+    },
+    {
+     "position": 5,
+     "text": "٥",
+     "char_type": "end",
+     "translation": "(5)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/094005.mp3"
+  },
+  {
+   "verse_key": "99:7",
+   "text_uthmani": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ",
+   "words": [
+    {
+     "position": 1,
+     "text": "فَمَن",
+     "char_type": "word",
+     "translation": "So whoever",
+     "transliteration": "faman"
+    },
+    {
+     "position": 2,
+     "text": "يَعْمَلْ",
+     "char_type": "word",
+     "translation": "does",
+     "transliteration": "yaʿmal"
+    },
+    {
+     "position": 3,
+     "text": "مِثْقَالَ",
+     "char_type": "word",
+     "translation": "(equal to the) weight",
+     "transliteration": "mith'qāla"
+    },
+    {
+     "position": 4,
+     "text": "ذَرَّةٍ",
+     "char_type": "word",
+     "translation": "(of) an atom",
+     "transliteration": "dharratin"
+    },
+    {
+     "position": 5,
+     "text": "خَيْرًۭا",
+     "char_type": "word",
+     "translation": "good",
+     "transliteration": "khayran"
+    },
+    {
+     "position": 6,
+     "text": "يَرَهُۥ",
+     "char_type": "word",
+     "translation": "will see it",
+     "transliteration": "yarahu"
+    },
+    {
+     "position": 7,
+     "text": "٧",
+     "char_type": "end",
+     "translation": "(7)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/099007.mp3"
+  },
+  {
+   "verse_key": "112:1",
+   "text_uthmani": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+   "words": [
+    {
+     "position": 1,
+     "text": "قُلْ",
+     "char_type": "word",
+     "translation": "Say",
+     "transliteration": "qul"
+    },
+    {
+     "position": 2,
+     "text": "هُوَ",
+     "char_type": "word",
+     "translation": "He",
+     "transliteration": "huwa"
+    },
+    {
+     "position": 3,
+     "text": "ٱللَّهُ",
+     "char_type": "word",
+     "translation": "(is) Allah",
+     "transliteration": "l-lahu"
+    },
+    {
+     "position": 4,
+     "text": "أَحَدٌ",
+     "char_type": "word",
+     "translation": "the One",
+     "transliteration": "aḥadun"
+    },
+    {
+     "position": 5,
+     "text": "١",
+     "char_type": "end",
+     "translation": "(1)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/112001.mp3"
+  },
+  {
+   "verse_key": "113:1",
+   "text_uthmani": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "قُلْ",
+     "char_type": "word",
+     "translation": "Say",
+     "transliteration": "qul"
+    },
+    {
+     "position": 2,
+     "text": "أَعُوذُ",
+     "char_type": "word",
+     "translation": "I seek refuge",
+     "transliteration": "aʿūdhu"
+    },
+    {
+     "position": 3,
+     "text": "بِرَبِّ",
+     "char_type": "word",
+     "translation": "in (the) Lord",
+     "transliteration": "birabbi"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْفَلَقِ",
+     "char_type": "word",
+     "translation": "(of) the dawn",
+     "transliteration": "l-falaqi"
+    },
+    {
+     "position": 5,
+     "text": "١",
+     "char_type": "end",
+     "translation": "(1)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/113001.mp3"
+  },
+  {
+   "verse_key": "113:2",
+   "text_uthmani": "مِن شَرِّ مَا خَلَقَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "From",
+     "transliteration": "min"
+    },
+    {
+     "position": 2,
+     "text": "شَرِّ",
+     "char_type": "word",
+     "translation": "(the) evil",
+     "transliteration": "sharri"
+    },
+    {
+     "position": 3,
+     "text": "مَا",
+     "char_type": "word",
+     "translation": "(of) what",
+     "transliteration": "mā"
+    },
+    {
+     "position": 4,
+     "text": "خَلَقَ",
+     "char_type": "word",
+     "translation": "He created",
+     "transliteration": "khalaqa"
+    },
+    {
+     "position": 5,
+     "text": "٢",
+     "char_type": "end",
+     "translation": "(2)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/113002.mp3"
+  },
+  {
+   "verse_key": "113:3",
+   "text_uthmani": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَمِن",
+     "char_type": "word",
+     "translation": "And from",
+     "transliteration": "wamin"
+    },
+    {
+     "position": 2,
+     "text": "شَرِّ",
+     "char_type": "word",
+     "translation": "(the) evil",
+     "transliteration": "sharri"
+    },
+    {
+     "position": 3,
+     "text": "غَاسِقٍ",
+     "char_type": "word",
+     "translation": "(of) darkness",
+     "transliteration": "ghāsiqin"
+    },
+    {
+     "position": 4,
+     "text": "إِذَا",
+     "char_type": "word",
+     "translation": "when",
+     "transliteration": "idhā"
+    },
+    {
+     "position": 5,
+     "text": "وَقَبَ",
+     "char_type": "word",
+     "translation": "it spreads",
+     "transliteration": "waqaba"
+    },
+    {
+     "position": 6,
+     "text": "٣",
+     "char_type": "end",
+     "translation": "(3)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/113003.mp3"
+  },
+  {
+   "verse_key": "113:4",
+   "text_uthmani": "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَمِن",
+     "char_type": "word",
+     "translation": "And from",
+     "transliteration": "wamin"
+    },
+    {
+     "position": 2,
+     "text": "شَرِّ",
+     "char_type": "word",
+     "translation": "(the) evil",
+     "transliteration": "sharri"
+    },
+    {
+     "position": 3,
+     "text": "ٱلنَّفَّـٰثَـٰتِ",
+     "char_type": "word",
+     "translation": "(of) the blowers",
+     "transliteration": "l-nafāthāti"
+    },
+    {
+     "position": 4,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 5,
+     "text": "ٱلْعُقَدِ",
+     "char_type": "word",
+     "translation": "the knots",
+     "transliteration": "l-ʿuqadi"
+    },
+    {
+     "position": 6,
+     "text": "٤",
+     "char_type": "end",
+     "translation": "(4)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/113004.mp3"
+  },
+  {
+   "verse_key": "113:5",
+   "text_uthmani": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَمِن",
+     "char_type": "word",
+     "translation": "And from",
+     "transliteration": "wamin"
+    },
+    {
+     "position": 2,
+     "text": "شَرِّ",
+     "char_type": "word",
+     "translation": "(the) evil",
+     "transliteration": "sharri"
+    },
+    {
+     "position": 3,
+     "text": "حَاسِدٍ",
+     "char_type": "word",
+     "translation": "(of) an envier",
+     "transliteration": "ḥāsidin"
+    },
+    {
+     "position": 4,
+     "text": "إِذَا",
+     "char_type": "word",
+     "translation": "when",
+     "transliteration": "idhā"
+    },
+    {
+     "position": 5,
+     "text": "حَسَدَ",
+     "char_type": "word",
+     "translation": "he envies",
+     "transliteration": "ḥasada"
+    },
+    {
+     "position": 6,
+     "text": "٥",
+     "char_type": "end",
+     "translation": "(5)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/113005.mp3"
+  },
+  {
+   "verse_key": "114:1",
+   "text_uthmani": "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "قُلْ",
+     "char_type": "word",
+     "translation": "Say",
+     "transliteration": "qul"
+    },
+    {
+     "position": 2,
+     "text": "أَعُوذُ",
+     "char_type": "word",
+     "translation": "I seek refuge",
+     "transliteration": "aʿūdhu"
+    },
+    {
+     "position": 3,
+     "text": "بِرَبِّ",
+     "char_type": "word",
+     "translation": "in (the) Lord",
+     "transliteration": "birabbi"
+    },
+    {
+     "position": 4,
+     "text": "ٱلنَّاسِ",
+     "char_type": "word",
+     "translation": "(of) mankind",
+     "transliteration": "l-nāsi"
+    },
+    {
+     "position": 5,
+     "text": "١",
+     "char_type": "end",
+     "translation": "(1)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/114001.mp3"
+  },
+  {
+   "verse_key": "114:2",
+   "text_uthmani": "مَلِكِ ٱلنَّاسِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "مَلِكِ",
+     "char_type": "word",
+     "translation": "(The) King",
+     "transliteration": "maliki"
+    },
+    {
+     "position": 2,
+     "text": "ٱلنَّاسِ",
+     "char_type": "word",
+     "translation": "(of) mankind",
+     "transliteration": "l-nāsi"
+    },
+    {
+     "position": 3,
+     "text": "٢",
+     "char_type": "end",
+     "translation": "(2)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/114002.mp3"
+  },
+  {
+   "verse_key": "114:3",
+   "text_uthmani": "إِلَـٰهِ ٱلنَّاسِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "إِلَـٰهِ",
+     "char_type": "word",
+     "translation": "(The) God",
+     "transliteration": "ilāhi"
+    },
+    {
+     "position": 2,
+     "text": "ٱلنَّاسِ",
+     "char_type": "word",
+     "translation": "(of) mankind",
+     "transliteration": "l-nāsi"
+    },
+    {
+     "position": 3,
+     "text": "٣",
+     "char_type": "end",
+     "translation": "(3)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/114003.mp3"
+  },
+  {
+   "verse_key": "114:4",
+   "text_uthmani": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "From",
+     "transliteration": "min"
+    },
+    {
+     "position": 2,
+     "text": "شَرِّ",
+     "char_type": "word",
+     "translation": "(the) evil",
+     "transliteration": "sharri"
+    },
+    {
+     "position": 3,
+     "text": "ٱلْوَسْوَاسِ",
+     "char_type": "word",
+     "translation": "(of) the whisperer",
+     "transliteration": "l-waswāsi"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْخَنَّاسِ",
+     "char_type": "word",
+     "translation": "the one who withdraws",
+     "transliteration": "l-khanāsi"
+    },
+    {
+     "position": 5,
+     "text": "٤",
+     "char_type": "end",
+     "translation": "(4)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/114004.mp3"
+  },
+  {
+   "verse_key": "114:5",
+   "text_uthmani": "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "ٱلَّذِى",
+     "char_type": "word",
+     "translation": "The one who",
+     "transliteration": "alladhī"
+    },
+    {
+     "position": 2,
+     "text": "يُوَسْوِسُ",
+     "char_type": "word",
+     "translation": "whispers",
+     "transliteration": "yuwaswisu"
+    },
+    {
+     "position": 3,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 4,
+     "text": "صُدُورِ",
+     "char_type": "word",
+     "translation": "(the) breasts",
+     "transliteration": "ṣudūri"
+    },
+    {
+     "position": 5,
+     "text": "ٱلنَّاسِ",
+     "char_type": "word",
+     "translation": "(of) mankind",
+     "transliteration": "l-nāsi"
+    },
+    {
+     "position": 6,
+     "text": "٥",
+     "char_type": "end",
+     "translation": "(5)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/114005.mp3"
+  },
+  {
+   "verse_key": "114:6",
+   "text_uthmani": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+   "words": [
+    {
+     "position": 1,
+     "text": "مِنَ",
+     "char_type": "word",
+     "translation": "From",
+     "transliteration": "mina"
+    },
+    {
+     "position": 2,
+     "text": "ٱلْجِنَّةِ",
+     "char_type": "word",
+     "translation": "the jinn",
+     "transliteration": "l-jinati"
+    },
+    {
+     "position": 3,
+     "text": "وَٱلنَّاسِ",
+     "char_type": "word",
+     "translation": "and men",
+     "transliteration": "wal-nāsi"
+    },
+    {
+     "position": 4,
+     "text": "٦",
+     "char_type": "end",
+     "translation": "(6)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/114006.mp3"
+  }
+ ],
+ "chapters": [
+  {
+   "number": 78,
+   "name_arabic": "النبإ",
+   "name_simple": "An-Naba",
+   "meanings": {
+    "en": "The Tidings",
+    "ur": "خبر"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 40
+  },
+  {
+   "number": 79,
+   "name_arabic": "النازعات",
+   "name_simple": "An-Nazi'at",
+   "meanings": {
+    "en": "Those who drag forth",
+    "ur": "زور سے کھینچنے والے"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 46
+  },
+  {
+   "number": 80,
+   "name_arabic": "عبس",
+   "name_simple": "'Abasa",
+   "meanings": {
+    "en": "He Frowned",
+    "ur": "تیوری چڑہائی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 42
+  },
+  {
+   "number": 81,
+   "name_arabic": "التكوير",
+   "name_simple": "At-Takwir",
+   "meanings": {
+    "en": "The Overthrowing",
+    "ur": "لپیٹنا"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 29
+  },
+  {
+   "number": 82,
+   "name_arabic": "الإنفطار",
+   "name_simple": "Al-Infitar",
+   "meanings": {
+    "en": "The Cleaving",
+    "ur": "ٹکڑے ہونا"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 19
+  },
+  {
+   "number": 83,
+   "name_arabic": "المطففين",
+   "name_simple": "Al-Mutaffifin",
+   "meanings": {
+    "en": "The Defrauding",
+    "ur": "ناپ تول میں کمی کرنے والے"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 36
+  },
+  {
+   "number": 84,
+   "name_arabic": "الإنشقاق",
+   "name_simple": "Al-Inshiqaq",
+   "meanings": {
+    "en": "The Sundering",
+    "ur": "پھٹنا"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 25
+  },
+  {
+   "number": 85,
+   "name_arabic": "البروج",
+   "name_simple": "Al-Buruj",
+   "meanings": {
+    "en": "The Mansions of the Stars",
+    "ur": "برج"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 22
+  },
+  {
+   "number": 86,
+   "name_arabic": "الطارق",
+   "name_simple": "At-Tariq",
+   "meanings": {
+    "en": "The Nightcommer",
+    "ur": "رات کو آنے والا"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 17
+  },
+  {
+   "number": 87,
+   "name_arabic": "الأعلى",
+   "name_simple": "Al-A'la",
+   "meanings": {
+    "en": "The Most High",
+    "ur": "اعلی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 19
+  },
+  {
+   "number": 88,
+   "name_arabic": "الغاشية",
+   "name_simple": "Al-Ghashiyah",
+   "meanings": {
+    "en": "The Overwhelming",
+    "ur": "چھا جانے والی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 26
+  },
+  {
+   "number": 89,
+   "name_arabic": "الفجر",
+   "name_simple": "Al-Fajr",
+   "meanings": {
+    "en": "The Dawn",
+    "ur": "فجر"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 30
+  },
+  {
+   "number": 90,
+   "name_arabic": "البلد",
+   "name_simple": "Al-Balad",
+   "meanings": {
+    "en": "The City",
+    "ur": "شہر"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 20
+  },
+  {
+   "number": 91,
+   "name_arabic": "الشمس",
+   "name_simple": "Ash-Shams",
+   "meanings": {
+    "en": "The Sun",
+    "ur": "آفتاب"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 15
+  },
+  {
+   "number": 92,
+   "name_arabic": "الليل",
+   "name_simple": "Al-Layl",
+   "meanings": {
+    "en": "The Night",
+    "ur": "رات"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 21
+  },
+  {
+   "number": 93,
+   "name_arabic": "الضحى",
+   "name_simple": "Ad-Duhaa",
+   "meanings": {
+    "en": "The Morning Hours",
+    "ur": "دن کا چڑھنا"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 11
+  },
+  {
+   "number": 94,
+   "name_arabic": "الشرح",
+   "name_simple": "Ash-Sharh",
+   "meanings": {
+    "en": "The Relief",
+    "ur": "تسکین"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 8
+  },
+  {
+   "number": 95,
+   "name_arabic": "التين",
+   "name_simple": "At-Tin",
+   "meanings": {
+    "en": "The Fig",
+    "ur": "انجیر"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 8
+  },
+  {
+   "number": 96,
+   "name_arabic": "العلق",
+   "name_simple": "Al-'Alaq",
+   "meanings": {
+    "en": "The Clot",
+    "ur": "جما ہوا خون"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 19
+  },
+  {
+   "number": 97,
+   "name_arabic": "القدر",
+   "name_simple": "Al-Qadr",
+   "meanings": {
+    "en": "The Power",
+    "ur": "شب قدر"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 5
+  },
+  {
+   "number": 98,
+   "name_arabic": "البينة",
+   "name_simple": "Al-Bayyinah",
+   "meanings": {
+    "en": "The Clear Proof",
+    "ur": "ثبوت"
+   },
+   "revelation_place": "madinah",
+   "verses_count": 8
+  },
+  {
+   "number": 99,
+   "name_arabic": "الزلزلة",
+   "name_simple": "Az-Zalzalah",
+   "meanings": {
+    "en": "The Earthquake",
+    "ur": "زلزلہ"
+   },
+   "revelation_place": "madinah",
+   "verses_count": 8
+  },
+  {
+   "number": 100,
+   "name_arabic": "العاديات",
+   "name_simple": "Al-'Adiyat",
+   "meanings": {
+    "en": "The Courser",
+    "ur": "دوڑنے والے گھوڑے"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 11
+  },
+  {
+   "number": 101,
+   "name_arabic": "القارعة",
+   "name_simple": "Al-Qari'ah",
+   "meanings": {
+    "en": "The Calamity",
+    "ur": "کھڑکھڑاہٹ"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 11
+  },
+  {
+   "number": 102,
+   "name_arabic": "التكاثر",
+   "name_simple": "At-Takathur",
+   "meanings": {
+    "en": "The Rivalry in world increase",
+    "ur": "کثرت"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 8
+  },
+  {
+   "number": 103,
+   "name_arabic": "العصر",
+   "name_simple": "Al-'Asr",
+   "meanings": {
+    "en": "The Declining Day",
+    "ur": "زمانہ"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 3
+  },
+  {
+   "number": 104,
+   "name_arabic": "الهمزة",
+   "name_simple": "Al-Humazah",
+   "meanings": {
+    "en": "The Traducer",
+    "ur": "عیب لگانے والا"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 9
+  },
+  {
+   "number": 105,
+   "name_arabic": "الفيل",
+   "name_simple": "Al-Fil",
+   "meanings": {
+    "en": "The Elephant",
+    "ur": "ہاتھی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 5
+  },
+  {
+   "number": 106,
+   "name_arabic": "قريش",
+   "name_simple": "Quraysh",
+   "meanings": {
+    "en": "Quraysh",
+    "ur": "قریش"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 4
+  },
+  {
+   "number": 107,
+   "name_arabic": "الماعون",
+   "name_simple": "Al-Ma'un",
+   "meanings": {
+    "en": "The Small kindnesses",
+    "ur": "تھوڑی سی چیز"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 7
+  },
+  {
+   "number": 108,
+   "name_arabic": "الكوثر",
+   "name_simple": "Al-Kawthar",
+   "meanings": {
+    "en": "The Abundance",
+    "ur": "جنت کی نہر"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 3
+  },
+  {
+   "number": 109,
+   "name_arabic": "الكافرون",
+   "name_simple": "Al-Kafirun",
+   "meanings": {
+    "en": "The Disbelievers",
+    "ur": "کافرین"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 6
+  },
+  {
+   "number": 110,
+   "name_arabic": "النصر",
+   "name_simple": "An-Nasr",
+   "meanings": {
+    "en": "The Divine Support",
+    "ur": "نصرت"
+   },
+   "revelation_place": "madinah",
+   "verses_count": 3
+  },
+  {
+   "number": 111,
+   "name_arabic": "المسد",
+   "name_simple": "Al-Masad",
+   "meanings": {
+    "en": "The Palm Fiber",
+    "ur": "خوب بٹی ہوئی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 5
+  },
+  {
+   "number": 112,
+   "name_arabic": "الإخلاص",
+   "name_simple": "Al-Ikhlas",
+   "meanings": {
+    "en": "The Sincerity",
+    "ur": "اخلاص"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 4
+  },
+  {
+   "number": 113,
+   "name_arabic": "الفلق",
+   "name_simple": "Al-Falaq",
+   "meanings": {
+    "en": "The Daybreak",
+    "ur": "صبح"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 5
+  },
+  {
+   "number": 114,
+   "name_arabic": "الناس",
+   "name_simple": "An-Nas",
+   "meanings": {
+    "en": "Mankind",
+    "ur": "انسان"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 6
+  }
+ ]
 }

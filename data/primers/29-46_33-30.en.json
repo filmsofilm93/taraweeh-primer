@@ -103,7 +103,18 @@
     32,
     33
    ],
-   "word": null,
+   "word": {
+    "id": "word-29-69-2-5a11ad0b",
+    "verse_key": "29:69",
+    "position": 2,
+    "why": "Key verb of the striving theme: jahadu, striving for Allah",
+    "passage_id": "09f309e3-1cce-5f4f-9510-afd749d89ff6",
+    "sentences": [
+     8,
+     9
+    ],
+    "quote_translation": "Ijtihad is taking oneself to exert effort and bear hardship. It is said: \"I strained my opinion and I exhausted it (ajhadtuhu)\", meaning: I tired it with thought. And jihad and mujahada is the exhausting of one's full capacity in repelling the enemy, and jihad is of three kinds: striving against the outward enemy; striving against Satan; and striving against the self."
+   },
    "occasions": [],
    "detail": {
     "sections": [
@@ -423,10 +434,6 @@
     ],
     "notes": [
      {
-      "stage": "word",
-      "note": "no word data for the candidate verses: word of the night skipped"
-     },
-     {
       "stage": "occasions",
       "note": "29:69: none of the 20 passages the search returned holds an entry on this verse, so the book is taken to have no report on it (the common case)"
      },
@@ -445,22 +452,120 @@
      {
       "stage": "quiz",
       "note": "no question falls in the first third of the range"
+     },
+     {
+      "stage": "word",
+      "note": "word of the night added on 12 Dec 2026 by scripts/add_word.py, once the stored Quran had word data; every other part is as it was built"
      }
     ],
     "searches": {
      "lesson": 1,
      "deeper": 5,
-     "occasions": 3
+     "occasions": 3,
+     "word": 1
     },
     "generated_at": "2026-12-11T01:23:38+00:00",
     "language": "en",
     "model": "claude-sonnet-5-5",
     "lesson_query_style": "verse",
-    "needs_approval": []
+    "needs_approval": [
+     "word-29-69-2-5a11ad0b"
+    ]
    }
   }
  },
  "passages": [
+  {
+   "passage_id": "09f309e3-1cce-5f4f-9510-afd749d89ff6",
+   "text": "# جنى\n\nجَنَيْتُ الثمرة واجْتَنَيْتُهَا، والجَنْيُ: المجتنى من الثمر والعسل، وأكثر ما يستعمل الجني فيما كان غضّا، قال تعالى: تُساقِطْ عَلَيْكِ رُطَبًا جَنِيًّا\n[مريم/ ٢٥]، وقال تعالى: وَجَنَى الْجَنَّتَيْنِ دانٍ\n[الرحمن/ ٥٤]، وأَجْنَى الشجر:\nأدرك ثمره، والأرض: كثر جناها، واستعير من ذلك جَنَى فلان جِنَاية كما استعير اجترم.\n\n# جهد\n\nالجَهْدُ والجُهْد: الطاقة والمشقة، وقيل:\nالجَهْد بالفتح: المشقة، والجُهْد: الوسع.\nوقيل: الجهد للإنسان، وقال تعالى: وَالَّذِينَ لا يَجِدُونَ إِلَّا جُهْدَهُمْ [التوبة/ ٧٩]، وقال تعالى: وَأَقْسَمُوا بِاللَّهِ جَهْدَ أَيْمانِهِمْ [النور/ ٥٣]، أي: حلفوا واجتهدوا في الحلف أن يأتوا به على أبلغ ما في وسعهم. والاجتهاد: أخذ النفس ببذل الطاقة وتحمّل المشقة، يقال:\nجَهَدْتُ رأيي وأَجْهَدْتُهُ: أتعبته بالفكر، والجِهادُ والمجاهدة: استفراغ الوسع في مدافعة العدو، والجِهَاد ثلاثة أضرب:\n- مجاهدة العدو الظاهر. - ومجاهدة الشيطان.\n- ومجاهدة النفس.\nوتدخل ثلاثتها في قوله تعالى: وَجاهِدُوا فِي اللَّهِ حَقَّ جِهادِهِ [الحج/ ٧٨]، وَجاهِدُوا بِأَمْوالِكُمْ وَأَنْفُسِكُمْ فِي سَبِيلِ اللَّهِ [التوبة/ ٤١]، إِنَّ الَّذِينَ آمَنُوا وَهاجَرُوا وَجاهَدُوا بِأَمْوالِهِمْ وَأَنْفُسِهِمْ فِي سَبِيلِ اللَّهِ [الأنفال/ ٧٢]، وقال ﷺ: «جاهدوا أهواءكم كما تجاهدون أعداءكم» «١» . والمجاهدة تكون باليد واللسان، قال ﷺ «جاهدوا الكفار بأيديكم وألسنتكم» «٢» .\n\n",
+   "sentences": [
+    "# جنى\n\nجَنَيْتُ الثمرة واجْتَنَيْتُهَا، والجَنْيُ: المجتنى من الثمر والعسل، وأكثر ما يستعمل الجني فيما كان غضّا، قال تعالى: تُساقِطْ عَلَيْكِ رُطَبًا جَنِيًّا\n",
+    "[مريم/ ٢٥]، وقال تعالى: وَجَنَى الْجَنَّتَيْنِ دانٍ\n",
+    "[الرحمن/ ٥٤]، وأَجْنَى الشجر:\n",
+    "أدرك ثمره، والأرض: كثر جناها، واستعير من ذلك جَنَى فلان جِنَاية كما استعير اجترم.\n\n# جهد\n\n",
+    "الجَهْدُ والجُهْد: الطاقة والمشقة، وقيل:\n",
+    "الجَهْد بالفتح: المشقة، والجُهْد: الوسع.\n",
+    "وقيل: الجهد للإنسان، وقال تعالى: وَالَّذِينَ لا يَجِدُونَ إِلَّا جُهْدَهُمْ [التوبة/ ٧٩]، وقال تعالى: وَأَقْسَمُوا بِاللَّهِ جَهْدَ أَيْمانِهِمْ [النور/ ٥٣]، أي: حلفوا واجتهدوا في الحلف أن يأتوا به على أبلغ ما في وسعهم. ",
+    "والاجتهاد: أخذ النفس ببذل الطاقة وتحمّل المشقة، يقال:\n",
+    "جَهَدْتُ رأيي وأَجْهَدْتُهُ: أتعبته بالفكر، والجِهادُ والمجاهدة: استفراغ الوسع في مدافعة العدو، والجِهَاد ثلاثة أضرب:\n- مجاهدة العدو الظاهر. - ومجاهدة الشيطان.\n- ومجاهدة النفس.\n",
+    "وتدخل ثلاثتها في قوله تعالى: وَجاهِدُوا فِي اللَّهِ حَقَّ جِهادِهِ [الحج/ ٧٨]، وَجاهِدُوا بِأَمْوالِكُمْ وَأَنْفُسِكُمْ فِي سَبِيلِ اللَّهِ [التوبة/ ٤١]، إِنَّ الَّذِينَ آمَنُوا وَهاجَرُوا وَجاهَدُوا بِأَمْوالِهِمْ وَأَنْفُسِهِمْ فِي سَبِيلِ اللَّهِ [الأنفال/ ٧٢]، وقال ﷺ: «جاهدوا أهواءكم كما تجاهدون أعداءكم» «١» . ",
+    "والمجاهدة تكون باليد واللسان، قال ﷺ «جاهدوا الكفار بأيديكم وألسنتكم» «٢» .\n\n"
+   ],
+   "title_en": "al-Mufradat fi Gharib al-Qur'an — al-Raghib al-Asfahani, vol. 1, p. 207",
+   "title_ar": "المفردات في غريب القرآن — الراغب الأصفهاني، ج 1، ص 207",
+   "url": "https://qaf.ai/passages/09f309e3-1cce-5f4f-9510-afd749d89ff6",
+   "turath_url": "https://app.turath.io/book/23636?print_page=1%2C207",
+   "book_id": "cddd254e-9ad6-5290-a5e0-67b87d3b7737",
+   "book_title": "al-Mufradat fi Gharib al-Qur'an",
+   "book_title_ar": "المفردات في غريب القرآن",
+   "author_id": 35,
+   "author_name": "al-Raghib al-Asfahani",
+   "author_name_ar": "الراغب الأصفهاني",
+   "pages": [
+    {
+     "vol": "1",
+     "page": 207
+    },
+    {
+     "vol": "1",
+     "page": 208
+    }
+   ],
+   "footnotes": [
+    "(١) سورة البقرة: آية ٢٣٦، وهو في سورة البقرة متعدّد المواضع. [.....]",
+    "(٢) الحديث صحيح، أخرجه البخاري في الأنبياء: باب الأرواح جنود مجندة تعليقا، ومسلم في البر والصلة برقم (٢٦٣٨) . وانظر: فتح الباري ٦/ ٢٦٣، وشرح السنة ١٣/ ٥٧.",
+    "(١) الحديث ذكره المؤلف في كتاب الذريعة ص ٣٤، ولم أجده بهذا اللفظ في كتب الحديث. ولكن أخرج أحمد في المسند ٦/ ٢٢ عن فضالة بن عبيد أن رسول الله ﷺ قال: «والمجاهد من جاهد نفسه في طاعة الله عز وجل»، وأخرجه الترمذي في الزهد ٤/ ١٦٥ وفي الجهاد برقم (١٦٢١) وقال: حسن صحيح، وأخرجه أبو داود في الجهاد برقم (٢٥٠٠) .",
+    "(٢) الحديث أخرجه ابن حبان برقم (١٦١٨) وصححه، والحاكم ٢/ ٨١ ووافقه الذهبي، وصححه النووي أيضا في رياض الصالحين ص ٥١٥، وأخرجه أبو داود في الجهاد، ورقمه (٢٥٠٤)، والنسائي ٦/ ٧، وأحمد ٣/ ١٢٤، وانظر شرح السنة ١٢/ ٣٧٨، والفتح الكبير ٢/ ٦٢.",
+    "(٣) راجع: كتاب الأفعال ٢/ ٣٠٠، والبصائر ١/ ٤٠٤.",
+    "(٤) في المجمل: وجهرت الشيء: إذا كان عظيما في عينك."
+   ],
+   "neighbours": {
+    "before": [
+     {
+      "id": "382afb18-ce16-5e5a-a274-22b188fdb43e",
+      "text": "أَجِنَّة. قال تعالى: وَإِذْ أَنْتُمْ أَجِنَّةٌ فِي بُطُونِ أُمَّهاتِكُمْ [النجم/ ٣٢]، وذلك فعيل في معنى مفعول، والجنين القبر «٣»، وذلك فعيل في معنى فاعل. والجِنّ يقال على وجهين: أحدهما للروحانيين المستترة عن الحواس كلها بإزاء الإنس، فعلى هذا تدخل فيه الملائكة والشياطين، فكلّ ملائكة جنّ، وليس كلّ جنّ ملائكة، وعلى هذا قال أبو صالح «٤»: الملائكة كلها جنّ، وقيل: بل الجن بعض الروحانيين، وذلك أنّ الروحانيين ثلاثة:\n- أخيار: وهم الملائكة.\n- وأشرار: وهم الشياطين.\n- وأوساط فيهم أخيار وأشرار: وهم الجن، ويدلّ على ذلك قوله تعالى: قُلْ أُوحِيَ إِلَيَّ إلى قوله: وَأَنَّا مِنَّا الْمُسْلِمُونَ وَمِنَّا الْقاسِطُونَ [الجن/ ١- ١٤] .\nوالجِنَّة: جماعة الجن. قال تعالى: مِنَ الْجِنَّةِ وَالنَّاسِ [الناس/ ٦]، وقال تعالى:\nوَجَعَلُوا بَيْنَهُ وَبَيْنَ الْجِنَّةِ نَسَبًا [الصافات/ ١٥٨] . والجِنَّة: الجنون، وقال تعالى:\n\nما بِصاحِبِكُمْ مِنْ جِنَّةٍ [سبأ/ ٤٦] أي: جنون.\nوالجُنون: حائل بين النفس والعقل، وجُنَّ فلان قيل: أصابه الجن، وبني فعله كبناء الأدواء نحو: زكم ولقي «١» وحمّ، وقيل: أصيب جنانه، وقيل: حيل بين نفسه وعقله، فجن عقله بذلك وقوله تعالى: مُعَلَّمٌ مَجْنُونٌ [الدخان/ ١٤]، أي: ضامّة من يعلمه من الجن، وكذلك قوله تعالى: أَإِنَّا لَتارِكُوا آلِهَتِنا لِشاعِرٍ مَجْنُونٍ [الصافات/ ٣٦]، وقيل:\n٩٩-\nجنّ التلاع والآفاق\n«٢» أي: كثر عشبها حتى صارت كأنها مجنونة، وقوله تعالى: وَالْجَانَّ خَلَقْناهُ مِنْ قَبْلُ مِنْ نارِ السَّمُومِ\n[الحجر/ ٢٧] فنوع من الجنّ، وقوله تعالى: كَأَنَّها جَانٌّ [النمل/ ١٠]، قيل:\nضرب من الحيّات.\n\n"
+     },
+     {
+      "id": "fcb0d0d0-863f-54db-a917-b5f77399ed33",
+      "text": "# جنب\n\nأصل الجَنْب: الجارحة، وجمعه: جُنُوب، قال الله (عز وجل): فَتُكْوى بِها جِباهُهُمْ وَجُنُوبُهُمْ [التوبة/ ٣٥]، وقال تعالى: تَتَجافى جُنُوبُهُمْ عَنِ الْمَضاجِعِ [السجدة/ ١٦]، وقال (عز وجل): قِيامًا وَقُعُودًا وَعَلى جُنُوبِهِمْ [آل عمران/ ١٩١] .\nثم يستعار من الناحية التي تليها كعادتهم في استعارة سائر الجوارح لذلك، نحو: اليمين والشمال، كقول الشاعر:\n١٠٠-\nمن عن يميني مرّة وأمامي\n«٣» وقيل: جنب الحائط وجنبه، وَالصَّاحِبِ بِالْجَنْبِ\n[النساء/ ٣٦]، أي: القريب، وقيل:\nكناية عن المرأة «٤»، وقيل: عن الرفيق في السفر «٥» .\nقال تعالى: يا حَسْرَتى عَلى ما فَرَّطْتُ فِي جَنْبِ اللَّهِ\n[الزمر/ ٥٦]، أي: في أمره وحدّه الذي حدّه لنا.\nوسار جَنْبَيْهِ وجَنْبَتَيْهِ، وجَنَابَيْهِ وجَنَابَتَيْهِ، وجَنَبْتُهُ: أصبت جنبه، نحو: كبدته وفأدته.\nوجُنِبَ: شكا جنبه، نحو: كبد وفئد، وبني من الجنب الفعل على وجهين:\nأحدهما: الذهاب على ناحيته.\nوالثاني: الذهاب إليه.\n\n"
+     },
+     {
+      "id": "814a1ae7-76a2-5fae-bd31-7602b7928559",
+      "text": "فالأول نحو: جَنَبْتُهُ، وأَجْنَبْتُهُ، ومنه:\nوَالْجارِ الْجُنُبِ [النساء/ ٣٦]، أي:\nالبعيد، قال الشاعر:\n١٠١-\nفلا تحرمنّي نائلا عن جنابة\n«١» أي: عن بعد. ورجل جَنِبٌ وجَانِبٌ. قال (عز وجل): إِنْ تَجْتَنِبُوا كَبائِرَ ما تُنْهَوْنَ عَنْهُ\n[النساء/ ٣١]، وقال (عز وجل): وَاجْتَنِبُوا قَوْلَ الزُّورِ [الحج/ ٣٠]، واجْتَنِبُوا الطَّاغُوتَ [الزمر/ ١٧] عبارة عن تركهم إياه، فَاجْتَنِبُوهُ لَعَلَّكُمْ تُفْلِحُونَ [المائدة/ ٩٠]، وذلك أبلغ من قولهم: اتركوه. وجنب بنو فلان: إذا لم يكن في إبلهم اللبن، وجُنِبَ فلان خيرا، وجنب شرا «٢» . قال تعالى في النار: وَسَيُجَنَّبُهَا الْأَتْقَى الَّذِي يُؤْتِي مالَهُ يَتَزَكَّى [الليل/ ١٧- ١٨]، وذلك إذا أطلق فقيل: جنب فلان فمعناه: أبعد عن الخير، وذلك يقال في الدعاء في الخير، وقوله (عز وجل): وَاجْنُبْنِي وَبَنِيَّ أَنْ نَعْبُدَ الْأَصْنامَ [إبراهيم/ ٣٥]، من: جنبته عن كذا أي: أبعدته، وقيل: هو من جنبت الفرس، كأنما سأله أن يقوده عن جانب الشرك بألطاف منه وأسباب خفيّة. والتجنيب: الرّوح في الرّجلين، وذلك إبعاد إحدى الرجلين عن الأخرى خلقة.\nوقوله تعالى: وَإِنْ كُنْتُمْ جُنُبًا فَاطَّهَّرُوا\n[المائدة/ ٦]، أي: إن أصابتكم الجنابة، وذلك بإنزال الماء أو بالتقاء الختانين، وقد جَنُبَ وأَجْنَبَ واجْتَنَبَ وتَجَنَّبَ، وسميت الجنابة بذلك لكونها سببا لتجنب الصلاة في حكم الشرع، والجَنُوب يصح أن يعتبر فيها معنى المجيء من جانب الكعبة «٣»، وأن يعتبر فيها معنى الذهاب عنه، لأنّ المعنيين فيها موجودان، واشتق من الجنوب جَنَبَتِ الريحُ: هبّت جنوبا، فَأَجْنَبْنَا:\nدخلنا فيها، وجُنِبْنَا: أصابتنا، وسحابة مَجْنُوبَة:\nهبّت عليها.\n\n"
+     },
+     {
+      "id": "4fda0e31-b0db-567d-b55b-c71dcffb1053",
+      "text": "# جنح\n\nالجَنَاح: جناح الطائر، يقال: جُنِحَ «٤» الطائر، أي: كسر جناحه، قال تعالى: وَلا طائِرٍ يَطِيرُ بِجَناحَيْهِ [الأنعام/ ٣٨]، وسمّي جانبا الشيء جَناحيه، فقيل: جناحا السفينة، وجناحا العسكر، وجناحا الوادي، وجناحا الإنسان لجانبيه، قال (عز وجل): وَاضْمُمْ يَدَكَ إِلى جَناحِكَ [طه/ ٢٢]، أي: جانبك وَاضْمُمْ إِلَيْكَ جَناحَكَ [القصص/ ٣٢]، عبارة عن اليد، لكون الجناح كاليد، ولذلك قيل لجناحي الطائر يداه، وقوله (عز وجل): وَاخْفِضْ لَهُما جَناحَ الذُّلِّ مِنَ الرَّحْمَةِ [الإسراء/ ٢٤]، فاستعارة، وذلك أنه لما كان الذلّ ضربين:\nضرب يضع الإنسان، وضرب يرفعه- وقصد في هذا المكان إلى ما يرفعه لا إلى ما يضعه- فاستعار لفظ الجناح له، فكأنه قيل: استعمل الذل الذي يرفعك عند الله من أجل اكتسابك الرحمة، أو من أجل رحمتك لهما، وَاضْمُمْ إِلَيْكَ جَناحَكَ مِنَ الرَّهْبِ [القصص/ ٣٢]، وجَنَحَتِ العير في سيرها: أسرعت، كأنها استعانت بجناح، وجَنَحَ الليل: أظلّ بظلامه، والجِنْحُ: قطعة من الليل مظلمة. قال تعالى:\nوَإِنْ جَنَحُوا لِلسَّلْمِ فَاجْنَحْ لَها\n"
+     },
+     {
+      "id": "1d30ac42-26e7-5383-baa6-aef892380a7c",
+      "text": "[الأنفال/ ٦١]، أي: مالوا، من قولهم: جنحت السفينة، أي: مالت إلى أحد جانبيها، وسمي الإثم المائل بالإنسان عن الحق جناحا ثم سمّي كلّ إثم جُنَاحًا، نحو قوله تعالى: لا جُناحَ عَلَيْكُمْ «١» في غير موضع، وجوانح الصدر:\nالأضلاع المتصلة رؤوسها في وسط الزور، الواحدة: جَانِحَة، وذلك لما فيها من الميل.\n\n# جند\n\nيقال للعسكر الجُنْد اعتبارا بالغلظة، من الجند، أي: الأرض الغليظة التي فيها حجارة ثم يقال لكلّ مجتمع جند، نحو: «الأرواح جُنُودٌ مُجَنَّدَة» «٢» . قال تعالى: إِنَّ جُنْدَنا لَهُمُ الْغالِبُونَ\n[الصافات/ ١٧٣]، إِنَّهُمْ جُنْدٌ مُغْرَقُونَ [الدخان/ ٢٤]، وجمع الجند: أَجْنَاد وجُنُود، قال تعالى: وَجُنُودُ إِبْلِيسَ أَجْمَعُونَ [الشعراء/ ٩٥]، وَما يَعْلَمُ جُنُودَ رَبِّكَ إِلَّا هُوَ [المدثر/ ٣١]، اذْكُرُوا نِعْمَةَ اللَّهِ عَلَيْكُمْ إِذْ جاءَتْكُمْ جُنُودٌ فَأَرْسَلْنا عَلَيْهِمْ رِيحًا وَجُنُودًا لَمْ تَرَوْها [الأحزاب/ ٩]، فالجنود الأولى من الكفار، والجنود الثانية التي لم تروها الملائكة.\n\n# جنف\n\nأصل الجَنَف ميل في الحكم، فقوله تعالى:\nفَمَنْ خافَ مِنْ مُوصٍ جَنَفًا [البقرة/ ١٨٢]، أي: ميلا ظاهرا، وعلى هذا: غَيْرَ مُتَجانِفٍ لِإِثْمٍ\n[المائدة/ ٣]، أي: مائل إليه.\n\n"
+     }
+    ],
+    "after": [
+     {
+      "id": "9620e477-27b5-5b40-ae24-c55a8c849b85",
+      "text": "# جهر\n\nجَهْر يقال لظهور الشيء بإفراط حاسة البصر أو حاسة السمع.\nأمّا البصر فنحو: رأيته جِهَارا، قال الله تعالى:\nلَنْ نُؤْمِنَ لَكَ حَتَّى نَرَى اللَّهَ جَهْرَةً\n[البقرة/ ٥٥]، أَرِنَا اللَّهَ جَهْرَةً [النساء/ ١٥٣]، ومنه: جَهَرَ «٣» البئر واجْتَهَرَهَا: إذا أظهر ماءها.\nوقيل: ما في القوم أحد يجهر عيني «٤» .\n\nوالجوهر: فوعل منه، وهو ما إذا بطل بطل محموله، وسمي بذلك لظهوره للحاسة.\nوأمّا السمع، فمنه قوله تعالى: سَواءٌ مِنْكُمْ مَنْ أَسَرَّ الْقَوْلَ وَمَنْ جَهَرَ بِهِ\n[الرعد/ ١٠]، وقال (عز وجل): وَإِنْ تَجْهَرْ بِالْقَوْلِ فَإِنَّهُ يَعْلَمُ السِّرَّ وَأَخْفى\n[طه/ ٧]، إِنَّهُ يَعْلَمُ الْجَهْرَ مِنَ الْقَوْلِ وَيَعْلَمُ ما تَكْتُمُونَ [الأنبياء/ ١١٠]، وَأَسِرُّوا قَوْلَكُمْ أَوِ اجْهَرُوا بِهِ [الملك/ ١٣]، وَلا تَجْهَرْ بِصَلاتِكَ وَلا تُخافِتْ بِها [الإسراء/ ١١٠]، وقال: وَلا تَجْهَرُوا لَهُ بِالْقَوْلِ كَجَهْرِ بَعْضِكُمْ لِبَعْضٍ [الحجرات/ ٢]، وقيل: كلام جوهري، وجَهِير، ورجل جهير يقال لرفيع الصوت، ولمن يجهر لحسنه.\n\n# جهز\n\nقال تعالى: فَلَمَّا جَهَّزَهُمْ بِجَهازِهِمْ\n[يوسف/ ٧٠]، الجَهَاز: ما يعدّ من متاع وغيره، والتجهيز: حمل ذلك أو بعثه، وضرب البعير بجهازه: إذا ألقى متاعه في رجله فنفر، وجَهِيزَة «١»: امرأة محمّقة. وقيل للذئبة التي ترضع ولد غيرها: جهيزة.\n\n"
+     },
+     {
+      "id": "44941746-70cb-59a7-aba6-3a6deafc2306",
+      "text": "# جهل\n\nالجهل على ثلاثة أضرب:\n- الأول: وهو خلوّ النفس من العلم، هذا هو الأصل، وقد جعل ذلك بعض المتكلمين معنى مقتضيا للأفعال الخارجة عن النظام، كما جعل العلم معنى مقتضيا للأفعال الجارية على النظام.\n- والثاني: اعتقاد الشيء بخلاف ما هو عليه.\n- والثالث: فعل الشيء بخلاف ما حقّه أن يفعل، سواء اعتقد فيه اعتقادا صحيحا أو فاسدا، كمن يترك الصلاة متعمدا، وعلى ذلك قوله تعالى: قالُوا: أَتَتَّخِذُنا هُزُوًا؟ قالَ: أَعُوذُ بِاللَّهِ أَنْ أَكُونَ مِنَ الْجاهِلِينَ\n[البقرة/ ٦٧]، فجعل فعل الهزو جهلا، وقال (عز وجل): فَتَبَيَّنُوا أَنْ تُصِيبُوا قَوْمًا بِجَهالَةٍ\n[الحجرات/ ٦] .\nوالجاهل تارة يذكر على سبيل الذم، وهو الأكثر، وتارة لا على سبيل الذم، نحو:\nيَحْسَبُهُمُ الْجاهِلُ أَغْنِياءَ مِنَ التَّعَفُّفِ [البقرة/ ٢٧٣]، أي: من لا يعرف حالهم، وليس يعني المتخصص بالجهل المذموم، والمَجْهل: الأمر والأرض والخصلة التي تحمل الإنسان على الاعتقاد بالشيء خلاف ما هو عليه، واستجهلت الرّيح الغصن: حرّكته، كأنها حملته على تعاطي الجهل، وذلك استعارة حسنة.\n\n# جهنم\n\nجَهَنَّم اسم لنار الله الموقدة، قيل: وأصلها فارسيّ معرّب جهنام «١»، وقال أبو مسلم: كهنّام «٢»، والله أعلم.\n\n"
+     },
+     {
+      "id": "bbde99b5-d0c4-5818-baac-91d230e3785f",
+      "text": "# جيب\n\nقال الله تعالى: وَلْيَضْرِبْنَ بِخُمُرِهِنَّ عَلى جُيُوبِهِنَ\n[النور/ ٣١]، جمع جَيْب.\n\n# جوب\n\nالجَوْبُ: قطع الجَوْبَة، وهي كالغائط من الأرض، ثم يستعمل في قطع كلّ أرض، قال تعالى: وَثَمُودَ الَّذِينَ جابُوا الصَّخْرَ بِالْوادِ\n[الفجر/ ٩]، ويقال: هل عندك جَائِبَة خبر «٣»؟\nوجوابُ الكلام: هو ما يقطع الجوب فيصل من فم القائل إلى سمع المستمع، لكن خصّ بما يعود من الكلام دون المبتدأ من الخطاب، قال تعالى: فَما كانَ جَوابَ قَوْمِهِ إِلَّا أَنْ قالُوا [النمل/ ٥٦]، والجواب يقال في مقابلة السؤال، والسؤال على ضربين:\nطلب مقال، وجوابه المقال.\nوطلب نوال، وجوابه النّوال.\nفعلى الأول: أَجِيبُوا داعِيَ اللَّهِ\n[الأحقاف/ ٣١]، وقال: وَمَنْ لا يُجِبْ داعِيَ اللَّهِ [الأحقاف/ ٣٢] .\nوعلى الثاني قوله: قَدْ أُجِيبَتْ دَعْوَتُكُما فَاسْتَقِيما [يونس/ ٨٩]، أي: أعطيتما ما سألتما."
+     },
+     {
+      "id": "c014d1b8-cd26-527b-9b6a-62b7b663df42",
+      "text": "والاستجابة قيل: هي الإجابة، وحقيقتها هي التحري للجواب والتهيؤ له، لكن عبّر به عن الإجابة لقلة انفكاكها منها، قال تعالى:\nاسْتَجِيبُوا لِلَّهِ وَلِلرَّسُولِ [الأنفال/ ٢٤]، وقال: ادْعُونِي أَسْتَجِبْ لَكُمْ [غافر/ ٦٠]، فَلْيَسْتَجِيبُوا لِي [البقرة/ ١٨٦]، فَاسْتَجابَ لَهُمْ رَبُّهُمْ [آل عمران/ ١٩٥]، وَيَسْتَجِيبُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحاتِ [الشورى/ ٢٦] وَالَّذِينَ اسْتَجابُوا لِرَبِّهِمْ [الشورى/ ٣٨]، وقال تعالى: وَإِذا سَأَلَكَ عِبادِي عَنِّي فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذا دَعانِ فَلْيَسْتَجِيبُوا لِي [البقرة/ ١٨٦]، الَّذِينَ اسْتَجابُوا لِلَّهِ وَالرَّسُولِ مِنْ بَعْدِ ما أَصابَهُمُ الْقَرْحُ [آل عمران/ ١٧٢] .\n\n# جود\n\nقال تعالى: وَاسْتَوَتْ عَلَى الْجُودِيِ [هود/ ٤٤]، قيل: هو اسم جبل بين الموصل والجزيرة، وهو في الأصل منسوب إلى الجود، والجود: بذل المقتنيات مالا كان أو علما، ويقال: رجل جَوَاد، وفرس جواد، يجود بمدّخر عدوه، والجمع: الجِيَاد، قال تعالى: بِالْعَشِيِّ الصَّافِناتُ الْجِيادُ [ص/ ٣١]، ويقال في المطر الكثير: جَوْد، ووصف تعالى بالجواد. وفي الفرس جَوْدَة، وفي المال جود، وجَادَ الشيء جَوْدَة، فهو جَيِّد، لمّا نبّه عليه قوله تعالى: أَعْطى كُلَّ شَيْءٍ خَلْقَهُ ثُمَّ هَدى [طه/ ٥٠] .\n\n"
+     },
+     {
+      "id": "46583228-974e-529e-8a72-7ed74a067e54",
+      "text": "# جأر\nقال تعالى: فَإِلَيْهِ تَجْئَرُونَ\n[النحل/ ٥٣]، وقال تعالى: إِذا هُمْ يَجْأَرُونَ [المؤمنون/ ٦٤]، لا تَجْأَرُوا الْيَوْمَ [المؤمنون/ ٦٥]، جَأَرَ: إذا أفرط في الدعاء والتضرّع تشبيها بجؤار الوحشيات، كالظباء ونحوها.\n\nجار\nالجار: من يقرب مسكنه منك، وهو من الأسماء المتضايفة، فإنّ الجار لا يكون جارا لغيره إلا وذلك الغير جار له، كالأخ والصديق، ولمّا استعظم حقّ الجار عقلا وشرعا عبّر عن كل من يعظم حقّه أو يستعظم حقّ غيره بالجار، قال تعالى: وَالْجارِ ذِي الْقُرْبى وَالْجارِ الْجُنُبِ [النساء/ ٣٦]، ويقال: استجرته فأجارني، وعلى هذا قوله تعالى: وَإِنِّي جارٌ لَكُمْ [الأنفال/ ٤٨]، وقال (عز وجل): وَهُوَ يُجِيرُ وَلا يُجارُ عَلَيْهِ\n[المؤمنون/ ٨٨]، وقد تصوّر من الجار معنى القرب، فقيل لمن يقرب من غيره:\nجَارَهُ، وجَاوَرَه، وتَجَاوَرَ، قال تعالى: لا يُجاوِرُونَكَ فِيها إِلَّا قَلِيلًا [الأحزاب/ ٦٠]، وقال تعالى: وَفِي الْأَرْضِ قِطَعٌ مُتَجاوِراتٌ [الرعد/ ٤]، وباعتبار القرب قيل: جار عن الطريق، ثم جعل ذلك أصلا في العدول عن كلّ حق، فبني منه الجور، قال تعالى: وَمِنْها جائِرٌ\n[النحل/ ٩]، أي: عادل عن المحجّة، وقال بعضهم: الجائر من الناس: هو الذي يمنع من التزام ما يأمر به الشرع.\n\n"
+     }
+    ]
+   }
+  },
   {
    "passage_id": "a5ad8bdf-fb0c-56ca-8def-48bb7879ddb3",
    "text": "وأقام تعالى الأدلة على تلك الدار وأذاق العباد نموذجا من الثواب والعقاب العاجل ليكون أدعى لهم إلى طلب المحبوب والهرب من المرهوب، ولهذا قال هنا: ﴿مَا خَلَقْنَا السَّمَاوَاتِ وَالأرْضَ وَمَا بَيْنَهُمَا إِلا بِالْحَقّ﴾ أي: لا عبثا ولا سدى بل ليعرف العباد عظمة خالقهما ويستدلوا على كماله ويعلموا أن الذي خلقهما على عظمهما قادر على أن يعيد العباد بعد موتهم للجزاء وأن خلقهما وبقاءهما مقدر إلى ﴿أَجَلٍ مُسَمًّى﴾\nفلما أخبر بذلك -وهو أصدق القائلين وأقام الدليل وأنار السبيل أخبر -مع ذلك- أن طائفة من الخلق قد أبوا إلا إعراضا عن الحق، وصدوفا عن دعوة الرسل فقال: ﴿وَالَّذِينَ كَفَرُوا عَمَّا أُنْذِرُوا مُعْرِضُونَ﴾ وأما الذين آمنوا فلما علموا حقيقة الحال قبلوا وصايا ربهم، وتلقوها بالقبول والتسليم وقابلوها بالانقياد والتعظيم ففازوا بكل خير، واندفع عنهم كل شر.\n\n",
@@ -710,6 +815,791 @@
    }
   }
  ],
- "verses": [],
- "chapters": []
+ "verses": [
+  {
+   "verse_key": "29:69",
+   "text_uthmani": "وَٱلَّذِينَ جَـٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَٱلَّذِينَ",
+     "char_type": "word",
+     "translation": "And those who",
+     "transliteration": "wa-alladhīna"
+    },
+    {
+     "position": 2,
+     "text": "جَـٰهَدُوا۟",
+     "char_type": "word",
+     "translation": "strive",
+     "transliteration": "jāhadū"
+    },
+    {
+     "position": 3,
+     "text": "فِينَا",
+     "char_type": "word",
+     "translation": "for Us",
+     "transliteration": "fīnā"
+    },
+    {
+     "position": 4,
+     "text": "لَنَهْدِيَنَّهُمْ",
+     "char_type": "word",
+     "translation": "We will surely, guide them",
+     "transliteration": "lanahdiyannahum"
+    },
+    {
+     "position": 5,
+     "text": "سُبُلَنَا ۚ",
+     "char_type": "word",
+     "translation": "(to) Our ways",
+     "transliteration": "subulanā"
+    },
+    {
+     "position": 6,
+     "text": "وَإِنَّ",
+     "char_type": "word",
+     "translation": "And indeed",
+     "transliteration": "wa-inna"
+    },
+    {
+     "position": 7,
+     "text": "ٱللَّهَ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-laha"
+    },
+    {
+     "position": 8,
+     "text": "لَمَعَ",
+     "char_type": "word",
+     "translation": "surely (is) with",
+     "transliteration": "lamaʿa"
+    },
+    {
+     "position": 9,
+     "text": "ٱلْمُحْسِنِينَ",
+     "char_type": "word",
+     "translation": "the good-doers",
+     "transliteration": "l-muḥ'sinīna"
+    },
+    {
+     "position": 10,
+     "text": "٦٩",
+     "char_type": "end",
+     "translation": "(69)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/029069.mp3"
+  },
+  {
+   "verse_key": "30:46",
+   "text_uthmani": "وَمِنْ ءَايَـٰتِهِۦٓ أَن يُرْسِلَ ٱلرِّيَاحَ مُبَشِّرَٰتٍ وَلِيُذِيقَكُم مِّن رَّحْمَتِهِۦ وَلِتَجْرِىَ ٱلْفُلْكُ بِأَمْرِهِۦ وَلِتَبْتَغُوا۟ مِن فَضْلِهِۦ وَلَعَلَّكُمْ تَشْكُرُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَمِنْ",
+     "char_type": "word",
+     "translation": "And among",
+     "transliteration": "wamin"
+    },
+    {
+     "position": 2,
+     "text": "ءَايَـٰتِهِۦٓ",
+     "char_type": "word",
+     "translation": "His Signs",
+     "transliteration": "āyātihi"
+    },
+    {
+     "position": 3,
+     "text": "أَن",
+     "char_type": "word",
+     "translation": "(is) that",
+     "transliteration": "an"
+    },
+    {
+     "position": 4,
+     "text": "يُرْسِلَ",
+     "char_type": "word",
+     "translation": "He sends",
+     "transliteration": "yur'sila"
+    },
+    {
+     "position": 5,
+     "text": "ٱلرِّيَاحَ",
+     "char_type": "word",
+     "translation": "the winds",
+     "transliteration": "l-riyāḥa"
+    },
+    {
+     "position": 6,
+     "text": "مُبَشِّرَٰتٍۢ",
+     "char_type": "word",
+     "translation": "(as) bearers of glad tidings",
+     "transliteration": "mubashirātin"
+    },
+    {
+     "position": 7,
+     "text": "وَلِيُذِيقَكُم",
+     "char_type": "word",
+     "translation": "and to let you taste",
+     "transliteration": "waliyudhīqakum"
+    },
+    {
+     "position": 8,
+     "text": "مِّن",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 9,
+     "text": "رَّحْمَتِهِۦ",
+     "char_type": "word",
+     "translation": "His Mercy",
+     "transliteration": "raḥmatihi"
+    },
+    {
+     "position": 10,
+     "text": "وَلِتَجْرِىَ",
+     "char_type": "word",
+     "translation": "and that may sail",
+     "transliteration": "walitajriya"
+    },
+    {
+     "position": 11,
+     "text": "ٱلْفُلْكُ",
+     "char_type": "word",
+     "translation": "the ships",
+     "transliteration": "l-ful'ku"
+    },
+    {
+     "position": 12,
+     "text": "بِأَمْرِهِۦ",
+     "char_type": "word",
+     "translation": "at His Command",
+     "transliteration": "bi-amrihi"
+    },
+    {
+     "position": 13,
+     "text": "وَلِتَبْتَغُوا۟",
+     "char_type": "word",
+     "translation": "and that you may seek",
+     "transliteration": "walitabtaghū"
+    },
+    {
+     "position": 14,
+     "text": "مِن",
+     "char_type": "word",
+     "translation": "of",
+     "transliteration": "min"
+    },
+    {
+     "position": 15,
+     "text": "فَضْلِهِۦ",
+     "char_type": "word",
+     "translation": "His Bounty",
+     "transliteration": "faḍlihi"
+    },
+    {
+     "position": 16,
+     "text": "وَلَعَلَّكُمْ",
+     "char_type": "word",
+     "translation": "and that you may",
+     "transliteration": "walaʿallakum"
+    },
+    {
+     "position": 17,
+     "text": "تَشْكُرُونَ",
+     "char_type": "word",
+     "translation": "be grateful",
+     "transliteration": "tashkurūna"
+    },
+    {
+     "position": 18,
+     "text": "٤٦",
+     "char_type": "end",
+     "translation": "(46)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/030046.mp3"
+  },
+  {
+   "verse_key": "31:12",
+   "text_uthmani": "وَلَقَدْ ءَاتَيْنَا لُقْمَـٰنَ ٱلْحِكْمَةَ أَنِ ٱشْكُرْ لِلَّهِ ۚ وَمَن يَشْكُرْ فَإِنَّمَا يَشْكُرُ لِنَفْسِهِۦ ۖ وَمَن كَفَرَ فَإِنَّ ٱللَّهَ غَنِىٌّ حَمِيدٌ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَلَقَدْ",
+     "char_type": "word",
+     "translation": "And verily",
+     "transliteration": "walaqad"
+    },
+    {
+     "position": 2,
+     "text": "ءَاتَيْنَا",
+     "char_type": "word",
+     "translation": "We gave",
+     "transliteration": "ātaynā"
+    },
+    {
+     "position": 3,
+     "text": "لُقْمَـٰنَ",
+     "char_type": "word",
+     "translation": "Luqman",
+     "transliteration": "luq'māna"
+    },
+    {
+     "position": 4,
+     "text": "ٱلْحِكْمَةَ",
+     "char_type": "word",
+     "translation": "the wisdom",
+     "transliteration": "l-ḥik'mata"
+    },
+    {
+     "position": 5,
+     "text": "أَنِ",
+     "char_type": "word",
+     "translation": "that",
+     "transliteration": "ani"
+    },
+    {
+     "position": 6,
+     "text": "ٱشْكُرْ",
+     "char_type": "word",
+     "translation": "Be grateful",
+     "transliteration": "ush'kur"
+    },
+    {
+     "position": 7,
+     "text": "لِلَّهِ ۚ",
+     "char_type": "word",
+     "translation": "to Allah",
+     "transliteration": "lillahi"
+    },
+    {
+     "position": 8,
+     "text": "وَمَن",
+     "char_type": "word",
+     "translation": "And whoever",
+     "transliteration": "waman"
+    },
+    {
+     "position": 9,
+     "text": "يَشْكُرْ",
+     "char_type": "word",
+     "translation": "(is) grateful",
+     "transliteration": "yashkur"
+    },
+    {
+     "position": 10,
+     "text": "فَإِنَّمَا",
+     "char_type": "word",
+     "translation": "then only",
+     "transliteration": "fa-innamā"
+    },
+    {
+     "position": 11,
+     "text": "يَشْكُرُ",
+     "char_type": "word",
+     "translation": "he is grateful",
+     "transliteration": "yashkuru"
+    },
+    {
+     "position": 12,
+     "text": "لِنَفْسِهِۦ ۖ",
+     "char_type": "word",
+     "translation": "for himself",
+     "transliteration": "linafsihi"
+    },
+    {
+     "position": 13,
+     "text": "وَمَن",
+     "char_type": "word",
+     "translation": "And whoever",
+     "transliteration": "waman"
+    },
+    {
+     "position": 14,
+     "text": "كَفَرَ",
+     "char_type": "word",
+     "translation": "(is) ungrateful",
+     "transliteration": "kafara"
+    },
+    {
+     "position": 15,
+     "text": "فَإِنَّ",
+     "char_type": "word",
+     "translation": "then indeed",
+     "transliteration": "fa-inna"
+    },
+    {
+     "position": 16,
+     "text": "ٱللَّهَ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-laha"
+    },
+    {
+     "position": 17,
+     "text": "غَنِىٌّ",
+     "char_type": "word",
+     "translation": "(is) Free of need",
+     "transliteration": "ghaniyyun"
+    },
+    {
+     "position": 18,
+     "text": "حَمِيدٌۭ",
+     "char_type": "word",
+     "translation": "Praiseworthy",
+     "transliteration": "ḥamīdun"
+    },
+    {
+     "position": 19,
+     "text": "١٢",
+     "char_type": "end",
+     "translation": "(12)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/031012.mp3"
+  },
+  {
+   "verse_key": "31:13",
+   "text_uthmani": "وَإِذْ قَالَ لُقْمَـٰنُ لِٱبْنِهِۦ وَهُوَ يَعِظُهُۥ يَـٰبُنَىَّ لَا تُشْرِكْ بِٱللَّهِ ۖ إِنَّ ٱلشِّرْكَ لَظُلْمٌ عَظِيمٌ",
+   "words": [
+    {
+     "position": 1,
+     "text": "وَإِذْ",
+     "char_type": "word",
+     "translation": "And when",
+     "transliteration": "wa-idh"
+    },
+    {
+     "position": 2,
+     "text": "قَالَ",
+     "char_type": "word",
+     "translation": "said",
+     "transliteration": "qāla"
+    },
+    {
+     "position": 3,
+     "text": "لُقْمَـٰنُ",
+     "char_type": "word",
+     "translation": "Luqman",
+     "transliteration": "luq'mānu"
+    },
+    {
+     "position": 4,
+     "text": "لِٱبْنِهِۦ",
+     "char_type": "word",
+     "translation": "to his son",
+     "transliteration": "li-ib'nihi"
+    },
+    {
+     "position": 5,
+     "text": "وَهُوَ",
+     "char_type": "word",
+     "translation": "while he",
+     "transliteration": "wahuwa"
+    },
+    {
+     "position": 6,
+     "text": "يَعِظُهُۥ",
+     "char_type": "word",
+     "translation": "(was) instructing him",
+     "transliteration": "yaʿiẓuhu"
+    },
+    {
+     "position": 7,
+     "text": "يَـٰبُنَىَّ",
+     "char_type": "word",
+     "translation": "O my son",
+     "transliteration": "yābunayya"
+    },
+    {
+     "position": 8,
+     "text": "لَا",
+     "char_type": "word",
+     "translation": "(Do) not",
+     "transliteration": "lā"
+    },
+    {
+     "position": 9,
+     "text": "تُشْرِكْ",
+     "char_type": "word",
+     "translation": "associate partners",
+     "transliteration": "tush'rik"
+    },
+    {
+     "position": 10,
+     "text": "بِٱللَّهِ ۖ",
+     "char_type": "word",
+     "translation": "with Allah",
+     "transliteration": "bil-lahi"
+    },
+    {
+     "position": 11,
+     "text": "إِنَّ",
+     "char_type": "word",
+     "translation": "Indeed",
+     "transliteration": "inna"
+    },
+    {
+     "position": 12,
+     "text": "ٱلشِّرْكَ",
+     "char_type": "word",
+     "translation": "associating partners",
+     "transliteration": "l-shir'ka"
+    },
+    {
+     "position": 13,
+     "text": "لَظُلْمٌ",
+     "char_type": "word",
+     "translation": "(is) surely an injustice",
+     "transliteration": "laẓul'mun"
+    },
+    {
+     "position": 14,
+     "text": "عَظِيمٌۭ",
+     "char_type": "word",
+     "translation": "great",
+     "transliteration": "ʿaẓīmun"
+    },
+    {
+     "position": 15,
+     "text": "١٣",
+     "char_type": "end",
+     "translation": "(13)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/031013.mp3"
+  },
+  {
+   "verse_key": "32:27",
+   "text_uthmani": "أَوَلَمْ يَرَوْا۟ أَنَّا نَسُوقُ ٱلْمَآءَ إِلَى ٱلْأَرْضِ ٱلْجُرُزِ فَنُخْرِجُ بِهِۦ زَرْعًا تَأْكُلُ مِنْهُ أَنْعَـٰمُهُمْ وَأَنفُسُهُمْ ۖ أَفَلَا يُبْصِرُونَ",
+   "words": [
+    {
+     "position": 1,
+     "text": "أَوَلَمْ",
+     "char_type": "word",
+     "translation": "Do not",
+     "transliteration": "awalam"
+    },
+    {
+     "position": 2,
+     "text": "يَرَوْا۟",
+     "char_type": "word",
+     "translation": "they see",
+     "transliteration": "yaraw"
+    },
+    {
+     "position": 3,
+     "text": "أَنَّا",
+     "char_type": "word",
+     "translation": "that We",
+     "transliteration": "annā"
+    },
+    {
+     "position": 4,
+     "text": "نَسُوقُ",
+     "char_type": "word",
+     "translation": "drive",
+     "transliteration": "nasūqu"
+    },
+    {
+     "position": 5,
+     "text": "ٱلْمَآءَ",
+     "char_type": "word",
+     "translation": "water",
+     "transliteration": "l-māa"
+    },
+    {
+     "position": 6,
+     "text": "إِلَى",
+     "char_type": "word",
+     "translation": "to",
+     "transliteration": "ilā"
+    },
+    {
+     "position": 7,
+     "text": "ٱلْأَرْضِ",
+     "char_type": "word",
+     "translation": "the land",
+     "transliteration": "l-arḍi"
+    },
+    {
+     "position": 8,
+     "text": "ٱلْجُرُزِ",
+     "char_type": "word",
+     "translation": "[the] barren",
+     "transliteration": "l-juruzi"
+    },
+    {
+     "position": 9,
+     "text": "فَنُخْرِجُ",
+     "char_type": "word",
+     "translation": "then We bring forth",
+     "transliteration": "fanukh'riju"
+    },
+    {
+     "position": 10,
+     "text": "بِهِۦ",
+     "char_type": "word",
+     "translation": "thereby",
+     "transliteration": "bihi"
+    },
+    {
+     "position": 11,
+     "text": "زَرْعًۭا",
+     "char_type": "word",
+     "translation": "crops",
+     "transliteration": "zarʿan"
+    },
+    {
+     "position": 12,
+     "text": "تَأْكُلُ",
+     "char_type": "word",
+     "translation": "eat",
+     "transliteration": "takulu"
+    },
+    {
+     "position": 13,
+     "text": "مِنْهُ",
+     "char_type": "word",
+     "translation": "from it",
+     "transliteration": "min'hu"
+    },
+    {
+     "position": 14,
+     "text": "أَنْعَـٰمُهُمْ",
+     "char_type": "word",
+     "translation": "their cattle",
+     "transliteration": "anʿāmuhum"
+    },
+    {
+     "position": 15,
+     "text": "وَأَنفُسُهُمْ ۖ",
+     "char_type": "word",
+     "translation": "and they themselves",
+     "transliteration": "wa-anfusuhum"
+    },
+    {
+     "position": 16,
+     "text": "أَفَلَا",
+     "char_type": "word",
+     "translation": "Then do not",
+     "transliteration": "afalā"
+    },
+    {
+     "position": 17,
+     "text": "يُبْصِرُونَ",
+     "char_type": "word",
+     "translation": "they see",
+     "transliteration": "yub'ṣirūna"
+    },
+    {
+     "position": 18,
+     "text": "٢٧",
+     "char_type": "end",
+     "translation": "(27)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/032027.mp3"
+  },
+  {
+   "verse_key": "33:21",
+   "text_uthmani": "لَّقَدْ كَانَ لَكُمْ فِى رَسُولِ ٱللَّهِ أُسْوَةٌ حَسَنَةٌ لِّمَن كَانَ يَرْجُوا۟ ٱللَّهَ وَٱلْيَوْمَ ٱلْـَٔاخِرَ وَذَكَرَ ٱللَّهَ كَثِيرًا",
+   "words": [
+    {
+     "position": 1,
+     "text": "لَّقَدْ",
+     "char_type": "word",
+     "translation": "Certainly",
+     "transliteration": "laqad"
+    },
+    {
+     "position": 2,
+     "text": "كَانَ",
+     "char_type": "word",
+     "translation": "is",
+     "transliteration": "kāna"
+    },
+    {
+     "position": 3,
+     "text": "لَكُمْ",
+     "char_type": "word",
+     "translation": "for you",
+     "transliteration": "lakum"
+    },
+    {
+     "position": 4,
+     "text": "فِى",
+     "char_type": "word",
+     "translation": "in",
+     "transliteration": "fī"
+    },
+    {
+     "position": 5,
+     "text": "رَسُولِ",
+     "char_type": "word",
+     "translation": "(the) Messenger",
+     "transliteration": "rasūli"
+    },
+    {
+     "position": 6,
+     "text": "ٱللَّهِ",
+     "char_type": "word",
+     "translation": "(of) Allah",
+     "transliteration": "l-lahi"
+    },
+    {
+     "position": 7,
+     "text": "أُسْوَةٌ",
+     "char_type": "word",
+     "translation": "an excellent example",
+     "transliteration": "us'watun"
+    },
+    {
+     "position": 8,
+     "text": "حَسَنَةٌۭ",
+     "char_type": "word",
+     "translation": "an excellent example",
+     "transliteration": "ḥasanatun"
+    },
+    {
+     "position": 9,
+     "text": "لِّمَن",
+     "char_type": "word",
+     "translation": "for (one) who",
+     "transliteration": "liman"
+    },
+    {
+     "position": 10,
+     "text": "كَانَ",
+     "char_type": "word",
+     "translation": "has",
+     "transliteration": "kāna"
+    },
+    {
+     "position": 11,
+     "text": "يَرْجُوا۟",
+     "char_type": "word",
+     "translation": "hope",
+     "transliteration": "yarjū"
+    },
+    {
+     "position": 12,
+     "text": "ٱللَّهَ",
+     "char_type": "word",
+     "translation": "(in) Allah",
+     "transliteration": "l-laha"
+    },
+    {
+     "position": 13,
+     "text": "وَٱلْيَوْمَ",
+     "char_type": "word",
+     "translation": "and the Day",
+     "transliteration": "wal-yawma"
+    },
+    {
+     "position": 14,
+     "text": "ٱلْـَٔاخِرَ",
+     "char_type": "word",
+     "translation": "the Last",
+     "transliteration": "l-ākhira"
+    },
+    {
+     "position": 15,
+     "text": "وَذَكَرَ",
+     "char_type": "word",
+     "translation": "and remembers",
+     "transliteration": "wadhakara"
+    },
+    {
+     "position": 16,
+     "text": "ٱللَّهَ",
+     "char_type": "word",
+     "translation": "Allah",
+     "transliteration": "l-laha"
+    },
+    {
+     "position": 17,
+     "text": "كَثِيرًۭا",
+     "char_type": "word",
+     "translation": "much",
+     "transliteration": "kathīran"
+    },
+    {
+     "position": 18,
+     "text": "٢١",
+     "char_type": "end",
+     "translation": "(21)",
+     "transliteration": ""
+    }
+   ],
+   "audio_url": "https://verses.quran.com/Alafasy/mp3/033021.mp3"
+  }
+ ],
+ "chapters": [
+  {
+   "number": 29,
+   "name_arabic": "العنكبوت",
+   "name_simple": "Al-'Ankabut",
+   "meanings": {
+    "en": "The Spider",
+    "ur": "مکڑی"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 69
+  },
+  {
+   "number": 30,
+   "name_arabic": "الروم",
+   "name_simple": "Ar-Rum",
+   "meanings": {
+    "en": "The Romans",
+    "ur": "روم"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 60
+  },
+  {
+   "number": 31,
+   "name_arabic": "لقمان",
+   "name_simple": "Luqman",
+   "meanings": {
+    "en": "Luqman",
+    "ur": "لقمان"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 34
+  },
+  {
+   "number": 32,
+   "name_arabic": "السجدة",
+   "name_simple": "As-Sajdah",
+   "meanings": {
+    "en": "The Prostration",
+    "ur": "سجدہ"
+   },
+   "revelation_place": "makkah",
+   "verses_count": 30
+  },
+  {
+   "number": 33,
+   "name_arabic": "الأحزاب",
+   "name_simple": "Al-Ahzab",
+   "meanings": {
+    "en": "The Combined Forces",
+    "ur": "متحد گروہ"
+   },
+   "revelation_place": "madinah",
+   "verses_count": 73
+  }
+ ]
 }
