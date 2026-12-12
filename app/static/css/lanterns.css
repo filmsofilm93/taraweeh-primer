@@ -1,1 +1,119 @@
-/* The lanterns (reader/_lanterns.html). */
+/* The lanterns (reader/_lanterns.html).
+
+   The plan's nights as lanterns on two strings, half the plan on each (15 and
+   15 on a 30-night plan), at every width: the reading column is at most 30rem
+   wide, so one row of 30 would draw lanterns too small to see or to tap. A
+   right-to-left page hangs night 1 on the right, as the grid flows.
+
+   Unlit: a quiet outline. Lit: gold, with a flame and a soft glow behind it,
+   and its hidden name says "read" (the shape and the words carry the state,
+   never the colour alone). Tonight's lantern has a gold frame.
+
+   The row is hidden until lanterns.js shows it: without scripts nothing can be
+   known about what was read. Motion: the night being read lights with a glow
+   as its Share card is reached, and only transform and opacity move, inside
+   the no-preference query; otherwise it is simply lit. */
+
+.lanterns { margin-top: 18px; }
+.lanterns[hidden] { display: none; }
+
+/* The symbols' own box: never display:none, or the glow's gradient is lost. */
+.lanterns-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.lantern-stop--core { stop-color: var(--gold-bright); stop-opacity: 0.7; }
+.lantern-stop--mid { stop-color: var(--gold); stop-opacity: 0.24; }
+.lantern-stop--edge { stop-color: var(--gold); stop-opacity: 0; }
+
+.lanterns-title {
+  color: var(--gold); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+}
+html[lang="ur"] .lanterns-title, html[lang="ar"] .lanterns-title {
+  letter-spacing: 0; text-transform: none; font-size: 0.86rem; font-weight: 400;
+}
+
+.lanterns-row {
+  display: grid;
+  grid-template-columns: repeat(var(--lanterns-per-row, 15), minmax(0, 1fr));
+  row-gap: 6px;
+  margin-top: 6px;
+}
+
+/* The string each row hangs from: a hairline across the top of every lantern's cell. */
+.lantern { position: relative; display: flex; justify-content: center; }
+.lantern::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.lantern-mark {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  width: 100%; min-height: var(--tap); padding-bottom: 2px;
+  border: 1.5px solid transparent; border-top: 0; border-radius: 0 0 8px 8px;
+  color: var(--text-muted); text-decoration: none;
+}
+/* Its cord: short and long in turn, like bunting. */
+.lantern-mark::before {
+  content: ""; display: block; width: 1px; height: 4px; background: var(--hairline);
+}
+.lantern:nth-child(even) .lantern-mark::before { height: 9px; }
+
+.lantern-art { display: block; width: min(100%, 22px); height: auto; overflow: visible; }
+
+/* Unlit: an outline in the quiet colour of the sky's lines, a little lighter than
+   them so it stands at 3 to 1 against the sky. */
+.lantern-body { fill: none; stroke: var(--text-muted); stroke-opacity: 0.6; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+.lantern-flame, .lantern-glow { opacity: 0; }
+
+/* Lit. */
+.lantern.is-lit .lantern-body { fill: var(--gold); fill-opacity: 0.2; stroke: var(--gold); stroke-opacity: 1; }
+.lantern.is-lit .lantern-flame { opacity: 1; fill: var(--gold-bright); }
+.lantern.is-lit .lantern-glow { opacity: 0.85; }
+
+/* Tonight: a gold frame round its lantern. */
+.lantern.is-tonight .lantern-mark { border-color: var(--gold); }
+
+/* The name that is true is the one a screen reader hears. */
+.lantern.is-lit .lantern-unread, .lantern:not(.is-lit) .lantern-read { display: none; }
+
+a.lantern-mark:hover .lantern-body { stroke-opacity: 1; }
+.lantern-mark:focus-visible { outline-offset: 1px; }
+
+.lanterns-count { margin-top: 10px; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+.lanterns-all { margin-top: 4px; color: var(--gold); font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.45; }
+.lanterns-note { margin-top: 2px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+html[lang="ur"] .lanterns-count, html[lang="ur"] .lanterns-note, html[lang="ur"] .lanterns-all { line-height: 2.1; }
+html[lang="ur"] .lanterns-all { font-family: var(--font-urdu-heading); }
+html[lang="ar"] .lanterns-all { font-family: var(--font-arabic-heading); }
+
+/* On the nights page the row sits on the sky above the list, with room under it. */
+.single .lanterns { margin-top: 4px; margin-bottom: 22px; }
+
+/* The night being read, as its Share card is reached: the glow swells and
+   settles, and the flame rises. Only for readers who have not asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .lantern-glow, .lantern-flame { transform-box: fill-box; transform-origin: 50% 100%; }
+  .lantern.is-lighting .lantern-glow { animation: lantern-glow 1.6s var(--ease-out) both; }
+  .lantern.is-lighting .lantern-flame { animation: lantern-flame var(--t-settle) var(--ease-spring) 0.15s both; }
+  @keyframes lantern-glow {
+    from { opacity: 0; transform: scale(0.4); }
+    45% { opacity: 1; transform: scale(1.2); }
+    to { opacity: 0.85; transform: scale(1); }
+  }
+  @keyframes lantern-flame {
+    from { opacity: 0; transform: scale(0.4, 0.2); }
+    to { opacity: 1; transform: scale(1, 1); }
+  }
+}
+
+@media (forced-colors: active) {
+  .lantern-body { stroke: CanvasText; stroke-opacity: 1; }
+  .lantern.is-lit .lantern-body { fill: none; stroke: Highlight; }
+  .lantern.is-lit .lantern-flame { fill: Highlight; }
+  .lantern-glow, .lantern.is-lit .lantern-glow { opacity: 0; }
+  .lantern.is-tonight .lantern-mark { border-color: CanvasText; }
+  .lantern::before, .lantern-mark::before { border-color: CanvasText; background: CanvasText; }
+}
+
+/* What one browser remembers means nothing on paper. */
+@media print {
+  .lanterns { display: none; }
+}

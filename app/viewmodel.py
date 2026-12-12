@@ -399,6 +399,26 @@ class MosqueView:
     is_demo: bool
 
 
+@dataclass(frozen=True)
+class LanternNight:
+    number: int
+    label: str  # "Night 3", or its Urdu or Arabic ordinal
+    opens: bool  # the reader can open this night's page
+
+
+@dataclass(frozen=True)
+class LanternsView:
+    """The plan's nights as a row of lanterns (``reader/_lanterns.html``).
+
+    Which nights are lit is known only to the reader's own browser; the page
+    says how many there are, which ones open and which one is tonight.
+    """
+
+    nights: tuple[LanternNight, ...]  # every night of the plan, from night 1
+    tonight: int | None  # tonight's number while taraweeh is on, else None
+    current: int | None = None  # the night this page shows (a night's page only)
+
+
 @dataclass
 class NightView:
     """One night, ready to render. Fields past ``trust_line`` need a ready primer."""
@@ -458,6 +478,7 @@ class NightView:
     quiz_ai_label: str = ""  # the quiz's own AI line
     reciter_name: str = ""
     cards: tuple[str, ...] = ()
+    lanterns: LanternsView | None = None  # the Share card's row of the plan's nights
 
     @property
     def is_ready(self) -> bool:
@@ -485,6 +506,7 @@ class NightsView:
     tonight: int | None
     rows: tuple[NightRow, ...] = ()  # newest first
     moon: moon.MoonRing | None = None
+    lanterns: LanternsView | None = None  # the row of the plan's nights above the list
 
 
 # -- Arabic inside a translation ------------------------------------------------
@@ -1229,6 +1251,32 @@ def _progress(meta: QuranMeta, from_key: str, to_key: str, language: str) -> Pro
     return Progress(first, last, before, after, round(100 * after / QUARTER_COUNT), label, whole)
 
 
+def lanterns_view(
+    mosque: Mosque, schedule: Schedule, language: str, current: int | None = None
+) -> LanternsView:
+    """Every night of the mosque's plan, and which of them a reader can open.
+
+    A night opens as its route allows: the demo opens every night; another
+    mosque opens the nights up to tonight once taraweeh has begun (every night
+    once the khatm is complete) and none before the first night.
+    """
+    count = schedule.last_night
+    if mosque.is_demo:
+        opens_to = count
+    elif schedule.state == schedule_rules.BEFORE:
+        opens_to = 0
+    else:
+        opens_to = min(schedule.tonight, count)
+    return LanternsView(
+        nights=tuple(
+            LanternNight(number=n, label=night_label(n, language), opens=n <= opens_to)
+            for n in range(1, count + 1)
+        ),
+        tonight=schedule.tonight if schedule.state == schedule_rules.ACTIVE else None,
+        current=current,
+    )
+
+
 def _mosque_view(mosque: Mosque) -> MosqueView:
     return MosqueView(mosque.slug, mosque.name, mosque.city or "", mosque.is_demo)
 
@@ -1504,6 +1552,7 @@ def build_night(
 
     view.state = TONIGHT if view.is_tonight else PAST
     view.primer_id = primer.id
+    view.lanterns = lanterns_view(mosque, schedule, language, night.number)
     # Every hide decision for the page is made in here, in the page's language:
     # a line of data/hidden.txt such as "ar:quiz-..." hides on Arabic pages only.
     with hidden.scoped(view.language):
@@ -1787,6 +1836,7 @@ def build_nights(
         tonight=schedule.tonight if schedule.state == schedule_rules.ACTIVE else None,
         rows=tuple(rows),
         moon=ring,
+        lanterns=lanterns_view(mosque, schedule, language),
     )
 
 
