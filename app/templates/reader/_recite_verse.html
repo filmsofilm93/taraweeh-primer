@@ -1,0 +1,10 @@
+{#- One verse found by listening, on its paper panel (the same macro as every verse),
+    and a link to the open night that holds it. A piece of the Recite page. -#}
+{% from "reader/_macros.html" import ref, verse_paper, icon %}
+<article class="listen recite-found-verse" data-found-key="{{ verse.ref.key }}">
+  <header class="listen-head"><div class="listen-what"><h3 class="listen-ref">{{ ref(verse.ref) }}</h3></div></header>
+  {{ verse_paper(verse, lang, dir) }}
+  {% if night_path %}
+  <p class="row-link"><a href="{{ night_path }}">{{ icon('moon') }}<span>{{ t(lang, 'recite_find_open_night', night=night_label) }}</span>{{ icon('forward', flip=(dir != 'rtl')) }}</a></p>
+  {% endif %}
+</article>

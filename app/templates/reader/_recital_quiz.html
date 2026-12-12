@@ -1,0 +1,90 @@
+{#- Questions on recited verses (app/recite.py), drawn in the night quiz's own markup
+    so quiz.js and extras.css serve both. A piece of the Recite page.
+
+    As in _quiz.html: the questions, options and explanations are the model's own
+    words, checked by code and by a blind second reading; the verse behind each
+    answer is the stored Arabic and the named translation, drawn by verse_paper.
+    The passages the questions were guided by are named and linked on Qaf; no book
+    text is shown. Nothing is sent to the server and no score is kept by it. -#}
+{% from "reader/_macros.html" import icon, ref, verse_paper %}
+{% set count = quiz.questions|length %}
+<div class="quiz recital-quiz" data-quiz data-quiz-key="recital-{{ quiz.key }}"
+     data-right="{{ t(lang, 'reader_quiz_right') }}"
+     data-wrong="{{ t(lang, 'reader_quiz_wrong') }}"
+     data-score="{{ t(lang, 'reader_quiz_score', n='{n}', total='{total}') }}">
+  <div class="progress quiz-progress" aria-hidden="true">
+    {% for q in quiz.questions %}<span class="progress-seg"></span>{% endfor %}
+  </div>
+  {% for q in quiz.questions %}
+  <div class="quiz-item" id="quiz-q{{ q.number }}" data-quiz-item data-answer="{{ q.answer }}">
+    <h3 class="quiz-question" id="quiz-q{{ q.number }}-text" tabindex="-1">
+      <span class="quiz-count">{{ t(lang, 'reader_quiz_count', n=q.number, total=count) }}</span>
+      <span class="quiz-question-text" lang="{{ quiz_lang }}" dir="{{ quiz_dir }}">{{ q.question }}</span>
+    </h3>
+    <ol class="quiz-options" aria-labelledby="quiz-q{{ q.number }}-text">
+      {% for option in q.options %}
+      <li class="quiz-choice" data-quiz-option="{{ loop.index }}"><span class="quiz-option-text" lang="{{ quiz_lang }}" dir="{{ quiz_dir }}">{{ option }}</span></li>
+      {% endfor %}
+    </ol>
+    <details class="quiz-answer">
+      <summary><span>{{ t(lang, 'reader_quiz_show_answer') }}</span>{{ icon('down') }}</summary>
+      <div class="quiz-answer-body">
+        <p class="quiz-right" data-quiz-right><span class="quiz-right-label">{{ t(lang, 'reader_quiz_answer') }}</span> <strong class="quiz-right-text" lang="{{ quiz_lang }}" dir="{{ quiz_dir }}">{{ q.answer_text }}</strong></p>
+        <p class="quiz-explain" data-quiz-explain lang="{{ quiz_lang }}" dir="{{ quiz_dir }}">{{ q.explain }}</p>
+        <div class="quiz-after" data-quiz-after>
+          <p class="quiz-verse-label">{{ t(lang, 'reader_quiz_verse_one' if q.verses|length == 1 else 'reader_quiz_verse_many') }}</p>
+          {% for verse in q.verses %}
+          <article class="listen listen--dua quiz-verse">
+            <header class="listen-head"><div class="listen-what"><p class="listen-ref">{{ ref(verse.ref) }}</p></div></header>
+            {{ verse_paper(verse, lang, dir) }}
+          </article>
+          {% endfor %}
+          <p class="quiz-step" hidden>
+            <button type="button" class="button button--gold button--wide" data-quiz-next><span>{{ t(lang, 'reader_quiz_finish' if loop.last else 'reader_quiz_next') }}</span>{{ icon('forward', flip=true) }}</button>
+          </p>
+        </div>
+      </div>
+    </details>
+  </div>
+  {% endfor %}
+
+  <div class="quiz-result" data-quiz-result hidden>
+    <p class="quiz-stars" aria-hidden="true">
+      {%- for q in quiz.questions %}{% set x = loop.index0 - (count - 1) / 2 -%}
+      <svg class="quiz-star" data-quiz-star viewBox="-12 -12 24 24" focusable="false" style="--i:{{ loop.index0 }};--dy:{{ '%.1f'|format(x * x * 2.5) }}px"><path d="M0-11C.8-3.2 3.2-.8 11 0C3.2.8 .8 3.2 0 11C-.8 3.2-3.2.8-11 0C-3.2-.8-.8-3.2 0-11Z"/></svg>
+      {%- endfor -%}
+    </p>
+    <h3 class="quiz-score" tabindex="-1" data-quiz-score>
+      <span class="quiz-score-count" data-quiz-score-count></span>
+      <span class="quiz-score-words">{{ t(lang, 'reader_quiz_score_words') }}</span>
+    </h3>
+    <p class="quiz-kind">{{ t(lang, 'reader_quiz_kind') }}</p>
+    <p class="quiz-result-actions">
+      <button type="button" class="button button--ghost" data-quiz-again>{{ icon('again') }}<span>{{ t(lang, 'reader_quiz_again') }}</span></button>
+    </p>
+  </div>
+
+  <template data-quiz-mark="chosen-right"><span class="quiz-mark quiz-mark--right">{{ icon('check') }}<span>{{ t(lang, 'reader_quiz_mark_chosen_right') }}</span></span></template>
+  <template data-quiz-mark="right"><span class="quiz-mark quiz-mark--right">{{ icon('check') }}<span>{{ t(lang, 'reader_quiz_mark_right') }}</span></span></template>
+  <template data-quiz-mark="chosen"><span class="quiz-mark quiz-mark--chosen">{{ icon('cross') }}<span>{{ t(lang, 'reader_quiz_mark_chosen') }}</span></span></template>
+</div>
+
+{% if in_english %}<p class="trust">{{ t(lang, 'recite_questions_in_english') }}</p>{% endif %}
+{% if widened %}<p class="trust">{{ t(lang, 'recite_questions_widened') }}</p>{% endif %}
+{% if sources %}
+<div class="recite-sources">
+  <p class="recite-sources-title">{{ t(lang, 'recite_sources') }}</p>
+  <ul class="recite-sources-list">
+    {% for s in sources %}
+    {% set arabic = lang != 'en' and (s.title_ar or s.book_ar) %}
+    <li>
+      {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{% endif %}
+      <span {% if arabic %}lang="ar" dir="rtl"{% else %}lang="en" dir="ltr"{% endif %} translate="no">{{ (s.title_ar or s.book_ar) if arabic else (s.title_en or s.book) }}</span>
+      {% if s.url %}{{ icon('external') }}<span class="visually-hidden"> ({{ t(lang, 'reader_opens_new') }})</span></a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<p class="quiz-private">{{ t(lang, 'reader_quiz_private') }}</p>
+<p class="ai-label recite-ai"><span class="ai-badge" aria-hidden="true" lang="en" dir="ltr">AI</span> <span class="ai-text">{{ t(lang, 'recite_questions_ai', translation=translation_name) }}</span></p>

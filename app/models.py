@@ -209,6 +209,38 @@ class Passage(Base):
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class RecitalQuiz(Base):
+    """Questions on verses a reader recited on the Recite page (``app/recite.py``).
+
+    Written on request, once per range, language and version
+    (``recital_key``), and kept: the same verses recited again are answered
+    from here. ``content`` is ``{"questions": [...], "sources": [...],
+    "language": "<the questions' language>"}``: keys, numbers, the model's
+    own words and the citations of the Qaf passages the questions drew on.
+    No Quran text and no book text.
+    """
+
+    __tablename__ = "recital_quiz"
+
+    QUEUED = "queued"
+    WRITING = "writing"
+    READY = "ready"
+    NONE = "none"  # every question failed its checks: nothing to show
+    FAILED = "failed"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    recital_key: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    from_key: Mapped[str] = mapped_column(String(8))
+    to_key: Mapped[str] = mapped_column(String(8))
+    language: Mapped[str] = mapped_column(String(8))
+    status: Mapped[str] = mapped_column(String(16), default=QUEUED)
+    content: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    mosque_slug: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
 class Meta(Base):
     """Small named facts the pages need, such as the translation and reciter names."""
 

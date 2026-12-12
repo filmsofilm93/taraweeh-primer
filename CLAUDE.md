@@ -79,10 +79,10 @@ python main.py            # http://localhost:5000
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
 | `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`). A line may begin with a language code (`ar:quiz-...`) and then hides in that language only: a page decides inside `with hidden.scoped(language):` (`language_of`, `hidden_by`) |
-| `app/strings/` | Interface strings: `common`, `reader`, `lead` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
+| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
-| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), the wording rules both must pass (`wording.py`, which also holds `QuranWording`, the Arabic rule against the Quran's own words), checks; `replies.py` makes a failed build forget its cached model replies |
+| `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), questions on recited verses (`recital_quiz.py`), the wording rules both must pass (`wording.py`, which also holds `QuranWording`, the Arabic rule against the Quran's own words), checks; `replies.py` makes a failed build forget its cached model replies |
 | `app/generation.py` | Queue, caps, worker, seed loading |
 | `app/security.py` | Edit PIN, lead session, CSRF, lockout |
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
@@ -90,6 +90,8 @@ python main.py            # http://localhost:5000
 | `app/routes/lead.py` | Home, create a mosque, lead pages, prep sheet, poster, link image |
 | `app/routes/language.py` | Which language a page is shown in: `?lang=`, then the cookie, then the browser's preference, then English. `other_language` is the quick switch (Arabic on an English page, English on the others); `language_choices` fills the menu |
 | `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at start-up when `DEMO_PIN` is set |
+| `app/recite.py`, `app/routes/recite.py` | Recite (Tilawa): `/m/<slug>/recite` and `/m/<slug>/night/<n>/recite` (revise a night's verses, or find a verse heard), the found verse, and questions on recited verses (`RecitalQuiz` table, own caps) |
+| `app/static/vendor/tilawa/` | The Tilawa engine (`@tilawa/core` 2.4.0, MIT) bundled into one file, with its licence and how it was made; `static/js/recite.js` drives it |
 | `app/og.py`, `app/poster.py` | The link-preview picture and the door poster |
 | `app/i18n.py` | `LANGUAGES` (English, العربية, اردو, in that order), `SECOND_LANGUAGE` (`ar`), `RTL_LANGUAGES`; merges `app/strings/`; `t(lang, key)` falls back to English, then to the key; `has_text` |
 | `data/qul/` | QUL files, byte for byte as downloaded |
@@ -240,5 +242,25 @@ python main.py            # http://localhost:5000
   drawing. The paper frame is on screen only, on the reader's panels; print,
   forced colours and the prep sheet keep the plain rule. The browser tab
   keeps `icon.svg`; a phone's home screen gets `apple-touch-icon.png`.
+- **Recite (Tilawa, 12 Dec 2026, Qasim's ask).** Tilawa runs in the
+  reader's browser: the voice never leaves the phone. The page loads the
+  engine from `static/vendor/tilawa/`; the engine fetches its model (25 MB
+  on phones, 68 MB on computers), word reference and runtime from
+  `https://tilawa.dev/v3/` once and keeps them; it sends anonymous usage
+  counts (never audio) to tilawa.dev. The models are CC BY 4.0, so the page
+  credits Tilawa. A night's stretches are cut at every surah and quarter
+  (Tilawa follows a passage inside one surah). Each word on the page is a
+  stored Quran Foundation word, so the first visit to a night fetches its
+  Uthmani words once (`recite.fill_text`, about 2 s a juz). Questions on
+  recited verses are a reader's request, which the brief otherwise never
+  allows, so they have caps of their own (`MAX_SETS_PER_DAY`,
+  `MAX_SETS_PER_MOSQUE_PER_DAY`) besides Qaf's weekly stop, and each set is
+  kept by its verse range and language, so a range asked again costs
+  nothing. `recital_quiz.py` sends Prompt 9 as the night quiz does, plus
+  `RECITAL_NOTE` (Qaf commentary passages, as data, choose what to ask; the
+  answer must still come from the translation), runs the night quiz's checks
+  and blind second pass, and keeps no book text (sources are links). Fewer
+  than 12 recited verses are widened to their neighbours. It is versioned on
+  its own (`recital_quiz.VERSION`); it adds nothing to `STAGE_VERSIONS`.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

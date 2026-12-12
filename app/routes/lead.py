@@ -74,7 +74,8 @@ RESERVED_SLUGS = frozenset(
     demo
     new m og static healthz favicon robots
     edit pin poster prep retry created signout tonight nights night print lang
-    css js img fonts
+    css js img fonts vendor
+    recite verse questions
     script app
     admin api about help login logout account settings test null none
     """.split()

@@ -1,0 +1,164 @@
+{#- The Recite page (app/recite.py): Tilawa listens while the reader recites.
+
+    Rules kept here:
+    - Quran text is the stored text, word by word as the verse table holds it, with
+      lang="ar" dir="rtl" translate="no", on a paper panel. Nothing here is typed.
+    - Without scripts the page still shows tonight's verses, a stretch at a time,
+      and says what the page does; the listening needs the script.
+    - The voice never leaves the phone: recite.js runs Tilawa in the browser.
+    - A word's state is said by a mark and by words for a screen reader, never by
+      colour alone. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools, icon, ref, span %}
+{% block page_class %}reader--recite{% endblock %}
+{% block page_head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/extras.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/recite.css') }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="application/json" id="recite-strings">{{ strings|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/recite.js') }}" defer></script>
+{% endblock %}
+{% block page %}
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=(dir == 'rtl')) }}<span>{{ mosque.name }}</span></a></p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
+    </div>
+  </header>
+  <main class="single recite" id="recite"
+        data-recite
+        data-tilawa="{{ tilawa_url }}"
+        data-quiz-js="{{ url_for('static', filename='js/quiz.js') }}"
+        data-verse-url="{{ api.verse }}"
+        data-questions-url="{{ api.questions }}"
+        data-csrf="{{ csrf_token() }}"
+        data-lang="{{ lang }}">
+    {% if not page.has_verses %}
+      <h1 class="card-title">{{ t(lang, 'recite_title') }}</h1>
+      <p class="recite-intro">{{ t(lang, 'recite_no_night') }}</p>
+      <p class="row-link"><a href="{{ paths.tonight }}">{{ icon('moon') }}<span>{{ t(lang, 'recite_back') }}</span>{{ icon('forward', flip=(dir != 'rtl')) }}</a></p>
+    {% else %}
+      <p class="eyebrow">{{ page.night_label }}</p>
+      <h1 class="card-title">{{ t(lang, 'recite_title') if page.is_tonight else t(lang, 'recite_title_past', night=page.night_label) }}</h1>
+      {% if page.range %}<p class="card-range">{{ span(page.range.start, page.range.end, lang) }}</p>{% endif %}
+
+      <div class="recite-tabs" role="group" aria-label="{{ t(lang, 'recite_title') }}" data-tabs hidden>
+        <button type="button" class="recite-tab" aria-pressed="true" data-tab="revise">{{ t(lang, 'recite_tab_revise') }}</button>
+        <button type="button" class="recite-tab" aria-pressed="false" data-tab="find">{{ t(lang, 'recite_tab_find') }}</button>
+      </div>
+
+      {#- Revise: choose a stretch and a way, then Begin. -#}
+      <section class="recite-panel" data-panel="revise">
+        <p class="recite-intro">{{ t(lang, 'recite_intro') }}</p>
+        <fieldset class="recite-field">
+          <legend class="recite-legend">{{ t(lang, 'recite_choose') }}</legend>
+          <div class="recite-stretches">
+          {% for s in page.stretches %}
+            <label class="recite-choice">
+              <input type="radio" name="stretch" value="{{ s.number }}" {% if loop.first %}checked{% endif %}
+                     data-surah="{{ s.surah }}" data-from="{{ s.from_ayah }}" data-to="{{ s.to_ayah }}">
+              <span class="recite-choice-text">
+                <span class="recite-choice-title">{{ span(s.start, s.end, lang) }}</span>
+                <span class="recite-choice-sub">{{ t(lang, 'recite_verses_one') if s.count == 1 else (t(lang, 'recite_verses_two') if s.count == 2 else t(lang, 'recite_verses_many', n=s.count)) }}</span>
+              </span>
+            </label>
+          {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="recite-field">
+          <legend class="recite-legend">{{ t(lang, 'recite_how') }}</legend>
+          <label class="recite-choice">
+            <input type="radio" name="mode" value="memory" checked>
+            <span class="recite-choice-text">
+              <span class="recite-choice-title">{{ t(lang, 'recite_mode_memory') }}</span>
+              <span class="recite-choice-sub">{{ t(lang, 'recite_mode_memory_sub') }}</span>
+            </span>
+          </label>
+          <label class="recite-choice">
+            <input type="radio" name="mode" value="reading">
+            <span class="recite-choice-text">
+              <span class="recite-choice-title">{{ t(lang, 'recite_mode_reading') }}</span>
+              <span class="recite-choice-sub">{{ t(lang, 'recite_mode_reading_sub') }}</span>
+            </span>
+          </label>
+        </fieldset>
+        <p class="recite-go" hidden data-js-only>
+          <button type="button" class="button button--gold button--wide" data-begin>{{ icon('play') }}<span>{{ t(lang, 'recite_begin') }}</span></button>
+        </p>
+      </section>
+
+      {#- Find a verse: listen to a few words, show the verse. -#}
+      <section class="recite-panel" data-panel="find" hidden>
+        <p class="recite-intro">{{ t(lang, 'recite_find_intro') }}</p>
+        <p class="recite-go">
+          <button type="button" class="button button--gold button--wide" data-find>{{ icon('play') }}<span>{{ t(lang, 'recite_find_listen') }}</span></button>
+        </p>
+      </section>
+
+      {#- While listening: what is happening, the download, the level, and Stop. -#}
+      <section class="recite-live" data-live hidden>
+        <p class="recite-status" data-status role="status" aria-live="polite"></p>
+        <div class="recite-meter" data-meter aria-hidden="true"><span data-meter-bar></span></div>
+        <p class="recite-go">
+          <button type="button" class="button button--ghost button--wide" data-stop>{{ icon('pause') }}<span>{{ t(lang, 'recite_stop') }}</span></button>
+        </p>
+      </section>
+
+      {#- The verses: every stretch of the night, one shown at a time by the script. -#}
+      <div class="recite-text" data-text>
+      {% for s in page.stretches %}
+        <section class="paper recite-paper" data-stretch="{{ s.number }}" aria-label="{{ s.start.label }} – {{ s.end.label }}">
+          <p class="recite-paper-ref">{{ span(s.start, s.end, lang) }}</p>
+          <p class="quran recite-verses" lang="ar" dir="rtl" translate="no">
+            {%- for v in s.verses -%}
+            <span class="rv" data-key="{{ v.key }}" data-surah="{{ v.surah }}" data-ayah="{{ v.ayah }}" data-words="{{ v.words|length }}">
+              {%- for w in v.words %}<span class="rw" data-w="{{ loop.index }}">{{ w }}</span> {% endfor -%}
+              {%- if v.end %}<span class="rv-end">{{ v.end }}</span>{% endif -%}
+            </span> {% endfor -%}
+          </p>
+        </section>
+      {% endfor %}
+      </div>
+
+      {#- After a recitation: what was recited, the slips, and the way to questions. -#}
+      <section class="recite-result" data-result hidden tabindex="-1" aria-labelledby="recite-result-title">
+        <h2 class="recite-result-title" id="recite-result-title">{{ t(lang, 'recite_done_title') }}</h2>
+        <p class="recite-result-line" data-result-line></p>
+        <p class="recite-result-slips" data-slips-line></p>
+        <ol class="recite-slips" data-slips></ol>
+        <div class="recite-result-actions">
+          <button type="button" class="button button--gold button--wide" data-ask>{{ icon('question') }}<span>{{ t(lang, 'recite_questions') }}</span></button>
+          <p class="recite-ask-sub">{{ t(lang, 'recite_questions_sub') }}</p>
+          <button type="button" class="button button--ghost button--wide" data-again>{{ icon('again') }}<span>{{ t(lang, 'recite_again') }}</span></button>
+        </div>
+      </section>
+
+      {#- A verse found by listening (a piece the server draws: the verse on its paper panel). -#}
+      <section class="recite-found" data-found hidden tabindex="-1" aria-labelledby="recite-found-title">
+        <h2 class="recite-result-title" id="recite-found-title">{{ t(lang, 'recite_find_found') }}</h2>
+        <div data-found-verse></div>
+        <div class="recite-result-actions">
+          <button type="button" class="button button--gold button--wide" data-ask-found>{{ icon('question') }}<span>{{ t(lang, 'recite_find_questions') }}</span></button>
+          <button type="button" class="button button--ghost button--wide" data-find-again>{{ icon('again') }}<span>{{ t(lang, 'recite_find_again') }}</span></button>
+        </div>
+      </section>
+
+      {#- Questions on what was recited: how they are going, then the quiz itself. -#}
+      <section class="recite-questions" data-questions hidden tabindex="-1">
+        <p class="recite-status" data-questions-status role="status" aria-live="polite"></p>
+        <div data-questions-body></div>
+      </section>
+
+      <div class="recite-notes">
+        <p class="trust">{{ icon('shield') }} {{ t(lang, 'recite_privacy') }}</p>
+        <p class="trust">{{ t(lang, 'recite_download') }} {{ t(lang, 'recite_limits') }}</p>
+        <p class="credit">{{ t(lang, 'recite_credit', site='<a href="https://tilawa.dev" target="_blank" rel="noopener" lang="en" dir="ltr" translate="no">' ~ tilawa_site ~ '</a>', licence='<span lang="en" dir="ltr" translate="no">' ~ tilawa_licence ~ '</span>')|safe }}</p>
+      </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

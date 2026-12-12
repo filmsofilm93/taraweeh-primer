@@ -14,9 +14,9 @@ import string
 
 import pytest
 
-from app.strings import common, lead, reader
+from app.strings import common, lead, reader, recite
 
-MODULES = (common, reader, lead)
+MODULES = (common, reader, lead, recite)
 IDS = [module.__name__.rsplit(".", 1)[-1] for module in MODULES]
 
 # Latin words an Arabic string may carry: names that are Latin in the English

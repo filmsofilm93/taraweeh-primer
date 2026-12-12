@@ -42,6 +42,25 @@
       </a>
     </p>
     {% endif %}
+
+    {#- Tilawa (app/recite.py): recite the night's verses, or find one heard in the prayer. -#}
+    {% if view.night %}
+    {% set recite_path = '/m/' ~ mosque.slug ~ ('/recite' if view.is_tonight else '/night/' ~ view.night ~ '/recite') %}
+    <p class="row-link way-in way-in--recite">
+      <a href="{{ recite_path }}">
+        {{ icon('play') }}
+        <span><span class="way-title">{{ t(lang, 'recite_way_in' if view.is_tonight else 'recite_way_in_past') }}</span> <span class="way-sub">{{ t(lang, 'recite_way_in_sub') }}</span></span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    <p class="row-link way-in way-in--find">
+      <a href="{{ recite_path }}#find">
+        {{ icon('question') }}
+        <span><span class="way-title">{{ t(lang, 'recite_find_way_in') }}</span> <span class="way-sub">{{ t(lang, 'recite_find_way_in_sub') }}</span></span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    {% endif %}
   </div>
   {{ card_nav(n, total, lang) }}
 </section>

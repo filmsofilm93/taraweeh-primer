@@ -1,0 +1,124 @@
+/* The Recite page (templates/reader/recite.html, js/recite.js).
+
+   Built on reader.css and the design tokens. A word's state is never told by
+   colour alone: a missed word is underlined twice, a word said differently is
+   struck through with a wavy line, an added word carries a small "+" before
+   it, and each of them carries words for a screen reader (recite.js). */
+
+.recite { padding-top: 8px; padding-bottom: 40px; }
+.recite .card-title { margin-top: 2px; }
+.top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
+.top-back .icon { color: var(--gold); }
+
+.recite-intro { margin-top: 14px; color: var(--text-2); font-size: 1rem; line-height: 1.6; }
+
+/* Revise / Find a verse */
+.recite-tabs { display: flex; gap: 6px; margin-top: 18px; padding: 4px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--surface-faint); }
+.recite-tabs[hidden] { display: none; }
+.recite-tab {
+  flex: 1; min-height: var(--tap); border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer;
+}
+.recite-tab[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); }
+.recite-tab:disabled { opacity: 0.55; cursor: default; }
+.reader .recite-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* The choices */
+.recite-field { margin-top: 20px; border: 0; padding: 0; min-width: 0; }
+.recite-legend { margin-bottom: 8px; color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+html[lang="ar"] .recite-legend, html[lang="ur"] .recite-legend { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+.recite-stretches { display: grid; gap: 8px; max-height: 18rem; overflow-y: auto; padding: 2px; }
+.recite-choice {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; min-height: var(--tap);
+  border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface-faint); cursor: pointer;
+}
+.recite-choice + .recite-choice { margin-top: 8px; }
+.recite-stretches .recite-choice + .recite-choice { margin-top: 0; }
+.recite-choice:has(input:checked) { border-color: var(--gold); background: var(--gold-wash); }
+.recite-choice input { margin-top: 4px; accent-color: var(--gold); width: 18px; height: 18px; flex: none; }
+.recite-choice-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recite-choice-title { font-weight: 600; }
+.recite-choice-sub { color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; }
+.recite-go { margin-top: 18px; }
+.recite-go[hidden] { display: none; }
+
+/* While listening */
+.recite-live { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface-veil); }
+.recite-live[hidden] { display: none; }
+.recite-status { color: var(--text); font-size: 1rem; line-height: 1.5; min-height: 1.5em; }
+.recite-meter { height: 6px; margin-top: 12px; border-radius: 6px; background: var(--hairline); overflow: hidden; }
+.recite-meter span { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left center; transition: transform 80ms linear; }
+html[dir="rtl"] .recite-meter span { transform-origin: right center; }
+.is-listening .recite-meter { display: block; }
+/* While listening, the choices step aside: the live panel and the verses come to the top. */
+.is-listening .recite-tabs,
+.is-listening .recite-panel { display: none; }
+.recite-live .recite-go { margin-top: 12px; }
+
+/* The verses */
+.recite-text { margin-top: 20px; }
+.recite-text[hidden] { display: none; }
+.recite-paper[hidden] { display: none; }
+.recite-paper-ref { color: var(--ink-muted); font-size: 0.84rem; margin-bottom: 8px; }
+.recite-verses { line-height: 2.2; }
+.rv-end { color: var(--ink-muted); padding-inline: 2px; }
+.rw { border-radius: 4px; transition: background-color 0.2s linear, color 0.2s linear; }
+.rw.is-heard { color: var(--ink); }
+.rw.is-current { background: var(--mark); box-shadow: 0 0 0 2px var(--mark); }
+
+/* From memory: a word stays hidden (its place kept, so nothing moves) until it is heard. */
+.is-memory .rw:not(.is-heard):not(.is-shown) {
+  color: transparent;
+  background: linear-gradient(to top, var(--paper-rule) 0 2px, transparent 2px);
+}
+.is-memory .rv-end { color: var(--ink-muted); }
+
+/* A possible slip, while Tilawa waits for the next word */
+.rw.is-suspect { background: rgba(201, 181, 136, 0.45); }
+/* Slips Tilawa is sure of */
+.rw.is-missed { color: #8A2F1E; text-decoration: underline double; text-decoration-color: #8A2F1E; text-underline-offset: 6px; }
+.rw.is-wrong { color: #8A2F1E; text-decoration: underline wavy; text-decoration-color: #8A2F1E; text-underline-offset: 6px; }
+.rw.is-skipped { color: #8A2F1E; text-decoration: underline dotted; text-decoration-color: #8A2F1E; text-underline-offset: 6px; }
+.rw.is-added::before {
+  content: "+"; display: inline-block; margin-inline-end: 3px; padding: 0 5px; border-radius: 999px;
+  background: #8A2F1E; color: var(--paper); font-family: var(--font-text); font-size: 0.6em; line-height: 1.5; vertical-align: super;
+}
+.rw.is-flash { animation: recite-flash 1.2s var(--ease-calm) 2; }
+@keyframes recite-flash { 50% { background: var(--mark); } }
+@media (prefers-reduced-motion: reduce) {
+  .rw, .recite-meter span { transition: none; }
+  .rw.is-flash { animation: none; outline: 2px solid #8A2F1E; }
+}
+
+/* After a recitation */
+.recite-result, .recite-found, .recite-questions { margin-top: 22px; }
+.recite-result[hidden], .recite-found[hidden], .recite-questions[hidden] { display: none; }
+.recite-result-title { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 400; }
+.recite-result-line, .recite-result-slips { margin-top: 8px; color: var(--text-2); line-height: 1.55; }
+.recite-slips { margin-top: 8px; padding-inline-start: 1.3em; list-style: decimal; }
+.recite-slips li { padding: 4px 0; line-height: 1.5; }
+.recite-slips li span { margin-inline-end: 8px; }
+.recite-show { min-height: 36px; padding-block: 4px; }
+.recite-result-actions { display: grid; gap: 10px; margin-top: 16px; }
+.recite-ask-sub { margin-top: -4px; color: var(--text-muted); font-size: 0.84rem; line-height: 1.45; }
+.recite-ask-sub[hidden], .recite-result-actions [hidden] { display: none; }
+
+/* Questions */
+.recite-questions .quiz { margin-top: 12px; }
+.recite-sources { margin-top: 22px; }
+.recite-sources-title { color: var(--text-2); font-size: 0.9rem; }
+.recite-sources-list { margin-top: 6px; padding: 0; list-style: none; }
+.recite-sources-list li { padding: 6px 0; border-top: 1px solid var(--hairline); }
+.recite-sources-list a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: var(--text); text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 4px; }
+.recite-sources-list .icon { color: var(--gold); }
+.recite-sources-list [lang="ar"] { font-family: var(--font-arabic); font-size: 1.05rem; }
+.recite-ai { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
+
+.recite-notes { margin-top: 28px; }
+.recite-notes .trust { display: flex; gap: 6px; align-items: flex-start; }
+.recite-notes .credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 3px; }
+
+@media (forced-colors: active) {
+  .is-memory .rw:not(.is-heard):not(.is-shown) { color: Canvas; background: none; text-decoration: underline dotted; }
+  .rw.is-current { outline: 2px solid Highlight; }
+}
