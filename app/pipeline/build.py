@@ -46,7 +46,7 @@ from ..models import Chapter, EventLog, Passage, Primer, Verse, VerseTranslation
 from ..providers.types import LLM, QafBudgetReached, QafClient
 from ..quran_meta import get_meta
 from ..sources import Sources, get_sources
-from . import checks, deeper, detail, duas, lesson, occasions, outline, quiz, translate, word, wording
+from . import checks, deeper, detail, duas, lesson, occasions, outline, prompts, quiz, translate, word, wording
 from .costs import BUILT_EVENT
 from .errors import PipelineError
 from .keys import current_primer_key, normal_range, pinned_author_set
@@ -451,7 +451,7 @@ def range_reading(session: Session, from_key: str, to_key: str, language: str, m
 
 
 #: What the second pass over an Arabic quiz is told it reads (``cited_name``).
-QURAN_ARABIC_NAME = "the Arabic text of the Quran, as the app stores it"
+QURAN_ARABIC_NAME = prompts.QURAN_ARABIC_NAME
 
 
 def cited_name(language: str) -> str:

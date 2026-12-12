@@ -1670,6 +1670,17 @@ the same order, each {"question", "answer", "note"}:
 - "note": a few plain words on why, when "answer" is 0. Otherwise
   an empty string."""
 
+# Arabic (12 Dec 2026): an Arabic page shows a verse alone, with no
+# translation beside it, so a question of the Arabic quiz is answered from the
+# verse's own Arabic as the app stores it, given as data like a translation.
+#: The name ``build.cited_name`` gives for that text; Prompt 10 then reads as below.
+QURAN_ARABIC_NAME = "the Quran's own Arabic"
+PROMPT_10_ARABIC = (
+    PROMPT_10_TRANSLATED
+    .replace("in the {translation_name} translation.", "in the Quran's own Arabic, as the app stores it.")
+    .replace("as they are\ntranslated here,", "as their Arabic\nreads,")
+)
+
 PROMPT_10_OTHERS = (
     ' Under "Other verses" are verses of the same passage that some'
     "\nof the options are said to be drawn from."
@@ -1799,8 +1810,12 @@ def quiz_check_prompt(
     English pass is given it once, after the questions; a translated quiz
     is only answered from its own verses and is not.
     """
+    if other_lines is not None:
+        template = PROMPT_10
+    else:
+        template = PROMPT_10_ARABIC if translation_name == QURAN_ARABIC_NAME else PROMPT_10_TRANSLATED
     return fill(
-        PROMPT_10 if other_lines is not None else PROMPT_10_TRANSLATED,
+        template,
         translation_name=translation_name,
         others=PROMPT_10_OTHERS if other_lines is not None else "",
         questions=data_block("quiz", quiz_check_block(questions, verse_lines, other_lines)),
