@@ -208,6 +208,8 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(progress.bp)
     app.register_blueprint(share_picture.bp)
     app.jinja_env.globals.update(t=i18n.t, languages=i18n.LANGUAGES, text_dir=i18n.text_dir)
+    # The language menu offers the Quran's second script when its file is listed.
+    app.jinja_env.globals["quran_scripts"] = "text_indopak" in quran_store.script_columns()
 
     @app.get("/healthz")
     def healthz():

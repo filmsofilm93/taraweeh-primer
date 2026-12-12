@@ -51,6 +51,9 @@
      Sans has no Arabic, and without this the sign was left to whatever the device has. */
   --font-text: 'Instrument Sans', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+  /* The Quran's two scripts: a verse paragraph of each sets --font-quran (below). */
+  --font-quran-hafs: 'KFGQPC Hafs', 'Amiri Quran', 'Amiri', serif;
+  --font-quran-indopak: 'DigitalKhatt IndoPak', 'Amiri Quran', 'Amiri', serif;
   /* Book quotes, surah names and Arabic lines on other pages. Amiri stays behind
      it for any sign Noto Sans Arabic lacks. */
   --font-arabic: 'Noto Sans Arabic', 'Amiri', 'Traditional Arabic', sans-serif;
@@ -339,3 +342,15 @@ html[data-size="3"] { --scale: 1.3; }
 @media print {
   .sky { display: none; }
 }
+
+/* The Quran's script (Qasim, 12 Dec 2026). A verse is the Uthmani paragraph
+   (q-hafs when it is the QPC Hafs text), and, when the IndoPak text is stored,
+   a hidden IndoPak paragraph after it (q-has-alt, q-indopak). A reader who
+   picks IndoPak in the language menu gets html[data-script="indopak"] (base.html
+   puts it back on every page), which swaps the two. Every verse rule draws in
+   var(--font-quran), so setting it here reaches reader, print and prep pages. */
+.q-hafs { --font-quran: var(--font-quran-hafs); }
+.q-indopak { --font-quran: var(--font-quran-indopak); }
+html[data-script="indopak"] .q-has-alt { display: none; }
+html[data-script="indopak"] .q-indopak[hidden] { display: block; }
+

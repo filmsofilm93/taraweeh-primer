@@ -175,14 +175,26 @@ body.reader {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   color: var(--text); font-family: var(--font-text); font-size: 1rem; font-weight: 500; text-decoration: none;
 }
-.lang-menu-link:hover { background: var(--gold-wash); }
-.reader .lang-menu-link:focus-visible { outline-offset: -2px; border-radius: 10px; }
+.lang-menu-link:hover, .script-choice-button:hover { background: var(--gold-wash); }
+.reader .lang-menu-link:focus-visible, .reader .script-choice-button:focus-visible { outline-offset: -2px; border-radius: 10px; }
 .lang-menu-link[aria-current] { color: var(--gold); font-weight: 600; }
 .lang-menu-name[lang="en"] { font-family: var(--font-text); }
 .lang-menu-name[lang="ar"] { font-family: var(--font-arabic-text); font-size: 1.12rem; font-weight: 700; }
 .lang-menu-name[lang="ur"] { font-family: var(--font-urdu); font-size: 1.02rem; font-weight: 400; line-height: 2; padding-bottom: 4px; }
 .lang-menu-mark { display: inline-flex; color: var(--gold); }
 .lang-menu-mark .icon { width: 18px; height: 18px; }
+/* The Quran's script, under the languages: buttons, so it shows only with scripts. */
+.script-choice { display: none; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--hairline); }
+.js .script-choice { display: block; }
+.script-choice-button {
+  appearance: none; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: start;
+  color: var(--text); font-family: var(--font-text); font-size: 1rem; font-weight: 500;
+}
+.script-choice-button[aria-pressed="true"] { color: var(--gold); font-weight: 600; }
+.script-choice-button[aria-pressed="false"] .lang-menu-mark { visibility: hidden; }
+html[lang="ar"] .script-choice-name { font-family: var(--font-arabic-text); font-size: 1.05rem; }
+html[lang="ur"] .script-choice-name { font-family: var(--font-urdu); font-size: 1rem; line-height: 2; padding-bottom: 4px; }
 .tool--size { display: none; flex-direction: column; gap: 4px; padding: 0 12px; }
 .js .tool--size { display: inline-flex; }
 .size-glyph { font-family: var(--font-heading); font-size: 13px; line-height: 1; letter-spacing: 0.02em; }

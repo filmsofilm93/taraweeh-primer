@@ -231,7 +231,7 @@ def test_later_files_fill_uthmani_text_words_and_surah_names(session, tmp_path, 
 
     files = placeholder_files()
     files["uthmani.json"] = (
-        {"kind": "script", "script": "qpc-hafs"},
+        {"kind": "script", "script": "uthmani"},
         {k: {"verse_key": k, "text": f"[uthmani {k}]"} for k in SURAH_1},
     )
     files["words.json"] = (

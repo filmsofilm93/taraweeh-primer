@@ -120,6 +120,16 @@ class Verse(Base):
     words: Mapped[list | None] = mapped_column(JSON, nullable=True)
     audio_url: Mapped[str | None] = mapped_column(String(500), nullable=True)  # absolute URL
     quarter: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1..240
+    # The two scripts a reader can choose between (Qasim, 12 Dec 2026), from QUL
+    # files and shown only: the pipeline, Recite and the word data keep
+    # ``text_uthmani`` and ``words``. None until loaded.
+    #: The Uthmani text as QUL's QPC Hafs file has it, the verse's number at its end
+    #: (the KFGQPC Hafs font draws it as the end-of-verse ornament).
+    text_hafs: Mapped[str | None] = mapped_column(Text, nullable=True)
+    #: The IndoPak text: its words joined by spaces, without the verse's number.
+    text_indopak: Mapped[str | None] = mapped_column(Text, nullable=True)
+    #: The same IndoPak words in order (the first is word 1), to mark a word by position.
+    indopak_words: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
     @property
     def display_text(self) -> str:
@@ -276,7 +286,12 @@ class EventLog(Base):
 # time the tables are created, when they are missing. Only columns that may
 # be empty can be added this way.
 
-ADDED_COLUMNS: tuple[tuple[str, str], ...] = (("override", "start_key"),)
+ADDED_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("override", "start_key"),
+    ("verse", "text_hafs"),
+    ("verse", "text_indopak"),
+    ("verse", "indopak_words"),
+)
 
 
 @event.listens_for(Base.metadata, "after_create")

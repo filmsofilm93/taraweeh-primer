@@ -1,4 +1,4 @@
-{% from "reader/_macros.html" import icon, ref, span, quote_block, way_in %}
+{% from "reader/_macros.html" import icon, ref, span, quote_block, way_in, quran_parts, marked_piece %}
 {% from "reader/cards/_nav.html" import card_nav, eyebrow %}
 {% set past = not view.is_tonight %}
 <section class="card card--share" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
@@ -46,7 +46,11 @@
     <section class="word" aria-labelledby="word-title">
       <h3 class="word-heading" id="word-title">{{ t(lang, 'reader_word_heading') }}</h3>
       <div class="paper word-paper">
-        <p class="word-arabic" lang="ar" dir="rtl" translate="no">{{ word.text }}</p>
+        {#- The word as each script writes it, when the verse below could mark it there. -#}
+        {%- set hafs_word = marked_piece(word.verse_parts) if word.hafs else '' -%}
+        {%- set indopak_word = marked_piece(word.indopak_parts) -%}
+        <p class="word-arabic{% if hafs_word %} q-hafs{% endif %}{% if indopak_word %} q-has-alt{% endif %}" lang="ar" dir="rtl" translate="no">{{ hafs_word or word.text }}</p>
+        {% if indopak_word %}<p class="word-arabic q-indopak" lang="ar" dir="rtl" translate="no" hidden>{{ indopak_word }}</p>{% endif %}
         {#- The word's sound in Latin letters, then its short meaning. The word-by-word
             source is English only: on an Urdu or Arabic page the meaning is marked as
             English and the line says so, rather than passing it off as the page's language. -#}
@@ -57,11 +61,14 @@
           {% if word.meaning %}<span class="word-means">{% if word.meaning_lang != lang %}<span class="word-meaning-label">{{ t(lang, 'reader_word_meaning_in_' ~ word.meaning_lang) }}</span> {% endif %}<span class="word-meaning" lang="{{ word.meaning_lang }}" dir="{{ 'rtl' if word.meaning_lang in ('ur', 'ar') else 'ltr' }}">{{ word.meaning }}</span></span>{% endif %}
         </p>
         {% endif %}
-        <p class="quran word-verse" lang="ar" dir="rtl" translate="no">
-          {%- for text, marked in word.verse_parts -%}
-            {%- if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% if not loop.last %} {% endif %}
-          {%- endfor -%}
+        <p class="quran word-verse{% if word.hafs %} q-hafs{% endif %}{% if word.indopak_parts %} q-has-alt{% endif %}" lang="ar" dir="rtl" translate="no">
+          {{- quran_parts(word.verse_parts) -}}
         </p>
+        {% if word.indopak_parts %}
+        <p class="quran word-verse q-indopak" lang="ar" dir="rtl" translate="no" hidden>
+          {{- quran_parts(word.indopak_parts) -}}
+        </p>
+        {% endif %}
         <p class="word-ref">{{ ref(word.ref) }}</p>
       </div>
       {% if word.why %}<p class="word-why">{{ word.why }}</p>{% endif %}

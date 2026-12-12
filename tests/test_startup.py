@@ -572,6 +572,11 @@ def test_a_database_that_has_every_column_is_not_altered(settings_env, database,
 
 def test_only_columns_that_may_be_empty_are_added_to_an_old_database():
     """A column that must hold a value cannot be added to rows that already exist."""
-    assert models.ADDED_COLUMNS == (("override", "start_key"),)
+    assert models.ADDED_COLUMNS == (
+        ("override", "start_key"),
+        ("verse", "text_hafs"),
+        ("verse", "text_indopak"),
+        ("verse", "indopak_words"),
+    )
     for table, column in models.ADDED_COLUMNS:
         assert models.Base.metadata.tables[table].c[column].nullable

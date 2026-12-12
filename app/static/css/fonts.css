@@ -74,6 +74,30 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
+/* The Quran's two scripts (Qasim, 12 Dec 2026), each in the font made for its
+   text in QUL. The Uthmani is the QPC Hafs text in the King Fahd Complex's
+   HAFS Uthmanic Script, served unchanged as its licence asks; drawn at 108%,
+   its letters stand as tall as Amiri Quran's did. The IndoPak is the Digital
+   Khatt IndoPak text in DigitalKhatt IndoPak (SIL Open Font License), turned
+   into WOFF2. A browser fetches each only for a page that shows its script.
+   Amiri Quran stays for any verse whose QPC Hafs text is not stored. */
+@font-face {
+  font-family: 'KFGQPC Hafs';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../fonts/kfgqpc-hafs-uthmanic-v22.woff2) format('woff2');
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: 'DigitalKhatt IndoPak';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../fonts/digitalkhatt-indopak.woff2) format('woff2');
+}
+
 @font-face {
   font-family: 'Amiri Quran';
   font-style: normal;

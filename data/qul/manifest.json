@@ -60,6 +60,32 @@
    "sha256": "ed1fb07c220c35bf920c9302375c1444160521d845b80fa3bcda704aa64f5d25",
    "bytes": 1617803,
    "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  },
+  {
+   "file": "qpc-hafs.json",
+   "kind": "script",
+   "script": "qpc_hafs",
+   "name": "QPC Hafs script, ayah by ayah",
+   "page": "https://qul.tarteel.ai/resources/quran-script/86",
+   "received": "2026-12-12",
+   "shape": "{\"<verse key>\": {id, verse_key, surah, ayah, text}}; each text ends with a no-break space and the verse's number in Arabic-Indic digits, which the KFGQPC Hafs font draws as the end-of-verse ornament",
+   "font": "app/static/fonts/kfgqpc-hafs-uthmanic-v22.woff2 (KFGQPC HAFS Uthmanic Script 2.2, sent by Qasim from QUL with this file)",
+   "sha256": "93864197a949dac54f324875f41348875455bb138b7abdfde43daefe87230403",
+   "bytes": 1802750,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
+  },
+  {
+   "file": "digital-khatt-indopak-ayah-by-ayah-script.json",
+   "kind": "script",
+   "script": "indopak",
+   "name": "Digital Khatt Indopak Script, ayah by ayah",
+   "page": "https://qul.tarteel.ai/resources/quran-script/digital-khatt-indopak-script-ayah-by-ayah",
+   "received": "2026-12-12",
+   "shape": "{\"<verse key>\": {id, verse_key, surah, ayah, text}}; each text ends with a space, the end-of-verse sign and the verse's number, which the Digital Khatt IndoPak font draws as the ornament",
+   "font": "app/static/fonts/digitalkhatt-indopak.woff2 (DigitalKhatt IndoPak 0.1 by Amine Anane and Tarteel, SIL Open Font License 1.1, sent by Qasim from QUL with this file)",
+   "sha256": "d2fb36ebe77a4e14ec361ad832d80bcca9125de8f20c1f82b94577b96e7e33ef",
+   "bytes": 1852118,
+   "licence": "Not confirmed. QUL lists each resource's licence on its own Licence tab; Qasim checks before the repo or app goes public."
   }
  ]
 }

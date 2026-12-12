@@ -97,6 +97,27 @@
     });
   }
 
+  // -- The Quran's script: Uthmani or IndoPak, kept on this phone ----------------
+
+  var scriptButtons = document.querySelectorAll('[data-quran-script]');
+  function showScript() {
+    var current = root.getAttribute('data-script') === 'indopak' ? 'indopak' : 'uthmani';
+    Array.prototype.forEach.call(scriptButtons, function (button) {
+      var on = button.getAttribute('data-quran-script') === current;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  Array.prototype.forEach.call(scriptButtons, function (button) {
+    button.addEventListener('click', function () {
+      var choice = button.getAttribute('data-quran-script') === 'indopak' ? 'indopak' : 'uthmani';
+      if (choice === 'indopak') root.setAttribute('data-script', 'indopak');
+      else root.removeAttribute('data-script');
+      try { localStorage.setItem('tp-script', choice); } catch (err) { /* private mode */ }
+      showScript();
+    });
+  });
+  if (scriptButtons.length) showScript();
+
   // -- Audio: one clip at a time, never on its own ---------------------------
 
   var player = null;

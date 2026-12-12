@@ -278,6 +278,21 @@ python main.py            # http://localhost:5000
   Amiri stays only as a fallback. The print sheet's characters per line
   (`viewmodel._SHEET_TYPE`, `_BOOK_CHARS`) were measured for it: measure
   again if the face or its size changes.
+- **The Quran's two scripts (12 Dec 2026, Qasim: "Uthmani everywhere, with
+  a switch").** Verses are shown in QUL's QPC Hafs text (`verse.text_hafs`)
+  in the KFGQPC HAFS font, which its licence says may never be modified: serve
+  `kfgqpc-hafs-uthmanic-v22.woff2` exactly as received (no subsetting). The
+  IndoPak is QUL's Digital Khatt IndoPak text (`verse.text_indopak`) in
+  DigitalKhatt IndoPak (OFL), never the QuranWBW IndoPak font, whose licence
+  forbids sharing without their written notice (Qasim chose not to ask). Both
+  are shown only: the pipeline, Recite and the word data keep `text_uthmani`
+  and `words`, and `quran_store` maps `qpc_hafs` to `text_hafs`. Each verse is
+  the Uthmani paragraph followed by a hidden IndoPak one (`_macros.quran_text`);
+  the language menu's choice sets `html[data-script="indopak"]` (kept in
+  localStorage `tp-script`, put back by `base.html`), and `tokens.css` swaps
+  them. The word of the night is marked by its place (`viewmodel._mark_at`),
+  so a verse whose script counts its words differently shows unmarked. The
+  print sheet plans for the longer script (`_HAFS_CHARS`, `_INDOPAK_CHARS`).
 - **Lanterns, share picture, progress page (12 Dec 2026, Qasim's choice).**
   Nothing about what a reader has read reaches the server: a lantern is lit
   in that browser's storage only, and without scripts or storage none is lit

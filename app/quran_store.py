@@ -25,8 +25,14 @@ What each kind of file in the manifest does (``"kind"``):
 
 - ``script``: Arabic ayah by ayah, ``{"<verse key>": {"verse_key", "text"}}``.
   ``"script": "imlaei_simple"`` fills ``text_simple``; an Uthmani script
-  (``"uthmani"``, ``"qpc_hafs"``, or any entry that says
-  ``"column": "text_uthmani"``) fills ``text_uthmani``. A script this module
+  (``"uthmani"``, or any entry that says ``"column": "text_uthmani"``) fills
+  ``text_uthmani``. The two scripts a reader chooses between are shown only
+  and never reach the pipeline: ``"qpc_hafs"`` fills ``text_hafs`` and
+  ``"indopak"`` fills ``text_indopak``. An entry that says ``"by": "word"``
+  gives its script word by word (``{"<s>:<a>:<w>": {"location", "text"}}``):
+  the words of each verse are joined by spaces in order, and a "word" with no
+  letter in it (the verse's number) is left out. Such an entry for IndoPak
+  also keeps the words themselves in ``indopak_words``. A script this module
   does not know is skipped, never guessed: QUL also offers glyph-code scripts
   that are not readable text.
 - ``rub``: quarter numbers.
@@ -66,7 +72,7 @@ from .quran_meta import QuranMeta, get_meta
 log = logging.getLogger(__name__)
 
 #: Raise this to make every instance import the files again at its next start.
-LOADER_VERSION = 1
+LOADER_VERSION = 2  # 2: the QPC Hafs and IndoPak scripts (12 Dec 2026)
 LOCAL_META_KEY = "quran_store.local_files"  # which files are loaded, by hash
 API_META_KEY = "quran_store.api_asked"  # what the API was asked for and still lacks
 CHUNK = 1000  # rows per bulk statement
@@ -80,9 +86,16 @@ SCRIPT_COLUMNS = {
     "uthmani": "text_uthmani",
     "uthmani_hafs": "text_uthmani",
     "text_uthmani": "text_uthmani",
-    "qpc_hafs": "text_uthmani",
-    "text_qpc_hafs": "text_uthmani",
+    "qpc_hafs": "text_hafs",
+    "text_qpc_hafs": "text_hafs",
+    "indopak": "text_indopak",
+    "indopak_nastaleeq": "text_indopak",
+    "text_indopak": "text_indopak",
 }
+#: The verse columns a script file may fill.
+SCRIPT_TEXT_COLUMNS = ("text_simple", "text_uthmani", "text_hafs", "text_indopak")
+#: Columns that are only shown: a file may fill them on a verse that already has a row.
+SHOWN_ONLY_COLUMNS = ("text_hafs", "text_indopak")
 SURAH_KINDS = {"surah_names", "surah", "chapters"}
 
 
@@ -108,6 +121,7 @@ class LocalFiles:
     """Everything read from data/qul/, before any of it is written."""
 
     scripts: dict[str, dict[str, str]] = field(default_factory=dict)  # column -> {verse key: text}
+    indopak_words: dict[str, list[str]] = field(default_factory=dict)  # verse key -> words in order
     quarters: dict[str, int] = field(default_factory=dict)  # verse key -> 1..240
     translations: dict[int, dict[str, str]] = field(default_factory=dict)  # id -> {verse key: text}
     word_meanings: dict[str, str] = field(default_factory=dict)  # "s:a:p" -> English meaning
@@ -133,6 +147,18 @@ def read_manifest(directory: Path | None = None) -> list[dict]:
         return []
     files = data.get("files") if isinstance(data, dict) else None
     return [e for e in files or [] if isinstance(e, dict) and e.get("file")]
+
+
+def script_columns(directory: Path | None = None) -> set[str]:
+    """The verse columns the manifest's script files fill (read from the manifest alone)."""
+    columns = set()
+    for entry in read_manifest(directory):
+        if entry.get("kind") == "script":
+            name = str(entry.get("script") or "").lower().replace("-", "_")
+            column = entry.get("column") or SCRIPT_COLUMNS.get(name)
+            if column in SCRIPT_TEXT_COLUMNS:
+                columns.add(column)
+    return columns
 
 
 def _signature(entries: list[dict]) -> dict:
@@ -167,14 +193,48 @@ def _records(data: Any) -> Iterator[tuple[str, Any]]:
         yield from (("", v) for v in data)
 
 
+def _has_letter(text: str) -> bool:
+    """Whether a word holds an Arabic letter (a verse's number holds only digits)."""
+    return any(unicodedata.category(c).startswith("L") for c in text)
+
+
+def _read_words_of_script(local: LocalFiles, column: str, data: Any, meta: QuranMeta) -> None:
+    """A script given word by word: each verse's words in order, joined by spaces."""
+    by_verse: dict[str, dict[int, str]] = {}
+    for key, record in _records(data):
+        if not isinstance(record, dict):
+            continue
+        location, text = str(record.get("location") or key), record.get("text")
+        try:
+            surah, ayah, position = (int(part) for part in location.split(":"))
+        except ValueError:
+            continue
+        verse_key = f"{surah}:{ayah}"
+        if isinstance(text, str) and text.strip() and position >= 1 and meta.is_valid(verse_key):
+            by_verse.setdefault(meta.normalize(verse_key), {})[position] = text
+    if not by_verse:
+        raise _Skip("no words were found in it in a shape this app knows")
+    texts = local.scripts.setdefault(column, {})
+    for verse_key, positions in by_verse.items():
+        words = [positions[p] for p in sorted(positions) if _has_letter(positions[p])]
+        if not words:
+            continue
+        texts[verse_key] = " ".join(words)
+        if column == "text_indopak":
+            local.indopak_words[verse_key] = words
+
+
 def _read_script(local: LocalFiles, entry: dict, data: Any, meta: QuranMeta) -> None:
     name = str(entry.get("script") or "").lower().replace("-", "_")
     column = entry.get("column") or SCRIPT_COLUMNS.get(name)
-    if column not in ("text_simple", "text_uthmani"):
+    if column not in SCRIPT_TEXT_COLUMNS:
         raise _Skip(
             f'its script "{entry.get("script")}" is not one this app knows. If it is the '
             'script to display, add "column": "text_uthmani" to its manifest entry'
         )
+    if str(entry.get("by") or "verse") == "word":
+        _read_words_of_script(local, column, data, meta)
+        return
     texts = local.scripts.setdefault(column, {})
     for key, record in _records(data):
         if isinstance(record, dict):
@@ -396,12 +456,20 @@ def _write_verses(session: Session, local: LocalFiles, meta: QuranMeta) -> int:
     table = Verse.__table__
     simple = local.scripts.get("text_simple", {})
     uthmani = local.scripts.get("text_uthmani", {})
-    if not (simple or uthmani or local.quarters or local.word_texts):
+    shown = {column: local.scripts.get(column, {}) for column in SHOWN_ONLY_COLUMNS}
+    if not (simple or uthmani or any(shown.values()) or local.quarters or local.word_texts):
         return 0
     stored = {
         row.verse_key: row
         for row in session.execute(
-            select(table.c.verse_key, table.c.text_simple, table.c.text_uthmani, table.c.quarter)
+            select(
+                table.c.verse_key,
+                table.c.text_simple,
+                table.c.text_uthmani,
+                table.c.quarter,
+                *(table.c[column] for column in SHOWN_ONLY_COLUMNS),
+                table.c.indopak_words,
+            )
         )
     }
     stored_words: dict[str, Any] = {}
@@ -416,6 +484,11 @@ def _write_verses(session: Session, local: LocalFiles, meta: QuranMeta) -> int:
             values["text_simple"] = simple[key]
         if uthmani.get(key):
             values["text_uthmani"] = uthmani[key]
+        for column, texts in shown.items():
+            if texts.get(key):
+                values[column] = texts[key]
+        if local.indopak_words.get(key):
+            values["indopak_words"] = local.indopak_words[key]
         if key in local.quarters:
             values["quarter"] = local.quarters[key]
         if key in local.word_texts:
@@ -434,8 +507,10 @@ def _write_verses(session: Session, local: LocalFiles, meta: QuranMeta) -> int:
                 "text_uthmani": values.get("text_uthmani", ""),
                 "quarter": values.get("quarter"),
             }
-            if "words" in values:  # left out otherwise, so the column stays NULL
-                new["words"] = values["words"]
+            # Left out otherwise, so each column stays NULL.
+            for column in ("words", "indopak_words", *SHOWN_ONLY_COLUMNS):
+                if column in values:
+                    new[column] = values[column]
             inserts.append(new)
             continue
         changed = {c: v for c, v in values.items() if c != "words" and getattr(row, c) != v}

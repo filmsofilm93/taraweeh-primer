@@ -7,13 +7,13 @@
     The bar on top and the copy buttons show on screen only. Quran and book
     text sit on paper panels on screen and print black on white. -#}
 {% extends "base.html" %}
-{% from "reader/_macros.html" import ref, span, key_span, translated, book_text, cite_line %}
+{% from "reader/_macros.html" import ref, span, key_span, translated, book_text, cite_line, quran_text %}
 
 {#- One verse as it stands on paper: the Arabic, then the named translation with its
     footnotes. ``named`` false leaves the translation's name to the caller, who then
     prints it once for the panel (a du'a of several verses does). -#}
 {% macro prep_verse_text(verse, named=true) -%}
-  <p class="prep-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
+  {{ quran_text(verse, 'prep-quran') }}
   {% if verse.translation %}
   <div class="prep-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
     <p class="prep-text">

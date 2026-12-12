@@ -3,7 +3,7 @@
     Arabic with the named translation, the lesson quote with its citation, and
     one line on how it was made. It follows the page's language. -#}
 {% extends "base.html" %}
-{% from "reader/_macros.html" import ref, key_span, translated, book_text, cite_line %}
+{% from "reader/_macros.html" import ref, key_span, translated, book_text, cite_line, quran_text %}
 {% block title %}{{ t(lang, 'reader_print_title') }} · {{ mosque.name }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -63,7 +63,7 @@
     <div class="p-verse">
       <p class="p-verse-head"><strong>{{ ref(verse.ref) }}</strong>{% if verse.why %} — {{ verse.why }}{% endif %}</p>
       {% if plan.prints_text(loop.index0) %}
-      <p class="p-quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
+      {{ quran_text(verse, 'p-quran') }}
       {% endif %}
       {% if verse.translation and plan.prints_text(loop.index0) %}
       <p class="p-translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">

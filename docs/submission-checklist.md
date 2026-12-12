@@ -640,8 +640,10 @@ published app before you record.
     al-Sa'di, al-Mufradat fi Gharib al-Qur'an by al-Raghib al-Asfahani, and
     Asbab al-Nuzul by al-Wahidi
   - The reciter: Mishari Rashid al-`Afasy
-  - Fonts: Noto Sans Arabic, Amiri, Amiri Quran, Instrument Sans, Marcellus
-    and Noto Nastaliq Urdu, all under the SIL Open Font License
+  - Fonts: Noto Sans Arabic, Amiri, Amiri Quran, Instrument Sans, Marcellus,
+    Noto Nastaliq Urdu and DigitalKhatt IndoPak, all under the SIL Open Font
+    License, and KFGQPC HAFS Uthmanic Script, under the King Fahd Complex's
+    own licence (free to use and share, never modified)
   - Replit (hosting) and GitHub (the code)
 
 

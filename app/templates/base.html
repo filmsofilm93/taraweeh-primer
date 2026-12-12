@@ -10,6 +10,8 @@
      noise. A phone's home screen has room for it (180 px, from the art thread). #}
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/icon.svg') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  {# The Quran in the script this phone picked last (the language menu). #}
+  {% if quran_scripts %}<script>try { if (localStorage.getItem('tp-script') === 'indopak') document.documentElement.setAttribute('data-script', 'indopak'); } catch (err) {}</script>{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   {% block head %}{% endblock %}

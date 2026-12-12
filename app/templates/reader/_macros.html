@@ -64,11 +64,38 @@
 {%- endif %}
 {%- endmacro %}
 
+{#- A verse's Arabic in the script the reader picked. The first script is the
+    Uthmani (the QPC Hafs text in its own font when it is stored); when the
+    IndoPak text is stored too it follows, hidden, and a reader who picks
+    IndoPak (html[data-script="indopak"], tokens.css) sees it instead. Without
+    styles or scripts only the first shows. ``cls`` is the paragraph's class
+    on each kind of page (quran, p-quran, prep-quran). -#}
+{% macro quran_text(verse, cls='quran') -%}
+<p class="{{ cls }}{% if verse.hafs %} q-hafs{% endif %}{% if verse.indopak %} q-has-alt{% endif %}" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
+{%- if verse.indopak %}
+<p class="{{ cls }} q-indopak" lang="ar" dir="rtl" translate="no" hidden>{{ verse.indopak }}</p>
+{%- endif %}
+{%- endmacro %}
+
+{#- The marked piece of a verse cut around a word ('' when none is marked). -#}
+{% macro marked_piece(parts) -%}
+{%- for text, marked in parts if marked %}{{ text }}{% endfor -%}
+{%- endmacro %}
+
+{#- A verse cut into pieces around a marked word: a space between pieces, except
+    before a piece that begins with its own space (the no-break space before a
+    verse's number). -#}
+{% macro quran_parts(parts) -%}
+{%- for text, marked in parts -%}
+  {%- if marked %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% if not loop.last and not loop.nextitem[0][:1].isspace() %} {% endif %}
+{%- endfor -%}
+{%- endmacro %}
+
 {#- One verse as it stands on a paper panel: the Arabic, then the named translation
     with its footnotes. ``named`` false leaves the translation's name to the caller,
     who then prints it once for the panel (a du'a of several verses does). -#}
 {% macro verse_text(verse, lang, dir, named=true) -%}
-  <p class="quran" lang="ar" dir="rtl" translate="no">{{ verse.arabic }}</p>
+  {{ quran_text(verse) }}
   {% if verse.translation %}
   <div class="translation" lang="{{ verse.translation.language }}" dir="{{ dir }}">
     <p class="translation-text">
@@ -242,6 +269,21 @@
         <span class="lang-menu-name" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no">{{ choice.name }}</span>{% if choice.current %}<span class="lang-menu-mark" aria-hidden="true">{{ icon('check') }}</span>{% endif %}</a></li>
       {% endfor %}
     </ul>
+    {#- The Quran's script, when both are stored (Qasim, 12 Dec 2026: Uthmani
+        first, IndoPak a tap away). Buttons, so only with scripts (story.js);
+        the choice is kept on the phone (localStorage tp-script) and the first
+        script of every page (base.html) puts it back before anything is drawn. -#}
+    {% if quran_scripts %}
+    <div class="script-choice" role="group" aria-labelledby="script-choice-title">
+      <p class="lang-menu-title" id="script-choice-title">{{ t(lang, 'script_menu') }}</p>
+      <ul class="lang-menu-list">
+        {% for code in ('uthmani', 'indopak') %}
+        <li><button type="button" class="script-choice-button" data-quran-script="{{ code }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <span class="script-choice-name">{{ t(lang, 'script_' ~ code) }}</span><span class="lang-menu-mark" aria-hidden="true">{{ icon('check') }}</span></button></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
   </div>
 </details>
 {%- endmacro %}

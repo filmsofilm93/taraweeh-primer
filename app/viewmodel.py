@@ -249,11 +249,17 @@ class QuoteView:
 @dataclass
 class VerseView:
     ref: VerseRef
+    #: The verse as a page shows it first: the QPC Hafs text when it is stored
+    #: (``hafs``), otherwise the stored Uthmani (or simple) text.
     arabic: str
     translation: TranslationView | None = None
     audio_url: str | None = None
     why: str = ""  # the primer's one-line reason (listen-for verses)
     occasion: QuoteView | None = None  # "Why it was revealed", when shown
+    #: Whether ``arabic`` is the QPC Hafs text, which is drawn in its own font.
+    hafs: bool = False
+    #: The verse in the IndoPak script, shown instead when a reader picks it ("" if not stored).
+    indopak: str = ""
 
 
 @dataclass(frozen=True)
@@ -340,6 +346,10 @@ class WordView:
     #: The language the short meaning is in. The word-by-word file is English
     #: only, so an Urdu page shows it as English and says so.
     meaning_lang: str = "en"
+    #: Whether ``verse_parts`` is the QPC Hafs text (drawn in its own font).
+    hafs: bool = False
+    #: The verse in the IndoPak script, cut the same way; empty when it is not stored.
+    indopak_parts: tuple[tuple[str, bool], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -978,7 +988,9 @@ class _Builder:
             return None
         return VerseView(
             ref=ref,
-            arabic=stored.display_text,
+            arabic=stored.text_hafs or stored.display_text,
+            hafs=bool(stored.text_hafs),
+            indopak=stored.text_indopak or "",
             translation=self.translation(ref.key),
             audio_url=_web_link(stored.audio_url) or None,
             why=why,
@@ -1187,7 +1199,17 @@ class _Builder:
             meaning=_text(entry.get("translation")),
             why=hidden.shown_why(_text(raw.get("why")), ref.key, position),
             ref=ref,
-            verse_parts=_mark_word(stored.display_text, words, position, text),
+            verse_parts=(
+                _mark_at(stored.text_hafs, words, position)
+                if stored.text_hafs
+                else _mark_word(stored.display_text, words, position, text)
+            ),
+            hafs=bool(stored.text_hafs),
+            indopak_parts=(
+                _mark_at(stored.text_indopak, words, position, stored.indopak_words)
+                if stored.text_indopak
+                else ()
+            ),
             quote=quote,
         )
 
@@ -1214,6 +1236,47 @@ def _mark_word(
         (tokens[at], True),
         (" ".join(tokens[at + 1 :]), False),
     ]
+    return tuple((text, marked) for text, marked in parts if text)
+
+
+def _has_letter(token: str) -> bool:
+    return any(unicodedata.category(c).startswith("L") for c in token)
+
+
+def _mark_at(
+    verse_text: str, words: list[dict], position: int, given: list[str] | None = None
+) -> tuple[tuple[str, bool], ...]:
+    """The verse cut around the word at ``position`` (counted in the verse's word data).
+
+    For a script whose letters differ from the word data's (QPC Hafs, IndoPak),
+    the word is found by its place, not its letters. ``given`` is the script's
+    own words in order, when stored; otherwise the text is cut at its spaces,
+    and a piece with no letter (a pause sign, the verse's number) stays with the
+    word before it. The word is marked only when the script has as many words
+    as the word data; otherwise the verse comes back whole. Each piece after
+    the first begins with the space before it when that space is part of the
+    text (a no-break space before the verse's number), so the page joins the
+    pieces with a space only where a piece does not begin with one.
+    """
+    count = sum(1 for w in words if (w.get("char_type") or w.get("char_type_name")) == "word")
+    index = sum(
+        1
+        for w in words
+        if (w.get("char_type") or w.get("char_type_name")) == "word" and (w.get("position") or 0) < position
+    )
+    units: list[list[str]] = []  # [the word, what stays with it after it]
+    for token in list(given or []) or verse_text.split(" "):
+        if units and not _has_letter(token):
+            units[-1][1] += f" {token}"
+            continue
+        cut = -1 if given else token.find("\u00a0")  # a number joined by a no-break space
+        units.append([token[:cut], token[cut:]] if cut > 0 else [token, ""])
+    if len(units) != count or not 0 <= index < count:
+        return ((verse_text, False),)
+    word, rest = units[index]
+    following = " ".join(w + r for w, r in units[index + 1 :])
+    after = rest + (" " if rest and following else "") + following
+    parts = [(" ".join(w + r for w, r in units[:index]), False), (word, True), (after, False)]
     return tuple((text, marked) for text, marked in parts if text)
 
 
@@ -1876,6 +1939,11 @@ _SHEET_TYPE = {
     "ar": _SheetType(body_chars=72, body_line=30.4, small_chars=99, small_line=22.4, head=112.0, heading=48.0),
 }
 _QURAN_CHARS, _QURAN_LINE = 51, 41.8  # Amiri Quran, 22 pt
+#: The KFGQPC Hafs font drawn at 108% (fonts.css): 5% wider than Amiri Quran.
+_HAFS_CHARS = 48
+#: Digital Khatt IndoPak at 22 pt. A reader's choice of script is not known
+#: when the sheet is planned, so a verse takes the room of the longer of the two.
+_INDOPAK_CHARS = 46
 _BOOK_CHARS, _BOOK_LINE = 59, 38.5  # Noto Sans Arabic at 88%, 22 pt (62 for Amiri)
 _INLINE_ARABIC_WIDTH = 1.4  # a 22 pt Arabic letter inside 16 pt text
 
@@ -1915,6 +1983,14 @@ def _printed_lines(text: str, per_line: int, extra: float = 0.0) -> int:
     return max(1, math.ceil((_printed_width(text) + extra) / per_line))
 
 
+def _quran_lines(verse: VerseView) -> int:
+    """The lines a verse takes on the sheet in whichever script the reader picked."""
+    lines = _printed_lines(verse.arabic, _HAFS_CHARS if verse.hafs else _QURAN_CHARS)
+    if verse.indopak:
+        lines = max(lines, _printed_lines(verse.indopak, _INDOPAK_CHARS))
+    return lines
+
+
 def _has_notes(view: NightView) -> bool:
     return any(v.translation and v.translation.footnotes for v in view.listen_for)
 
@@ -1950,7 +2026,7 @@ def estimate_print(
             total += body(f"{verse.ref.label} - {verse.why}") + 14
             if verse_texts is not None and index not in verse_texts:
                 continue
-            total += _printed_lines(verse.arabic, _QURAN_CHARS) * _QURAN_LINE
+            total += _quran_lines(verse) * _QURAN_LINE
             if verse.translation:
                 total += body(verse.translation.plain) + 2
                 if notes and verse.translation.footnotes:
