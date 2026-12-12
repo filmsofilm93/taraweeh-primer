@@ -182,6 +182,22 @@ def arabic_problems(where: str, text: str, quran: wording.QuranWording | None) -
     return problems
 
 
+def plain_arabic(text: str) -> str:
+    """An Arabic line of the model's with the vowel marks taken off each single vocalised word.
+
+    Modern Arabic prose now and then marks one word to tell it from
+    another (a doubled letter and its vowel: two marks), and on the first
+    real Arabic night (12 Dec 2026) such words cost two summaries whole.
+    Taking the marks off leaves the model's own word, plain; nothing is
+    added. Two or more vocalised words side by side are left as they are:
+    that is a phrase written the way the Quran is written, and it is
+    refused (``checks.written_like_quran_text``), never repaired. Four
+    plain words of the Quran in a row are refused too, by their letters
+    (``wording.QuranWording``), so taking marks off hides nothing.
+    """
+    return arabic.strip_unverified_marks(text, "")
+
+
 def refused_in_arabic(texts: dict[str, str], quran: wording.QuranWording | None) -> list[str]:
     """The ids of Arabic strings that may never be kept: written like Quran text, or the Quran's own wording."""
     return [
@@ -251,6 +267,8 @@ def translate_strings(
             report.failed(STAGE, "strings", problems, attempt)
             continue
         texts = {entry["id"]: entry["text"].strip() for entry in _as_list(reply)}
+        if language == "ar":
+            texts = {key: plain_arabic(text) for key, text in texts.items()}
         if "summary" in texts:
             texts["summary"] = "\n\n".join(checks.paragraphs(texts["summary"]))
         faults = wording_problems(items, texts, language, quran)
@@ -492,7 +510,10 @@ def _part_texts(
     rejected = ids_problem(items, reply)
     if rejected:
         return None, rejected
-    return {entry["id"]: " ".join(entry["text"].split()) for entry in _as_list(reply)}, None
+    texts = {entry["id"]: " ".join(entry["text"].split()) for entry in _as_list(reply)}
+    if language == "ar":
+        texts = {key: plain_arabic(text) for key, text in texts.items()}
+    return texts, None
 
 
 def quran_like(text: str, quran: wording.QuranWording | None) -> str | None:

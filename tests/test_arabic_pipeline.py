@@ -532,3 +532,25 @@ def test_a_paragraph_of_the_arabic_summary_still_at_fault_is_taken_out_and_the_r
     assert fault not in json.dumps(arabic, ensure_ascii=False)
     # Urdu, held to its own rules, keeps all five.
     assert [len(s["paragraphs"]) for s in primers["ur"].content["detail"]["sections"]] == [3, 1, 1]
+
+
+def test_a_single_vowelled_word_loses_its_marks_and_two_side_by_side_are_refused():
+    one = "[نص] " + _MARKED.split()[0] + " نص"
+    two = "[نص] " + " ".join(_MARKED.split()[:2]) + " نص"
+    assert translate.plain_arabic(one) == "[نص] قال نص"
+    assert checks.written_like_quran_text(translate.plain_arabic(two))
+    assert translate.plain_arabic(two) == two
+
+
+def test_an_arabic_string_with_one_vowelled_word_is_kept_without_its_marks(seeded):
+    def strings(prompt):
+        made = strings_reply(prompt)
+        if "into Arabic" in prompt:
+            made[1]["text"] = "[نص] " + _MARKED.split()[3]
+        return made
+
+    llm = FakeLLM(strings=strings)
+    primers, _ = build(seeded, llm=llm)
+    assert len(arabic_calls(llm, "strings")) == 1
+    title = primers["ar"].content["themes"][0]["title"]
+    assert title == "[نص] المدرسة"
