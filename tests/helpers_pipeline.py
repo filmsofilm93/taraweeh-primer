@@ -606,9 +606,22 @@ def _quotes(value):
             yield from _quotes(inner)
 
 
+#: Punctuation that lives in the Arabic block: the comma, the semicolon, the
+#: question mark and the Urdu full stop. Written straight after a word, with
+#: no space, it ends the word and is no part of it.
+_ARABIC_PUNCTUATION = "،؛؟۔"
+
+
 def _vocalised(text: str) -> list[str]:
-    """The words written the way Quran text is: two or more vowel marks."""
-    return [w for w in _ARABIC_WORD.findall(text) if len(_VOWEL_MARK.findall(w)) >= 2]
+    """The words written the way Quran text is: two or more vowel marks.
+
+    A word comes back without the comma or full stop written against it:
+    an Urdu sentence that ends on a word of the quotation puts its full stop
+    straight after that word, and the word is still the book's own (night
+    17's and night 24's dictionary quotes, 12 Dec 2026).
+    """
+    words = (w.strip(_ARABIC_PUNCTUATION) for w in _ARABIC_WORD.findall(text))
+    return [w for w in words if len(_VOWEL_MARK.findall(w)) >= 2]
 
 
 def _copied(stretch: str, quoted: str) -> bool:

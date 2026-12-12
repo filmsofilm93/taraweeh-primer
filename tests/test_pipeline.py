@@ -164,6 +164,13 @@ def test_the_only_arabic_in_a_stored_primer_is_quran_words_copied_from_the_quote
     assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] ﴿{typed}﴾"))
     assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] {marked} [اردو]"))
     assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] ﴿{cut} [اردو]"))
+    # A comma or a full stop written straight against a word is no part of the word: the
+    # book's own word passes with one after it, and a word that is not the book's still fails.
+    own = next(t.text for t in found if len(re.findall("[\u064B-\u0652]", t.text)) >= 2)
+    assert own in quoted
+    for stop in ("\u060C", "\u06D4"):  # the Arabic comma, the Urdu full stop
+        assert not broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] {own}{stop} [اردو]"))
+        assert broken(urdu, "ur", lambda c: c["lesson"].update(quote_translation=f"[اردو] {marked}{stop} [اردو]"))
 
 
 def test_the_shipped_bundles_hold_arabic_only_where_code_copied_it_from_the_passage():
