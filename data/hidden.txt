@@ -1,5 +1,5 @@
 # Things that must not be shown, one ID per line. Everything after a "#" is a note.
-# Eight kinds of thing can be hidden. An ID of the first six kinds is the same in
+# Nine kinds of thing can be hidden. An ID of the first six kinds is the same in
 # English and Urdu, so one line hides the thing in both:
 #   a quiz question:                    quiz-<surah>-<ayah>-<8 letters and digits>
 #   one paragraph of a longer summary:  para-<surah>-<ayah>-<8 letters and digits>
@@ -7,7 +7,7 @@
 #   a night's lesson:                   lesson-<surah>-<ayah>-<8 letters and digits>
 #   one quote "From the scholars":      deeper-<surah>-<ayah>-<surah>-<ayah>-<8 letters and digits>
 #   one verse on the list of du'as:     dua-<surah>-<ayah>        (dua-20-45 is verse 20:45)
-# The last two kinds are for ONE LANGUAGE each. Nothing is stored that ties an
+# The last three kinds are for ONE LANGUAGE each. Nothing is stored that ties an
 # English sentence to its Urdu translation, so these IDs are built from the words
 # themselves: the English wording has one ID and the Urdu wording another. A line
 # hides the wording it names and leaves the other language as it is. To hide a
@@ -18,6 +18,9 @@
 #   one theme's gist (the line under a theme's title):
 #                                       gist-<first surah>-<ayah>-<last surah>-<ayah>-<8 letters and digits>
 #                                       (the theme's own first and last verse)
+#   the one line under the word of the night (why the word matters tonight):
+#                                       why-<surah>-<ayah>-<word number>-<8 letters and digits>
+#                                       (the word's verse and its place in the verse)
 # To see every question, summary, paragraph, lesson, quote, du'a verse, sentence
 # of a short summary and gist with its ID (the ones this file hides are marked
 # HIDDEN):
@@ -560,3 +563,138 @@ gist-30-1-30-60-d2941cb6
 # first lines to take out.
 gist-93-1-104-9-3d2bf399
 gist-93-1-104-9-8422d60c
+
+# ---------------------------------------------------------------------------
+# The lines under the word of the night (why- lines), added 12 Dec 2026.
+# The words of nights 4 to 30 were added on 12 Dec 2026 (scripts/add_word.py),
+# after the nights were read. Two AI readers then read each word's one line
+# beside the verse, its stored translation and the night's themes, separately.
+# A line one of them found at fault, in that language, is hidden here: the
+# word itself, its sound, its stored meaning and its verse still show; only
+# the model's line goes. None of this is Qasim's approval or refusal.
+
+# Night 5 (4:135, word 5), Urdu only: it calls standing firm for justice the
+# "central" theme of 4:135 to 4:147 ("مرکزی موضوع"), which the English does not
+# say; the stored theme is justice, faith and hypocrites.
+why-4-135-5-4969bb14
+
+# Night 6 (5:12, word 4), English only: "Israel's story". The verse names the
+# Children of Israel; "Israel" alone names Jacob, or reads as the modern state.
+# The Urdu says "بنی اسرائیل" and is not hidden.
+why-5-12-4-cda2ac63
+
+# Night 7 (6:95, word 4), both: "a key sign ..., easy to hear" can be read as a
+# sign that is heard; the Urdu ties "easily heard" to the sign outright.
+why-6-95-4-e30c93c5
+why-6-95-4-fdf57e23
+
+# Night 10 (8:46, word 13), both: "Patience is the key to standing firm" is the
+# line's own claim, not the verse's, and "standing firm in the Badr theme" is
+# unclear. One reader called it minor.
+why-8-46-13-5892af9f
+why-8-46-13-f264696c
+
+# Night 11 (10:57, word 8), both: "the Qur'an's core gift" ranks healing above
+# the instruction, guidance and mercy the verse lists beside it; the English
+# "in Yunus theme" is broken and names no theme of the night.
+why-10-57-8-1d3b0ea6
+why-10-57-8-fe4a315f
+
+# Night 12 (11:112, word 1), both: "the key Hud theme" can be read as the
+# prophet Hud's story (a theme of the night is named for him), while the verse
+# is said to the Prophet Muhammad; both lines call it the surah's key theme.
+why-11-112-1-e8268b46
+why-11-112-1-95104753
+
+# Night 13 (13:28, word 3), Urdu only: "یہی" makes it "this alone is the
+# central point", more than the English "central to the theme".
+why-13-28-3-77207601
+
+# Night 16 (18:75, word 9), both: "ch. 20" (Urdu "باب 20") does not tell a
+# reader it means Surah Ta-Ha, and makes patience central to the whole surah.
+why-18-75-9-9061c233
+why-18-75-9-594fe017
+
+# Night 20 (27:62, word 9), both: "stewards" ("نگہبان") gives the word a sense
+# that neither its stored meaning ("inheritors") nor the stored translations
+# (Saheeh "inheritors", Bayan-ul-Quran "جانشین") support, and takes a side on a
+# contested reading; "a key theme" names none of the night's themes.
+why-27-62-9-1895c8df
+why-27-62-9-e69ce7c6
+
+# Night 22 (33:41, word 6), Urdu only: "یاد دہانی" means a reminder, not the
+# remembrance of Allah the verse commands. The English is not hidden.
+why-33-41-6-c4780d47
+
+# Night 23 (39:10, word 18), both: naming Ishmael for patience takes a side
+# (the son at 37:102 is not named, and scholars have differed); "Job, Ishmael,
+# reward" mixes prophets with a noun. The Urdu also makes the plural singular.
+why-39-10-18-da6ba22e
+why-39-10-18-1fe821e9
+
+# Night 24 (39:53, word 8), both: "Despair: key to the theme of Allah's open
+# mercy" drops the verse's "do not", so on its own it can read as if despair
+# were the key to mercy. One reader called it a fault, the other unsure.
+why-39-53-8-0f19a5ee
+why-39-53-8-ac4c7aab
+
+# Night 25 (44:3, word 5), both: it names a theme the night does not have ("the
+# Day and blessed night"), and the Urdu "اس مبارک رات" can be read as "this
+# night", said on the 25th night: a claim about the unseen.
+why-44-3-5-e5e40c6e
+why-44-3-5-9a96a9bf
+
+# Night 27 (51:56, word 6), both: "the purpose of creation" widens the verse,
+# which is about the creation of jinn and mankind; "key to the first theme"
+# means nothing to a reader of the card.
+why-51-56-6-911f2825
+why-51-56-6-cbb7383a
+
+# Night 30 (94:5, word 4), both: "central comfort theme" names no theme of the
+# night, and "short and easy to hear" does not say what is short.
+why-94-5-4-cc248770
+why-94-5-4-fed64c9b
+
+# ---------------------------------------------------------------------------
+# Dictionary quotes under the word of the night (word- lines), added 12 Dec 2026.
+# These are hidden until approved anyway (data/review.md lists them). A line here
+# keeps one hidden even if it is approved, because a reader found its
+# translation at fault: approving it would show the fault. The quotes the
+# readers called fit to approve, or only weak, are not listed; that is Qasim's
+# call in data/review.md.
+
+# Night 7 (6:95): the Urdu writes the book's second word with the vowels of the
+# verse's word, so the distinction the entry draws is lost, and puts vowelled
+# Quran letters into prose. The quote also ends on "and His saying:" with
+# nothing after.
+word-6-95-4-95cc8649
+
+# Night 11 (10:57): the first clause is about another word (the edge), and the
+# Urdu writes it as "شفا" with no gloss, so it reads as "the dual of healing".
+word-10-57-8-11327dd2
+
+# Night 18 (23:1): the Urdu writes "the farmer" without its doubled letter, so
+# it reads as the same word as "success"; the quote also ends on "it is of two
+# kinds:" with neither given.
+word-23-1-2-b9091b2c
+
+# Night 20 (27:62): it opens with an idiom about a stomach complaint that has
+# nothing to do with the verse, translated literally in both languages.
+word-27-62-9-b67a0812
+
+# Night 24 (39:53): where the book gives a second form of the verb with other
+# vowels, the Urdu writes the first form twice.
+word-39-53-8-e28453c9
+
+# Night 25 (44:3): the Urdu uses "ثبوت" (proof) for constancy; the quote also
+# leaves out the definition (in the sentence before) and ends on "accordingly:".
+word-44-3-5-d84a7408
+
+# Night 27 (51:56): it promises two kinds of worship and gives only the one by
+# compulsion, which is not the one this verse is read with; the Urdu gives the
+# book's "more intense" as "more eloquent".
+word-51-56-6-3f4684ac
+
+# Night 29 (67:1): the Urdu writes both words of "milk is like the genus of
+# mulk" as mulk, so the sentence says mulk is the genus of mulk.
+word-67-1-4-a62181c2
