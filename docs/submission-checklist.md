@@ -424,17 +424,20 @@ Nothing has to be rebuilt. What is new, and yours to read:
 - [ ] **The word of the night on nights 4 to 30**, in English and in Urdu.
       On the page it is the Arabic word, its meaning from the stored word
       list, its verse, and one short line, written by AI, saying why the word
-      matters tonight. Read that line beside the verse. It has no ID in
-      `data/hidden.txt`, so no line there can keep it back: if one should not
-      be shown, tell Claude Code which night. The line is on the night's
-      page only: open each night from "Preview a night" on the demo's edit
-      page, once in English and once in Urdu. (`data/review.md` shows each
-      word and its dictionary quote but not the line, and neither
-      `python scripts/check_bundles.py --parts` nor the reading pack in
-      `/mnt/project-files/all-30-nights/`, made before 12 Dec 2026, has it.)
+      matters tonight. Two AI readers read those lines on 12 Dec 2026 and
+      26 of the 60 (12 English, 14 Urdu) are hidden in `data/hidden.txt`,
+      each with its reason: the word still shows on those nights, without
+      the line. Read the lines still shown beside the verse, and the reasons
+      for the hidden ones. `python scripts/check_bundles.py --parts` prints
+      every line with its `why-` ID and marks the hidden ones; to hide
+      another, add its ID, and to show a hidden one again, take its line
+      out. (The reading pack in `/mnt/project-files/all-30-nights/` was made
+      before 12 Dec 2026 and has no word on these nights.)
 - [ ] **The 27 dictionary quotes that came with them** are in
       `data/review.md` with the others (part B). Each one stays hidden until
-      you approve its ID.
+      you approve its ID. Eight of them are also in `data/hidden.txt`
+      because a reader found their translation at fault, so approving one of
+      those shows nothing until its line there is taken out.
 - [ ] **On the published app**, the three Quran Foundation secrets hold the
       production pair, with `QF_ENV` set to `production` (README, "Replit
       step 4"). The 30 written nights do not need them: their files carry
