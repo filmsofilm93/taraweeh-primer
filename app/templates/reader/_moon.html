@@ -104,20 +104,33 @@
 
     ``waiting`` adds a small light that travels gently round the ring, for a
     primer that is still being prepared. ``decorative`` hides the whole picture
-    from a screen reader (when words beside it already say everything). -#}
-{% macro moon_stage(m, alt='', animate=true, small=false, waiting=false, decorative=false) -%}
-<div class="moon-stage{% if small %} moon-stage--small{% endif %}" data-stage>
+    from a screen reader (when words beside it already say everything).
+
+    ``shamsa`` puts the Shamsa behind the ring: the illuminated medallion Qasim
+    chose on 12 Dec 2026 (art concept 2). Only the reader's cover and the home
+    page ask for it; the small moon never does. Its markup is reader/_shamsa.html,
+    the art thread's own, as the first child of the moon's box so it lies under
+    the ring and the moon. Its rays would run into the stars round the moon, so
+    a stage with the Shamsa has none; the box round the moon (shamsa-clip) cuts
+    the rays at the sides, so a phone never scrolls sideways (tokens.css). -#}
+{% macro moon_stage(m, alt='', animate=true, small=false, waiting=false, decorative=false, shamsa=false) -%}
+<div class="moon-stage{% if small %} moon-stage--small{% endif %}{% if shamsa %} moon-stage--shamsa{% endif %}" data-stage>
+  {% if not shamsa %}
   <div class="moon-stars" aria-hidden="true">
     {#- White and cool stars only: a gold point beside the ring could be taken for one of its odd-night dots. -#}
     <i class="star"></i><i class="star star--small star--cool"></i><i class="star star--small"></i><i class="star star--small"></i><i class="star star--cool"></i><i class="star star--small"></i><i class="star star--small star--cool"></i>
     {{- glint() }}{{ glint('glint--small') -}}
     <i class="streak"></i>
   </div>
+  {% endif %}
+  {% if shamsa %}<div class="shamsa-clip">{% endif %}
   <div class="cover-moon{% if small %} cover-moon--small{% endif %}{% if waiting %} cover-moon--waiting{% endif %}"{% if decorative %} aria-hidden="true"{% endif %}>
+    {% if shamsa %}{% include "reader/_shamsa.html" %}{% endif %}
     <span class="moon-halo" aria-hidden="true"></span>
     {{ moon_ring(m, alt, animate=animate) }}
     {% if waiting %}<span class="moon-orbit" aria-hidden="true"></span>{% endif %}
   </div>
+  {% if shamsa %}</div>{% endif %}
 </div>
 {%- endmacro %}
 

@@ -116,6 +116,19 @@ def test_every_page_is_built_on_the_frame_that_loads_the_shared_styles():
         assert "<html" not in page.read_text(encoding="utf-8"), page.name
 
 
+def test_every_picture_and_font_a_stylesheet_names_is_shipped_with_the_app():
+    """Each ``url(...)`` is a file of the app's own (the art in img/art/ among them), never another site's."""
+    named = 0
+    for path in sorted(CSS.glob("*.css")):
+        for url in re.findall(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)", styles(path.name)):
+            if url.startswith("#"):
+                continue  # a gradient or filter inside the page itself
+            assert url.startswith("../"), (path.name, url)
+            assert (CSS / url).resolve().is_file(), (path.name, url)
+            named += 1
+    assert named >= 3
+
+
 # -- the sky stays off paper ---------------------------------------------------------
 
 

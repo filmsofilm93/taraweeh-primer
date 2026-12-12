@@ -316,6 +316,9 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
   width: min(58vw, 14rem, max(8rem, calc(100vh - 30.5rem)));
   width: min(58vw, 14rem, max(8rem, calc(100svh - 30.5rem)));
 }
+/* The Shamsa's rays (tokens.css) are cut at the card's edges, which on a phone
+   are the screen's: the box round the moon reaches out over the card's padding. */
+.card--cover .shamsa-clip { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
 
 .pill {
   display: inline-flex; align-items: center; margin-top: 10px; padding: 5px 14px;
@@ -408,6 +411,19 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .paper::before {
   content: ""; position: absolute; inset: 6px; pointer-events: none;
   border: 1px solid var(--paper-rule); border-radius: calc(var(--radius) - 5px);
+}
+/* On screen the thin rule becomes the Shamsa's frame (img/art/paper-frame.svg,
+   18 px cells, 5 px in from the edge): a double rule with a small ornament in
+   each corner. Its straight rules reach 10.7 px in from the panel's edge and its
+   corners 16.4 px; the panel's padding keeps text, buttons and notes 18 px or
+   more from every edge (measured at 320 and 390 px, 12 Dec 2026), so no ink of
+   it touches them. Printed, and with forced colours (below), the plain rule
+   stays. */
+@media screen {
+  .paper::before {
+    inset: 5px; border: 18px solid transparent; border-radius: 0;
+    border-image: url(../img/art/paper-frame.svg) 18 / 18px stretch;
+  }
 }
 .paper > * { position: relative; }
 
@@ -834,6 +850,7 @@ html[lang="ur"] .share-url { line-height: 1.5; }
   .top { padding-inline: 12px; }
   .card, .single { padding-inline: 14px; }
   .card::after, .single::after { margin-inline: -14px; }
+  .card--cover .shamsa-clip { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
   .js .card-nav { margin-inline: -14px; padding-inline: 14px; }
   .paper { padding: 20px 18px 18px; }
   .cover-night { font-size: 2.5rem; }
@@ -864,7 +881,11 @@ html[lang="ur"] .share-url { line-height: 1.5; }
 
 @media (forced-colors: active) {
   .progress-seg.is-current::after, .progress-seg.is-done::after { background: Highlight; }
-  .paper::before { border-color: CanvasText; }
+  /* The plain rule, not the frame: a picture would not take the forced colours. */
+  .paper::before {
+    inset: 6px; border: 1px solid CanvasText; border-image: none;
+    border-radius: calc(var(--radius) - 5px);
+  }
   /* The veils behind the two bars are gradients, and forced colours take
      gradients away: a plain backing instead, so a card's text never shows
      through the header or through Back and Next as it scrolls under them. */

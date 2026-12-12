@@ -868,7 +868,8 @@ body.lead {
   line-height: var(--line-urdu);
 }
 
-/* A short gold rule between the promise and what it means. */
+/* The Shamsa's divider between the promise and what it means: a gold rule
+   that fades at both ends, with a small rosette (img/art/home-divider.svg). */
 .lead .home-lede {
   position: relative;
   max-width: 30rem;
@@ -881,12 +882,12 @@ body.lead {
 .lead .home-lede::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: -5px;
   left: 50%;
-  width: 72px;
-  height: 1px;
-  margin-left: -36px;
-  background: var(--edge-gold);
+  width: 132px;
+  height: 14px;
+  margin-left: -66px;
+  background: url(../img/art/home-divider.svg) center / contain no-repeat;
 }
 
 .home-actions {

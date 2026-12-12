@@ -6,7 +6,10 @@
   <meta name="google" content="notranslate">
   <meta name="theme-color" content="#0B1026">
   <title>{% block title %}Taraweeh Primer{% endblock %}</title>
+  {# The browser tab keeps the app's own icon: at 16 px the Shamsa's ornament turns to
+     noise. A phone's home screen has room for it (180 px, from the art thread). #}
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/icon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   {% block head %}{% endblock %}
