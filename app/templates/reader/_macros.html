@@ -237,10 +237,9 @@
     <p class="lang-menu-title" aria-hidden="true">{{ t(lang, 'language_menu') }}</p>
     <ul class="lang-menu-list">
       {% for choice in languages %}
-      <li><a class="lang-menu-link" href="{{ here }}?lang={{ choice.code }}" data-lang-link="{{ here }}?lang={{ choice.code }}"
-             hreflang="{{ choice.code }}" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no"
+      <li><a class="lang-menu-link" href="{{ here }}?lang={{ choice.code }}" data-lang-link="{{ here }}?lang={{ choice.code }}" hreflang="{{ choice.code }}"
              {%- if choice.current %} aria-current="true"{% endif %}>
-        <span class="lang-menu-name">{{ choice.name }}</span>{% if choice.current %}<span class="lang-menu-mark" aria-hidden="true">{{ icon('check') }}</span>{% endif %}</a></li>
+        <span class="lang-menu-name" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no">{{ choice.name }}</span>{% if choice.current %}<span class="lang-menu-mark" aria-hidden="true">{{ icon('check') }}</span>{% endif %}</a></li>
       {% endfor %}
     </ul>
   </div>

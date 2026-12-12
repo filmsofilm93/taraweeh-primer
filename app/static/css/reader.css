@@ -150,7 +150,7 @@ body.reader {
 .tool:active { transform: scale(0.95); }
 .tool--lang[lang="ur"] { font-family: var(--font-urdu); font-size: 0.95rem; font-weight: 400; padding-bottom: 6px; }
 .tool--lang[lang="en"] { font-family: var(--font-text); letter-spacing: 0; }
-.tool--lang[lang="ar"] { font-family: var(--font-arabic); font-size: 1.02rem; font-weight: 700; padding-bottom: 3px; }
+.tool--lang[lang="ar"] { font-family: var(--font-arabic-text); font-size: 1.02rem; font-weight: 700; padding-bottom: 3px; }
 
 /* The language menu beside the quick switch: a plain <details>. Its list drops
    below the button towards the line's start, so it never runs off the screen. */
@@ -178,8 +178,9 @@ body.reader {
 .lang-menu-link:hover { background: var(--gold-wash); }
 .reader .lang-menu-link:focus-visible { outline-offset: -2px; border-radius: 10px; }
 .lang-menu-link[aria-current] { color: var(--gold); font-weight: 600; }
-.lang-menu-link[lang="ar"] { font-family: var(--font-arabic); font-size: 1.12rem; font-weight: 700; }
-.lang-menu-link[lang="ur"] { font-family: var(--font-urdu); font-size: 1.02rem; font-weight: 400; line-height: 2; }
+.lang-menu-name[lang="en"] { font-family: var(--font-text); }
+.lang-menu-name[lang="ar"] { font-family: var(--font-arabic-text); font-size: 1.12rem; font-weight: 700; }
+.lang-menu-name[lang="ur"] { font-family: var(--font-urdu); font-size: 1.02rem; font-weight: 400; line-height: 2; padding-bottom: 4px; }
 .lang-menu-mark { display: inline-flex; color: var(--gold); }
 .lang-menu-mark .icon { width: 18px; height: 18px; }
 .tool--size { display: none; flex-direction: column; gap: 4px; padding: 0 12px; }
@@ -881,7 +882,10 @@ html[lang="ur"] .share-url { line-height: 1.5; }
    every page. Arabic letters join, so they are never letter-spaced or upper-cased. */
 
 html[lang="ar"] { font-size: calc(106.25% * var(--scale)); }  /* Amiri reads small: 17px */
-html[lang="ar"] body.reader { font-family: var(--font-arabic); line-height: 1.85; }
+/* Amiri has a true bold; Marcellus, which draws the digits of a heading, has none
+   and is left as it is rather than smeared. */
+html[lang="ar"] body.reader { font-synthesis: none; }
+html[lang="ar"] body.reader { font-family: var(--font-arabic-text); line-height: 1.85; }
 html[lang="ar"] .top-name, html[lang="ar"] .eyebrow, html[lang="ar"] .cover-juz, html[lang="ar"] .range dt,
 html[lang="ar"] .closing-label, html[lang="ar"] .word-heading, html[lang="ar"] .app-translation-label,
 html[lang="ar"] .cover-mosque, html[lang="ar"] .ai-badge, html[lang="ar"] .lang-menu-title {
@@ -893,7 +897,7 @@ html[lang="ar"] .top-name { line-height: 1.8; }
 html[lang="ar"] .card-title, html[lang="ar"] .cover-night, html[lang="ar"] .cover-mosque, html[lang="ar"] .sheet-title,
 html[lang="ar"] .notice-title, html[lang="ar"] .complete-title, html[lang="ar"] .listen-ref, html[lang="ar"] .closing-range,
 html[lang="ar"] .range-key, html[lang="ar"] .theme-number, html[lang="ar"] .nights-label, html[lang="ar"] .complete-mosque {
-  font-family: var(--font-arabic); font-weight: 700;
+  font-family: var(--font-arabic-heading); font-weight: 700;
 }
 html[lang="ar"] .card-title { font-size: 1.7rem; line-height: 1.6; }
 html[lang="ar"] .cover-night { font-size: 2.5rem; line-height: 1.5; }
@@ -902,14 +906,14 @@ html[lang="ar"] .cover-mosque { line-height: 1.6; }
 html[lang="ar"] .sheet-title { font-size: 1.4rem; line-height: 1.6; }
 html[lang="ar"] .notice-title { font-size: 1.35rem; line-height: 1.6; }
 html[lang="ar"] .complete-title { font-size: 2rem; line-height: 1.6; }
-html[lang="ar"] .theme-title, html[lang="ar"] .steps h3 { font-family: var(--font-arabic); font-weight: 700; line-height: 1.7; }
+html[lang="ar"] .theme-title, html[lang="ar"] .steps h3 { font-family: var(--font-arabic-text); font-weight: 700; line-height: 1.7; }
 html[lang="ar"] .prose p { font-size: 1.1rem; line-height: 1.95; }
 html[lang="ar"] .listen-why, html[lang="ar"] .theme-gist, html[lang="ar"] .steps p, html[lang="ar"] .sheet-intro,
 html[lang="ar"] .not-a-ruling, html[lang="ar"] .caution, html[lang="ar"] .notice p, html[lang="ar"] .word-why,
 html[lang="ar"] .dua-size { font-size: 1.04rem; line-height: 1.9; }
 html[lang="ar"] .button, html[lang="ar"] .quiet-button, html[lang="ar"] .chip, html[lang="ar"] .play,
 html[lang="ar"] .occasion summary, html[lang="ar"] .pill {
-  font-family: var(--font-arabic); font-weight: 700; line-height: 1.6; padding-bottom: 3px;
+  font-family: var(--font-arabic-text); font-weight: 700; line-height: 1.6; padding-bottom: 3px;
 }
 html[lang="ar"] .row-link a, html[lang="ar"] .links a { font-weight: 700; line-height: 1.7; }
 html[lang="ar"] .nights-label { font-size: 1.25rem; line-height: 1.6; }
@@ -922,7 +926,7 @@ html[lang="ar"] [lang="en"], html[lang="ar"] .word-sound { font-family: var(--fo
 html[lang="ar"] .word-sound, html[lang="ar"] .word-means { display: block; }
 html[lang="ar"] .word-gloss .dot { display: none; }
 html[lang="ar"] .word-meaning { display: inline-block; }
-html[lang="ar"] .chip-name, html[lang="ar"] .closing-range .span-to { font-family: var(--font-arabic); }
+html[lang="ar"] .chip-name, html[lang="ar"] .closing-range .span-to { font-family: var(--font-arabic-text); }
 html[lang="ar"] .tool--lang[lang="en"] { line-height: 1; padding-bottom: 0; }
 html[lang="ar"] .surah-name[lang="en"] { font-family: var(--font-heading); }
 html[lang="ar"] .quran { font-family: var(--font-quran); line-height: var(--line-quran); }

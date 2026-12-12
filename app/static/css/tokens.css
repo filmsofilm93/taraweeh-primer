@@ -55,6 +55,10 @@
   /* Latin letters and digits inside Urdu text fall through to the text face. */
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Instrument Sans', system-ui, sans-serif;
   --font-urdu-heading: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Marcellus', Georgia, serif;
+  /* An Arabic page's own words: Amiri, the book face. Latin letters and digits
+     inside them (a mosque's name, a verse key) fall through to the English faces. */
+  --font-arabic-text: 'Amiri', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic-heading: 'Amiri', 'Marcellus', Georgia, serif;
 
   /* Sizes. --scale is changed by the text-size button (three steps). */
   --scale: 1;

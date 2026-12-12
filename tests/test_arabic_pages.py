@@ -94,7 +94,15 @@ def quick_switch(text: str) -> dict:
 
 
 def menu_links(text: str) -> list[dict]:
-    return [el["attrs"] for el in with_class(elements(text), "lang-menu-link")]
+    """Each menu link's attributes, with the language and direction its name is marked with."""
+    page = elements(text)
+    names = with_class(page, "lang-menu-name")
+    links = with_class(page, "lang-menu-link")
+    assert len(names) == len(links)
+    return [
+        {**link["attrs"], **{k: name["attrs"][k] for k in ("lang", "dir", "translate")}}
+        for link, name in zip(links, names)
+    ]
 
 
 def without_translations(value):
@@ -172,6 +180,7 @@ def test_every_reader_page_has_the_quick_switch_and_the_menu(client, session, pa
     assert [link["hreflang"] for link in links] == ["en", "ar", "ur"]
     assert [link["lang"] for link in links] == ["en", "ar", "ur"]
     assert [link["dir"] for link in links] == ["ltr", "rtl", "rtl"]
+    assert all(link["translate"] == "no" for link in links)
     assert [link.get("aria-current") for link in links] == [
         "true" if code == language else None for code in ("en", "ar", "ur")
     ]
@@ -437,7 +446,8 @@ def test_the_stylesheets_give_arabic_its_own_face():
     from pathlib import Path
 
     css = Path("app/static/css/reader.css").read_text(encoding="utf-8")
-    assert 'html[lang="ar"] body.reader { font-family: var(--font-arabic);' in css
+    assert 'html[lang="ar"] body.reader { font-family: var(--font-arabic-text);' in css
+    assert "--font-arabic-text: 'Amiri', 'Instrument Sans'" in Path("app/static/css/tokens.css").read_text(encoding="utf-8")
     assert 'html[lang="ar"] .quran { font-family: var(--font-quran);' in css
     assert ".lang-menu-link {\n  min-height: 44px;" in css
     for name in ("extras.css", "print.css", "prep.css"):

@@ -39,7 +39,7 @@ body.printable {
 .print-bar-tools { display: inline-flex; align-items: center; gap: 10px; }
 .print-bar-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; font-weight: 600; }
 .print-bar-link[lang="ur"] { font-family: var(--font-urdu); font-weight: 400; }
-.print-bar-link[lang="ar"] { font-family: var(--font-arabic); font-weight: 700; font-size: 13pt; }
+.print-bar-link[lang="ar"] { font-family: var(--font-arabic-text); font-weight: 700; font-size: 13pt; }
 .print-bar-link[lang="en"] { font-family: var(--font-text); }
 .print-bar-button {
   min-height: 44px; padding: 0 20px; border: 2px solid #000; border-radius: 999px;
@@ -109,8 +109,8 @@ html[lang="ur"] .p-translation { margin-top: -3pt; }
 html[lang="ur"] .p-source, html[lang="ur"] .page-link { margin-top: -2pt; }
 
 /* Arabic: Amiri for the sheet's own words; Quran and book text keep their faces. */
-html[lang="ar"] body.printable { font-family: var(--font-arabic); line-height: 1.8; }
-html[lang="ar"] .page-title, html[lang="ar"] .block h2 { font-family: var(--font-arabic); font-weight: 700; line-height: 1.5; }
+html[lang="ar"] body.printable { font-family: var(--font-arabic-text); line-height: 1.8; }
+html[lang="ar"] .page-title, html[lang="ar"] .block h2 { font-family: var(--font-arabic-text); font-weight: 700; line-height: 1.5; }
 html[lang="ar"] .page-title { font-size: 28pt; }
 html[lang="ar"] .p-notes, html[lang="ar"] .p-source, html[lang="ar"] .page-foot { line-height: 1.8; }
 html[lang="ar"] .p-quran { font-family: var(--font-quran); line-height: 1.9; }

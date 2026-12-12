@@ -201,19 +201,19 @@ html[lang="ur"] .quiz-score-words { font-family: var(--font-urdu); font-weight: 
 
 /* -- Arabic: Amiri, never letter-spaced or upper-cased (its letters join) ----------- */
 
-html[lang="ar"] .detail-heading { font-family: var(--font-arabic); font-size: 1.36rem; font-weight: 700; line-height: 1.6; }
+html[lang="ar"] .detail-heading { font-family: var(--font-arabic-text); font-size: 1.36rem; font-weight: 700; line-height: 1.6; }
 html[lang="ar"] .detail-prose p { font-size: 1.08rem; line-height: 1.95; }
 html[lang="ar"] .detail-verses > summary, html[lang="ar"] .quiz-answer > summary {
-  font-family: var(--font-arabic); font-weight: 700; line-height: 1.6; padding-bottom: 4px;
+  font-family: var(--font-arabic-text); font-weight: 700; line-height: 1.6; padding-bottom: 4px;
 }
 html[lang="ar"] .detail-count, html[lang="ar"] .quiz-count, html[lang="ar"] .quiz-verse-label {
-  font-family: var(--font-arabic); letter-spacing: 0; text-transform: none; font-size: 0.92rem; font-weight: 700; line-height: 1.7;
+  font-family: var(--font-arabic-text); letter-spacing: 0; text-transform: none; font-size: 0.92rem; font-weight: 700; line-height: 1.7;
 }
-html[lang="ar"] .quiz-question { font-family: var(--font-arabic); font-size: 1.2rem; font-weight: 700; line-height: 1.7; }
+html[lang="ar"] .quiz-question { font-family: var(--font-arabic-text); font-size: 1.2rem; font-weight: 700; line-height: 1.7; }
 html[lang="ar"] .quiz-option, html[lang="ar"] .quiz:not(.is-live) .quiz-choice { font-size: 1.04rem; line-height: 1.7; }
 html[lang="ar"] .quiz-verdict, html[lang="ar"] .quiz-right, html[lang="ar"] .quiz-explain, html[lang="ar"] .quiz-kind { line-height: 1.9; }
-html[lang="ar"] .quiz-score-count { font-family: var(--font-arabic); font-size: 2.1rem; font-weight: 700; line-height: 1.6; }
-html[lang="ar"] .quiz-score-words { font-family: var(--font-arabic); line-height: 1.8; }
+html[lang="ar"] .quiz-score-count { font-family: var(--font-arabic-text); font-size: 2.1rem; font-weight: 700; line-height: 1.6; }
+html[lang="ar"] .quiz-score-words { font-family: var(--font-arabic-text); line-height: 1.8; }
 
 /* -- Small screens, wide screens, forced colours ------------------------------- */
 
