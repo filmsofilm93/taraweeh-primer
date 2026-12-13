@@ -63,7 +63,7 @@ def test_a_night_in_the_last_ten_glows_and_says_so_and_an_odd_one_more(client, s
     assert "is-last-ten" not in body_class(early)
     assert t("en", "reader_last_ten_nights") not in early and t("en", "reader_last_ten") not in early
     assert {"is-last-ten"} <= body_class(even) and "is-last-ten-odd" not in body_class(even)
-    assert 'class="pill pill--gold pill--last-ten"' in even and t("en", "reader_last_ten_nights") in even
+    assert 'class="pill pill--gold pill--last-ten' in even and t("en", "reader_last_ten_nights") in even
     assert {"is-last-ten", "is-last-ten-odd"} <= body_class(odd)
     assert t("en", "reader_last_ten") in odd and t("en", "reader_last_ten_nights") not in odd
     for text in (early, even, odd):

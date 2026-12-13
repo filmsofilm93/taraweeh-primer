@@ -1,3 +1,7 @@
 # Quotes Qasim has approved, one ID per line.
 # Occasion reports and dictionary entries stay hidden until their ID is here.
 # The IDs and the full text of each quote are listed in data/review.md.
+# Du'a and dhikr for the last ten nights (data/review_last_ten.md): Qasim picked "Approve 2, 3 and 4", 13 Dec 2026.
+last-ten-dua-4e67f86b
+last-ten-dua-7443c75e
+last-ten-dua-cef96d8a

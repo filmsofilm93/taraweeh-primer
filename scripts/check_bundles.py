@@ -913,7 +913,11 @@ def main(argv: list[str] | None = None) -> int:
                 waiting.setdefault((result.from_key, result.to_key), {})[quote.id] = quote.kind
     hidden_ids = {quote_id for ids in waiting.values() for quote_id in ids}
     shown_ids = approvable & approved
-    orphans = sorted(approved - approvable)
+    # The last ten nights' du'a and dhikr live in data/last_ten.json, not in a bundle.
+    from app import last_ten
+
+    approvable_elsewhere = {str(q["id"]) for q in last_ten.all_quotes()}
+    orphans = sorted(approved - approvable - approvable_elsewhere)
     print("\nHidden until Qasim approves them (to show one, add its id to data/approved.txt):")
     if not waiting:
         print("  none")
@@ -923,7 +927,7 @@ def main(argv: list[str] | None = None) -> int:
         for quote_id, kind in sorted(waiting[key].items()):
             kind_name = "word of the night" if kind == "word" else "why it was revealed"
             print(f"    {quote_id}  ({kind_name})")
-    print("Ids in data/approved.txt that match no quote in any bundle:")
+    print("Ids in data/approved.txt that match no quote in any bundle or in data/last_ten.json:")
     for quote_id in orphans:
         print(f"  {quote_id}")
     if not orphans:

@@ -16,7 +16,7 @@ import json
 import pytest
 
 import helpers_reader as h
-from app import hidden, quotes
+from app import approvals, hidden, quotes
 from app import last_ten as store
 from app.i18n import t
 from app.models import Mosque, Passage
@@ -208,6 +208,13 @@ def test_the_shipped_file_is_sound():
         for language in ("en", "ur"):
             assert checks.arabic_not_copied(quote["translations"][language], quoted, language) == []
         assert checks.term_hits(quoted) == []
+    # Every approval of a last-ten quote names one that is in the file.
+    approvals.reset_approvals()
+    try:
+        ids = {q["id"] for q in store.all_quotes()}
+        assert {i for i in approvals.approved_ids() if i.startswith("last-ten-")} <= ids
+    finally:
+        approvals.reset_approvals()
 
 
 # -- the pages -------------------------------------------------------------------
