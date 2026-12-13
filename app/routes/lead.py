@@ -77,6 +77,7 @@ RESERVED_SLUGS = frozenset(
     css js img fonts vendor
     recite verse questions
     plan words listen find credits
+    day zones
     script app
     admin api about help login logout account settings test null none
     """.split()
