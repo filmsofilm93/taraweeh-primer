@@ -102,9 +102,20 @@ def test_the_calm_rule_is_never_overruled():
     assert "!important" not in css
     # Anything that moves without end stops while a sheet is open, like the rest (reader.css).
     _, block, _ = parts()
-    endless = re.findall(r"([^{}]+)\{[^{}]*animation:[^;}]*infinite", block)
-    assert len(endless) == 2  # Recite's listening edge, and the lost page's crescent (a page without sheets)
-    assert "body.has-sheet .recite-live::before { animation-play-state: paused; }" in " ".join(block.split())
+    endless = {" ".join(selector.split()) for selector in re.findall(r"([^{}]+)\{[^{}]*animation:[^;}]*infinite", block)}
+    sky = {
+        ".sky-sparks i",
+        ".sky-falls i:nth-child(1)", ".sky-falls i:nth-child(1)::before",
+        ".sky-falls i:nth-child(2)", ".sky-falls i:nth-child(2)::before",
+        ".sky-falls i:nth-child(3)", ".sky-falls i:nth-child(3)::before",
+    }
+    # Recite's listening edge, the lost page's crescent (a page without sheets) and the sky's
+    # sparkles and shooting stars.
+    assert endless == {".is-listening .recite-live::before", ".lost-sky .crescent"} | sky, endless
+    flat = " ".join(block.split())
+    assert "body.has-sheet .recite-live::before { animation-play-state: paused; }" in flat
+    assert ("body.has-sheet .sky-sparks i, body.has-sheet .sky-falls i, body.has-sheet .sky-falls i::before "
+            "{ animation-play-state: paused; visibility: hidden; }") in flat
 
 
 def test_the_fade_between_pages_is_switched_on_inside_the_page_and_only_without_reduced_motion():
@@ -169,3 +180,46 @@ def test_every_class_the_script_sets_is_one_the_stylesheet_moves():
         assert f".{name}" in block, name
     # A section waiting to be revealed is shown whole on paper.
     assert ".will-reveal" in printed and "opacity: 1" in printed
+
+
+def test_the_sky_twinkles_sparkles_and_sends_shooting_stars_only_while_motion_is_welcome():
+    """Qasim, 13 Dec 2026: "add a twinkle and more active shooting stars"."""
+    before, block, after = parts()
+    frames = after.partition("@media print")[0]
+    # The sparkles and shooting stars are empty elements in the sky; every line that draws
+    # them is inside the block, so with less motion asked for they take no room and show nothing.
+    moon = (APP / "templates" / "reader" / "_moon.html").read_text(encoding="utf-8")
+    macro = moon.split("{% macro night_sky() -%}", 1)[1].split("{%- endmacro %}", 1)[0]
+    assert '<span class="sky-sparks">' + "<i></i>" * 6 + "</span>" in macro
+    assert '<span class="sky-falls">' + "<i></i>" * 3 + "</span>" in macro
+    assert "sky-sparks" not in before and "sky-falls" not in before
+    for name in ("sky-sparks", "sky-falls"):
+        assert f".{name}" in block
+        for path in sorted(CSS.glob("*.css")):
+            if path.name != "motion.css":
+                assert name not in path.read_text(encoding="utf-8"), path.name
+    # At rest each one is not drawn: it only shows while its animation lifts it.
+    assert re.search(r"\.sky-sparks i \{[^}]*opacity: 0;", block)
+    assert re.search(r"\.sky-falls i \{[^}]*opacity: 0;", block)
+    for name in ("spark", "meteor-a", "meteor-b", "meteor-c"):
+        body = block_after(frames, f"@keyframes {name} ")[0]
+        assert body.strip().startswith("0% { opacity: 0;") and "100% { opacity: 0;" in body, name
+    assert "@keyframes meteor-tail " in frames and "@keyframes scintillate " in frames
+    # The faint stars behind the text only change how often they flicker, never how bright they get.
+    assert ".sky-tw { animation-name: scintillate; animation-direction: normal; }" in " ".join(block.split())
+    scint = block_after(frames, "@keyframes scintillate ")[0]
+    assert max(float(v) for v in re.findall(r"opacity: ([0-9.]+)", scint)) <= 1
+    # On a right-to-left page the shooting stars fall the other way.
+    assert '[dir="rtl"] .sky-falls { transform: scaleX(-1); }' in " ".join(block.split())
+    # One crosses the sky every four or five seconds, not every half minute.
+    root = block_after(motion_css(), ":root")[0]
+    rounds = [float(re.search(rf"--t-meteor-{x}: ([0-9.]+)s;", root).group(1)) for x in "abc"]
+    assert 3.5 <= 1 / sum(1 / r for r in rounds) <= 6, rounds
+
+
+def test_every_page_with_a_sky_carries_the_sparkles_and_shooting_stars(client, session):
+    h.make_mosque(session)
+    h.seed_night_one(session, extras=True)
+    for path in ("/", "/m/test/tonight"):
+        page = client.get(path).get_data(as_text=True)
+        assert page.count('<span class="sky-sparks">') == 1 and page.count('<span class="sky-falls">') == 1, path
