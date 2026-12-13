@@ -51,12 +51,18 @@
     return text;
   }
 
+  var rtl = (root.getAttribute('dir') || '') === 'rtl';
+
   function clock(date, zone) {
+    var text;
     try {
-      return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: zone || undefined }).format(date);
+      text = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: zone || undefined }).format(date);
     } catch (err) {
-      return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(date);
+      text = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(date);
     }
+    // Urdu writes "7:52 AM" in Latin letters: on a right-to-left page it is kept left to right
+    // (an isolate), or it would read "AM 7:52". Arabic's "7:52 ص" needs nothing.
+    return rtl && /[A-Za-z]/.test(text) ? '\u2066' + text + '\u2069' : text;
   }
 
   /* The date (year, month, day) it is in a time zone, as a Date at local midnight:
