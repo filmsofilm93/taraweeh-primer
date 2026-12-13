@@ -95,7 +95,7 @@ python main.py            # http://localhost:5000
 | `app/routes/reader.py` | Reader pages |
 | `app/routes/lead.py` | Home (a menu of the features, `home_menu`), create a mosque, lead pages, prep sheet, poster, link image |
 | `app/routes/language.py` | Which language a page is shown in: `?lang=`, then the cookie, then the browser's preference, then English. `other_language` is the quick switch (Arabic on an English page, English on the others); `language_choices` fills the menu |
-| `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at start-up when `DEMO_PIN` is set |
+| `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at every start-up; `DEMO_PIN` only opens its edit page (Qasim, 13 Dec 2026: "a complete app WITHOUT having to enter a demo pin") |
 | `app/recite.py`, `app/routes/recite.py` | Recite (Tilawa): `/m/<slug>/recite` and `/m/<slug>/night/<n>/recite` (revise a night's verses, or find a verse heard), the found verse, and questions on recited verses (`RecitalQuiz` table, own caps) |
 | `app/static/vendor/tilawa/` | The Tilawa engine (`@tilawa/core` 2.4.0, MIT) bundled into one file, with its licence and how it was made; `static/js/recite.js` drives it |
 | `reader/_lanterns.html`, `static/css/lanterns.css`, `static/js/lanterns.js` | The lanterns on the Share card and the past-nights page: the plan's nights, lit in this browser only (localStorage `tp-lanterns:<slug>`) as each night's Share card is reached. `viewmodel.lanterns_view` decides which nights open |
@@ -354,8 +354,12 @@ python main.py            # http://localhost:5000
   first screen is the moon, the promise, and eight tiles for the demo mosque
   (Tonight, Taraweeh tracker, Ramadan plan, Words, Listen, Recite, Prayer
   times, Past nights; `lead.home_menu`), then "Set up your mosque" beside "How
-  it works". "Taraweeh tracker" is the progress page. Without the demo mosque
-  the menu offers a plan of one's own and the prayer times. The home page's
+  it works". "Taraweeh tracker" is the progress page. The demo mosque is made
+  at every start, with or without `DEMO_PIN`, so the eight tiles are always
+  there; only if its row were missing would the menu offer a plan of one's own
+  and the prayer times. The tiles are one width, a row that is not full sits
+  in the middle, and the two buttons under them are one width (Qasim:
+  "centered and symmetrical"). The home page's
   moon is never wider than 14rem (the rays' reach, `test_art`). On a narrow
   phone (24rem or less) the reader's quick language switch shows a short mark
   (ع, EN) so the page's own name keeps its room beside the six buttons.
@@ -408,7 +412,10 @@ python main.py            # http://localhost:5000
   birds and wind).** The night look stays the default. Switched on, a page is
   sunny by day and turns to night by itself at Maghrib, back at sunrise;
   switched on at night it is light at once until the next Maghrib. Off is the
-  night look all day. `html[data-look="day"]` carries it: the first script in
+  night look all day. Switching shows no text (Qasim: "when i swap between the
+  dark and light mode there should be no text that shows"): what it will do
+  next is a hidden live line for screen readers only, and the sun has no
+  tooltip. `html[data-look="day"]` carries it: the first script in
   `base.html` sets it before paint from localStorage (`tp-look`,
   `tp-look-since`, `tp-look-nights`), and `day.js` keeps it right. Only the
   reader's and the lead's layouts offer it (`{% set day_pages = true %}`): the

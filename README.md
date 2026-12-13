@@ -499,7 +499,7 @@ create a `.env` file on Replit.
 | `BASE_URL` | The public address of the published app. You choose it in Replit step 6; add this secret then |
 | `REPORT_EMAIL` | The email address for "Report a problem" |
 | `SETUP_CODE` | The setup code you made up |
-| `DEMO_PIN` | The demo PIN you made up: 6 to 12 digits |
+| `DEMO_PIN` | The demo PIN you made up: 6 to 12 digits. Optional: the demo mosque and the home menu work without it; it only opens the demo's edit page |
 
 What the three Quran Foundation secrets are for on the published app: the
 30 written nights do not need them, because their vowelled script, audio

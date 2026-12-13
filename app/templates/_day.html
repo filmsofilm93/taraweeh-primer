@@ -3,8 +3,8 @@
 
     The sun button is the light mode switch itself: on, the page is sunny by
     day and turns to the night look by itself at Maghrib, then back at sunrise;
-    off, it is the night look all day. A line under it says what it will do
-    next, for a few seconds after a tap (and to a screen reader as it changes).
+    off, it is the night look all day. A hidden line tells a screen reader what
+    it will do next; nothing is shown on screen when it is switched.
 
     The prayer times have a button of their own (Qasim, later that day: "why is
     the prayer time tucked into the light and dark mode? give it different
@@ -30,7 +30,7 @@
   data-s-city="{{ t(lang, 'day_place_city') }}" data-s-zone="{{ t(lang, 'day_place_zone') }}"
   data-s-here="{{ t(lang, 'day_place_here') }}" data-s-none="{{ t(lang, 'day_place_none') }}"
   data-s-locating="{{ t(lang, 'day_locating') }}" data-s-failed="{{ t(lang, 'day_location_failed') }}">
-  <button type="button" class="day-button day-toggle" role="switch" aria-checked="false" data-day-switch aria-describedby="day-state" title="{{ t(lang, 'day_light') }}">
+  <button type="button" class="day-button day-toggle" role="switch" aria-checked="false" data-day-switch aria-describedby="day-state">
     <svg class="day-icon day-icon--sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
     <span class="visually-hidden">{{ t(lang, 'day_light') }}</span>
   </button>

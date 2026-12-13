@@ -1,4 +1,8 @@
-"""The demo mosque: made at start-up from DEMO_PIN, the same after every restart.
+"""The demo mosque: made at start-up, the same after every restart.
+
+It is made with or without DEMO_PIN (Qasim, 13 Dec 2026: "this should be a
+complete app WITHOUT having to enter a demo pin"); the setting only opens its
+edit page.
 
 The PINs here are made up for the tests.
 """
@@ -83,27 +87,52 @@ def test_the_pin_comes_from_the_setting(session, demo_pin_setting):
 # -- no setting, or a setting that cannot be a PIN ------------------------------------
 
 
-def test_without_the_setting_there_is_no_demo_and_no_demo_link(client, session, demo_pin_setting):
+def test_without_the_setting_the_demo_is_there_and_its_edit_page_is_shut(client, session, demo_pin_setting):
     demo_pin_setting("")
-    assert demo.ensure_demo(session) is None
-    assert demos(session) == []
-    assert "/m/demo/" not in client.get("/").get_data(as_text=True)
-    assert client.get("/m/demo/tonight").status_code == 404
+    mosque = demo.ensure_demo(session)
+    assert mosque is not None and mosque.fixed_night == demo.DEMO_NIGHT
+    (stored,) = demos(session)
+    assert stored.pin_hash == ""
+    home = client.get("/").get_data(as_text=True)
+    assert 'href="/m/demo/tonight"' in home and 'href="/m/demo/progress"' in home
+    assert client.get("/m/demo/tonight").status_code == 200
+    # No PIN opens it: an empty hash matches nothing.
+    for pin in (DEMO_PIN, "000000"):
+        assert not security.check_pin(stored.pin_hash, pin)
+    assert post(client, "/m/demo/pin", {"pin": DEMO_PIN}).status_code == 403
+
+
+def test_a_pin_set_later_opens_the_demo_made_without_one(client, session, demo_pin_setting):
+    demo_pin_setting("")
+    first = demo.ensure_demo(session)
+    demo_pin_setting(DEMO_PIN)
+    assert demo.ensure_demo(session).id == first.id
+    (stored,) = demos(session)
+    assert security.check_pin(stored.pin_hash, DEMO_PIN)
+    assert post(client, "/m/demo/pin", {"pin": DEMO_PIN}).status_code == 303
 
 
 @pytest.mark.parametrize("bad", ["12345", "12ab56", "1234567890123", "123 456"])
-def test_a_setting_that_cannot_be_a_pin_makes_no_demo_and_is_not_echoed(session, caplog, bad):
+def test_a_setting_that_cannot_be_a_pin_still_makes_a_shut_demo_and_is_not_echoed(session, caplog, bad):
     with caplog.at_level(logging.DEBUG):
-        assert demo.ensure_demo(session, bad) is None
-    assert demos(session) == []
+        assert demo.ensure_demo(session, bad) is not None
+    (stored,) = demos(session)
+    assert stored.pin_hash == ""
     assert "DEMO_PIN cannot be used" in caplog.text
     assert bad not in caplog.text
 
 
-def test_taking_the_setting_away_later_leaves_the_demo_alone(session, demo_pin_setting):
+def test_taking_the_setting_away_later_keeps_the_demo_and_its_pin(session, demo_pin_setting):
     demo.ensure_demo(session, DEMO_PIN)
     demo_pin_setting("")
-    assert demo.ensure_demo(session) is None
+    assert demo.ensure_demo(session) is not None
+    (stored,) = demos(session)
+    assert security.check_pin(stored.pin_hash, DEMO_PIN)
+
+
+def test_a_bad_setting_later_keeps_the_pin_it_had(session):
+    demo.ensure_demo(session, DEMO_PIN)
+    assert demo.ensure_demo(session, "12ab56") is not None
     (stored,) = demos(session)
     assert security.check_pin(stored.pin_hash, DEMO_PIN)
 

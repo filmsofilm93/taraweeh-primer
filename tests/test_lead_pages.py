@@ -189,6 +189,8 @@ def test_home_opens_on_a_menu_of_the_features_with_the_taraweeh_tracker(client, 
 
 
 def test_without_the_demo_the_menu_offers_what_someone_on_their_own_can_use(client):
+    # Since 13 Dec 2026 the demo is made at every start, PIN or none (test_demo.py); this is
+    # the page when its row is missing all the same (a start-up step that failed).
     page = text(client.get("/"))
     assert '<h2 class="home-menu__title" id="home-menu-title">Following on your own</h2>' in page
     assert menu_items(page) == [("/plan", "Your Ramadan plan"), ("times", "Prayer times")]
@@ -239,9 +241,15 @@ def test_the_home_hero_fills_the_screen_and_the_sheet_waits_for_popovers():
     # The moon takes the height the menu leaves, on a phone and on a wide screen.
     moon = flat.split(".home-hero .cover-moon { ", 1)[1].split("}", 1)[0]
     assert "width: clamp(7rem, calc(100svh - 610px), 14rem);" in moon
-    # The menu: two columns on a phone, four on a wide screen; a tile is a thumb's size.
-    assert ".home-menu__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));" in flat
-    assert "@media (min-width: 52rem) {" in flat and "grid-template-columns: repeat(4, minmax(0, 1fr));" in flat
+    # The menu: two columns on a phone, four on a wide screen, tiles of one width, and a row
+    # that is not full in the middle (Qasim: "centered and symmetrical"); a tile is a thumb's size.
+    menu = flat.split(".home-menu__list { ", 1)[1].split("}", 1)[0]
+    assert "--menu-columns: 2;" in menu and "flex-wrap: wrap; justify-content: center;" in menu
+    assert ("flex: 0 0 calc((100% - (var(--menu-columns) - 1) * var(--menu-gap)) / var(--menu-columns));"
+            in flat.split(".home-menu__list > li { ", 1)[1].split("}", 1)[0])
+    assert "@media (min-width: 52rem) {" in flat and "--menu-columns: 4;" in flat
+    # The two buttons at the foot are exactly one width, side by side from 23rem.
+    assert "@media (min-width: 23rem) { .lead .home-actions .btn, .lead .home-actions .home-how-open { flex: 0 0 calc(50% - 5px); } }" in flat
     tile = flat.split(".lead .home-tile { ", 1)[1].split("}", 1)[0]
     assert "min-height: 56px;" in tile
     # A target a thumb can find.

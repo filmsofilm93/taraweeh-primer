@@ -119,7 +119,7 @@ def test_the_sun_is_the_switch_and_the_prayer_times_have_a_button_of_their_own(c
     page = client.get("/m/test/tonight").get_data(as_text=True)
     tools = page.split('<div class="day-tools" data-day-menu', 1)[1]
     switch = re.search(r'<button type="button" class="day-button day-toggle" role="switch" aria-checked="false" '
-                       r'data-day-switch aria-describedby="day-state" title="Light mode">', tools)
+                       r'data-day-switch aria-describedby="day-state">', tools)
     assert switch is not None
     times = tools.split('<details class="day-menu" id="day-times" data-prayer-menu>', 1)
     assert len(times) == 2 and switch.start() < len(times[0])
@@ -128,8 +128,13 @@ def test_the_sun_is_the_switch_and_the_prayer_times_have_a_button_of_their_own(c
     assert '<summary class="day-button day-button--times" title="Prayer times">' in panel
     assert '<span class="visually-hidden">Prayer times</span>' in panel
     assert panel.count("data-prayer=") == 6
-    # What light mode will do next is said under the sun, not in the panel.
+    # What light mode will do next is said to a screen reader beside the sun, not in the panel,
+    # and never shown (Qasim: "when i swap between the dark and light mode there should be no
+    # text that shows"): no tooltip on the switch, and no script shows the line.
     assert '<p class="day-tip" id="day-state" data-day-state aria-live="polite">' in times[0]
+    assert "Light mode</span>" in times[0]
+    script = (ROOT / "app/static/js/day.js").read_text(encoding="utf-8")
+    assert "is-telling" not in script
     assert h.a11y_problems(page) == []
 
 
