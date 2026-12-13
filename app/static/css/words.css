@@ -7,8 +7,6 @@
 
 .wp { padding-top: 8px; padding-bottom: 40px; }
 .wp .card-title { margin-top: 2px; }
-.top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
-.top-back .icon { color: var(--gold); }
 
 .wp-intro { margin-top: 8px; color: var(--text-2); font-size: 0.96rem; line-height: 1.55; }
 .wp-lead { margin-top: 8px; color: var(--text-2); font-size: 0.98rem; line-height: 1.6; }

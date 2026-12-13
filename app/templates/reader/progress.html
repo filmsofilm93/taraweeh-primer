@@ -13,7 +13,7 @@
     screen in full-screen mode stays there. The full-screen button is hidden
     until progress.js finds the browser can do it. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools %}
+{% from "reader/_macros.html" import tools, top_nav %}
 {% from "reader/_moon.html" import moon_stage %}
 {% block title %}{{ t(lang, 'progress_title') }} · {{ mosque.name }}{% endblock %}
 {% block page_class %}reader--progress{% endblock %}
@@ -46,6 +46,7 @@
 {% block page %}
 <div class="progress-app" id="app">
   <header class="progress-top">
+    {{ top_nav(lang, back, mosque.name) }}
     <h1 class="progress-mosque">{{ mosque.name }}<span class="visually-hidden"> · {{ t(lang, 'progress_title') }}</span></h1>
     <div class="progress-tools">
       <button type="button" class="tool progress-full" hidden data-fullscreen

@@ -1,7 +1,7 @@
 {#- Past nights, newest first, each opening its cards. Once the mosque has
     finished the Quran, "Khatm complete" sits above the list. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import icon, ref, tools %}
+{% from "reader/_macros.html" import icon, ref, tools, top_nav %}
 {% from "reader/_moon.html" import moon_stage, moon_mini %}
 {% block page_class %}reader--single{% endblock %}
 {% block page_head %}
@@ -18,7 +18,7 @@
   <a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
   <header class="top">
     <div class="top-row">
-      <p class="top-name top-name--repeat" aria-hidden="true">{{ mosque.name }}</p>
+      {{ top_nav(lang, back, mosque.name) }}
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>
   </header>

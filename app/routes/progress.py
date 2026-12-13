@@ -49,6 +49,7 @@ def progress(slug: str):
         mosque=view.mosque,
         here=here,
         paths={"tonight": f"{base}/tonight", "nights": f"{base}/nights", "home": "/"},
+        back=f"{base}/tonight",
         refresh_seconds=progress_view.REFRESH_SECONDS,
         count_label=progress_view.count_label,
         format_number=progress_view.format_number,

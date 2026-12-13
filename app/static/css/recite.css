@@ -7,8 +7,6 @@
 
 .recite { padding-top: 8px; padding-bottom: 40px; }
 .recite .card-title { margin-top: 2px; }
-.top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
-.top-back .icon { color: var(--gold); }
 
 .recite-intro { margin-top: 12px; color: var(--text-2); font-size: 0.96rem; line-height: 1.55; }
 

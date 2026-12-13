@@ -184,11 +184,16 @@ def _night_page(mosque: Mosque, now: schedule.Schedule, number: int | None) -> R
     paths = _paths(mosque.slug)
     base = _public_base()
     here = paths["tonight"] if (number is None or view.is_tonight) else f"{paths['night']}{number}"
+    # Tonight belongs to the home menu (its Home button is the way back); a
+    # past night belongs to the list of past nights.
+    on_tonight = here == paths["tonight"]
     context = dict(
         view=view,
         mosque=view.mosque,
         paths=paths,
         here=here,
+        back=None if on_tonight else paths["nights"],
+        back_label=None if on_tonight else t(language, "reader_nights_heading"),
         share_url=base + here,
         report_link=_report_link(mosque.name, view.night_label),
         og=_link_preview(view, base, here),
@@ -297,6 +302,9 @@ def _nights_page(mosque: Mosque, now: schedule.Schedule) -> Response:
         mosque=view.mosque,
         paths=paths,
         here=paths["nights"],
+        # Once the khatm is complete, tonight's address shows this list: then it
+        # belongs to the home menu alone.
+        back=None if now.state == schedule.COMPLETE else paths["tonight"],
         og={
             "title": t(language, "reader_title"),
             "description": t(language, "reader_og_description_plain", mosque=mosque.name),

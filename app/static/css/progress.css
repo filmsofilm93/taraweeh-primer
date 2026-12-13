@@ -20,16 +20,18 @@
 /* -- The top line: the mosque's name, then full screen and the language ---- */
 
 .progress-top {
-  display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 4px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
   padding: 12px 20px 4px;
 }
-/* On a narrow phone the name takes a line of its own, under the buttons. */
+/* On a narrow phone the buttons take a line of their own, and back and home
+   stand before the name under them; on a wider screen it is one row. */
+.progress-top > .top-nav { order: 1; }
 .progress-mosque {
-  flex: 1 1 11rem; min-width: 0;
+  order: 2; flex: 1 1 8rem; min-width: 0;
   font-family: var(--font-heading); font-weight: 400;
   font-size: 1.3rem; line-height: 1.3; color: var(--gold);
 }
-.progress-tools { display: flex; flex: none; align-items: center; gap: 8px; }
+.progress-tools { order: 0; display: flex; flex: 1 1 100%; justify-content: flex-end; align-items: center; gap: 8px; }
 .progress-full { display: inline-flex; align-items: center; gap: 8px; }
 .progress-full[hidden] { display: none; }
 /* On a phone the button keeps its icon and its name goes to a screen reader only. */
@@ -127,6 +129,15 @@ html[lang="ur"] .progress-night--before { font-size: 1.7rem; }
    Two columns that fill the screen and do not scroll on 16:9. Type follows
    the screen's height, with a floor for a small window and a ceiling for a
    very large one. */
+
+@media (min-width: 40rem) {
+  .progress-top > .top-nav { order: 0; }
+  .progress-mosque { order: 1; flex-basis: 11rem; }
+  .progress-tools { order: 2; flex: none; }
+  /* The page's heading already names the mosque. */
+  .progress-top .nav-back-label { display: none; }
+  .progress-top .tool.nav-button--back { width: 44px; padding: 0; }
+}
 
 @media (min-width: 48rem) and (min-aspect-ratio: 5/4) {
   .progress-app { height: 100vh; height: 100svh; }

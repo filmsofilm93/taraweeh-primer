@@ -358,6 +358,17 @@ python main.py            # http://localhost:5000
   moon is never wider than 14rem (the rays' reach, `test_art`). On a narrow
   phone (24rem or less) the reader's quick language switch shows a short mark
   (ع, EN) so the page's own name keeps its room beside the six buttons.
+- **Back and home (Qasim, 13 Dec 2026: "add back buttons and a home button to
+  return to the menu").** Every reader page starts its top row with
+  `_macros.top_nav`: Home (to `/`, the menu) and a back button to the page it
+  belongs to (a past night to Past nights; a mosque's other pages to its
+  tonight; credits to where they were opened). Tonight, the plan of one's own
+  and a missing page belong to the menu, so they show Home alone. Back is a
+  plain link, never the browser's history (the artifact viewer's frame takes
+  that over). On a phone back is an arrow alone, the page's name in the row
+  gives way, and with back shown the quick switch keeps its short mark; at
+  40rem and wider back shows its place. The lead's pages carry a round home
+  button beside the app's name, except on the home page. `tests/test_nav.py`.
 - **Credits in one place (Qasim, 13 Dec 2026: "put all the licenses and
   credits into one separate tab that people can click somewhere in a menu, i
   don't want it to continuously show up again and again").** Every source,

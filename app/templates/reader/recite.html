@@ -9,7 +9,7 @@
     - A word's state is said by a mark and by words for a screen reader, never by
       colour alone. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools, icon, ref, span %}
+{% from "reader/_macros.html" import tools, icon, ref, span, top_nav %}
 {% block page_class %}reader--recite{% endblock %}
 {% block page_head %}
   {{ super() }}
@@ -25,7 +25,7 @@
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
-      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=(dir == 'rtl')) }}<span>{{ mosque.name }}</span></a></p>
+      {{ top_nav(lang, back, mosque.name) }}
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>
   </header>

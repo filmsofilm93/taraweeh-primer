@@ -76,6 +76,27 @@ body.lead {
   fill: var(--gold);
 }
 
+/* Away from home: a round home button in the reader's tools' look. */
+.lead-brand--home {
+  gap: 10px;
+}
+
+.lead-brand__home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(22, 29, 63, 0.72);
+  color: var(--gold);
+}
+
+.lead-brand--home:hover .lead-brand__home {
+  border-color: var(--gold);
+}
+
 .lead-main {
   max-width: 36rem;
   margin: 0 auto;

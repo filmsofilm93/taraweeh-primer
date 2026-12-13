@@ -9,8 +9,6 @@
 
 .lp { padding-top: 8px; padding-bottom: 40px; }
 .lp .card-title { margin-top: 2px; }
-.top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
-.top-back .icon { color: var(--gold); }
 
 .lp-intro { margin-top: 14px; color: var(--text-2); font-size: 1rem; line-height: 1.6; }
 .lp-note { margin-top: 8px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }

@@ -192,6 +192,7 @@ html[lang="ur"] .day-note { line-height: 2; }
 
   /* Raised things that were a veil of the night's surface. */
   html[data-look="day"] .tool,
+  html[data-look="day"] .lead-brand__home,
   html[data-look="day"] .day-button { background: rgba(255, 253, 247, 0.82); }
   html[data-look="day"] .tool:hover, html[data-look="day"] .day-button:hover { border-color: var(--gold); }
   html[data-look="day"] .button--ghost { background: rgba(255, 253, 247, 0.9); border-color: #D9CBAE; }

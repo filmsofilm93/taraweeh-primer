@@ -138,15 +138,49 @@ body.reader {
 
 .tools { display: flex; flex: none; gap: 8px; }
 .tool-lang-short { display: none; }
+
+/* Back and home (_macros.top_nav), at the start of the row in the tools' look,
+   their icons gold like the sun's. Back carries its place's name on a wide
+   screen; on a phone the row keeps room for the six buttons, so the arrow
+   stands alone (its name is still read out) and the page's name beside it
+   gives way. */
+.top-nav { display: flex; flex: none; gap: 6px; }
+.tool.nav-button { width: 44px; padding: 0; gap: 4px; }
+.nav-button .icon { flex: none; color: var(--gold); }
+.nav-back-label { display: none; }
+.top-row > .top-name { flex: 1 1 auto; }
+.top-nav ~ .top-name { display: none; }
+@media (min-width: 30rem) {
+  .top-nav ~ .top-name { display: -webkit-box; }
+}
+@media (min-width: 40rem) {
+  .tool.nav-button--back { width: auto; max-width: 15rem; padding-inline: 8px 16px; }
+  .nav-back-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 /* A narrow phone (an iPhone mini, a small Android): the quick language switch is
    a round button with a short mark (ع, EN), so the page's name beside the row of
    tools keeps its room. Its name for a screen reader is unchanged. */
 @media (max-width: 24rem) {
   .top-row { gap: 8px; }
+  .top-nav { gap: 4px; }
   .tool--lang { padding: 0; }
   .tool--lang .tool-lang-name { display: none; }
   .tool--lang .tool-lang-short { display: inline; font-size: 1rem; }
   .tool--lang .tool-lang-short:lang(en) { font-size: 0.86rem; }
+}
+/* A row with back as well as home has two buttons more: the short mark holds
+   on a phone of any size. */
+@media (max-width: 28rem) {
+  .top-row:has(.nav-button--back) .tool--lang { padding: 0; }
+  .top-row:has(.nav-button--back) .tool--lang .tool-lang-name { display: none; }
+  .top-row:has(.nav-button--back) .tool--lang .tool-lang-short { display: inline; font-size: 1rem; }
+  .top-row:has(.nav-button--back) .tool--lang .tool-lang-short:lang(en) { font-size: 0.86rem; }
+}
+/* The smallest phones in use (360 wide): back, home and the five tools fill
+   the row, so its edges and gaps are a little narrower. */
+@media (max-width: 23rem) {
+  .top { padding-inline: 12px; }
+  .top-row { gap: 4px; }
 }
 .tool {
   min-width: 44px; height: 44px; padding: 0 14px;

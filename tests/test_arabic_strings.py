@@ -60,7 +60,7 @@ def test_every_urdu_key_has_arabic(module):
 
 
 def test_the_counts_written():
-    assert len(common.STRINGS["ar"]) == 2
+    assert len(common.STRINGS["ar"]) == 6
     assert len(reader.STRINGS["ar"]) == 243
     assert len(lead.STRINGS["ar"]) == 68
 
