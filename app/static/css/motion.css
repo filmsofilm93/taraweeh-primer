@@ -319,7 +319,7 @@
   .sky-sparks i:nth-child(3) { left: 95%; top: 39%; animation-duration: calc(var(--t-spark) * 0.9); animation-delay: calc(var(--t-spark) * -0.8); }
   .sky-sparks i:nth-child(4) { left: 4%; top: 53%; animation-duration: calc(var(--t-spark) * 1.15); animation-delay: calc(var(--t-spark) * -0.35); }
   .sky-sparks i:nth-child(5) { left: 89%; top: 70%; animation-duration: calc(var(--t-spark) * 1.05); animation-delay: calc(var(--t-spark) * -0.95); }
-  .sky-sparks i:nth-child(6) { left: 11%; top: 86%; animation-duration: calc(var(--t-spark) * 1.35); animation-delay: calc(var(--t-spark) * -0.6); }
+  .sky-sparks i:nth-child(6) { left: 4%; top: 79%; animation-duration: calc(var(--t-spark) * 1.35); animation-delay: calc(var(--t-spark) * -0.6); }
 
   /* A shooting star: the <i> is its head, a point that travels; ::before is
      its tail, which grows out behind the head; ::after is the head's glow. */
