@@ -1,7 +1,9 @@
 """Light mode and prayer times (Qasim, 13 Dec 2026), read from the files and the pages.
 
-A sunny light look switched on in the sun button's panel, which turns to the
-night look by itself at Maghrib, and the day's prayer times. The times and the
+A sunny light look switched on with the sun button, which turns to the night
+look by itself at Maghrib, and the day's prayer times behind a button of their
+own (Qasim, later that day: "why is the prayer time tucked into the light and
+dark mode? give it different tabs"). The times and the
 switch are worked out in the reader's browser (static/js/day.js with the adhan
 library); what the server adds is the panel's words and, on a mosque's page,
 where the mosque is. There is no browser here: the look, the switch at Maghrib
@@ -99,7 +101,7 @@ def test_every_reader_page_offers_the_panel_with_the_mosque_s_place(client, sess
     assert page.count("data-day-menu") == 1
     assert 'data-source="city"' in page and 'data-place="Calgary"' in page and 'data-country="CA"' in page
     # Hidden until the script shows it: without scripts the page keeps the night look.
-    assert re.search(r'<details class="day-menu" data-day-menu hidden', page)
+    assert re.search(r'<div class="day-tools" data-day-menu hidden', page)
     # The look is chosen before anything is drawn, and the files load after the page's own.
     head = page.split("</head>")[0]
     assert "tp-look" in head and head.index("css/motion.css") < head.index("css/day.css")
@@ -108,13 +110,45 @@ def test_every_reader_page_offers_the_panel_with_the_mosque_s_place(client, sess
         assert f'data-prayer="{name}"' in page
 
 
+def test_the_sun_is_the_switch_and_the_prayer_times_have_a_button_of_their_own(client, session):
+    """Qasim, 13 Dec 2026: "why is the prayer time tucked into the light and dark mode? give it
+    different tabs." Two buttons side by side: the sun, which is light mode's switch, and the
+    prayer times, which open their panel. The switch is not inside the panel."""
+    h.make_mosque(session)
+    h.seed_night_one(session, extras=True)
+    page = client.get("/m/test/tonight").get_data(as_text=True)
+    tools = page.split('<div class="day-tools" data-day-menu', 1)[1]
+    switch = re.search(r'<button type="button" class="day-button day-toggle" role="switch" aria-checked="false" '
+                       r'data-day-switch aria-describedby="day-state" title="Light mode">', tools)
+    assert switch is not None
+    times = tools.split('<details class="day-menu" id="day-times" data-prayer-menu>', 1)
+    assert len(times) == 2 and switch.start() < len(times[0])
+    panel = times[1].split("</details>\n</div>", 1)[0]
+    assert "data-day-switch" not in panel and "day-switch" not in panel
+    assert '<summary class="day-button day-button--times" title="Prayer times">' in panel
+    assert '<span class="visually-hidden">Prayer times</span>' in panel
+    assert panel.count("data-prayer=") == 6
+    # What light mode will do next is said under the sun, not in the panel.
+    assert '<p class="day-tip" id="day-state" data-day-state aria-live="polite">' in times[0]
+    assert h.a11y_problems(page) == []
+
+
+def test_the_script_opens_the_times_from_elsewhere_on_the_page():
+    js = JS.read_text(encoding="utf-8")
+    assert "querySelectorAll('[data-open-times]')" in js and "times.open = true" in js
+    # A tap on such a button is not taken for a tap outside the panel, which would close it.
+    assert "closest('[data-open-times]')" in js
+    # Light mode still works out Maghrib and sunrise when the panel is never opened.
+    assert "menus.forEach(wire);\n  wireOpeners();\n  decide(false);" in js
+
+
 @pytest.mark.parametrize("language", ["en", "ar", "ur"])
 def test_the_panel_speaks_the_page_s_language(client, session, language):
     h.make_mosque(session)
     h.seed_night_one(session, extras=True)
     page = client.get(f"/m/test/tonight?lang={language}").get_data(as_text=True)
     strings = day_strings.STRINGS[language]
-    assert strings["day_light"] in page
+    assert strings["day_light"] in page and strings["day_times_label"] in page
     assert strings["day_maghrib"] in page
     assert f'data-s-until="{strings["day_state_until"]}"' in page
 

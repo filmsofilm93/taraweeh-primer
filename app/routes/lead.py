@@ -323,6 +323,33 @@ def _queue_primers(mosque: Mosque) -> str | None:
 # -- home -------------------------------------------------------------------------
 
 
+def home_menu(slug: str | None) -> list[dict[str, str]]:
+    """The home page's menu: the app's key features, each a name, a line and an icon.
+
+    Qasim, 13 Dec 2026: "create an intuitive menu on the home page to access all
+    the different key features and make the taraweeh tracker a part of that menu".
+    With the demo mosque, every feature opens on its pages; the Taraweeh tracker
+    is its progress page (how far through the Quran it has come). Without it,
+    what someone on their own can use. Prayer times open the panel at the top of
+    the page (``href`` is empty: the template makes it a button, shown by day.js).
+    """
+    def item(key: str, icon: str, href: str) -> dict[str, str]:
+        return {"key": key, "icon": icon, "href": href}
+
+    if not slug:
+        return [item("own_plan", "calendar", url_for("plan.own_plan")), item("times", "mosque", "")]
+    return [
+        item("tonight", "moon", tonight_path(slug)),
+        item("tracker", "tracker", url_for("progress.progress", slug=slug)),
+        item("plan", "calendar", url_for("plan.mosque_plan", slug=slug)),
+        item("words", "words", url_for("words.tonight", slug=slug)),
+        item("listen", "headphones", url_for("listen.tonight", slug=slug)),
+        item("recite", "mic", url_for("recite.tonight", slug=slug)),
+        item("times", "mosque", ""),
+        item("nights", "history", url_for("reader.nights", slug=slug)),
+    ]
+
+
 @bp.get("/")
 def home():
     demo = security.find_mosque("demo")
@@ -337,6 +364,7 @@ def home():
         second_lang=second_language(),
         report_email=get_settings().report_email,
         demo_path=tonight_path(demo.slug) if demo else None,
+        menu=home_menu(demo.slug if demo else None),
         art=og.cover_art(night=8),
         # What a chat app shows when the app's own address is pasted.
         preview={

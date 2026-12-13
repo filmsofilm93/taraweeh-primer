@@ -1,6 +1,13 @@
-{# "/": what the app is, a button to set up a mosque, and the demo. The moon
-   over the words is the reader's own (reader/_moon.html), drawn for the demo's
-   night; it is decoration here, so it is hidden from a screen reader. #}
+{# "/": what the app is, a menu of its features, and a button to set up a
+   mosque. The moon over the words is the reader's own (reader/_moon.html),
+   drawn for the demo's night; it is decoration here, so it is hidden from a
+   screen reader.
+
+   The first screen is a menu (Qasim, 13 Dec 2026: "create an intuitive menu on
+   the home page to access all the different key features and make the
+   taraweeh tracker a part of that menu. Do not land on the home page like
+   this"). Its items come from lead.home_menu: the demo mosque's pages, or
+   without it what someone on their own can use. #}
 {% extends "lead/layout.html" %}
 {% from "reader/_moon.html" import moon_stage %}
 {% from "reader/_macros.html" import icon %}
@@ -37,23 +44,40 @@
     <h1 class="home-title">{{ t(lang, 'lead_home_title') }}</h1>
     {#- The tagline again in the second language: it repeats the heading, so it is not translated. -#}
     <p class="home-second" lang="{{ second_lang }}" dir="rtl" translate="no">{{ t(second_lang, 'tagline') }}</p>
-    <p class="home-lede">{{ t(lang, 'lead_home_lede') }}</p>
+    <nav class="home-menu" aria-labelledby="home-menu-title">
+      <h2 class="home-menu__title" id="home-menu-title">{{ t(lang, 'lead_home_menu_title' if demo_path else 'lead_home_menu_own_title') }}</h2>
+      <ul class="home-menu__list">
+        {%- for item in menu %}
+        {%- set name = t(lang, 'lead_home_menu_' ~ item.key) %}
+        {%- set line = t(lang, 'lead_home_menu_' ~ item.key ~ '_line') %}
+        {%- if item.href %}
+        <li><a class="home-tile{% if loop.first and demo_path %} home-tile--first{% endif %}" href="{{ item.href }}">
+          <span class="home-tile__icon">{{ icon(item.icon) }}</span><span class="home-tile__name">{{ name }}</span><span class="home-tile__line">{{ line }}</span></a></li>
+        {%- else %}
+        {#- Prayer times open the panel at the top of the page (_day.html), which
+            day.js shows; without scripts there are no times, so no item either. -#}
+        <li data-times-item hidden><button type="button" class="home-tile" data-open-times aria-controls="day-times">
+          <span class="home-tile__icon">{{ icon(item.icon) }}</span><span class="home-tile__name">{{ name }}</span><span class="home-tile__line">{{ line }}</span></button></li>
+        {%- endif %}
+        {%- endfor %}
+      </ul>
+    </nav>
     <div class="home-actions">
       <a class="btn btn--gold" href="{{ url_for('lead.new_mosque') }}">{{ t(lang, 'lead_home_setup') }}</a>
-      {% if demo_path %}
-        <a class="btn" href="{{ demo_path }}">{{ t(lang, 'lead_home_demo') }}</a>
-      {% endif %}
+      {#- How it works (Qasim, 13 Dec 2026: "a stylized button in the bottom of the
+          screen"): beside the way to set up a mosque, opening the three steps as
+          a sheet. It is a popover, so it opens and closes with no script (a tap
+          outside or Esc closes it too). A browser without popovers hides the
+          button and shows the steps below, as before (lead.css). -#}
+      <button type="button" class="home-how-open" popovertarget="how" aria-controls="how">
+        {{- icon('question') }}<span>{{ t(lang, 'lead_home_how') }}</span>{{ icon('down') -}}
+      </button>
     </div>
-    {#- A plan of one's own (app/plan.py), for someone following without a mosque's link. -#}
+    {#- A plan of one's own (app/plan.py), for someone following without a mosque's
+        link: the menu's own item when there is no demo mosque. -#}
+    {%- if demo_path %}
     <p class="home-own"><a href="/plan">{{ t(lang, 'plan_own_link') }}</a></p>
-    {#- How it works (Qasim, 13 Dec 2026: "a stylized button in the bottom of the
-        screen"): at the foot of the first screen, opening the three steps as a
-        sheet. It is a popover, so it opens and closes with no script (a tap
-        outside or Esc closes it too). A browser without popovers hides the
-        button and shows the steps below, as before (lead.css). -#}
-    <button type="button" class="home-how-open" popovertarget="how" aria-controls="how">
-      {{- icon('question') }}<span>{{ t(lang, 'lead_home_how') }}</span>{{ icon('down') -}}
-    </button>
+    {%- endif %}
   </section>
 
   <section class="home-how" id="how" popover aria-labelledby="how-title">

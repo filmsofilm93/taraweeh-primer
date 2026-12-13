@@ -144,16 +144,71 @@ def test_home_links_to_the_demo_once_it_exists(client, session):
     assert 'href="/m/demo/tonight"' in text(client.get("/"))
 
 
+def menu_items(page: str) -> list[tuple[str, str]]:
+    """The home menu's items in order: each one's address (or "times" for the prayer
+    times' button) and its name."""
+    menu = page.split('<nav class="home-menu" aria-labelledby="home-menu-title">', 1)[1].split("</nav>", 1)[0]
+    found = re.findall(r'<li[^>]*>(?:<a class="home-tile[^"]*" href="([^"]+)"|<button type="button" class="home-tile" '
+                       r'data-open-times aria-controls="day-times")>\s*<span class="home-tile__icon">.*?</span>'
+                       r'<span class="home-tile__name">([^<]+)</span><span class="home-tile__line">[^<]+</span>',
+                       menu, flags=re.DOTALL)
+    return [(href or "times", name.replace("&#39;", "'")) for href, name in found]
+
+
+def test_home_opens_on_a_menu_of_the_features_with_the_taraweeh_tracker(client, session):
+    """Qasim, 13 Dec 2026: "create an intuitive menu on the home page to access all the different
+    key features and make the taraweeh tracker a part of that menu. Do not land on the home page
+    like this." With the demo mosque every feature opens on its pages; the tracker is its
+    progress page."""
+    make_mosque(session, "demo", name="Demo Masjid", fixed_night=8)
+    page = text(client.get("/"))
+    hero = page.split('<section class="home-hero">', 1)[1].split("</section>", 1)[0]
+    assert '<nav class="home-menu"' in hero
+    assert '<h2 class="home-menu__title" id="home-menu-title">Try it at the demo mosque</h2>' in hero
+    assert menu_items(page) == [
+        ("/m/demo/tonight", "Tonight"),
+        ("/m/demo/progress", "Taraweeh tracker"),
+        ("/m/demo/plan", "Ramadan plan"),
+        ("/m/demo/words", "Words"),
+        ("/m/demo/listen", "Listen"),
+        ("/m/demo/recite", "Recite"),
+        ("times", "Prayer times"),
+        ("/m/demo/nights", "Past nights"),
+    ]
+    # Every address answers.
+    for href, _ in menu_items(page):
+        if href != "times":
+            assert client.get(href).status_code == 200, href
+    # Tonight leads; the prayer times' item waits for the script that works the times out.
+    assert '<a class="home-tile home-tile--first" href="/m/demo/tonight">' in hero
+    assert '<li data-times-item hidden><button type="button" class="home-tile" data-open-times aria-controls="day-times">' in hero
+    assert 'id="day-times"' in page
+    # One own plan link, under the menu.
+    assert page.count('href="/plan"') == 1
+    assert h.a11y_problems(page) == []
+
+
+def test_without_the_demo_the_menu_offers_what_someone_on_their_own_can_use(client):
+    page = text(client.get("/"))
+    assert '<h2 class="home-menu__title" id="home-menu-title">Following on your own</h2>' in page
+    assert menu_items(page) == [("/plan", "Your Ramadan plan"), ("times", "Prayer times")]
+    assert "/m/demo/" not in page
+
+
 def test_home_how_it_works_is_a_button_at_the_foot_of_the_first_screen_that_opens_a_sheet(client):
     """Qasim, 13 Dec 2026: "the 'how it works' should be a stylized button in the bottom of the
-    screen. there's too much dead space without it." The steps open as a popover: no script."""
+    screen. there's too much dead space without it." The steps open as a popover: no script.
+    Since the menu came, it sits at the foot beside the way to set up a mosque."""
     page = text(client.get("/"))
     language = "en"  # the home page is in English (lead.LANG)
     how = str(escape(t(language, "lead_home_how")))
     hero = page.split('<section class="home-hero">', 1)[1].split("</section>", 1)[0]
-    # The button is the last thing in the first screen.
+    # The button is in the foot, after the menu, beside the gold button.
     opener = '<button type="button" class="home-how-open" popovertarget="how" aria-controls="how">'
-    assert hero.count(opener) == 1 and hero.rstrip().endswith("</button>")
+    assert hero.count(opener) == 1
+    actions = hero.split('<div class="home-actions">', 1)[1].split("</div>", 1)[0]
+    assert hero.index("</nav>") < hero.index('<div class="home-actions">')
+    assert actions.index('class="btn btn--gold" href="/new"') < actions.index(opener)
     button = hero.split(opener, 1)[1]
     assert f"<span>{how}</span>" in button and button.count('class="icon') == 2
     # The sheet: named by its heading, with a close button that has a name of its own.
@@ -181,6 +236,14 @@ def test_the_home_hero_fills_the_screen_and_the_sheet_waits_for_popovers():
     assert "display: flex; flex-direction: column;" in hero
     # The words take the room to spare above them, so they sit low.
     assert ".lead .home-hero > .home-title { margin-top: auto; }" in flat
+    # The moon takes the height the menu leaves, on a phone and on a wide screen.
+    moon = flat.split(".home-hero .cover-moon { ", 1)[1].split("}", 1)[0]
+    assert "width: clamp(7rem, calc(100svh - 610px), 14rem);" in moon
+    # The menu: two columns on a phone, four on a wide screen; a tile is a thumb's size.
+    assert ".home-menu__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));" in flat
+    assert "@media (min-width: 52rem) {" in flat and "grid-template-columns: repeat(4, minmax(0, 1fr));" in flat
+    tile = flat.split(".lead .home-tile { ", 1)[1].split("}", 1)[0]
+    assert "min-height: 56px;" in tile
     # A target a thumb can find.
     button = flat.split(".lead .home-how-open { ", 1)[1].split("}", 1)[0]
     assert "min-height: 48px;" in button

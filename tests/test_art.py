@@ -272,11 +272,14 @@ def test_the_medallion_is_placed_as_the_art_thread_placed_it():
 
 
 def widest(width: str) -> float:
-    """The most rem a moon's width can come to: a plain ``Nrem``, or the smallest plain
-    ``Nrem`` among the arguments of ``min(...)``."""
+    """The most rem a moon's width can come to: a plain ``Nrem``, the smallest plain
+    ``Nrem`` among the arguments of ``min(...)``, or the last (the most) of ``clamp(...)``."""
     plain = re.fullmatch(r"([\d.]+)rem", width)
     if plain:
         return float(plain.group(1))
+    clamp = re.fullmatch(r"clamp\(.*,\s*([\d.]+)rem\)", width)
+    if clamp:
+        return float(clamp.group(1))
     assert width.startswith("min(") and width.endswith(")"), width
     args, depth, part = [], 0, ""
     for char in width[4:-1]:
@@ -353,20 +356,20 @@ def test_the_paper_frame_is_on_the_readers_panels_on_screen_only():
 
 def test_the_home_divider_replaces_the_short_gold_rule_on_the_home_page_only():
     lead = styles("lead.css")
-    (divider,) = declared(outside_blocks(lead), ".lead .home-lede::before")
+    (divider,) = declared(outside_blocks(lead), ".lead .home-menu__title::before")
     assert divider["background"] == "url(../img/art/home-divider.svg) center / contain no-repeat"
     assert (divider["width"], divider["height"], divider["margin-left"], divider["top"]) == ("132px", "14px", "-66px", "-5px")
     assert lead.count("home-divider.svg") == 1
     for name in ("tokens.css", "reader.css", "prep.css", "print.css", "extras.css"):
         assert "home-divider.svg" not in styles(name), name
-    # The lede it sits over is the home page's alone.
-    using = [p.relative_to(TEMPLATES).as_posix() for p in TEMPLATES.rglob("*.html") if "home-lede" in p.read_text(encoding="utf-8")]
+    # The menu's heading it sits over is the home page's alone.
+    using = [p.relative_to(TEMPLATES).as_posix() for p in TEMPLATES.rglob("*.html") if "home-menu__title" in p.read_text(encoding="utf-8")]
     assert using == ["lead/home.html"]
 
 
 def test_the_art_is_wired_without_important():
     """The art thread's own screenshots needed !important to sit over the live styles; the app's rules do not."""
-    art = ("art-shamsa", "shamsa-clip", "moon-stage--shamsa", ".paper::before", "home-lede::before")
+    art = ("art-shamsa", "shamsa-clip", "moon-stage--shamsa", ".paper::before", "home-menu__title::before")
     for path in sorted((STATIC / "css").glob("*.css")):
         for selectors, values in rules(styles(path.name)):
             if any(mark in s for s in selectors for mark in art):

@@ -137,6 +137,17 @@ body.reader {
 .top-name--repeat { visibility: hidden; }
 
 .tools { display: flex; flex: none; gap: 8px; }
+.tool-lang-short { display: none; }
+/* A narrow phone (an iPhone mini, a small Android): the quick language switch is
+   a round button with a short mark (ع, EN), so the page's name beside the row of
+   tools keeps its room. Its name for a screen reader is unchanged. */
+@media (max-width: 24rem) {
+  .top-row { gap: 8px; }
+  .tool--lang { padding: 0; }
+  .tool--lang .tool-lang-name { display: none; }
+  .tool--lang .tool-lang-short { display: inline; font-size: 1rem; }
+  .tool--lang .tool-lang-short:lang(en) { font-size: 0.86rem; }
+}
 .tool {
   min-width: 44px; height: 44px; padding: 0 14px;
   display: inline-flex; align-items: center; justify-content: center;

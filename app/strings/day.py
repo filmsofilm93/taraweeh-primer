@@ -1,7 +1,10 @@
 """Interface strings for light mode and prayer times (``templates/_day.html``), in English, Arabic and Urdu.
 
 Qasim, 13 Dec 2026: a light, sunny look that can be switched on and off and
-turns to the night look by itself at Maghrib, with prayer times. The times
+turns to the night look by itself at Maghrib, with prayer times. Later that
+day: "why is the prayer time tucked into the light and dark mode? give it
+different tabs." The sun button is the switch alone; the prayer times have a
+button of their own. The times
 are worked out on the reader's phone (``static/js/day.js``); these are only the
 words round them. The Arabic and the Urdu were written with AI and are unread.
 
@@ -13,7 +16,7 @@ from __future__ import annotations
 
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
-        "day_menu_label": "Light mode and prayer times",
+        "day_times_label": "Prayer times",
         "day_light": "Light mode",
         "day_state_until": "Sunny until Maghrib, {time}, then night.",
         "day_state_back": "Night after Maghrib. Light again at sunrise, {time}.",
@@ -56,7 +59,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "day_note": "Worked out on this phone. Your mosque's timetable may differ by a few minutes.",
     },
     "ar": {
-        "day_menu_label": "الوضع الفاتح ومواقيت الصلاة",
+        "day_times_label": "مواقيت الصلاة",
         "day_light": "الوضع الفاتح",
         "day_state_until": "مشمس حتى المغرب، {time}، ثم الليل.",
         "day_state_back": "الليل بعد المغرب. يعود الفاتح عند الشروق، {time}.",
@@ -99,7 +102,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "day_note": "تحسب على هذا الهاتف، وقد يختلف جدول مسجدك ببضع دقائق.",
     },
     "ur": {
-        "day_menu_label": "روشن انداز اور نماز کے اوقات",
+        "day_times_label": "نماز کے اوقات",
         "day_light": "روشن انداز",
         "day_state_until": "مغرب ({time}) تک دھوپ، پھر رات۔",
         "day_state_back": "مغرب کے بعد رات۔ طلوع آفتاب ({time}) پر پھر روشن۔",

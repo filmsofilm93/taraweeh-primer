@@ -2,7 +2,7 @@
    themed with bird animations in the background and wind and other details").
 
    The night look stays the app's own and the default. A reader switches light
-   mode on in the sun button's panel (templates/_day.html); js/day.js then sets
+   mode on with the sun button (templates/_day.html); js/day.js then sets
    html[data-look="day"] by day and takes it away at Maghrib, until sunrise. The
    first script in base.html puts it back before anything is drawn.
 
@@ -11,7 +11,7 @@
    sheet and the prep sheet keep their own colours. Everything here is for the
    screen: print keeps its own rules.
 
-   1  the panel: the sun button, the switch and the prayer times (both looks)
+   1  the two buttons: the sun (the switch) and the prayer times' panel (both looks)
    2  the day palette: the same tokens as tokens.css, in daylight
    3  the few colours the pages wrote out instead of a token
    4  the day sky: sun, clouds, birds, wind, leaves and dunes, at rest
@@ -31,13 +31,21 @@
 
 /* -- 1 The panel ---------------------------------------------------------- */
 
-.day-menu { position: relative; flex: none; }
-.day-menu[hidden] { display: none; }
+/* The two buttons sit side by side: the sun, which is the switch, and the
+   prayer times, which open their panel. */
+.day-tools { position: relative; flex: none; display: flex; gap: 8px; }
+.day-tools[hidden] { display: none; }
+.day-menu { position: static; flex: none; }
 /* Among the reader's tools the panel hangs from the end of the row, so it never
    runs off a narrow screen whichever button it belongs to. */
 .tools { position: relative; }
-.tools > .day-menu { position: static; }
+.tools > .day-tools { position: static; }
 .lead-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* On a phone the reader's row of tools has one more button than it was drawn
+   for: the buttons sit a little closer, so the page's back link keeps its room. */
+@media (max-width: 26rem) {
+  .tools, .tools > .day-tools { gap: 4px; }
+}
 
 .day-button {
   list-style: none; width: 44px; height: 44px; padding: 0;
@@ -52,11 +60,33 @@
 .day-menu[open] > .day-button { background: var(--surface); }
 .day-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .day-icon { display: block; width: 20px; height: 20px; }
+/* Light mode on: the sun is lit, gold with a dark sun on it, in either look. */
+.day-toggle[aria-checked="true"],
+html[data-look="day"] .day-toggle[aria-checked="true"] { border-color: transparent; background: #E3B566; color: #2A1D05; }
 
-.day-menu .visually-hidden {
+.day-tools .visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
 }
+
+/* What light mode will do next: read out as it changes, and shown under the
+   sun for a few seconds after a tap (day.js adds .is-telling). */
+.day-tip {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.day-tools.is-telling .day-tip {
+  z-index: 31; top: calc(100% + 8px); inset-inline-end: 0;
+  width: max-content; max-width: min(17rem, calc(100vw - 24px)); height: auto; margin: 0; padding: 8px 12px;
+  overflow: visible; clip: auto; clip-path: none; white-space: normal;
+  border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface); box-shadow: var(--lift-soft);
+  color: var(--text-2); font-family: var(--font-text); font-size: 0.86rem; font-weight: 400; line-height: 1.45;
+  letter-spacing: 0; text-align: start; text-transform: none; pointer-events: none;
+}
+html[lang="ar"] .day-tools.is-telling .day-tip { font-family: var(--font-arabic-text); }
+html[lang="ur"] .day-tools.is-telling .day-tip { font-family: var(--font-urdu); line-height: 2; }
+/* The panel is open: the line would sit over it. */
+.day-tools.is-telling:has(.day-menu[open]) .day-tip { display: none; }
 
 .day-panel {
   position: absolute; z-index: 30; top: calc(100% + 8px); inset-inline-end: 0;
@@ -69,26 +99,7 @@
 html[lang="ar"] .day-panel { font-family: var(--font-arabic-text); }
 html[lang="ur"] .day-panel { font-family: var(--font-urdu); line-height: 2; }
 
-.day-switch {
-  appearance: none; width: 100%; min-height: 48px; margin: 0; padding: 0 10px; border: 0; border-radius: 12px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: transparent; color: var(--text); font: inherit; font-size: 1.02rem; font-weight: 600; text-align: start; cursor: pointer;
-}
-.day-switch:hover { background: var(--gold-wash); }
-.day-switch:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.day-switch-track {
-  position: relative; flex: none; width: 46px; height: 28px; border-radius: 999px;
-  border: 1px solid var(--hairline); background: var(--sheet);
-}
-.day-switch-knob {
-  position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%;
-  background: var(--text-muted);
-}
-.day-switch[aria-checked="true"] .day-switch-track { border-color: transparent; background: #E3B566; }
-.day-switch[aria-checked="true"] .day-switch-knob { inset-inline-start: 21px; background: #FFFDF6; box-shadow: 0 1px 3px rgba(70, 45, 5, 0.35); }
-.day-state { margin: 0; padding: 0 10px 8px; color: var(--text-2); font-size: 0.86rem; }
-
-.day-times { margin: 0; padding: 8px 10px 0; border-top: 1px solid var(--hairline); }
+.day-times { margin: 0; padding: 4px 10px 0; }
 .day-title {
   margin: 0 0 4px; color: var(--gold); font-family: var(--font-text);
   font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; line-height: 1.6; text-transform: uppercase;
@@ -226,6 +237,16 @@ html[lang="ur"] .day-note { line-height: 2; }
     box-shadow: 0 0 0 4px rgba(214, 160, 70, 0.1), 0 0 24px rgba(240, 190, 100, 0.25), 0 8px 22px rgba(120, 88, 36, 0.16);
   }
   html[data-look="day"] .lead .home-how__close { background: rgba(255, 253, 247, 0.9); }
+  /* The home page's menu: day glass tiles, Tonight's lit with sun gold. */
+  html[data-look="day"] .lead .home-tile { border-color: rgba(150, 104, 30, 0.32); background: rgba(255, 253, 247, 0.86); }
+  html[data-look="day"] .lead .home-tile:hover { border-color: var(--gold); }
+  html[data-look="day"] .lead .home-tile--first {
+    border-color: rgba(150, 104, 30, 0.55);
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgba(240, 190, 100, 0.26), rgba(240, 190, 100, 0) 60%),
+      rgba(255, 253, 247, 0.9);
+  }
+  html[data-look="day"] .home-tile__icon { border-color: rgba(150, 104, 30, 0.38); background: rgba(240, 190, 100, 0.16); }
   html[data-look="day"] .lead .home-how[popover] { box-shadow: 0 -18px 50px rgba(90, 64, 20, 0.22); }
   html[data-look="day"] .lead .home-how[popover]::backdrop { background: rgba(70, 52, 20, 0.32); }
 
@@ -439,10 +460,9 @@ html[lang="ur"] .day-note { line-height: 2; }
 @keyframes day-float { from { transform: translate3d(0, 0, 0); opacity: 0.35; } to { transform: translate3d(-14px, -22px, 0); opacity: 0.9; } }
 
 @media print {
-  .day-menu, .day-scene { display: none !important; }
+  .day-tools, .day-scene { display: none !important; }
 }
 @media (forced-colors: active) {
   .day-scene { display: none !important; }
-  .day-switch-track { border-color: CanvasText; }
-  .day-switch[aria-checked="true"] .day-switch-track { background: Highlight; }
+  .day-toggle[aria-checked="true"] { border: 2px solid Highlight; }
 }
