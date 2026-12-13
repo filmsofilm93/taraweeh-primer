@@ -130,7 +130,12 @@
   {% endif %}
   {% if shamsa %}<div class="shamsa-clip">{% endif %}
   <div class="cover-moon{% if small %} cover-moon--small{% endif %}{% if waiting %} cover-moon--waiting{% endif %}"{% if decorative %} aria-hidden="true"{% endif %}>
-    {% if shamsa %}{% include "reader/_shamsa.html" %}{% endif %}
+    {% if shamsa %}{% include "reader/_shamsa.html" %}
+    {#- Its radiant light (Qasim, 13 Dec 2026: "more animated and illuminated with
+        a radiant light"): a glow and slow rays that lie behind the medallion, and
+        two glints on its rim. css/motion.css draws them, for a reader who has
+        not asked for less motion; otherwise they are empty and take no room. -#}
+    <span class="shamsa-light" aria-hidden="true"><i class="shamsa-glow"></i><i class="shamsa-rays"></i></span><i class="shamsa-glint" aria-hidden="true"></i><i class="shamsa-glint" aria-hidden="true"></i>{% endif %}
     <span class="moon-halo" aria-hidden="true"></span>
     {{ moon_ring(m, alt, animate=animate) }}
     {% if waiting %}<span class="moon-orbit" aria-hidden="true"></span>{% endif %}

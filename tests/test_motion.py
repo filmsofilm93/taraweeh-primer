@@ -109,13 +109,27 @@ def test_the_calm_rule_is_never_overruled():
         ".sky-falls i:nth-child(2)", ".sky-falls i:nth-child(2)::before",
         ".sky-falls i:nth-child(3)", ".sky-falls i:nth-child(3)::before",
     }
-    # Recite's listening edge, the lost page's crescent (a page without sheets) and the sky's
-    # sparkles and shooting stars.
-    assert endless == {".is-listening .recite-live::before", ".lost-sky .crescent"} | sky, endless
+    shamsa = {
+        ".shamsa-glow", ".shamsa-rays", ".shamsa-glint",
+        ".moon-stage--shamsa .art-shamsa", ".moon-stage--shamsa .cover-moon:has(.moonring--fill) .art-shamsa",
+    }
+    # Recite's listening edge, the lost page's crescent (a page without sheets), the sky's
+    # sparkles and shooting stars, and the Shamsa's light.
+    assert endless == {".is-listening .recite-live::before", ".lost-sky .crescent"} | sky | shamsa, endless
     flat = " ".join(block.split())
     assert "body.has-sheet .recite-live::before { animation-play-state: paused; }" in flat
     assert ("body.has-sheet .sky-sparks i, body.has-sheet .sky-falls i, body.has-sheet .sky-falls i::before "
             "{ animation-play-state: paused; visibility: hidden; }") in flat
+    assert ("body.has-sheet .shamsa-glow, body.has-sheet .shamsa-rays, body.has-sheet .shamsa-glint, "
+            "body.has-sheet .art-shamsa { animation-play-state: paused; }") in flat
+    # The home page's How it works sheet is a popover, not one of the reader's sheets: while it
+    # is open, everything behind it that moves without end holds still too.
+    held = re.search(r"body:has\(\.home-how:popover-open\) :is\(([^)]*)\) \{ animation-play-state: paused; \}", flat)
+    assert held, "the How it works sheet stills the page behind it"
+    assert {part.strip() for part in held.group(1).split(",")} >= {
+        ".sky-tw", ".sky-sparks i", ".sky-falls i", ".shamsa-glow", ".shamsa-rays", ".shamsa-glint", ".art-shamsa",
+    }
+    assert "body:has(.home-how:popover-open) .sky-falls i::before { animation-play-state: paused; }" in flat
 
 
 def test_the_fade_between_pages_is_switched_on_inside_the_page_and_only_without_reduced_motion():
@@ -223,3 +237,68 @@ def test_every_page_with_a_sky_carries_the_sparkles_and_shooting_stars(client, s
     for path in ("/", "/m/test/tonight"):
         page = client.get(path).get_data(as_text=True)
         assert page.count('<span class="sky-sparks">') == 1 and page.count('<span class="sky-falls">') == 1, path
+
+
+def test_the_shamsa_glows_and_its_rays_turn_only_while_motion_is_welcome():
+    """Qasim, 13 Dec 2026: "the main stylized bit of the moon should be a bit more animated
+    and illuminated with a radiant light"."""
+    before, block, after = parts()
+    frames = after.partition("@media print")[0]
+    flat = " ".join(block.split())
+    # The light is empty elements beside the medallion, inside the moon's box (so it stops with
+    # the rest of the stage off the screen) and only where the moon carries the Shamsa.
+    moon = (APP / "templates" / "reader" / "_moon.html").read_text(encoding="utf-8")
+    stage = moon.split("{% macro moon_stage(", 1)[1].split("{%- endmacro %}", 1)[0]
+    light = ('<span class="shamsa-light" aria-hidden="true"><i class="shamsa-glow"></i><i class="shamsa-rays"></i></span>'
+             + '<i class="shamsa-glint" aria-hidden="true"></i>' * 2 + "{% endif %}")
+    assert stage.count(light) == 1
+    shamsa_part = stage.split('{% if shamsa %}{% include "reader/_shamsa.html" %}', 1)[1].split("{% endif %}", 1)[0]
+    assert '<span class="shamsa-light"' in shamsa_part
+    # Every line that draws it is inside the block: with less motion asked for it takes no room
+    # and shows nothing, and the moon looks exactly as it did.
+    for name in ("shamsa-light", "shamsa-glow", "shamsa-rays", "shamsa-glint"):
+        assert name not in before and f".{name}" in block, name
+        for path in sorted(CSS.glob("*.css")):
+            if path.name != "motion.css":
+                assert name not in path.read_text(encoding="utf-8"), path.name
+    # It lies behind the medallion: the moon's box is its own layer and the light is under it.
+    assert ".moon-stage--shamsa .cover-moon { isolation: isolate; }" in flat
+    assert re.search(r"\.shamsa-light \{[^}]*z-index: -1;[^}]*pointer-events: none;", flat)
+    # The glow begins at the medallion's rim, so the ring and the moon keep their colours.
+    glow = re.search(r"\.shamsa-glow \{ background: radial-gradient\(closest-side, rgba\([^)]*, 0\) (\d+)%", flat)
+    assert glow and int(glow.group(1)) >= 40
+    # It fades out above and below the stage, where the words are.
+    assert re.search(r"\.shamsa-light \{[^}]*mask-image: radial-gradient\(50% 31% at 50% 50%", flat)
+    # The glow and the medallion breathe together; the rays turn slowly; a glint flares and rests.
+    root = block_after(motion_css(), ":root")[0]
+    seconds = {name: float(re.search(rf"--t-{name}: ([0-9.]+)s;", root).group(1)) for name in ("radiance", "rays", "glint")}
+    assert 4 <= seconds["radiance"] <= 8 and seconds["rays"] >= 60 and seconds["glint"] >= 5, seconds
+    assert "animation: radiance var(--t-radiance) var(--ease-calm) infinite alternate;" in flat
+    assert "animation: shamsa-breathe var(--t-radiance) var(--ease-calm) infinite alternate;" in flat
+    assert "animation: rays-turn var(--t-rays) linear infinite;" in flat
+    assert "animation: spark var(--t-glint) linear infinite;" in flat
+    # On the cover the medallion still unfolds first, then breathes.
+    assert ("animation: shamsa-unfold var(--t-unfold) var(--ease-out) backwards, "
+            "shamsa-breathe var(--t-radiance) var(--ease-calm) var(--t-unfold) infinite alternate;") in flat
+    # The breath is a hair: the medallion keeps its place (tokens.css centres it) and grows by
+    # under two parts in a hundred; the glow never passes full strength.
+    breathe = " ".join(block_after(frames, "@keyframes shamsa-breathe ")[0].split())
+    assert breathe == "from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.016); }"
+    radiance = block_after(frames, "@keyframes radiance ")[0]
+    assert max(float(v) for v in re.findall(r"opacity: ([0-9.]+)", radiance)) <= 1
+    assert "@keyframes rays-turn " in frames
+
+
+def test_the_how_it_works_sheet_rises_and_the_page_dims_only_while_motion_is_welcome():
+    before, block, after = parts()
+    frames = after.partition("@media print")[0]
+    flat = " ".join(block.split())
+    assert "home-how" not in before
+    assert ".home-how:popover-open { animation: home-sheet-up var(--t-sheet) var(--ease-out) backwards; }" in flat
+    assert ".home-how:popover-open::backdrop { animation: home-dim var(--t-quick) linear backwards; }" in flat
+    assert "@media (min-width: 40rem) { .home-how:popover-open { animation-name: home-sheet-pop; } }" in flat
+    for name in ("home-sheet-up", "home-sheet-pop", "home-dim"):
+        assert f"@keyframes {name} " in frames, name
+    # The script that reveals the home page's sections as they scroll in leaves the sheet alone.
+    script = (JS / "motion.js").read_text(encoding="utf-8")
+    assert "all('.lead-main--home > section:not(.home-hero):not([popover])')" in script
