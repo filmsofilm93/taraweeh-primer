@@ -3,6 +3,9 @@
    through its blocks. #}
 {% extends "base.html" %}
 {% from "reader/_moon.html" import night_sky %}
+{% from "_day.html" import day_menu %}
+{#- Light mode (base.html, _day.html) is offered on the lead's pages. -#}
+{% set day_pages = true %}
 {% block title %}{% block page_title %}{% endblock %} · {{ t(lang, 'app_name') }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -19,6 +22,7 @@
       </svg>
       {{ t(lang, 'app_name') }}
     </a>
+    {{ day_menu(lang) }}
   </header>
   <main id="main" class="lead-main {% block main_class %}{% endblock %}">
     {% for category, message in get_flashed_messages(with_categories=true) %}

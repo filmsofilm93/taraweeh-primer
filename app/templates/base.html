@@ -21,6 +21,15 @@
       stylesheet may have arrived. Never for a reader who asked for less motion. -#}
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}">
+  {#- Light mode (Qasim, 13 Dec 2026; _day.html, css/day.css, js/day.js), on the
+      reader's and the lead's pages only (their layouts set day_pages). Chosen
+      before anything is drawn, so a sunny page never opens dark first: light
+      when it was switched on, unless the times js/day.js last worked out say it
+      is now between Maghrib and sunrise (and it was not switched on since). -#}
+  {% if day_pages is defined and day_pages %}
+  <script>(function (e) { try { var s = localStorage; if (s.getItem('tp-look') !== 'day') return; var since = +s.getItem('tp-look-since') || 0, now = Date.now(), nights = JSON.parse(s.getItem('tp-look-nights') || '[]'), night = false; for (var i = 0; i < nights.length; i++) { if (now >= nights[i][0] && now < nights[i][1] && since < nights[i][0]) night = true; } if (!night) e.setAttribute('data-look', 'day'); } catch (err) {} })(document.documentElement);</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/day.css') }}">
+  {% endif %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% block content %}{% endblock %}
@@ -41,6 +50,10 @@
     })(document);
   </script>
   <script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+  {% if day_pages is defined and day_pages %}
+  <script src="{{ url_for('static', filename='vendor/adhan/adhan.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/day.js') }}" defer></script>
+  {% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

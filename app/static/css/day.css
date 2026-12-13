@@ -1,0 +1,434 @@
+/* Light mode: a sunny day look (Qasim, 13 Dec 2026: "make the light theme sun
+   themed with bird animations in the background and wind and other details").
+
+   The night look stays the app's own and the default. A reader switches light
+   mode on in the sun button's panel (templates/_day.html); js/day.js then sets
+   html[data-look="day"] by day and takes it away at Maghrib, until sunrise. The
+   first script in base.html puts it back before anything is drawn.
+
+   Loaded after every page's own stylesheets on the reader's and the lead's
+   pages only (their layouts set day_pages), so the door poster, the print
+   sheet and the prep sheet keep their own colours. Everything here is for the
+   screen: print keeps its own rules.
+
+   1  the panel: the sun button, the switch and the prayer times (both looks)
+   2  the day palette: the same tokens as tokens.css, in daylight
+   3  the few colours the pages wrote out instead of a token
+   4  the day sky: sun, clouds, birds, wind, leaves and dunes, at rest
+   5  the day sky moving (only for readers who have not asked for less motion)
+
+   The house rules kept:
+   - text on the day sky or a day surface is 4.5 to 1 or more (dimmest pair:
+     muted text on the top of the sky, 5.2 to 1);
+   - whatever stays behind text (the sky, the sun, clouds, dunes) is no darker
+     than luminance 0.68, against which muted and gold text still read at 4.5
+     to 1 or more; birds, leaves and gusts are darker or lighter only while
+     they pass, and are not drawn at all when nothing may move;
+   - only transform and opacity move, all of it inside the one
+     prefers-reduced-motion: no-preference block at the foot; tokens.css stops
+     everything for the others, and everything pauses while the tab is hidden
+     (base.html's .is-away). */
+
+/* -- 1 The panel ---------------------------------------------------------- */
+
+.day-menu { position: relative; flex: none; }
+.day-menu[hidden] { display: none; }
+/* Among the reader's tools the panel hangs from the end of the row, so it never
+   runs off a narrow screen whichever button it belongs to. */
+.tools { position: relative; }
+.tools > .day-menu { position: static; }
+.lead-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.day-button {
+  list-style: none; width: 44px; height: 44px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  background: rgba(22, 29, 63, 0.72); color: var(--gold);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.day-button::-webkit-details-marker { display: none; }
+.day-button::marker { content: ""; }
+.day-button:hover, .day-menu[open] > .day-button { border-color: var(--gold); }
+.day-menu[open] > .day-button { background: var(--surface); }
+.day-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.day-icon { display: block; width: 20px; height: 20px; }
+
+.day-menu .visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.day-panel {
+  position: absolute; z-index: 30; top: calc(100% + 8px); inset-inline-end: 0;
+  width: min(19.5rem, calc(100vw - 24px)); max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow: auto;
+  padding: 8px 8px 10px; border: 1px solid var(--hairline); border-radius: 16px;
+  background: var(--surface); box-shadow: var(--lift-soft);
+  color: var(--text); font-family: var(--font-text); font-size: 0.95rem; font-weight: 400;
+  line-height: 1.45; letter-spacing: 0; text-align: start; text-transform: none;
+}
+html[lang="ar"] .day-panel { font-family: var(--font-arabic-text); }
+html[lang="ur"] .day-panel { font-family: var(--font-urdu); line-height: 2; }
+
+.day-switch {
+  appearance: none; width: 100%; min-height: 48px; margin: 0; padding: 0 10px; border: 0; border-radius: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: transparent; color: var(--text); font: inherit; font-size: 1.02rem; font-weight: 600; text-align: start; cursor: pointer;
+}
+.day-switch:hover { background: var(--gold-wash); }
+.day-switch:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.day-switch-track {
+  position: relative; flex: none; width: 46px; height: 28px; border-radius: 999px;
+  border: 1px solid var(--hairline); background: var(--sheet);
+}
+.day-switch-knob {
+  position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--text-muted);
+}
+.day-switch[aria-checked="true"] .day-switch-track { border-color: transparent; background: #E3B566; }
+.day-switch[aria-checked="true"] .day-switch-knob { inset-inline-start: 21px; background: #FFFDF6; box-shadow: 0 1px 3px rgba(70, 45, 5, 0.35); }
+.day-state { margin: 0; padding: 0 10px 8px; color: var(--text-2); font-size: 0.86rem; }
+
+.day-times { margin: 0; padding: 8px 10px 0; border-top: 1px solid var(--hairline); }
+.day-title {
+  margin: 0 0 4px; color: var(--gold); font-family: var(--font-text);
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; line-height: 1.6; text-transform: uppercase;
+}
+html[lang="ar"] .day-title, html[lang="ur"] .day-title { font-family: inherit; font-size: 0.9rem; letter-spacing: 0; text-transform: none; }
+.day-list { margin: 0; padding: 0; list-style: none; }
+.day-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  min-height: 34px; padding: 4px 8px; margin-inline: -8px; border-radius: 8px;
+}
+.day-row--sun { color: var(--text-muted); }
+.day-time { font-variant-numeric: tabular-nums; font-family: var(--font-text); white-space: nowrap; unicode-bidi: isolate; }
+.day-next { display: none; color: var(--gold); font-size: 0.8em; font-weight: 600; }
+.day-row.is-next { background: var(--gold-wash); font-weight: 600; }
+.day-row.is-next .day-next { display: inline; }
+.day-place { margin: 8px 0 0; color: var(--text-2); font-size: 0.86rem; }
+.day-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; }
+.day-link {
+  appearance: none; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--gold); font: inherit; font-size: 0.86rem; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.day-link[hidden] { display: none; }
+.day-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.day-settings { margin-top: 2px; }
+.day-settings > summary {
+  min-height: 40px; display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+  color: var(--text-2); font-size: 0.86rem; font-weight: 600;
+}
+.day-settings > summary::-webkit-details-marker { display: none; }
+.day-settings > summary::after {
+  content: ""; width: 7px; height: 7px; margin-top: -3px; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.day-settings[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.day-settings > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.day-field { display: grid; gap: 2px; margin: 4px 0 8px; color: var(--text-2); font-size: 0.8rem; }
+.day-field select {
+  width: 100%; min-height: 40px; padding: 0 8px; border: 1px solid var(--hairline); border-radius: 10px;
+  background: var(--sheet); color: var(--text); font: inherit; font-size: 0.92rem;
+}
+.day-field select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.day-note { margin: 4px 0 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+html[lang="ur"] .day-note { line-height: 2; }
+.day-note a { color: inherit; text-underline-offset: 2px; }
+
+/* -- 2 The day palette ------------------------------------------------------ */
+
+@media screen {
+  html[data-look="day"] {
+    --ground: #FBF4E4;
+    --surface: #FFFDF7;
+    --hairline: #E2D5B8;
+    --text: #1C2140;
+    --text-2: #39405F;
+    --text-muted: #50566F;
+    --gold: #7E520F;           /* gold as text and rules: deep amber, 5.1 to 1 on the top of the sky */
+    --on-gold: #1A1407;        /* gold fills stay bright gold (part 3), so their text stays dark */
+    --sheet: #FFF9EE;
+    --sky-zenith: #BFDDF3;
+    --sky-low: #F7EEDB;
+    --sky-floor: #F8DCB0;
+    --surface-veil: rgba(255, 253, 247, 0.88);
+    --surface-faint: rgba(255, 253, 247, 0.66);
+    --gold-dim: #C99A4B;
+    --gold-bright: #E39A22;
+    --gold-wash: rgba(196, 140, 50, 0.13);
+    --glow-lit: drop-shadow(0 0 3px rgba(240, 170, 50, 0.6));
+    --glow-gold: 0 4px 16px rgba(196, 140, 50, 0.22);
+    --glow-moon: rgba(255, 214, 130, 0.42);
+    --lift: 0 14px 34px rgba(120, 88, 36, 0.16);
+    --lift-soft: 0 10px 28px rgba(120, 88, 36, 0.14);
+    --edge-gold: linear-gradient(90deg, rgba(160, 110, 30, 0), rgba(160, 110, 30, 0.45) 50%, rgba(160, 110, 30, 0));
+    --focus: 0 0 0 3px rgba(126, 82, 15, 0.5);
+    --mark: rgba(230, 190, 122, 0.55);
+    /* motion.css's glows, warmer and stronger on a light page */
+    --glow-answer: rgba(214, 150, 40, 0.42);
+    --glow-ring: rgba(240, 170, 50, 0.5);
+    --glow-ring-soft: rgba(240, 170, 50, 0.18);
+    color-scheme: light;
+  }
+  html[data-look="day"] body.lead {
+    color-scheme: light;
+    --lead-bad: #A3271A;       /* error text: 6.7 to 1 on the ground */
+    --lead-line: #8C8570;      /* field borders: 3.6 to 1 on a field */
+    --lead-field: #FFFFFF;
+  }
+
+/* -- 3 Colours the pages wrote out ------------------------------------------ */
+
+  /* Raised things that were a veil of the night's surface. */
+  html[data-look="day"] .tool,
+  html[data-look="day"] .day-button { background: rgba(255, 253, 247, 0.82); }
+  html[data-look="day"] .tool:hover, html[data-look="day"] .day-button:hover { border-color: var(--gold); }
+  html[data-look="day"] .button--ghost { background: rgba(255, 253, 247, 0.9); border-color: #D9CBAE; }
+  html[data-look="day"] .facts,
+  html[data-look="day"] .sheet-close { background: rgba(255, 253, 247, 0.85); }
+  html[data-look="day"].js .sheet::before { background: rgba(70, 52, 20, 0.32); }
+  html[data-look="day"].js .sheet-panel { box-shadow: 0 -18px 50px rgba(90, 64, 20, 0.22); }
+  html[data-look="day"].js .sheet-grip { background: #D5C7A8; }
+  html[data-look="day"] .empty { border-color: #CDBF9F; }
+  html[data-look="day"] .lost-sky .crescent circle { fill: #E3ECF3; }
+
+  /* The header's veil and the veil behind Back and Next: the colours of the
+     top and the foot of the day sky. */
+  html[data-look="day"] .top::before {
+    background: linear-gradient(#BFDDF3 0%, #C6E0F3 70%, rgba(198, 224, 243, 0) 100%);
+  }
+  html[data-look="day"].js .card-nav,
+  html[data-look="day"].js .card-nav::before {
+    background: linear-gradient(rgba(250, 233, 204, 0) 0%, #FAE8C9 36%, #F8DFB5 100%);
+  }
+
+  /* Gold fills stay bright gold with dark text in both looks: only gold as
+     text and rules turns deep amber. */
+  html[data-look="day"] .skip,
+  html[data-look="day"] .lead-skip,
+  html[data-look="day"] .play.is-playing,
+  html[data-look="day"] .recite-tab[aria-pressed="true"],
+  html[data-look="day"] .plan-tag--tonight { background: #E3B566; border-color: #E3B566; color: var(--on-gold); }
+  html[data-look="day"] .lead .choice--switch input:checked { border-color: #C99A4B; background: #E3B566; }
+  html[data-look="day"] .lead .choice--switch input:checked::before { background: #FFFDF6; }
+  html[data-look="day"] .lead .btn { background: rgba(255, 253, 247, 0.85); border-color: rgba(150, 104, 30, 0.55); }
+  html[data-look="day"] .button--gold,
+  html[data-look="day"] .lead .btn--gold { background: linear-gradient(180deg, #F1D29A 0%, #E6BE7A 52%, #DDB36D 100%); }
+  html[data-look="day"] .button--gold:hover,
+  html[data-look="day"] .lead .btn--gold:hover { background: linear-gradient(180deg, #F3D49C 0%, #EBC684 52%, #E3BA76 100%); }
+
+  /* Bright gold as text (the Words page's counts) reads on the night only. */
+  html[data-look="day"] .wp-fold-head:hover .wp-heading { color: var(--gold); }
+  html[data-look="day"] .ww-common-count { color: var(--gold); }
+
+  /* The moon by day: a pale moon in a blue sky. The ring keeps its gold. */
+  html[data-look="day"] .moon-stars { display: none; }
+  html[data-look="day"] .moon-dark { fill: #DCE9F3; stroke: #C9DAE8; }
+  html[data-look="day"] .moon-limb { stroke: #A9BFD3; stroke-opacity: 0.6; }
+  html[data-look="day"] .moonring > circle:first-of-type { fill: rgba(255, 220, 140, 0.28); }
+  html[data-look="day"] .seg { fill: #EADFC6; }
+  html[data-look="day"] .moon-mini-dark { fill: #DCE9F3; stroke: #A9BFD3; }
+
+  /* The Shamsa, the "little sun", by day: its petals and rules in gold on the
+     light sky instead of moonlit blue. The art's own file is untouched; these
+     only paint over its colours. */
+  html[data-look="day"] .art-shamsa [stroke="#9AA7E6"] { stroke: #C99A4B; }
+  html[data-look="day"] .art-shamsa [fill="#8E9CE0"] { fill: #F3C969; fill-opacity: 0.16; }
+  html[data-look="day"] .art-shamsa [fill="#1A2454"] { fill: #FFF4D8; }
+
+  /* The lead's raised boxes and fields. */
+  html[data-look="day"] .lead input,
+  html[data-look="day"] .lead select,
+  html[data-look="day"] .lead textarea { color-scheme: light; }
+
+/* -- 4 The day sky, at rest -------------------------------------------------- */
+
+  html[data-look="day"] .sky {
+    background-color: var(--ground);
+    background-image:
+      radial-gradient(70% 38% at 100% 0%, rgba(255, 240, 196, 0.75), rgba(255, 240, 196, 0) 70%),
+      linear-gradient(180deg, #BFDDF3 0%, #D2E7F4 22%, #E7F1F1 44%, #F6EFDF 66%, #FAE7C8 86%, #F8DCB0 100%);
+    background-size: auto, auto;
+    background-repeat: no-repeat, no-repeat;
+    background-position: 0 0, 0 0;
+  }
+  html[data-look="day"] .sky > .sky-tw,
+  html[data-look="day"] .sky > .sky-side { display: none; }
+  /* The open sky under a short card carries no stars by day (reader.css keeps its box). */
+  html[data-look="day"] .card::after,
+  html[data-look="day"] .single::after { background: none; }
+  [dir="rtl"][data-look="day"] .sky {
+    background-image:
+      radial-gradient(70% 38% at 0% 0%, rgba(255, 240, 196, 0.75), rgba(255, 240, 196, 0) 70%),
+      linear-gradient(180deg, #BFDDF3 0%, #D2E7F4 22%, #E7F1F1 44%, #F6EFDF 66%, #FAE7C8 86%, #F8DCB0 100%);
+  }
+}
+
+.day-scene { display: none; }
+@media screen {
+  html[data-look="day"] .day-scene { display: block; position: absolute; inset: 0; overflow: hidden; }
+}
+.day-scene i, .day-scene svg, .day-scene span { position: absolute; display: block; }
+
+/* The sun, in the top corner at the end of the line (top right on an English
+   page, top left on an Arabic or Urdu one): a soft disc, a halo, and thin rays
+   that turn very slowly. All of it is lighter than luminance 0.7. */
+.day-sun { position: absolute; top: -10.5rem; inset-inline-end: -10rem; width: 26rem; height: 26rem; }
+.day-sun-rays {
+  inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 4deg, rgba(255, 233, 168, 0.75) 0deg 2.2deg, rgba(255, 233, 168, 0) 2.2deg 12deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 24%, #000 32%, rgba(0, 0, 0, 0.5) 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 24%, #000 32%, rgba(0, 0, 0, 0.5) 62%, transparent 100%);
+}
+.day-sun-halo {
+  inset: 18%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 246, 214, 0.95) 0%, rgba(255, 236, 178, 0.6) 46%, rgba(255, 236, 178, 0) 100%);
+}
+.day-sun-disc {
+  left: 50%; top: 50%; width: 7.2rem; height: 7.2rem; margin: -3.6rem 0 0 -3.6rem; border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #FFFDF2 0%, #FFF1C2 46%, #FFE49A 82%, #FFDB84 100%);
+  box-shadow: 0 0 34px 10px rgba(255, 228, 150, 0.6);
+}
+
+/* Two shafts of sunlight across the sky. */
+.day-beam {
+  top: -6rem; inset-inline-end: 2rem; width: 9rem; height: 150vh; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 250, 230, 0.55), rgba(255, 250, 230, 0));
+  transform-origin: 50% 0; transform: rotate(28deg); opacity: 0.55;
+}
+.day-beam--2 { width: 5rem; inset-inline-end: 7rem; transform: rotate(44deg); opacity: 0.4; }
+[dir="rtl"] .day-beam { transform: rotate(-28deg); }
+[dir="rtl"] .day-beam--2 { transform: rotate(-44deg); }
+
+/* Clouds: white, soft underneath. */
+.day-cloud { left: var(--x); width: var(--w); height: auto; overflow: visible; opacity: 0.92; }
+.day-cloud--1 { top: 13%; --x: 6vw; --w: 11rem; }
+.day-cloud--2 { top: 37%; --x: 58vw; --w: 8rem; opacity: 0.8; }
+.day-cloud--3 { top: 63%; --x: 18vw; --w: 13rem; opacity: 0.7; }
+.day-cloud-body { fill: #FFFFFF; }
+.day-cloud-shade { fill: #EAF1F7; }
+
+/* Birds: two wings each, in a pale slate. They are drawn only while they fly
+   (part 5), so a still page has none. */
+.day-flock, .day-lone { left: 0; width: 100%; height: 0; opacity: 0; }
+.day-flock--1 { top: 7%; }
+.day-flock--2 { top: 27%; }
+.day-lone { top: 44%; }
+.day-flock span:nth-child(2) { left: -30px; top: 14px; }
+.day-flock span:nth-child(3) { left: -54px; top: -8px; }
+.day-flock span:nth-child(4) { left: -80px; top: 22px; }
+.day-flock--2 .day-bird, .day-lone .day-bird { width: 20px; height: 11px; }
+.day-bird { width: 26px; height: 14px; overflow: visible; }
+.day-wing { fill: none; stroke: #8FA3B8; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Wind: thin white gusts and a few leaves carried by them, also drawn only
+   while they move. */
+.day-gust { width: 14rem; height: 2.2rem; overflow: visible; opacity: 0; }
+.day-gust path { fill: none; stroke: #FFFFFF; stroke-width: 1.6; stroke-linecap: round; }
+.day-gust--1 { top: 22%; left: 0; }
+.day-gust--2 { top: 47%; left: 0; width: 10rem; }
+.day-gust--3 { top: 71%; left: 0; width: 16rem; }
+.day-leaf { width: 11px; height: 6px; border-radius: 0 100% 0 100%; background: #9DB07A; opacity: 0; }
+.day-leaf--2 { width: 9px; height: 5px; background: #C2A564; }
+.day-leaf--3 { width: 8px; height: 5px; background: #B3BE85; }
+
+/* Specks of light drifting near the sun. */
+.day-mote { width: 5px; height: 5px; border-radius: 50%; background: #FFF6D8; box-shadow: 0 0 6px 2px rgba(255, 244, 205, 0.8); opacity: 0.8; }
+.day-mote--1 { top: 9%; inset-inline-end: 34%; }
+.day-mote--2 { top: 21%; inset-inline-end: 18%; width: 4px; height: 4px; }
+.day-mote--3 { top: 31%; inset-inline-end: 41%; width: 3px; height: 3px; }
+
+/* Dunes at the foot of the screen, pale enough for text to cross them. */
+.day-dunes { left: 0; bottom: 0; width: 100%; height: 22vh; min-height: 120px; }
+.day-dune-far { fill: #F7E3BF; }
+.day-dune-near { fill: #F5DCB0; }
+
+/* -- 5 The day sky moving ----------------------------------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .day-sun-rays { animation: day-turn 140s linear infinite; }
+  .day-sun-halo { animation: day-breathe 7s var(--ease-calm) infinite alternate; }
+  .day-beam { animation: day-sway 16s var(--ease-calm) infinite alternate; }
+  .day-beam--2 { animation-duration: 21s; animation-delay: -6s; }
+  [dir="rtl"] .day-beam { animation-name: day-sway-rtl; }
+
+  .day-cloud { animation: day-drift 150s linear infinite; }
+  .day-cloud--1 { animation-delay: -40s; }
+  .day-cloud--2 { animation-duration: 190s; animation-delay: -120s; }
+  .day-cloud--3 { animation-duration: 230s; animation-delay: -70s; }
+
+  /* A flock crosses every half minute or so, and a single bird now and then. */
+  .day-flock { animation: day-fly 34s linear infinite; }
+  .day-flock--2 { animation-duration: 47s; animation-delay: -21s; }
+  .day-lone { animation: day-fly 26s linear infinite; animation-delay: -9s; }
+  .day-flock span, .day-lone span { animation: day-bob 3.4s var(--ease-calm) infinite alternate; }
+  .day-flock span:nth-child(2) { animation-delay: -1.1s; }
+  .day-flock span:nth-child(3) { animation-delay: -2.3s; }
+  .day-flock span:nth-child(4) { animation-delay: -0.6s; }
+  .day-wing { transform-box: view-box; transform-origin: 0 0; animation: day-flap-l 0.62s var(--ease-calm) infinite alternate; }
+  .day-wing--r { animation-name: day-flap-r; }
+  .day-flock span:nth-child(2) .day-wing { animation-duration: 0.55s; animation-delay: -0.2s; }
+  .day-flock span:nth-child(3) .day-wing { animation-duration: 0.68s; animation-delay: -0.4s; }
+  .day-flock span:nth-child(4) .day-wing { animation-duration: 0.58s; animation-delay: -0.1s; }
+
+  /* Gusts sweep across, a leaf or two caught in them. */
+  .day-gust { animation: day-gust 13s var(--ease-out) infinite; }
+  .day-gust--2 { animation-duration: 17s; animation-delay: -6s; }
+  .day-gust--3 { animation-duration: 22s; animation-delay: -15s; }
+  .day-leaf { animation: day-leaf 13s linear infinite; }
+  .day-leaf--1 { top: 25%; }
+  .day-leaf--2 { top: 50%; animation-duration: 17s; animation-delay: -6s; }
+  .day-leaf--3 { top: 73%; animation-duration: 22s; animation-delay: -15s; }
+
+  .day-mote { animation: day-float 11s var(--ease-calm) infinite alternate; }
+  .day-mote--2 { animation-duration: 14s; animation-delay: -5s; }
+  .day-mote--3 { animation-duration: 9s; animation-delay: -3s; }
+
+  /* The look changing at Maghrib or sunrise (or by the switch): one slow
+     cross-fade of the whole page, where the browser can draw one. */
+  html.day-turning::view-transition-old(root),
+  html.day-turning::view-transition-new(root) { animation-duration: 1.4s; animation-timing-function: var(--ease-calm); }
+}
+
+@keyframes day-turn { to { transform: rotate(360deg); } }
+@keyframes day-breathe { from { opacity: 0.7; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes day-sway { from { transform: rotate(25deg); } to { transform: rotate(33deg); } }
+@keyframes day-sway-rtl { from { transform: rotate(-25deg); } to { transform: rotate(-33deg); } }
+/* From just off the screen's left edge to just off its right, wherever the cloud rests. */
+@keyframes day-drift {
+  from { transform: translateX(calc(-1 * var(--x) - var(--w) - 2rem)); }
+  to { transform: translateX(calc(100vw - var(--x) + 2rem)); }
+}
+@keyframes day-fly {
+  0% { opacity: 0; transform: translate3d(-12vw, 16vh, 0); }
+  3% { opacity: 1; }
+  52% { opacity: 1; }
+  56% { opacity: 0; transform: translate3d(112vw, 6vh, 0); }
+  100% { opacity: 0; transform: translate3d(112vw, 6vh, 0); }
+}
+@keyframes day-bob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+@keyframes day-flap-l { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes day-flap-r { from { transform: rotate(22deg); } to { transform: rotate(-18deg); } }
+@keyframes day-gust {
+  0%, 58% { opacity: 0; transform: translate3d(-30vw, 0, 0) scaleX(0.6); }
+  66% { opacity: 0.85; }
+  84% { opacity: 0.6; }
+  94%, 100% { opacity: 0; transform: translate3d(110vw, -14px, 0) scaleX(1.1); }
+}
+@keyframes day-leaf {
+  0%, 60% { opacity: 0; transform: translate3d(-10vw, 0, 0) rotate(0deg); }
+  64% { opacity: 0.9; }
+  76% { transform: translate3d(45vw, -26px, 0) rotate(300deg); }
+  90% { opacity: 0.9; }
+  96%, 100% { opacity: 0; transform: translate3d(108vw, 18px, 0) rotate(640deg); }
+}
+@keyframes day-float { from { transform: translate3d(0, 0, 0); opacity: 0.35; } to { transform: translate3d(-14px, -22px, 0); opacity: 0.9; } }
+
+@media print {
+  .day-menu, .day-scene { display: none !important; }
+}
+@media (forced-colors: active) {
+  .day-scene { display: none !important; }
+  .day-switch-track { border-color: CanvasText; }
+  .day-switch[aria-checked="true"] .day-switch-track { background: Highlight; }
+}
