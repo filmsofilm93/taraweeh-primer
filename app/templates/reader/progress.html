@@ -16,7 +16,7 @@
 {% from "reader/_macros.html" import tools, top_nav %}
 {% from "reader/_moon.html" import moon_stage %}
 {% block title %}{{ t(lang, 'progress_title') }} · {{ mosque.name }}{% endblock %}
-{% block page_class %}reader--progress{% endblock %}
+{% block page_class %}reader--progress{% if view.state == 'active' and last_ten(view.night) %} is-last-ten{% if last_ten_odd(view.night) %} is-last-ten-odd{% endif %}{% endif %}{% endblock %}
 {% block page_head %}
   {{ super() }}
   <noscript><meta http-equiv="refresh" content="{{ refresh_seconds }}"></noscript>
@@ -83,6 +83,7 @@
       {% if view.state == 'active' %}
       <h2 class="progress-night">{{ t(lang, 'progress_night_of', n=view.night, total=view.last_night) }}</h2>
       <p class="progress-juz">{{ view.progress.label }}</p>
+      {% if last_ten(view.night) %}<p class="pill pill--gold pill--last-ten">{{ t(lang, 'reader_last_ten' if last_ten_odd(view.night) else 'reader_last_ten_nights') }}</p>{% endif %}
       {% if view.range %}
       <div class="progress-tonight">
         <p class="progress-label">{{ t(lang, 'progress_tonight') }}</p>

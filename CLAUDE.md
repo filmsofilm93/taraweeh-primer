@@ -369,6 +369,17 @@ python main.py            # http://localhost:5000
   gives way, and with back shown the quick switch keeps its short mark; at
   40rem and wider back shows its place. The lead's pages carry a round home
   button beside the app's name, except on the home page. `tests/test_nav.py`.
+- **The last ten nights glow (Qasim, 13 Dec 2026: "the last 10 days should be
+  glowing and have extra emphasis on them").** `moon.is_last_ten` (nights 21 to
+  30) and `moon.is_last_ten_odd` are template globals (`last_ten`,
+  `last_ten_odd`). A night's page, a waiting night and the tracker carry
+  `is-last-ten` (and `is-last-ten-odd`) on the body: a warm light at the top
+  and foot of the sky (none by day), a gold moon halo, a glowing pill ("The
+  last ten nights", or the odd night's own), and in `motion.css` a warmer
+  Shamsa light (colours only, no new motion). The plan's rows, the lanterns
+  and the past nights' rows for 21 to 30 are gold, the odd ones brighter;
+  night 21's plan row says where they begin. As the brief says, no night is
+  ever named Laylat al-Qadr (`tests/test_last_ten.py`).
 - **Credits in one place (Qasim, 13 Dec 2026: "put all the licenses and
   credits into one separate tab that people can click somewhere in a menu, i
   don't want it to continuously show up again and again").** Every source,

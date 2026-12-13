@@ -31,7 +31,7 @@
 
 {#- One night: its row (number, date, range, size, tags), and, folded away, its links. -#}
 {% macro night_row(n) -%}
-<li class="plan-night plan-night--{{ n.state }}{% if n.changed %} is-changed{% endif %}{% if n.is_last %} is-last{% endif %}" id="night-{{ n.number }}"{% if n.iso_date %} data-date="{{ n.iso_date }}"{% endif %}>
+<li class="plan-night plan-night--{{ n.state }}{% if n.changed %} is-changed{% endif %}{% if n.is_last %} is-last{% endif %}{% if last_ten(n.number) %} is-last-ten{% if last_ten_odd(n.number) %} is-odd{% endif %}{% endif %}" id="night-{{ n.number }}"{% if n.iso_date %} data-date="{{ n.iso_date }}"{% endif %}>
   <details class="plan-night-box"{% if n.state == 'tonight' or n.problem %} open{% endif %}>
     <summary class="plan-night-head">
       <span class="plan-night-top">
@@ -42,6 +42,9 @@
         {%- if own %} <span class="plan-tag plan-tag--tonight" data-tonight-tag hidden>{{ t(lang, 'plan_state_tonight') }}</span>{% endif %}
         {%- if n.changed %} <span class="plan-tag plan-tag--changed">{{ t(lang, 'plan_changed') }}</span>{% endif %}
         {%- if n.is_last %} <span class="plan-tag plan-tag--khatm">{{ t(lang, 'plan_khatm_tag') }}</span>{% endif %}
+        {#- The last ten nights glow; the first says where they begin, and the odd ones are marked. -#}
+        {%- if n.number == 21 %} <span class="plan-tag plan-tag--last-ten">{{ t(lang, 'reader_last_ten_nights') }}</span>{% endif %}
+        {%- if last_ten_odd(n.number) %} <span class="plan-tag plan-tag--odd">{{ t(lang, 'plan_odd_night_tag') }}</span>{% endif %}
       </span>
       <span class="plan-night-range">{{ span(n.range.start, n.range.end, lang) }}</span>
       <span class="plan-night-open" aria-hidden="true">{{ icon('down') }}</span>

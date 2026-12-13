@@ -68,6 +68,14 @@ html[lang="ur"] .lanterns-title, html[lang="ar"] .lanterns-title {
 .lantern.is-lit .lantern-flame { opacity: 1; fill: var(--gold-bright); }
 .lantern.is-lit .lantern-glow { opacity: 0.85; }
 
+/* The last ten nights (Qasim, 13 Dec 2026): their lanterns hang in gold and give
+   a faint glow before they are lit, the odd nights' a little more; lit, they glow
+   in full. Only a lit lantern has a flame, so the glow never says "read". */
+.lantern.is-last-ten .lantern-body { stroke: var(--gold-dim); stroke-opacity: 0.95; }
+.lantern.is-last-ten .lantern-glow { opacity: 0.3; }
+.lantern.is-last-ten.is-odd .lantern-glow { opacity: 0.5; }
+.lantern.is-last-ten.is-lit .lantern-glow { opacity: 1; }
+
 /* Tonight: a gold frame round its lantern. */
 .lantern.is-tonight .lantern-mark { border-color: var(--gold); }
 

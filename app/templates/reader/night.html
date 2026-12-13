@@ -3,7 +3,8 @@
     further down the page. -#}
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import tools, top_nav %}
-{% block page_class %}reader--night{% endblock %}
+{#- The last ten nights glow (Qasim, 13 Dec 2026), the odd ones more (reader.css, motion.css). -#}
+{% block page_class %}reader--night{% if last_ten(view.night) %} is-last-ten{% if last_ten_odd(view.night) %} is-last-ten-odd{% endif %}{% endif %}{% endblock %}
 {#- The in-depth summary and the quiz bring their own stylesheet and script. -#}
 {% block page_head %}
   {{ super() }}

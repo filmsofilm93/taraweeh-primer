@@ -9,7 +9,8 @@
     {{ moon_stage(view.moon, t(lang, 'reader_moon_alt', n=view.night, percent=view.progress.percent), shamsa=true) }}
     <p class="cover-night" id="card-{{ n }}-title">{{ view.night_label }}</p>
     {% if past %}<p class="pill pill--quiet">{{ t(lang, 'reader_later_night_tag' if view.is_later else 'reader_past_night_tag') }}</p>{% endif %}
-    {% if view.last_ten_odd %}<p class="pill pill--gold">{{ t(lang, 'reader_last_ten') }}</p>{% endif %}
+    {% if view.last_ten_odd %}<p class="pill pill--gold pill--last-ten">{{ icon('star') }}<span>{{ t(lang, 'reader_last_ten') }}</span></p>
+    {%- elif last_ten(view.night) %}<p class="pill pill--gold pill--last-ten">{{ icon('star') }}<span>{{ t(lang, 'reader_last_ten_nights') }}</span></p>{% endif %}
     <p class="cover-juz">{{ view.progress.label }}</p>
 
     <dl class="range">

@@ -82,6 +82,22 @@
 .plan-tag--changed { border-style: dashed; border-color: var(--gold-dim); color: var(--gold); }
 .plan-tag--khatm { border-color: var(--gold-dim); color: var(--gold); }
 
+/* The last ten nights glow (Qasim, 13 Dec 2026), the odd ones more: a warm wash
+   from the line's start and a gold edge. Night 21 says where they begin. */
+.plan-night.is-last-ten {
+  background-image: linear-gradient(90deg, rgba(230, 190, 122, 0.09), rgba(230, 190, 122, 0) 72%);
+  box-shadow: inset 3px 0 0 var(--gold-dim);
+}
+.plan-night.is-last-ten.is-odd {
+  background-image: linear-gradient(90deg, rgba(246, 204, 130, 0.15), rgba(246, 204, 130, 0) 76%);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+[dir="rtl"] .plan-night.is-last-ten { background-image: linear-gradient(270deg, rgba(230, 190, 122, 0.09), rgba(230, 190, 122, 0) 72%); box-shadow: inset -3px 0 0 var(--gold-dim); }
+[dir="rtl"] .plan-night.is-last-ten.is-odd { background-image: linear-gradient(270deg, rgba(246, 204, 130, 0.15), rgba(246, 204, 130, 0) 76%); box-shadow: inset -3px 0 0 var(--gold); }
+.plan-night.is-last-ten .plan-night-label { color: var(--gold); }
+.plan-tag--last-ten { border-color: var(--gold); color: var(--gold); background: rgba(230, 190, 122, 0.12); box-shadow: 0 0 12px rgba(246, 204, 130, 0.3); }
+.plan-tag--odd { border-color: var(--gold-dim); color: var(--gold); }
+
 /* A night opened: its links, and on one's own plan where it really stopped. */
 .plan-night-body { padding: 2px 14px 14px; }
 .plan-links { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -3,7 +3,7 @@
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import icon, ref, tools, top_nav %}
 {% from "reader/_moon.html" import moon_stage %}
-{% block page_class %}reader--single{% endblock %}
+{% block page_class %}reader--single{% if last_ten(view.night) %} is-last-ten{% if last_ten_odd(view.night) %} is-last-ten-odd{% endif %}{% endif %}{% endblock %}
 {% block page %}
 {% set past = not view.is_tonight %}
 <div class="app" id="app">

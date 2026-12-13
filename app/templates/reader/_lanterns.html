@@ -48,7 +48,7 @@
     {%- for night in lanterns.nights %}
     {%- set tonight = night.number == lanterns.tonight %}
     {%- set tag = 'a' if night.opens else 'span' %}
-    <li class="lantern{% if tonight %} is-tonight{% endif %}{% if night.number == lanterns.current %} is-here{% endif %}" data-lantern="{{ night.number }}">
+    <li class="lantern{% if tonight %} is-tonight{% endif %}{% if night.number == lanterns.current %} is-here{% endif %}{% if last_ten(night.number) %} is-last-ten{% if last_ten_odd(night.number) %} is-odd{% endif %}{% endif %}" data-lantern="{{ night.number }}">
       <{{ tag }} class="lantern-mark"{% if night.opens %} href="{{ paths.night }}{{ night.number }}#card-1"{% endif %}{% if tonight %} aria-current="date"{% endif %}>
         <svg class="lantern-art" viewBox="0 0 24 36" aria-hidden="true" focusable="false"><use class="lantern-glow" href="#lantern-glow"/><use class="lantern-body" href="#lantern-body"/><use class="lantern-flame" href="#lantern-flame"/></svg>
         <span class="visually-hidden lantern-unread">{{ t(lang, 'lanterns_tonight_unread' if tonight else 'lanterns_unread', night=night.label) }}</span>

@@ -182,7 +182,7 @@ def create_app(config: dict | None = None) -> Flask:
 
     engine = db.init_engine(app.config["DATABASE_URL"])
 
-    from . import demo, generation, i18n, quran_store, security
+    from . import demo, generation, i18n, moon, quran_store, security
     from .routes import credits, day, lead, listen, plan, progress, reader, recite, share_picture, words
 
     with _one_process_at_a_time(engine):
@@ -213,6 +213,8 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(credits.bp)
     app.register_blueprint(day.bp)
     app.jinja_env.globals.update(t=i18n.t, languages=i18n.LANGUAGES, text_dir=i18n.text_dir)
+    # The last ten nights glow wherever a night is shown (moon.is_last_ten).
+    app.jinja_env.globals.update(last_ten=moon.is_last_ten, last_ten_odd=moon.is_last_ten_odd)
     # The language menu offers the Quran's second script when its file is listed.
     app.jinja_env.globals["quran_scripts"] = "text_indopak" in quran_store.script_columns()
 

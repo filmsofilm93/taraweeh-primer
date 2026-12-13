@@ -42,7 +42,7 @@
       {% if view.rows %}
       <ol class="nights" reversed>
         {% for row in view.rows %}
-        <li>
+        <li{% if last_ten(row.number) %} class="is-last-ten{% if last_ten_odd(row.number) %} is-odd{% endif %}"{% endif %}>
           <a href="{{ paths.night }}{{ row.number }}"{% if not row.ready %} class="is-thin"{% endif %}>
             {#- The night's own moon, at its phase. The label beside it already says which night. -#}
             <span class="nights-moon" aria-hidden="true">{{ moon_mini(row.number) }}</span>

@@ -12,6 +12,9 @@ from dataclasses import dataclass
 SYNODIC_MONTH = 29.53
 RING_SEGMENTS = 30
 LAST_TEN_ODD_NIGHTS = (21, 23, 25, 27, 29)
+#: The last ten nights of Ramadan, 21 to 30 (Qasim, 13 Dec 2026: "the last 10
+#: days should be glowing and have extra emphasis on them").
+LAST_TEN_NIGHTS = range(21, 31)
 
 
 def lit_fraction(night: int) -> float:
@@ -90,6 +93,11 @@ def ring_segments(
 def is_last_ten_odd(night: int) -> bool:
     """Nights 21, 23, 25, 27 and 29. No night is ever labelled Laylat al-Qadr."""
     return night in LAST_TEN_ODD_NIGHTS
+
+
+def is_last_ten(night: int | None) -> bool:
+    """Nights 21 to 30: the pages make them glow, and the odd ones more."""
+    return night is not None and night in LAST_TEN_NIGHTS
 
 
 # -- Shapes for the page's inline SVG ---------------------------------------
