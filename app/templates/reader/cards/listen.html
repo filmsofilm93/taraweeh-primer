@@ -27,10 +27,6 @@
     </article>
     {% endfor %}
 
-    {% if view.has_audio and view.reciter_name %}
-    <p class="credit">{{ t(lang, 'reader_reciter', name=view.reciter_name) }}</p>
-    {% endif %}
-
     {% if view.duas %}
     {% set key = 'reader_duas_' ~ ('one' if view.duas.total == 1 else 'many') ~ ('_past' if past else '') %}
     <p class="row-link">

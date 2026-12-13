@@ -27,6 +27,7 @@ bp = Blueprint("recite", __name__)
 
 #: The Tilawa bundle the page loads when the reader taps Begin or Listen.
 TILAWA_FILE = "vendor/tilawa/tilawa-2.4.0.min.js"
+#: Tilawa's site and its models' licence, credited on the Credits page (``routes/credits.py``).
 TILAWA_SITE = "tilawa.dev"
 TILAWA_LICENCE = "CC BY 4.0"
 
@@ -66,8 +67,6 @@ def _recite_page(slug: str, number: int | None):
         back=back,
         og=None,
         tilawa_url=url_for("static", filename=TILAWA_FILE),
-        tilawa_site=TILAWA_SITE,
-        tilawa_licence=TILAWA_LICENCE,
         strings=_strings(language),
         translation_name=named.name if named else "",
         api={

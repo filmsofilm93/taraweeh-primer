@@ -41,8 +41,6 @@ def _context(language: str, from_key: str, to_key: str) -> dict:
         "range": builder.range(from_key, to_key),
         "find_json": json.dumps(view.find, ensure_ascii=False, separators=(",", ":")),
         "find_url": f"/words/find.json?lang={language}",
-        "corpus_name": words.CORPUS_NAME,
-        "corpus_url": words.CORPUS_URL,
         "translation_name": named.name if named else "",
         "listen_query": urlencode({"from": from_key, "to": to_key}),
     }

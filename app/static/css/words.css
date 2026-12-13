@@ -198,7 +198,6 @@ html[data-script="indopak"] .ww-swap > .ww-indopak[hidden] { display: inline; }
 .wp-notes { margin-top: 30px; }
 .wp-notes .credit { margin-top: 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.55; }
 .wp-notes .credit .icon { width: 1em; height: 1em; color: var(--gold); vertical-align: -0.15em; }
-.wp-notes .credit a { color: var(--text-2); }
 
 /* Urdu: Nastaliq needs room */
 html[lang="ur"] .wp-lead, html[lang="ur"] .wp-intro, html[lang="ur"] .wp-hint { line-height: 2.1; }

@@ -14,9 +14,9 @@ import string
 
 import pytest
 
-from app.strings import common, lanterns, lead, listen, plan, progress, reader, recite, share_picture, words
+from app.strings import common, credits, lanterns, lead, listen, plan, progress, reader, recite, share_picture, words
 
-MODULES = (common, reader, lead, recite, lanterns, share_picture, progress, words, listen, plan)
+MODULES = (common, reader, lead, recite, lanterns, share_picture, progress, words, listen, plan, credits)
 IDS = [module.__name__.rsplit(".", 1)[-1] for module in MODULES]
 
 # Latin words an Arabic string may carry: names that are Latin in the English
@@ -61,7 +61,7 @@ def test_every_urdu_key_has_arabic(module):
 
 def test_the_counts_written():
     assert len(common.STRINGS["ar"]) == 2
-    assert len(reader.STRINGS["ar"]) == 244
+    assert len(reader.STRINGS["ar"]) == 243
     assert len(lead.STRINGS["ar"]) == 68
 
 

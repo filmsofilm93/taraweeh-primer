@@ -30,9 +30,6 @@ from .i18n import pick_language
 from .models import Verse
 from .quran_meta import QuranMeta, get_meta
 
-#: The sources the page credits, as they are named on every page (in Latin letters).
-SOURCES = {"qul": "QUL", "quran_foundation": "Quran Foundation"}
-
 
 @dataclass(frozen=True)
 class Part:

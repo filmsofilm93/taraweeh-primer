@@ -3,8 +3,8 @@
     Rules kept here:
     - Quran text (a word, a phrase, a verse) is the stored text cut into words,
       with lang="ar" dir="rtl" translate="no", on a paper panel. Nothing is typed.
-      A dictionary form and a root come from the Quranic Arabic Corpus, named at
-      the bottom with a link, as its terms ask.
+      A dictionary form and a root come from the Quranic Arabic Corpus, named with
+      its link, as its terms ask, on the Credits page (the language menu).
     - A meaning is marked with the language it is in (English on an Arabic page,
       and on an Urdu page where a word has no Urdu meaning).
     - Without scripts everything shows (each common word opens as a <details>);
@@ -12,9 +12,6 @@
     - Nothing here is written by AI, and the page says so. -#}
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import tools, icon, ref, span %}
-
-{#- A name kept in Latin letters on every page (a source). -#}
-{% macro latin(text) -%}<span lang="en" dir="ltr" translate="no">{{ text }}</span>{%- endmacro %}
 
 {#- A Quran word or phrase: the Hafs form, and the IndoPak one swapped in by the script choice. -#}
 {% macro qword(written, cls='') -%}
@@ -241,13 +238,10 @@
       {% endif %}
     </details>
 
-    {#- Where it all comes from, in one short block. The corpus's name and link stay on every
-        page that shows its roots and forms (its terms). -#}
+    {#- How the page was made. Its sources (the Quranic Arabic Corpus with its link among
+        them) are on the Credits page, reached from the language menu. -#}
     <div class="wp-notes">
-      <p class="credit">{{ icon('shield') }} {{ t(lang, 'words_credit_counted') }}
-        {{ t(lang, 'words_credit_corpus', name=latin(corpus_name), link='<a href="' ~ corpus_url ~ '" target="_blank" rel="noopener" lang="en" dir="ltr" translate="no">corpus.quran.com</a>')|safe }}
-        {% if lang == 'ur' %}{{ t(lang, 'words_credit_meanings_ur', source=latin('Quran Foundation'), other=latin('QUL'))|safe }}{% else %}{{ t(lang, 'words_credit_meanings_en', source=latin('QUL'))|safe }}{% endif %}
-        {{ t(lang, 'words_credit_sounds', source=latin('Quran Foundation, Quran.com'))|safe }}</p>
+      <p class="credit">{{ icon('shield') }} {{ t(lang, 'words_credit_counted') }}</p>
     </div>
   {% endif %}
   </main>

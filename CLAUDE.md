@@ -85,7 +85,7 @@ python main.py            # http://localhost:5000
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
 | `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`). A line may begin with a language code (`ar:quiz-...`) and then hides in that language only: a page decides inside `with hidden.scoped(language):` (`language_of`, `hidden_by`) |
-| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite`, `lanterns`, `share_picture`, `progress`, `words`, `listen`, `plan` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
+| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite`, `lanterns`, `share_picture`, `progress`, `words`, `listen`, `plan`, `credits` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
 | `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), questions on recited verses (`recital_quiz.py`), the wording rules both must pass (`wording.py`, which also holds `QuranWording`, the Arabic rule against the Quran's own words), checks; `replies.py` makes a failed build forget its cached model replies |
@@ -104,8 +104,9 @@ python main.py            # http://localhost:5000
 | `app/words.py`, `app/routes/words.py` | The Words page (Qasim, 12 Dec 2026): `/m/<slug>/words`, `/m/<slug>/night/<n>/words` and `/words?from=&to=` (a plan of one's own). For a range: the ten content words said most in it, the Quran's 100 commonest words with what the range holds of each ("I know this word", localStorage `tp-known-words`), the small joined pieces (and, the, them ...), the runs of words the Quran repeats word for word, and "Find a word you heard" (typed as it sounded; `static/js/words.js` searches the page's words, then `/words/find.json`). `reader/words.html`, `static/css/words.css`. Everything is counted from files; nothing calls the model or an API |
 | `app/listen.py`, `app/routes/listen.py` | Listen with meanings: `/m/<slug>/listen`, `/m/<slug>/night/<n>/listen` and `/listen?from=&to=`, one part at a time (`?part=N`, cut at every surah and quarter). Each word of the stored verse with its meaning under it, lit as the reciter reaches it from the Quran Foundation's timings (`reader/listen.html`, `static/css/listen.css`, `static/js/listen.js`; one JSON tag, no fetch). A verse whose script cuts differently is shown whole. "Show sounds" is kept in localStorage `tp-listen-sounds` |
 | `app/plan.py`, `app/routes/plan.py` | The Ramadan plan: `/m/<slug>/plan` (the mosque's month: every night with its range, size, state and a "changed" mark; links to each night's Words, Listen and primer) and `/plan` (a plan of one's own, nothing stored: `?pace=finish27/finish29/juz&start=YYYY-MM-DD&stop=night:surah:ayah`, each stop a lead-style end override under the 12-quarter cap). `reader/plan.html`, `static/css/plan.css`, `static/js/plan.js` (localStorage `tp-plan`; tonight by the phone's date) |
+| `app/routes/credits.py` | The Credits page (Qasim, 13 Dec 2026): `/credits` (`?from=` a page of this site, for the back link), `reader/credits.html`, `static/css/credits.css`. Every source, credit and licence on one page: the Quran's text and scripts, the translations, the reciter and recordings, word meanings, the Quranic Arabic Corpus with its link and its notice and Tanzil's (read word for word from the corpus file), the books and Qaf, Tilawa, the fonts with their licence files. Reached from the foot of the language menu on every reader page (`_macros.language_menu`) and from the foot of the lead's pages (`lead/layout.html`) |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
-| `data/qac/` | The Quranic Arabic Corpus 0.4 morphology file, verbatim (its terms: never edit it; name it and link to corpus.quran.com wherever it is shown) |
+| `data/qac/` | The Quranic Arabic Corpus 0.4 morphology file, verbatim (its terms: never edit it; name it, link to corpus.quran.com and reproduce its notice: the Credits page does all three) |
 | `data/qf/word-data.json` | Each word's transliteration, Urdu meaning and recording times (reciter 7), from the Quran Foundation API by `scripts/fetch_word_data.py` |
 | `app/og.py`, `app/poster.py` | The link-preview picture and the door poster |
 | `app/i18n.py` | `LANGUAGES` (English, العربية, اردو, in that order), `SECOND_LANGUAGE` (`ar`), `RTL_LANGUAGES`; merges `app/strings/`; `t(lang, key)` falls back to English, then to the key; `has_text` |
@@ -262,8 +263,8 @@ python main.py            # http://localhost:5000
   engine from `static/vendor/tilawa/`; the engine fetches its model (25 MB
   on phones, 68 MB on computers), word reference and runtime from
   `https://tilawa.dev/v3/` once and keeps them; it sends anonymous usage
-  counts (never audio) to tilawa.dev. The models are CC BY 4.0, so the page
-  credits Tilawa. A night's stretches are cut at every surah and quarter
+  counts (never audio) to tilawa.dev. The models are CC BY 4.0, so the
+  Credits page credits Tilawa. A night's stretches are cut at every surah and quarter
   (Tilawa follows a passage inside one surah). Each word on the page is a
   stored Quran Foundation word, so the first visit to a night fetches its
   Uthmani words once (`recite.fill_text`, about 2 s a juz). Questions on
@@ -320,8 +321,12 @@ python main.py            # http://localhost:5000
   with `words.units`; seven verses' QPC Hafs text counts its words differently,
   and those are shown whole and never marked or lit. Lemmas, roots and joined
   pieces come from the Quranic Arabic Corpus, whose terms allow use only with
-  its name and a link to corpus.quran.com: keep the credit line on every page
-  that shows them, and never edit `data/qac/`. Word recordings are played from
+  its name clearly shown and a link to corpus.quran.com, and ask that its
+  notice be reproduced in what is derived from it. Since 13 Dec 2026 the
+  Credits page does that for the whole app (name, link, the corpus's notice
+  and the Tanzil notice it carries), and every page that shows the corpus's
+  data reaches it from its language menu; this is read as meeting the terms
+  (not yet confirmed by Qasim). Never edit `data/qac/`. Word recordings are played from
   `https://audio.qurancdn.com/wbw/...` (the host the Quran.com site uses for
   them). The joined pieces' short meanings and the particles' grammar names
   are interface strings, not translation. After changing a source file, run
@@ -337,7 +342,17 @@ python main.py            # http://localhost:5000
   (a row each, opening onto root, counts and places); the common words, the
   joined pieces and the phrases are folded `<details>`. A new feature gets one
   quiet way in, not another row; a new line of help text needs a reason. The
-  required credits (Quranic Arabic Corpus with its link, Tilawa, the
-  translations, the reciter, the brief's fixed lines) stay.
+  brief's fixed lines ("Written with AI", the named translation beside a
+  verse, citations, the privacy line on Recite) stay where they are.
+- **Credits in one place (Qasim, 13 Dec 2026: "put all the licenses and
+  credits into one separate tab that people can click somewhere in a menu, i
+  don't want it to continuously show up again and again").** Every source,
+  credit and licence (Quranic Arabic Corpus with its link and notice, Tanzil,
+  Tilawa, the translations, the reciter, the word data, the books, the fonts)
+  is on `/credits` and nowhere else: no page carries a credit line. Its way in
+  is the last row of the language menu on every reader page and a link at the
+  foot of the lead's pages. A new source gets a line there, never on a page.
+  A licence is stated only where its file says it; a QUL file whose licence is
+  not confirmed is named and linked to its QUL page with no licence.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

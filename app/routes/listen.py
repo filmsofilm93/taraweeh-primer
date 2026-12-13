@@ -59,7 +59,6 @@ def _render(language: str, chosen: bool, page: listen.ListenPage, base: str, **c
         page=page,
         here=here,
         part_urls=part_urls,
-        sources=listen.SOURCES,
         og=None,
         player={
             "verses": listen.player_data(page),

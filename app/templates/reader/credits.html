@@ -1,0 +1,133 @@
+{#- The Credits page (app/routes/credits.py): every source, credit and licence on
+    one page, so the other pages carry none (Qasim, 13 Dec 2026: "i don't want it
+    to continuously show up again and again").
+
+    Rules kept here:
+    - No Quran text, translation or book text: only names, links and notices.
+    - Every name (a source, a book, a person, a font, a licence) is shown in
+      Latin letters as its owner writes it, marked lang="en". QUL and the Quran
+      Foundation's API are named as the reader's pages name them
+      (reader_source_qul, reader_source_quran_foundation), and the two scripts as
+      the language menu does. A book or a font is a line of Latin of its own, so
+      a right-to-left page never wraps a name around its own words.
+    - A licence is stated only where its file says it. A QUL file whose licence
+      is not confirmed is named and linked to its QUL page, with no licence.
+    - The Quranic Arabic Corpus's and Tanzil's notices are read from the corpus
+      file, word for word, as their terms ask. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools, icon %}
+{% block title %}{{ t(lang, 'credits_title') }} · {{ t(lang, 'app_name') }}{% endblock %}
+{% block page_class %}reader--credits{% endblock %}
+
+{#- A name kept in Latin letters. -#}
+{% macro latin(text) -%}<span lang="en" dir="ltr" translate="no">{{ text }}</span>{%- endmacro %}
+
+{#- A link to another site (or to a licence file), its words in Latin letters. -#}
+{% macro out(text, href) -%}<a href="{{ href }}" target="_blank" rel="noopener" lang="en" dir="ltr" translate="no">{{ text }}</a>{%- endmacro %}
+
+{#- A link whose words are in the page's language. -#}
+{% macro own(text, href) -%}<a href="{{ href }}" target="_blank" rel="noopener">{{ text }}</a>{%- endmacro %}
+
+{#- A copyright block: its first lines, then the whole block folded away. -#}
+{% macro notice_block(notice) -%}
+<div class="cr-notice">
+  <p class="cr-notice-head" lang="en" dir="ltr" translate="no">{% for line in notice.heading %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+  <details class="cr-fold">
+    <summary>{{ t(lang, 'credits_full_notice') }}</summary>
+    <pre class="cr-notice-text" lang="en" dir="ltr" translate="no">{{ notice.text }}</pre>
+  </details>
+</div>
+{%- endmacro %}
+
+{#- A book or a font: its name, who made it and its licence, a line each, in Latin letters. -#}
+{% macro latin_entry(name, by, licence='', href='') -%}
+<p class="cr-latin" lang="en" dir="ltr" translate="no"><span class="cr-name">{{ name }}</span><br><span class="cr-by">{{ by }}</span>
+  {%- if licence %}<br><a class="cr-by" href="{{ href }}" target="_blank" rel="noopener">{{ licence }}</a>{% endif %}</p>
+{%- endmacro %}
+
+{% block page %}
+{%- set qul_named = t(lang, 'reader_source_qul') %}
+{%- set qf_named = t(lang, 'reader_source_quran_foundation') %}
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=(dir == 'rtl')) }}<span>{{ t(lang, 'credits_back') }}</span></a></p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
+    </div>
+  </header>
+  <main class="single credits" id="credits">
+    <h1 class="card-title">{{ t(lang, 'credits_title') }}</h1>
+    <p class="cr-intro">{{ t(lang, 'credits_intro') }}</p>
+
+    <section class="cr-group" aria-labelledby="cr-quran">
+      <h2 class="cr-heading" id="cr-quran">{{ t(lang, 'credits_quran_heading') }}</h2>
+      <ul class="cr-list">
+        <li>{{ t(lang, 'credits_quran_text', qul=own(qul_named, qul_url), uthmani=t(lang, 'script_uthmani'), hafs=out(qul_hafs[0], qul_hafs[1]), indopak=t(lang, 'script_indopak'), khatt=out(qul_indopak[0], qul_indopak[1]))|safe }}</li>
+        <li>{{ t(lang, 'credits_quran_api', qf=qf_named)|safe }}</li>
+      </ul>
+    </section>
+
+    {% if translations %}
+    <section class="cr-group" aria-labelledby="cr-translations">
+      <h2 class="cr-heading" id="cr-translations">{{ t(lang, 'credits_translations_heading') }}</h2>
+      <ul class="cr-list">
+        {% for code in ('en', 'ur') if code in translations %}
+        <li>{{ t(lang, 'credits_translation_' ~ code, name=out(translations[code][0], translations[code][1]), qul=qul_named)|safe }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="cr-group" aria-labelledby="cr-recordings">
+      <h2 class="cr-heading" id="cr-recordings">{{ t(lang, 'credits_recordings_heading') }}</h2>
+      <ul class="cr-list">
+        {% if reciter %}<li>{{ t(lang, 'credits_reciter', name=latin(reciter))|safe }}</li>{% endif %}
+        <li>{{ t(lang, 'credits_word_sounds', source=out(quran_com[0], quran_com[1]))|safe }}</li>
+      </ul>
+    </section>
+
+    <section class="cr-group" aria-labelledby="cr-words">
+      <h2 class="cr-heading" id="cr-words">{{ t(lang, 'credits_words_heading') }}</h2>
+      <ul class="cr-list">
+        <li>{{ t(lang, 'credits_word_meanings', qul=own(qul_named, qul_words), qf=qf_named)|safe }}</li>
+        <li>{{ t(lang, 'credits_corpus', name=latin(corpus[0]), link=out('corpus.quran.com', corpus[1]))|safe }}
+          {% if corpus_notice %}{{ notice_block(corpus_notice) }}{% endif %}</li>
+        <li>{{ t(lang, 'credits_tanzil', name=latin(tanzil[0]), link=out('tanzil.info', tanzil[1]))|safe }}
+          {% if tanzil_notice %}{{ notice_block(tanzil_notice) }}{% endif %}</li>
+      </ul>
+    </section>
+
+    {% if books %}
+    <section class="cr-group" aria-labelledby="cr-books">
+      <h2 class="cr-heading" id="cr-books">{{ t(lang, 'credits_books_heading') }}</h2>
+      <p class="cr-line">{{ t(lang, 'credits_books', qaf=latin(qaf_name))|safe }}</p>
+      <ul class="cr-list">
+        {% for book in books %}
+        <li>{{ latin_entry(book.book_name, book.name) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="cr-group" aria-labelledby="cr-recite">
+      <h2 class="cr-heading" id="cr-recite">{{ t(lang, 'credits_recite_heading') }}</h2>
+      <ul class="cr-list">
+        <li>{{ t(lang, 'credits_tilawa', tilawa=latin(tilawa[0]), link=out(tilawa[1], tilawa[2]), mit=out(tilawa_engine[0], tilawa_engine[1]), ccby=out(tilawa_models[0], tilawa_models[1]))|safe }}
+          <p class="cr-small" lang="en" dir="ltr" translate="no">{{ tilawa_notice }}</p></li>
+      </ul>
+    </section>
+
+    <section class="cr-group" aria-labelledby="cr-fonts">
+      <h2 class="cr-heading" id="cr-fonts">{{ t(lang, 'credits_fonts_heading') }}</h2>
+      <ul class="cr-list">
+        {% for font in fonts %}
+        <li>{{ latin_entry(font.name, font.by, font.licence, font.url) }}
+          {%- if font.unchanged %}
+          <p class="cr-note">{{ t(lang, 'credits_font_unchanged', licence=own(t(lang, 'credits_font_own_licence'), font.url))|safe }}</p>
+          {%- endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </main>
+</div>
+{% endblock %}

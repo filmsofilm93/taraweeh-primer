@@ -204,7 +204,10 @@ def test_the_page_in_every_language(client, session, language):
     text = page_text(response)
     assert t(language, "words_key_heading") in text
     assert t(language, "words_common_heading") in text
-    assert "corpus.quran.com" in text
+    # The corpus is named with its link on the Credits page, which the language menu
+    # reaches (Qasim, 13 Dec 2026), not at the foot of this page.
+    assert "corpus.quran.com" not in text and 'href="/credits?from=' in text
+    assert t(language, "words_credit_counted") in text
     assert h.a11y_problems(response.get_data(as_text=True)) == []
 
 

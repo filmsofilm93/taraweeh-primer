@@ -67,6 +67,8 @@ PIECES = (
 #: "do not stop" mark: taken off the end of a word or phrase shown out of its verse.
 _STOP_MARKS = "ۖۗۘۙۚۛ"
 
+#: The corpus's name and link, as its terms ask them shown: on the Credits page
+#: (``routes/credits.py``), which every reader page reaches from its language menu.
 CORPUS_NAME = "Quranic Arabic Corpus"
 CORPUS_URL = "https://corpus.quran.com"
 
