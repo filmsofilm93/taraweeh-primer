@@ -153,7 +153,10 @@ def credits_page():
     }
     books = [
         author
-        for author in (*sources.tafsir_authors, sources.dictionary_author, sources.occasions_author)
+        for author in (
+            *sources.tafsir_authors, sources.dictionary_author, sources.occasions_author,
+            *sources.last_ten_books,
+        )
         if author is not None and author.book_name
     ]
     notices = corpus_notices()

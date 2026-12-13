@@ -11,7 +11,7 @@
       the "I know this word" marks, the word recordings' Play and Find need the script.
     - Nothing here is written by AI, and the page says so. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools, icon, ref, span %}
+{% from "reader/_macros.html" import tools, icon, ref, span, top_nav %}
 
 {#- A Quran word or phrase: the Hafs form, and the IndoPak one swapped in by the script choice. -#}
 {% macro qword(written, cls='') -%}
@@ -56,7 +56,7 @@
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
-      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=(dir == 'rtl')) }}<span>{{ back_label or t(lang, 'words_back_plan') }}</span></a></p>
+      {{ top_nav(lang, back, back_label or t(lang, 'words_back_plan')) }}
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>
   </header>

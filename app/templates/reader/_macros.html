@@ -29,6 +29,13 @@
 {%- elif name == 'cross' %}<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>
 {%- elif name == 'globe' %}<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.4 5.2 3.4 8.5s-1.2 6.1-3.4 8.5M12 3.5c-2.2 2.4-3.4 5.2-3.4 8.5s1.2 6.1 3.4 8.5"/>
 {%- elif name == 'mic' %}<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>
+{%- elif name == 'tracker' %}<circle cx="12" cy="12" r="8.5" stroke-opacity="0.38"/><path d="M12 3.5a8.5 8.5 0 0 1 7.6 12.3" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2"/>
+{%- elif name == 'calendar' %}<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2"/>
+{%- elif name == 'headphones' %}<path d="M4.5 15.5V12a7.5 7.5 0 0 1 15 0v3.5"/><rect x="3.5" y="14" width="4" height="6.2" rx="1.6"/><rect x="16.5" y="14" width="4" height="6.2" rx="1.6"/>
+{%- elif name == 'words' %}<path d="M5 5h14a1.6 1.6 0 0 1 1.6 1.6v8.6a1.6 1.6 0 0 1-1.6 1.6h-6.6L8 20.2v-3.4H5a1.6 1.6 0 0 1-1.6-1.6V6.6A1.6 1.6 0 0 1 5 5zM7.8 9.6h8.4M7.8 12.8h5"/>
+{%- elif name == 'mosque' %}<path d="M12 3v4.6M5.4 20.6v-6.4a6.6 6.6 0 0 1 13.2 0v6.4M3.4 20.6h17.2M10 20.6v-3.2a2 2 0 0 1 4 0v3.2"/>
+{%- elif name == 'history' %}<path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3M4.6 4.4v3.4H8"/><path d="M12 8.2v4l2.8 1.8"/>
+{%- elif name == 'home' %}<path d="M3.4 11.6L12 4.2l8.6 7.4M5.9 9.6v10.3h12.2V9.6M10 19.9v-5h4v5"/>
 {%- elif name == 'question' %}<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.4v.1" stroke-width="2"/>
 {%- endif -%}
 </svg>
@@ -300,6 +307,25 @@
 </details>
 {%- endmacro %}
 
+{#- The back and home buttons at the start of every reader page's top row (Qasim,
+    13 Dec 2026: "add back buttons and a home button to return to the menu").
+    Back goes to the page this one belongs to (``back``; a past night's list, the
+    mosque's tonight, the reader's own plan), never to the browser's history, so
+    it works the same inside a frame and on a page opened from a link. Its place
+    (``back_label``) is in its name for a screen reader and, on a wide screen,
+    beside the arrow. Where that page is the home menu, Home alone is shown. -#}
+{% macro top_nav(lang, back=none, back_label=none) -%}
+{%- set home = url_for('lead.home') %}
+<nav class="top-nav" aria-label="{{ t(lang, 'nav_label') }}">
+  {%- if back and back != home %}
+  {%- set says = t(lang, 'nav_back_to', place=back_label) if back_label else t(lang, 'nav_back') %}
+  <a class="tool nav-button nav-button--back" href="{{ back }}" aria-label="{{ says }}" title="{{ says }}">{{ icon('back', flip=true) }}
+    {%- if back_label %}<span class="nav-back-label" dir="auto" aria-hidden="true">{{ back_label }}</span>{% endif %}</a>
+  {%- endif %}
+  <a class="tool nav-button nav-button--home" href="{{ home }}" aria-label="{{ t(lang, 'nav_home') }}" title="{{ t(lang, 'nav_home') }}">{{ icon('home') }}</a>
+</nav>
+{%- endmacro %}
+
 {#- The header every reader page shares: the mosque's name, the language button
     and the text-size button. ``here`` keeps the reader on the same page.
 
@@ -314,7 +340,10 @@
   {%- set join = '&' if '?' in here else '?' %}
   <a class="tool tool--lang" href="{{ here }}{{ join }}lang={{ other_lang }}" data-lang-link="{{ here }}{{ join }}lang={{ other_lang }}"
      hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}" translate="no"
-     aria-label="{{ t(other_lang, 'reader_language_switch', language=other_lang_name) }}">{{ other_lang_name }}</a>
+     aria-label="{{ t(other_lang, 'reader_language_switch', language=other_lang_name) }}">
+    {#- On a narrow phone the name gives way to a short mark (reader.css), so the
+        row keeps room for the page's own name beside its six buttons. -#}
+    <span class="tool-lang-name">{{ other_lang_name }}</span><span class="tool-lang-short" aria-hidden="true">{{ 'ع' if other_lang == 'ar' else other_lang|upper }}</span></a>
   {% if languages %}{{ language_menu(lang, languages, here) }}{% endif %}
   <button type="button" class="tool tool--size" data-text-size
           data-label="{{ t(lang, 'reader_text_size_step', step='{step}') }}"

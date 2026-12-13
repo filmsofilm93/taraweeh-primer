@@ -13,7 +13,7 @@
       is not told each word: the Play button says its state, and the status line
       speaks only of an error or the end of the part. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools, icon, span, quran_text %}
+{% from "reader/_macros.html" import tools, icon, span, quran_text, top_nav %}
 
 {#- Links to the part before and the part after, when there are any. -#}
 {% macro part_links(page, part_urls, lang) -%}
@@ -49,7 +49,7 @@
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
-      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=true) }}<span>{{ back_label }}</span></a></p>
+      {{ top_nav(lang, back, back_label) }}
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>
   </header>

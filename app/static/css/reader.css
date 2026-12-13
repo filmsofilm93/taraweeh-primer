@@ -137,6 +137,51 @@ body.reader {
 .top-name--repeat { visibility: hidden; }
 
 .tools { display: flex; flex: none; gap: 8px; }
+.tool-lang-short { display: none; }
+
+/* Back and home (_macros.top_nav), at the start of the row in the tools' look,
+   their icons gold like the sun's. Back carries its place's name on a wide
+   screen; on a phone the row keeps room for the six buttons, so the arrow
+   stands alone (its name is still read out) and the page's name beside it
+   gives way. */
+.top-nav { display: flex; flex: none; gap: 6px; }
+.tool.nav-button { width: 44px; padding: 0; gap: 4px; }
+.nav-button .icon { flex: none; color: var(--gold); }
+.nav-back-label { display: none; }
+.top-row > .top-name { flex: 1 1 auto; }
+.top-nav ~ .top-name { display: none; }
+@media (min-width: 30rem) {
+  .top-nav ~ .top-name { display: -webkit-box; }
+}
+@media (min-width: 40rem) {
+  .tool.nav-button--back { width: auto; max-width: 15rem; padding-inline: 8px 16px; }
+  .nav-back-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* A narrow phone (an iPhone mini, a small Android): the quick language switch is
+   a round button with a short mark (ع, EN), so the page's name beside the row of
+   tools keeps its room. Its name for a screen reader is unchanged. */
+@media (max-width: 24rem) {
+  .top-row { gap: 8px; }
+  .top-nav { gap: 4px; }
+  .tool--lang { padding: 0; }
+  .tool--lang .tool-lang-name { display: none; }
+  .tool--lang .tool-lang-short { display: inline; font-size: 1rem; }
+  .tool--lang .tool-lang-short:lang(en) { font-size: 0.86rem; }
+}
+/* A row with back as well as home has two buttons more: the short mark holds
+   on a phone of any size. */
+@media (max-width: 28rem) {
+  .top-row:has(.nav-button--back) .tool--lang { padding: 0; }
+  .top-row:has(.nav-button--back) .tool--lang .tool-lang-name { display: none; }
+  .top-row:has(.nav-button--back) .tool--lang .tool-lang-short { display: inline; font-size: 1rem; }
+  .top-row:has(.nav-button--back) .tool--lang .tool-lang-short:lang(en) { font-size: 0.86rem; }
+}
+/* The smallest phones in use (360 wide): back, home and the five tools fill
+   the row, so its edges and gaps are a little narrower. */
+@media (max-width: 23rem) {
+  .top { padding-inline: 12px; }
+  .top-row { gap: 4px; }
+}
 .tool {
   min-width: 44px; height: 44px; padding: 0 14px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -856,6 +901,57 @@ html:not(.js) .readon-more { display: none; }
 .nights .icon { color: var(--text-muted); width: 1em; height: 1em; }
 .nights a.is-thin .nights-moon { opacity: 0.6; }
 .empty { margin-top: 8px; padding: 18px; border: 1px dashed #3D4675; border-radius: var(--radius); color: var(--text-2); }
+
+/* -- The last ten nights ---------------------------------------------------------------
+
+   Qasim, 13 Dec 2026: "the last 10 days should be glowing and have extra
+   emphasis on them". On nights 21 to 30 (moon.is_last_ten) a warm light rises
+   over the top of the sky and lies along its floor, the moon's halo turns from
+   silver to gold, the cover's pill glows, and the past nights' list marks them
+   in gold; on the odd nights all of it is brighter. Nothing here moves (motion.css
+   warms the Shamsa's own light on these nights), the light stays faint where
+   text may lie over it, and no night is named Laylat al-Qadr. */
+.is-last-ten .sky::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(72% 30% at 50% -4%, rgba(246, 204, 130, 0.2), rgba(246, 204, 130, 0) 74%),
+    radial-gradient(120% 20% at 50% 104%, rgba(230, 190, 122, 0.1), rgba(230, 190, 122, 0) 72%);
+}
+.is-last-ten-odd .sky::after {
+  background:
+    radial-gradient(84% 36% at 50% -4%, rgba(250, 212, 140, 0.3), rgba(250, 212, 140, 0) 74%),
+    radial-gradient(120% 24% at 50% 104%, rgba(230, 190, 122, 0.15), rgba(230, 190, 122, 0) 72%);
+}
+html[data-look="day"] .is-last-ten .sky::after { content: none; }
+.is-last-ten .moon-halo {
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.32) 0%, rgba(240, 196, 120, 0.12) 52%, rgba(240, 196, 120, 0.028) 74%, rgba(240, 196, 120, 0) 100%);
+}
+.is-last-ten-odd .moon-halo {
+  background: radial-gradient(closest-side, rgba(255, 220, 160, 0.46) 0%, rgba(244, 200, 126, 0.17) 52%, rgba(244, 200, 126, 0.028) 74%, rgba(244, 200, 126, 0) 100%);
+}
+.pill--last-ten {
+  gap: 6px; background: rgba(230, 190, 122, 0.14);
+  box-shadow: 0 0 16px rgba(246, 204, 130, 0.3);
+}
+.pill--last-ten .icon { width: 15px; height: 15px; flex: none; }
+.is-last-ten-odd .pill--last-ten { box-shadow: 0 0 22px rgba(250, 212, 140, 0.48), inset 0 0 10px rgba(250, 212, 140, 0.16); }
+/* With du'a from the books that Qasim approved, the pill opens them (app/last_ten.py). */
+.cover-pill { display: inline-block; margin: 0; }
+.pill + .cover-pill { margin-inline-start: 6px; }
+.pill--opens { min-height: 44px; padding-inline: 14px 10px; text-decoration: none; }
+.pill--opens .icon:last-child { width: 14px; height: 14px; opacity: 0.85; }
+.pill--opens:hover { background: rgba(230, 190, 122, 0.24); }
+.nights li.is-last-ten {
+  background: linear-gradient(90deg, rgba(230, 190, 122, 0.09), rgba(230, 190, 122, 0) 72%);
+  box-shadow: inset 3px 0 0 var(--gold-dim);
+}
+.nights li.is-last-ten.is-odd {
+  background: linear-gradient(90deg, rgba(246, 204, 130, 0.15), rgba(246, 204, 130, 0) 76%);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+[dir="rtl"] .nights li.is-last-ten { background: linear-gradient(270deg, rgba(230, 190, 122, 0.09), rgba(230, 190, 122, 0) 72%); box-shadow: inset -3px 0 0 var(--gold-dim); }
+[dir="rtl"] .nights li.is-last-ten.is-odd { background: linear-gradient(270deg, rgba(246, 204, 130, 0.15), rgba(246, 204, 130, 0) 76%); box-shadow: inset -3px 0 0 var(--gold); }
+.nights li.is-last-ten .nights-label { color: var(--gold); }
 
 /* -- Urdu: Nastaliq, fully right-to-left --------------------------------------------- */
 

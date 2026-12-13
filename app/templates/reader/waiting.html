@@ -1,9 +1,9 @@
 {#- A night with no primer to read yet: before the first night, a primer still
     being prepared, one that failed, or one that is not in this language. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import icon, ref, tools %}
+{% from "reader/_macros.html" import icon, ref, tools, top_nav %}
 {% from "reader/_moon.html" import moon_stage %}
-{% block page_class %}reader--single{% endblock %}
+{% block page_class %}reader--single{% if last_ten(view.night) %} is-last-ten{% if last_ten_odd(view.night) %} is-last-ten-odd{% endif %}{% endif %}{% endblock %}
 {% block page %}
 {% set past = not view.is_tonight %}
 <div class="app" id="app">
@@ -11,7 +11,7 @@
   <a class="skip" href="#cards">{{ t(lang, 'reader_skip') }}</a>
   <header class="top">
     <div class="top-row">
-      <p class="top-name top-name--repeat" aria-hidden="true">{{ mosque.name }}</p>
+      {{ top_nav(lang, back, back_label) }}
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>
   </header>

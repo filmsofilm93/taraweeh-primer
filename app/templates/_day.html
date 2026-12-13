@@ -1,19 +1,27 @@
-{#- Light mode and prayer times (Qasim, 13 Dec 2026): one button among a page's
-    tools that opens a small panel. At its top, the light mode switch: on, the
-    page is sunny by day and turns to the night look by itself at Maghrib, then
-    back at sunrise; off, it is the night look all day. Below it, the day's
-    prayer times, the place they are for, and the method.
+{#- Light mode and prayer times (Qasim, 13 Dec 2026), two buttons among a
+    page's tools.
+
+    The sun button is the light mode switch itself: on, the page is sunny by
+    day and turns to the night look by itself at Maghrib, then back at sunrise;
+    off, it is the night look all day. A line under it says what it will do
+    next, for a few seconds after a tap (and to a screen reader as it changes).
+
+    The prayer times have a button of their own (Qasim, later that day: "why is
+    the prayer time tucked into the light and dark mode? give it different
+    tabs"): it opens the day's times, the place they are for, and the method.
+    The home page's menu opens the same panel.
 
     Everything is worked out in the reader's browser (static/js/day.js, with the
-    adhan library), so the panel is hidden until that script shows it: without
-    scripts the page simply keeps the night look. ``day_place()`` (routes/day.py)
-    is the mosque's own place on a mosque's page; the phone's location, when the
-    reader gives it, stays on the phone.
+    adhan library), so both buttons are hidden until that script shows them:
+    without scripts the page simply keeps the night look. ``day_place()``
+    (routes/day.py) is the mosque's own place on a mosque's page; the phone's
+    location, when the reader gives it, stays on the phone. Light mode needs
+    the same times (Maghrib and sunrise) even while the panel is shut.
 
     Every word the script writes in comes from here, as data attributes. -#}
 {% macro day_menu(lang) -%}
 {%- set place = day_place() %}
-<details class="day-menu" data-day-menu hidden
+<div class="day-tools" data-day-menu hidden
   {%- if place %} data-lat="{{ place.lat }}" data-lon="{{ place.lon }}" data-tz="{{ place.tz }}" data-place="{{ place.name }}" data-source="{{ place.source }}" data-country="{{ place.country }}"{% endif %}
   data-zones="{{ url_for('day.zones') }}"
   data-s-until="{{ t(lang, 'day_state_until') }}" data-s-back="{{ t(lang, 'day_state_back') }}"
@@ -22,17 +30,17 @@
   data-s-city="{{ t(lang, 'day_place_city') }}" data-s-zone="{{ t(lang, 'day_place_zone') }}"
   data-s-here="{{ t(lang, 'day_place_here') }}" data-s-none="{{ t(lang, 'day_place_none') }}"
   data-s-locating="{{ t(lang, 'day_locating') }}" data-s-failed="{{ t(lang, 'day_location_failed') }}">
-  <summary class="day-button" title="{{ t(lang, 'day_menu_label') }}">
+  <button type="button" class="day-button day-toggle" role="switch" aria-checked="false" data-day-switch aria-describedby="day-state" title="{{ t(lang, 'day_light') }}">
     <svg class="day-icon day-icon--sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
-    <span class="visually-hidden">{{ t(lang, 'day_menu_label') }}</span>
+    <span class="visually-hidden">{{ t(lang, 'day_light') }}</span>
+  </button>
+  <p class="day-tip" id="day-state" data-day-state aria-live="polite">{{ t(lang, 'day_state_off') }}</p>
+  <details class="day-menu" id="day-times" data-prayer-menu>
+  <summary class="day-button day-button--times" title="{{ t(lang, 'day_times_label') }}">
+    <svg class="day-icon day-icon--times" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v4.6"/><path d="M5.4 20.6v-6.4a6.6 6.6 0 0 1 13.2 0v6.4"/><path d="M3.4 20.6h17.2"/><path d="M10 20.6v-3.2a2 2 0 0 1 4 0v3.2"/></svg>
+    <span class="visually-hidden">{{ t(lang, 'day_times_label') }}</span>
   </summary>
   <div class="day-panel">
-    <button type="button" class="day-switch" role="switch" aria-checked="false" data-day-switch aria-describedby="day-state">
-      <span class="day-switch-name">{{ t(lang, 'day_light') }}</span>
-      <span class="day-switch-track" aria-hidden="true"><span class="day-switch-knob"></span></span>
-    </button>
-    <p class="day-state" id="day-state" data-day-state aria-live="polite">{{ t(lang, 'day_state_off') }}</p>
-
     <section class="day-times" aria-labelledby="day-times-title">
       <p class="day-title" id="day-times-title" data-day-title>{{ t(lang, 'day_times_today') }}</p>
       <ol class="day-list" data-day-list>
@@ -67,5 +75,6 @@
       <p class="day-note">{{ t(lang, 'day_note') }}</p>
     </section>
   </div>
-</details>
+  </details>
+</div>
 {%- endmacro %}

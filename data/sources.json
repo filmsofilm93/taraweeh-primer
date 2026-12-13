@@ -66,7 +66,24 @@
       "book_id": "a191f942-17f7-50a0-acb0-90e6644340fe",
       "book_name": "Asbab al-Nuzul",
       "confirmed": false
-    }
+    },
+    "last_ten_books": [
+      {
+        "id": 44,
+        "name": "al-Nawawi",
+        "book_id": "9328d60d-26ee-5f87-881a-cf2b57c53014",
+        "book_name": "al-Adhkar lil-Nawawi",
+        "confirmed": false
+      },
+      {
+        "id": 184,
+        "name": "Ibn Rajab al-Hanbali",
+        "book_id": "7114f26d-f002-570b-91a4-56dd90a50582",
+        "book_name": "Lata'if al-Ma'arif fima li-Mawasim al-Am min al-Waza'if",
+        "confirmed": false
+      }
+    ],
+    "last_ten_note": "Qasim, 13 Dec 2026, picked \"Du'a and adhkar from Qaf\" for nights 21 to 30. These two books are the build's default (names and ids as Qaf's catalog gives them), not yet confirmed by Qasim; every quote from them waits for his approval in data/approved.txt."
   },
   "tafsir_fallback": {
     "id": 169,

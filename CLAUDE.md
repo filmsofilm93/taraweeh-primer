@@ -93,7 +93,7 @@ python main.py            # http://localhost:5000
 | `app/security.py` | Edit PIN, lead session, CSRF, lockout |
 | `app/viewmodel.py` | Everything a page needs for one night, ready to render |
 | `app/routes/reader.py` | Reader pages |
-| `app/routes/lead.py` | Home, create a mosque, lead pages, prep sheet, poster, link image |
+| `app/routes/lead.py` | Home (a menu of the features, `home_menu`), create a mosque, lead pages, prep sheet, poster, link image |
 | `app/routes/language.py` | Which language a page is shown in: `?lang=`, then the cookie, then the browser's preference, then English. `other_language` is the quick switch (Arabic on an English page, English on the others); `language_choices` fills the menu |
 | `app/demo.py` | The demo mosque (slug `demo`, fixed night 8), made at start-up when `DEMO_PIN` is set |
 | `app/recite.py`, `app/routes/recite.py` | Recite (Tilawa): `/m/<slug>/recite` and `/m/<slug>/night/<n>/recite` (revise a night's verses, or find a verse heard), the found verse, and questions on recited verses (`RecitalQuiz` table, own caps) |
@@ -105,7 +105,8 @@ python main.py            # http://localhost:5000
 | `app/listen.py`, `app/routes/listen.py` | Listen with meanings: `/m/<slug>/listen`, `/m/<slug>/night/<n>/listen` and `/listen?from=&to=`, one part at a time (`?part=N`, cut at every surah and quarter). Each word of the stored verse with its meaning under it, lit as the reciter reaches it from the Quran Foundation's timings (`reader/listen.html`, `static/css/listen.css`, `static/js/listen.js`; one JSON tag, no fetch). A verse whose script cuts differently is shown whole. "Show sounds" is kept in localStorage `tp-listen-sounds` |
 | `app/plan.py`, `app/routes/plan.py` | The Ramadan plan: `/m/<slug>/plan` (the mosque's month: every night with its range, size, state and a "changed" mark; links to each night's Words, Listen and primer) and `/plan` (a plan of one's own, nothing stored: `?pace=finish27/finish29/juz&start=YYYY-MM-DD&stop=night:surah:ayah`, each stop a lead-style end override under the 12-quarter cap). `reader/plan.html`, `static/css/plan.css`, `static/js/plan.js` (localStorage `tp-plan`; tonight by the phone's date) |
 | `app/routes/credits.py` | The Credits page (Qasim, 13 Dec 2026): `/credits` (`?from=` a page of this site, for the back link), `reader/credits.html`, `static/css/credits.css`. Every source, credit and licence on one page: the Quran's text and scripts, the translations, the reciter and recordings, word meanings, the Quranic Arabic Corpus with its link and its notice and Tanzil's (read word for word from the corpus file), the books and Qaf, Tilawa, light mode's prayer times (adhan, GeoNames), the fonts with their licence files. Reached from the foot of the language menu on every reader page (`_macros.language_menu`) and from the foot of the lead's pages (`lead/layout.html`) |
-| `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): the sun button among a page's tools opens a panel with the light-mode switch and the day's prayer times. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
+| `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): among a page's tools the sun button is the light-mode switch itself, and a mosque button beside it opens the day's prayer times (Qasim: "give it different tabs"); the home menu's Prayer times opens the same panel. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
+| `app/last_ten.py`, `app/pipeline/last_ten.py`, `scripts/build_last_ten.py` | Du'a and dhikr for nights 21 to 30 (Qasim, 13 Dec 2026, "Du'a and adhkar from Qaf"): the script searches the two pinned books (`qaf.last_ten_books` in `data/sources.json`), Prompt 12 picks sentence numbers, Prompt 7 makes the Urdu, and it writes `data/last_ten.json` (passages as Qaf sent them, the choices) and `data/review_last_ten.md`. A night's page shows a quote only once its id is in `data/approved.txt`; the cover's gold pill then opens `#sheet-last-ten` |
 | `app/static/vendor/adhan/` | The adhan prayer-time library (4.4.6, MIT), byte for byte, with its licence and how it was got |
 | `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited on `/credits`), never by hand |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
@@ -347,6 +348,51 @@ python main.py            # http://localhost:5000
   quiet way in, not another row; a new line of help text needs a reason. The
   brief's fixed lines ("Written with AI", the named translation beside a
   verse, citations, the privacy line on Recite) stay where they are.
+- **The home page is a menu (Qasim, 13 Dec 2026: "create an intuitive menu on
+  the home page to access all the different key features and make the taraweeh
+  tracker a part of that menu. Do not land on the home page like this").** The
+  first screen is the moon, the promise, and eight tiles for the demo mosque
+  (Tonight, Taraweeh tracker, Ramadan plan, Words, Listen, Recite, Prayer
+  times, Past nights; `lead.home_menu`), then "Set up your mosque" beside "How
+  it works". "Taraweeh tracker" is the progress page. Without the demo mosque
+  the menu offers a plan of one's own and the prayer times. The home page's
+  moon is never wider than 14rem (the rays' reach, `test_art`). On a narrow
+  phone (24rem or less) the reader's quick language switch shows a short mark
+  (ع, EN) so the page's own name keeps its room beside the six buttons.
+- **Back and home (Qasim, 13 Dec 2026: "add back buttons and a home button to
+  return to the menu").** Every reader page starts its top row with
+  `_macros.top_nav`: Home (to `/`, the menu) and a back button to the page it
+  belongs to (a past night to Past nights; a mosque's other pages to its
+  tonight; credits to where they were opened). Tonight, the plan of one's own
+  and a missing page belong to the menu, so they show Home alone. Back is a
+  plain link, never the browser's history (the artifact viewer's frame takes
+  that over). On a phone back is an arrow alone, the page's name in the row
+  gives way, and with back shown the quick switch keeps its short mark; at
+  40rem and wider back shows its place. The lead's pages carry a round home
+  button beside the app's name, except on the home page. `tests/test_nav.py`.
+- **The last ten nights glow (Qasim, 13 Dec 2026: "the last 10 days should be
+  glowing and have extra emphasis on them").** `moon.is_last_ten` (nights 21 to
+  30) and `moon.is_last_ten_odd` are template globals (`last_ten`,
+  `last_ten_odd`). A night's page, a waiting night and the tracker carry
+  `is-last-ten` (and `is-last-ten-odd`) on the body: a warm light at the top
+  and foot of the sky (none by day), a gold moon halo, a glowing pill ("The
+  last ten nights", or the odd night's own), and in `motion.css` a warmer
+  Shamsa light (colours only, no new motion). The plan's rows, the lanterns
+  and the past nights' rows for 21 to 30 are gold, the odd ones brighter;
+  night 21's plan row says where they begin. As the brief says, no night is
+  ever named Laylat al-Qadr (`tests/test_last_ten.py`).
+- **Du'a and dhikr for the last ten nights (Qasim, 13 Dec 2026, his pick:
+  "Du'a and adhkar from Qaf").** Quoted word for word from al-Nawawi's
+  al-Adhkar and Ibn Rajab's Lata'if al-Ma'arif (`qaf.last_ten_books`, not
+  confirmed by Qasim), each with its source. Built once by
+  `python scripts/build_last_ten.py` (6 searches, about 30 cents on 13 Dec);
+  pages read only `data/last_ten.json`. Prompt 12 is the feature's own
+  (`last_ten.VERSION`, nothing in `STAGE_VERSIONS`); the term filter applies,
+  and it must never name a night as the Night of Decree. Every quote is hidden
+  until its `last-ten-dua-...` id is in `data/approved.txt` (Qasim's call,
+  never Claude's), and `data/hidden.txt` still wins. With none approved the
+  cover's pill is a plain pill; with some it opens the sheet. Never hand-edit
+  the file: run the script again (a new run may give new ids).
 - **Credits in one place (Qasim, 13 Dec 2026: "put all the licenses and
   credits into one separate tab that people can click somewhere in a menu, i
   don't want it to continuously show up again and again").** Every source,

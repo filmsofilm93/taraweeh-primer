@@ -2,13 +2,14 @@
     that does not exist or is not open yet, any other unknown page, and a page
     that broke (``what`` says which). -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools %}
+{% from "reader/_macros.html" import tools, top_nav %}
 {% block title %}{{ t(lang, 'app_name') }}{% endblock %}
 {% block page_class %}reader--single{% endblock %}
 {% block page %}
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
+      {{ top_nav(lang) }}
       <p class="top-name">{{ mosque.name if mosque else t(lang, 'app_name') }}</p>
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, request.path, language_list) }}
     </div>

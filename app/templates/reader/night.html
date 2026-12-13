@@ -2,8 +2,9 @@
     With scripts off, the cards are simply stacked and every sheet is a section
     further down the page. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools %}
-{% block page_class %}reader--night{% endblock %}
+{% from "reader/_macros.html" import tools, top_nav %}
+{#- The last ten nights glow (Qasim, 13 Dec 2026), the odd ones more (reader.css, motion.css). -#}
+{% block page_class %}reader--night{% if last_ten(view.night) %} is-last-ten{% if last_ten_odd(view.night) %} is-last-ten-odd{% endif %}{% endif %}{% endblock %}
 {#- The in-depth summary and the quiz bring their own stylesheet and script. -#}
 {% block page_head %}
   {{ super() }}
@@ -26,6 +27,7 @@
       {% for card in cards %}<span class="progress-seg"></span>{% endfor %}
     </div>
     <div class="top-row">
+      {{ top_nav(lang, back, back_label) }}
       <p class="top-name">{{ mosque.name }}</p>
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>

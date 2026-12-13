@@ -1,8 +1,8 @@
 {#- The sheets a night's cards open: how this was made, the in-depth summary,
-    the quiz, the surahs that begin, the du'as, the scholars' quotes under each
-    theme, and "Read on in Arabic" for every quote. Everything here was stored
-    when the primer was generated: opening a sheet makes no call to any outside
-    service. -#}
+    the quiz, the surahs that begin, the du'as, the last ten nights' du'a and
+    dhikr from the books, the scholars' quotes under each theme, and "Read on
+    in Arabic" for every quote. Everything here was stored beforehand: opening
+    a sheet makes no call to any outside service. -#}
 {% from "reader/_macros.html" import icon, ref, span, key_span, play, verse_paper, dua_entry, quote_block, book_text, cite_line, sheet %}
 {% set past = not view.is_tonight %}
 <div class="sheets" id="sheets">
@@ -92,6 +92,17 @@
     {{ dua_entry(entry, lang, dir) }}
     {% endfor %}
     {% if view.duas.more %}<p class="more-count">{{ t(lang, 'reader_duas_more', n=view.duas.more) }}</p>{% endif %}
+  {% endcall %}
+  {% endif %}
+
+  {#- The last ten nights: du'a and dhikr quoted from the books, each one Qasim approved
+      (app/last_ten.py). Opened from the cover's gold pill. -#}
+  {% if view.last_ten %}
+  {% call sheet('sheet-last-ten', t(lang, 'reader_last_ten_sheet'), lang) %}
+    <p class="sheet-intro">{{ t(lang, 'reader_last_ten_intro') }}</p>
+    {% for q in view.last_ten %}
+    {{ quote_block(q, lang, dir) }}
+    {% endfor %}
   {% endcall %}
   {% endif %}
 

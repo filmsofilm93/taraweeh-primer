@@ -397,6 +397,20 @@
   .shamsa-glint:nth-of-type(2) { left: 12%; top: 82%; animation-duration: calc(var(--t-glint) * 1.3); animation-delay: calc(var(--t-glint) * -0.2); }
   body.has-sheet .shamsa-glow, body.has-sheet .shamsa-rays, body.has-sheet .shamsa-glint,
   body.has-sheet .art-shamsa { animation-play-state: paused; }
+  /* The last ten nights (Qasim, 13 Dec 2026: "glowing"): the same light, warmer
+     and fuller, and on the odd nights fuller still. Only its colours change. */
+  .is-last-ten .shamsa-glow {
+    background: radial-gradient(closest-side, rgba(255, 216, 152, 0) 40%, rgba(255, 214, 148, 0.62) 52%, rgba(248, 204, 136, 0.4) 62%, rgba(245, 200, 130, 0.15) 76%, rgba(245, 200, 130, 0) 92%);
+  }
+  .is-last-ten .shamsa-rays {
+    background: repeating-conic-gradient(from 0deg, rgba(255, 226, 170, 0) 0deg 5deg, rgba(255, 226, 170, 0.44) 7.5deg, rgba(255, 226, 170, 0) 10deg 15deg);
+  }
+  .is-last-ten-odd .shamsa-glow {
+    background: radial-gradient(closest-side, rgba(255, 220, 160, 0) 38%, rgba(255, 220, 156, 0.78) 50%, rgba(250, 208, 140, 0.5) 61%, rgba(246, 202, 132, 0.2) 76%, rgba(246, 202, 132, 0) 94%);
+  }
+  .is-last-ten-odd .shamsa-rays {
+    background: repeating-conic-gradient(from 0deg, rgba(255, 230, 178, 0) 0deg 5deg, rgba(255, 230, 178, 0.56) 7.5deg, rgba(255, 230, 178, 0) 10deg 15deg);
+  }
 
   /* How it works on the home page (lead/home.html): the sheet rises from the
      foot of a phone's screen, or comes forward a little in the middle of a wide

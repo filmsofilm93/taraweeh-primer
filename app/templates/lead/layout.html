@@ -17,10 +17,18 @@
   {{ night_sky() }}
   <a class="lead-skip" href="#main">{{ t(lang, 'lead_skip') }}</a>
   <header class="lead-top">
-    <a class="lead-brand" href="{{ url_for('lead.home') }}" aria-label="{{ t(lang, 'lead_home_link') }}">
+    {#- Away from the home page the app's name carries a round home button, as
+        every reader page's top row does (Qasim, 13 Dec 2026: "add back buttons
+        and a home button to return to the menu"). -#}
+    {%- set at_home = request.endpoint == 'lead.home' %}
+    <a class="lead-brand{% if not at_home %} lead-brand--home{% endif %}" href="{{ url_for('lead.home') }}" aria-label="{{ t(lang, 'lead_home_link') }}" title="{{ t(lang, 'nav_home') }}">
+      {%- if at_home %}
       <svg class="lead-brand__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M15.5 2.5a9.5 9.5 0 1 0 6 16.9A8.5 8.5 0 0 1 15.5 2.5z"/>
       </svg>
+      {%- else %}
+      <span class="lead-brand__home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 11.6L12 4.2l8.6 7.4M5.9 9.6v10.3h12.2V9.6M10 19.9v-5h4v5"/></svg></span>
+      {%- endif %}
       {{ t(lang, 'app_name') }}
     </a>
     {{ day_menu(lang) }}

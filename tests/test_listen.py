@@ -388,9 +388,9 @@ def test_the_language_links_keep_the_range_and_the_part(client, session):
 def test_the_page_without_a_mosque_leads_back_to_the_plan(client, session):
     night_one(session)
     raw = client.get("/listen?from=2:1&to=2:30").get_data(as_text=True)
-    assert '<a class="top-back" href="/plan">' in raw
+    assert '<a class="tool nav-button nav-button--back" href="/plan"' in raw
     tonight = client.get("/m/test/listen").get_data(as_text=True)
-    assert '<a class="top-back" href="/m/test/tonight">' in tonight
+    assert '<a class="tool nav-button nav-button--back" href="/m/test/tonight"' in tonight
 
 
 def test_without_scripts_the_player_is_hidden_and_nothing_is_fetched():

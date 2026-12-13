@@ -15,7 +15,7 @@
     - The Quranic Arabic Corpus's and Tanzil's notices are read from the corpus
       file, word for word, as their terms ask. -#}
 {% extends "reader/layout.html" %}
-{% from "reader/_macros.html" import tools, icon %}
+{% from "reader/_macros.html" import tools, icon, top_nav %}
 {% block title %}{{ t(lang, 'credits_title') }} · {{ t(lang, 'app_name') }}{% endblock %}
 {% block page_class %}reader--credits{% endblock %}
 
@@ -51,7 +51,7 @@
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
-      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=(dir == 'rtl')) }}<span>{{ t(lang, 'credits_back') }}</span></a></p>
+      {{ top_nav(lang, back) }}
       {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
     </div>
   </header>

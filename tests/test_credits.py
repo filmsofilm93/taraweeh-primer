@@ -44,7 +44,9 @@ def plain(text: str) -> str:
 
 
 def back_link(text: str) -> str:
-    return re.search(r'<a class="top-back" href="([^"]*)"', text)[1]
+    """Where the page's back button goes; the home menu when it has none (Home alone)."""
+    found = re.search(r'<a class="tool nav-button nav-button--back" href="([^"]*)"', text)
+    return found[1] if found else "/"
 
 
 # -- the page ------------------------------------------------------------------------------

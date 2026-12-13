@@ -76,6 +76,27 @@ body.lead {
   fill: var(--gold);
 }
 
+/* Away from home: a round home button in the reader's tools' look. */
+.lead-brand--home {
+  gap: 10px;
+}
+
+.lead-brand__home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(22, 29, 63, 0.72);
+  color: var(--gold);
+}
+
+.lead-brand--home:hover .lead-brand__home {
+  border-color: var(--gold);
+}
+
 .lead-main {
   max-width: 36rem;
   margin: 0 auto;
@@ -827,15 +848,18 @@ body.lead {
 }
 
 /* ---------- Home ----------
-   The moon in its ring over the night sky (the reader's own, tokens.css),
-   then one line of promise and the way in. The words settle once, one after
-   another, as the page opens.
+   The moon in its ring over the night sky (the reader's own, tokens.css), the
+   promise in two languages, then a menu of the app's features (Qasim, 13 Dec
+   2026: "create an intuitive menu on the home page to access all the
+   different key features ... Do not land on the home page like this"), and at
+   the foot the way to set up a mosque beside "How it works", which opens the
+   three steps as a sheet (a popover: no script). The words settle once, one
+   after another, as the page opens.
 
-   The first screen is the whole hero (Qasim, 13 Dec 2026: "there's too much
-   dead space ... move all the text down"): it is at least as tall as the
-   screen under the header, the moon stays at the top, the words sit low, and
-   "How it works" is a button at the very foot that opens the three steps as a
-   sheet (a popover: no script). On a short screen the hero simply grows. */
+   The first screen holds all of it on a phone (390 by 844) and a laptop: the
+   moon is small, the menu is two columns on a phone and four on a wide
+   screen. On a taller screen the moon keeps the top and the rest sits low; on
+   a short one the page simply grows. */
 
 .lead-main--home {
   padding-bottom: 0;
@@ -847,12 +871,21 @@ body.lead {
   flex-direction: column;
   min-height: calc(100vh - var(--home-top));
   min-height: calc(100svh - var(--home-top));
-  padding: 0 0 max(18px, env(safe-area-inset-bottom));
+  padding: 0 0 max(14px, env(safe-area-inset-bottom));
   text-align: center;
 }
 
 .home-hero .moon-stage {
-  margin: 4px 0 18px;
+  margin: 0 0 8px;
+}
+
+/* The moon takes the height the menu leaves (about 610 px of a phone's screen
+   go to the header, the words, the menu and the foot), between a small one on
+   a short screen and the reader's own size. */
+.home-hero .cover-moon {
+  width: min(34vw, 8.5rem);
+  width: clamp(7rem, calc(100vh - 610px), 14rem);
+  width: clamp(7rem, calc(100svh - 610px), 14rem);
 }
 
 /* The words take the room the screen has to spare above them. */
@@ -866,49 +899,60 @@ body.lead {
 
 .home-hero > .home-title { animation-delay: 0.12s; }
 .home-hero > .home-second { animation-delay: 0.2s; }
-.home-hero > .home-lede { animation-delay: 0.28s; }
+.home-hero > .home-menu { animation-delay: 0.28s; }
 .home-hero > .home-actions { animation-delay: 0.36s; }
-.home-hero > .home-own { animation-delay: 0.4s; }
-.home-hero > .home-how-open { animation-delay: 0.48s; }
+.home-hero > .home-own { animation-delay: 0.42s; }
 
 @keyframes home-settle {
   from { opacity: 0; transform: translate3d(0, 12px, 0); }
 }
 
 .lead .home-title {
-  margin-bottom: 4px;
-  font-size: clamp(2rem, 9.2vw, 3.1rem);
+  margin-bottom: 2px;
+  font-size: clamp(1.75rem, 7.6vw, 2.6rem);
   line-height: 1.12;
   text-wrap: balance;
 }
 
 .lead .home-second {
-  margin: 0 0 6px;
+  margin: 0;
   color: var(--gold);
   font-family: var(--font-urdu);
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   line-height: var(--line-urdu);
 }
 
 /* The second language's line is Arabic by default: Noto Sans Arabic, with Arabic's own rhythm. */
 .lead .home-second[lang="ar"] {
   font-family: var(--font-arabic);
-  font-size: 1.5rem;
-  line-height: 1.7;
+  font-size: 1.3rem;
+  line-height: 1.6;
 }
 
-/* The Shamsa's divider between the promise and what it means: a gold rule
-   that fades at both ends, with a small rosette (img/art/home-divider.svg). */
-.lead .home-lede {
+/* -- The menu -- */
+
+.home-menu {
+  width: 100%;
+  max-width: 54rem;
+  margin: 10px auto 0;
+}
+
+/* The Shamsa's divider between the promise and the menu: a gold rule that
+   fades at both ends, with a small rosette (img/art/home-divider.svg). */
+.lead .home-menu__title {
   position: relative;
-  max-width: 30rem;
-  margin: 0 auto 26px;
-  padding-top: 18px;
-  color: var(--text-2);
-  font-size: 1.1rem;
+  margin: 0 0 10px;
+  padding-top: 16px;
+  color: var(--gold);
+  font-family: var(--font-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
-.lead .home-lede::before {
+.lead .home-menu__title::before {
   content: "";
   position: absolute;
   top: -5px;
@@ -919,30 +963,168 @@ body.lead {
   background: url(../img/art/home-divider.svg) center / contain no-repeat;
 }
 
+.home-menu__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-menu__list > li[hidden] {
+  display: none;
+}
+
+/* A tile: a gold icon in a ring, the feature's name, and one short line. The
+   whole tile is the link (or, for the prayer times, the button). */
+.lead .home-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: rgba(22, 29, 63, 0.74);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) ease-out;
+}
+
+.lead .home-tile:hover {
+  border-color: var(--gold);
+}
+
+.lead .home-tile:active {
+  transform: scale(0.97);
+}
+
+.lead .home-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* Tonight, the app's own reason for being, comes first and is lit a little. */
+.lead .home-tile--first {
+  border-color: rgba(230, 190, 122, 0.6);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(230, 190, 122, 0.16), rgba(230, 190, 122, 0) 60%),
+    rgba(22, 29, 63, 0.78);
+}
+
+.home-tile__icon {
+  grid-row: 1 / 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(230, 190, 122, 0.36);
+  border-radius: 50%;
+  background: rgba(230, 190, 122, 0.08);
+  color: var(--gold);
+}
+
+.home-tile__icon .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.home-tile__name {
+  align-self: end;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-tile__line {
+  align-self: start;
+  margin-top: 1px;
+  color: var(--text-2);
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+/* A wide screen has height to spare even with the reader's own moon (14rem,
+   the most any moon may be: its rays reach 45% of it past it, tokens.css):
+   there the whole first screen sits in the middle. */
+@media (min-width: 52rem) {
+  .home-hero {
+    justify-content: center;
+  }
+
+  .home-hero .cover-moon {
+    width: clamp(8rem, calc(100vh - 500px), 14rem);
+    width: clamp(8rem, calc(100svh - 500px), 14rem);
+  }
+
+  .lead .home-hero > .home-title {
+    margin-top: 0;
+  }
+}
+
+/* A wide screen: the home page (and its header) take a wider column, and the
+   menu is one row of four over another. */
+@media (min-width: 52rem) {
+  .lead-main--home,
+  .lead:has(.lead-main--home) .lead-top {
+    max-width: 58rem;
+  }
+
+  .home-menu__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .lead .home-tile {
+    min-height: 68px;
+    padding: 12px;
+  }
+}
+
+/* -- The foot: set up a mosque, and how it works -- */
+
 .home-actions {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 22rem;
-  margin: 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 28rem;
+  margin: 14px auto 0;
 }
 
 .lead .home-actions .btn {
-  min-height: 52px;
+  flex: 1 1 9rem;
+  min-height: 48px;
+  padding-inline: 14px;
+  white-space: nowrap;
 }
 
-/* On a wide screen the two ways in sit side by side, so the first screen
-   still ends at the How it works button on a laptop. */
-@media (min-width: 40rem) {
-  .home-actions {
-    flex-direction: row;
-    max-width: 42rem;
+/* On a phone the two sit side by side: the chevron gives way to the words. */
+@media (max-width: 26rem) {
+  .lead .home-actions .btn {
+    font-size: 0.95rem;
   }
 
-  .lead .home-actions .btn {
-    flex: 1 1 0;
-    text-wrap: balance;
+  .lead .home-how-open .icon:last-child {
+    display: none;
   }
+}
+
+.lead .home-own {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
 }
 
 .home-how,
@@ -1007,15 +1189,17 @@ body.lead {
 }
 
 /* "How it works": a pill of night glass with a gold hairline and a soft gold
-   glow, at the foot of the first screen. */
+   glow, beside the way to set up a mosque. */
 .lead .home-how-open {
+  flex: 1 1 8rem;
   display: inline-flex;
   align-items: center;
-  align-self: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
   min-height: 48px;
-  margin: max(26px, 3.5vh) auto 0;
-  padding: 10px 18px 10px 14px;
+  margin: 0;
+  padding: 10px 16px 10px 12px;
   border: 1px solid rgba(230, 190, 122, 0.6);
   border-radius: 999px;
   background:

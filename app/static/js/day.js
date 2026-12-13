@@ -1,9 +1,15 @@
 /* Light mode and prayer times (Qasim, 13 Dec 2026).
 
-   Light mode is a switch in the sun button's panel (templates/_day.html). On,
-   the page is sunny by day and turns to the night look by itself at Maghrib,
-   then back at sunrise; switched on at night, it is light at once and turns at
-   the next Maghrib. Off, it is the night look all day (the app's own look).
+   Light mode is the sun button itself (templates/_day.html). On, the page is
+   sunny by day and turns to the night look by itself at Maghrib, then back at
+   sunrise; switched on at night, it is light at once and turns at the next
+   Maghrib. Off, it is the night look all day (the app's own look). A line
+   under the sun says what it will do next for a few seconds after a tap.
+
+   The prayer times have a button and a panel of their own beside it (Qasim:
+   "give it different tabs"); a button marked data-open-times elsewhere on the
+   page (the home page's menu) opens the same panel. Light mode needs the same
+   times, Maghrib and sunrise, whether or not the panel is ever opened.
 
    The day's prayer times are worked out here with the adhan library
    (vendor/adhan), for, in this order: the phone's location if the reader gave
@@ -341,8 +347,18 @@
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
   }
 
+  var telling = null;
+
+  /* Shows what light mode will do next, under the sun, for a few seconds. */
+  function tell(menu) {
+    menu.classList.add('is-telling');
+    clearTimeout(telling);
+    telling = setTimeout(function () { menu.classList.remove('is-telling'); }, 5000);
+  }
+
   function wire(menu) {
     menu.hidden = false;
+    var times = menu.querySelector('[data-prayer-menu]');
     var toggle = menu.querySelector('[data-day-switch]');
     if (toggle) {
       toggle.addEventListener('click', function () {
@@ -352,7 +368,9 @@
           set('tp-look', 'day');
           set('tp-look-since', String(Date.now()));
         }
+        if (times) times.open = false;
         decide(true);
+        tell(menu);
       });
     }
     var button = menu.querySelector('[data-day-locate]');
@@ -370,17 +388,41 @@
     var asr = menu.querySelector('[data-day-asr]');
     if (asr) asr.addEventListener('change', function () { choose(menu, 'asr', asr.value); });
 
-    // Closes on Escape and on a tap elsewhere, as the language menu does.
-    menu.addEventListener('toggle', function () { if (menu.open) decide(false); });
+    if (!times) return;
+    // The panel closes on Escape and on a tap elsewhere, as the language menu does.
+    times.addEventListener('toggle', function () {
+      if (times.open) {
+        menu.classList.remove('is-telling');
+        decide(false);
+      }
+    });
     menu.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && menu.open) {
-        menu.open = false;
-        var summary = menu.querySelector('summary');
+      if (event.key === 'Escape' && times.open) {
+        times.open = false;
+        var summary = times.querySelector('summary');
         if (summary) summary.focus();
       }
     });
     d.addEventListener('click', function (event) {
-      if (menu.open && !menu.contains(event.target)) menu.open = false;
+      if (times.open && !times.contains(event.target) && !(event.target.closest && event.target.closest('[data-open-times]'))) {
+        times.open = false;
+      }
+    });
+  }
+
+  /* Elsewhere on the page (the home page's menu): open the prayer times. */
+  function wireOpeners() {
+    var times = menus.length && menus[0].querySelector('[data-prayer-menu]');
+    if (!times) return;
+    Array.prototype.forEach.call(d.querySelectorAll('[data-open-times]'), function (opener) {
+      var holder = opener.closest ? opener.closest('[data-times-item]') : null;
+      if (holder) holder.hidden = false;
+      opener.addEventListener('click', function () {
+        if (window.scrollTo) window.scrollTo(0, 0);
+        times.open = true;
+        var summary = times.querySelector('summary');
+        if (summary && summary.focus) summary.focus({ preventScroll: true });
+      });
     });
   }
 
@@ -427,6 +469,7 @@
   // -- Start ---------------------------------------------------------------------------
 
   menus.forEach(wire);
+  wireOpeners();
   decide(false);
   findZonePlace(function () { current.key = ''; decide(false); });
 
