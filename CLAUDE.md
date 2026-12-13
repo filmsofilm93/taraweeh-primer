@@ -104,6 +104,9 @@ python main.py            # http://localhost:5000
 | `app/words.py`, `app/routes/words.py` | The Words page (Qasim, 12 Dec 2026): `/m/<slug>/words`, `/m/<slug>/night/<n>/words` and `/words?from=&to=` (a plan of one's own). For a range: the ten content words said most in it, the Quran's 100 commonest words with what the range holds of each ("I know this word", localStorage `tp-known-words`), the small joined pieces (and, the, them ...), the runs of words the Quran repeats word for word, and "Find a word you heard" (typed as it sounded; `static/js/words.js` searches the page's words, then `/words/find.json`). `reader/words.html`, `static/css/words.css`. Everything is counted from files; nothing calls the model or an API |
 | `app/listen.py`, `app/routes/listen.py` | Listen with meanings: `/m/<slug>/listen`, `/m/<slug>/night/<n>/listen` and `/listen?from=&to=`, one part at a time (`?part=N`, cut at every surah and quarter). Each word of the stored verse with its meaning under it, lit as the reciter reaches it from the Quran Foundation's timings (`reader/listen.html`, `static/css/listen.css`, `static/js/listen.js`; one JSON tag, no fetch). A verse whose script cuts differently is shown whole. "Show sounds" is kept in localStorage `tp-listen-sounds` |
 | `app/plan.py`, `app/routes/plan.py` | The Ramadan plan: `/m/<slug>/plan` (the mosque's month: every night with its range, size, state and a "changed" mark; links to each night's Words, Listen and primer) and `/plan` (a plan of one's own, nothing stored: `?pace=finish27/finish29/juz&start=YYYY-MM-DD&stop=night:surah:ayah`, each stop a lead-style end override under the 12-quarter cap). `reader/plan.html`, `static/css/plan.css`, `static/js/plan.js` (localStorage `tp-plan`; tonight by the phone's date) |
+| `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): the sun button among a page's tools opens a panel with the light-mode switch and the day's prayer times. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
+| `app/static/vendor/adhan/` | The adhan prayer-time library (4.4.6, MIT), byte for byte, with its licence and how it was got |
+| `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited in the panel), never by hand |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
 | `data/qac/` | The Quranic Arabic Corpus 0.4 morphology file, verbatim (its terms: never edit it; name it and link to corpus.quran.com wherever it is shown) |
 | `data/qf/word-data.json` | Each word's transliteration, Urdu meaning and recording times (reciter 7), from the Quran Foundation API by `scripts/fetch_word_data.py` |
@@ -339,5 +342,26 @@ python main.py            # http://localhost:5000
   quiet way in, not another row; a new line of help text needs a reason. The
   required credits (Quranic Arabic Corpus with its link, Tilawa, the
   translations, the reciter, the brief's fixed lines) stay.
+- **Light mode (Qasim, 13 Dec 2026: "a light mode you can toggle on and off that
+  automatically turns to the night mode when it's maghrib time", sun themed, with
+  birds and wind).** The night look stays the default. Switched on, a page is
+  sunny by day and turns to night by itself at Maghrib, back at sunrise;
+  switched on at night it is light at once until the next Maghrib. Off is the
+  night look all day. `html[data-look="day"]` carries it: the first script in
+  `base.html` sets it before paint from localStorage (`tp-look`,
+  `tp-look-since`, `tp-look-nights`), and `day.js` keeps it right. Only the
+  reader's and the lead's layouts offer it (`{% set day_pages = true %}`): the
+  poster, prep sheet and print page keep their colours. Prayer times are worked
+  out in the browser with adhan, for the phone's location if given (kept on
+  the phone, rounded to 0.01 degree), else the mosque's place, else the phone's
+  time zone; nothing about a reader's place is sent. Method and Asr default by
+  country and the reader can change them: they are not Qasim's rulings, and
+  the panel says a mosque's timetable may differ. `day.css` keeps the rules:
+  text 4.5 to 1 or more on the day sky (checked page by page in three
+  languages), whatever stays behind text no darker than luminance 0.68, birds,
+  leaves and gusts drawn only while they move, only transform and opacity
+  animated, inside one no-preference block. Gold as text turns deep amber by
+  day; gold fills stay bright gold with dark text. The Shamsa is recoloured
+  by CSS by day, its file untouched.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.
