@@ -183,7 +183,7 @@ def create_app(config: dict | None = None) -> Flask:
     engine = db.init_engine(app.config["DATABASE_URL"])
 
     from . import demo, generation, i18n, quran_store, security
-    from .routes import lead, progress, reader, recite, share_picture
+    from .routes import lead, listen, plan, progress, reader, recite, share_picture, words
 
     with _one_process_at_a_time(engine):
         _create_tables()
@@ -207,6 +207,9 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(recite.bp)
     app.register_blueprint(progress.bp)
     app.register_blueprint(share_picture.bp)
+    app.register_blueprint(words.bp)
+    app.register_blueprint(listen.bp)
+    app.register_blueprint(plan.bp)
     app.jinja_env.globals.update(t=i18n.t, languages=i18n.LANGUAGES, text_dir=i18n.text_dir)
     # The language menu offers the Quran's second script when its file is listed.
     app.jinja_env.globals["quran_scripts"] = "text_indopak" in quran_store.script_columns()

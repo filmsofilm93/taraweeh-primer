@@ -39,6 +39,9 @@
 
       {% include "reader/_lanterns.html" %}
 
+      {#- The whole month, nights to come included (app/plan.py). -#}
+      <p class="row-link"><a href="/m/{{ mosque.slug }}/plan">{{ icon('star') }}<span>{{ t(lang, 'plan_title') }}</span>{{ icon('forward', flip=true) }}</a></p>
+
       {% if view.rows %}
       <ol class="nights" reversed>
         {% for row in view.rows %}

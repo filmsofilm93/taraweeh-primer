@@ -81,6 +81,7 @@
     <ul class="links">
       <li><a href="#sheet-how" data-sheet>{{ icon('info') }}<span>{{ t(lang, 'reader_how_made') }}</span>{{ icon('forward', flip=true) }}</a></li>
       <li><a href="{{ paths.nights }}">{{ icon('moon') }}<span>{{ t(lang, 'reader_past_nights') }}</span>{{ icon('forward', flip=true) }}</a></li>
+      <li><a href="/m/{{ mosque.slug }}/plan">{{ icon('star') }}<span>{{ t(lang, 'plan_title') }}</span>{{ icon('forward', flip=true) }}</a></li>
       {% if view.is_tonight %}
       <li><a href="{{ paths.print }}">{{ icon('print') }}<span>{{ t(lang, 'reader_print_link') }}</span>{{ icon('forward', flip=true) }}</a></li>
       {% else %}

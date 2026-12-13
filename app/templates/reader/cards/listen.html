@@ -43,6 +43,26 @@
     </p>
     {% endif %}
 
+    {#- The Words page (app/words.py) and Listen with meanings (app/listen.py):
+        the night's words taught in its verses, and the recitation with each word lit. -#}
+    {% if view.night %}
+    {% set night_base = '/m/' ~ mosque.slug ~ ('' if view.is_tonight else '/night/' ~ view.night) %}
+    <p class="row-link way-in way-in--listen">
+      <a href="{{ night_base }}/listen">
+        {{ icon('play') }}
+        <span><span class="way-title">{{ t(lang, 'listen_way_in') }}</span> <span class="way-sub">{{ t(lang, 'listen_way_in_sub') }}</span></span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    <p class="row-link way-in way-in--words">
+      <a href="{{ night_base }}/words">
+        {{ icon('book') }}
+        <span><span class="way-title">{{ t(lang, 'words_way_in' if view.is_tonight else 'words_way_in_past') }}</span> <span class="way-sub">{{ t(lang, 'words_way_in_sub') }}</span></span>
+        {{ icon('forward', flip=true) }}
+      </a>
+    </p>
+    {% endif %}
+
     {#- Tilawa (app/recite.py): recite the night's verses, or find one heard in the prayer. -#}
     {% if view.night %}
     {% set recite_path = '/m/' ~ mosque.slug ~ ('/recite' if view.is_tonight else '/night/' ~ view.night ~ '/recite') %}

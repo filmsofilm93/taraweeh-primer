@@ -85,7 +85,7 @@ python main.py            # http://localhost:5000
 | `app/translations.py` | Splitting a translation's inline footnotes |
 | `app/approvals.py` | The quote IDs in `data/approved.txt` |
 | `app/hidden.py` | What `data/hidden.txt` keeps from readers: a quiz question, a paragraph or the whole of an in-depth summary, a night's lesson, a quote "From the scholars", a verse on the du'a list, one sentence of a night's short summary, a theme's gist, the line under the word of the night; an occasion report or dictionary quote named there stays hidden even when approved. It also builds the IDs of the last three from the words of one language (`brief_sentences`, `brief_id`, `gist_id`, `why_id`). A line may begin with a language code (`ar:quiz-...`) and then hides in that language only: a page decides inside `with hidden.scoped(language):` (`language_of`, `hidden_by`) |
-| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite`, `lanterns`, `share_picture`, `progress` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
+| `app/strings/` | Interface strings: `common`, `reader`, `lead`, `recite`, `lanterns`, `share_picture`, `progress`, `words`, `listen`, `plan` (each in English, Arabic and Urdu) and `language` (the language menu, and the lines for a page with no translation beside the verse) |
 | `app/moon.py` | Moon and khatm-ring geometry |
 | `app/providers/` | `quran.py`, `qaf.py`, `llm.py`; shapes in `types.py` |
 | `app/pipeline/` | Outline, lesson, deeper, word, occasions, du'as, translate, the in-depth summary (`detail.py`), the quiz (`quiz.py`), questions on recited verses (`recital_quiz.py`), the wording rules both must pass (`wording.py`, which also holds `QuranWording`, the Arabic rule against the Quran's own words), checks; `replies.py` makes a failed build forget its cached model replies |
@@ -101,6 +101,12 @@ python main.py            # http://localhost:5000
 | `reader/_lanterns.html`, `static/css/lanterns.css`, `static/js/lanterns.js` | The lanterns on the Share card and the past-nights page: the plan's nights, lit in this browser only (localStorage `tp-lanterns:<slug>`) as each night's Share card is reached. `viewmodel.lanterns_view` decides which nights open |
 | `app/share_picture.py`, `app/routes/share_picture.py` | The share picture: a night as a 1080 by 1350 PNG at `/m/<slug>/night/<n>/picture/<lang>.png`, sent from "Share as a picture" on the Share card (`reader/_share_picture.html`, `static/js/share-picture.js`). It answers when the night page does and that language's primer is ready |
 | `app/progress.py`, `app/routes/progress.py` | The progress page `/m/<slug>/progress` for a screen in the prayer hall (`reader/progress.html`, `static/css/progress.css`, `static/js/progress.js`). Only nights reached; every count from `quran_meta` |
+| `app/words.py`, `app/routes/words.py` | The Words page (Qasim, 12 Dec 2026): `/m/<slug>/words`, `/m/<slug>/night/<n>/words` and `/words?from=&to=` (a plan of one's own). For a range: the ten content words said most in it, the Quran's 100 commonest words with what the range holds of each ("I know this word", localStorage `tp-known-words`), the small joined pieces (and, the, them ...), the runs of words the Quran repeats word for word, and "Find a word you heard" (typed as it sounded; `static/js/words.js` searches the page's words, then `/words/find.json`). `reader/words.html`, `static/css/words.css`. Everything is counted from files; nothing calls the model or an API |
+| `app/listen.py`, `app/routes/listen.py` | Listen with meanings: `/m/<slug>/listen`, `/m/<slug>/night/<n>/listen` and `/listen?from=&to=`, one part at a time (`?part=N`, cut at every surah and quarter). Each word of the stored verse with its meaning under it, lit as the reciter reaches it from the Quran Foundation's timings (`reader/listen.html`, `static/css/listen.css`, `static/js/listen.js`; one JSON tag, no fetch). A verse whose script cuts differently is shown whole. "Show sounds" is kept in localStorage `tp-listen-sounds` |
+| `app/plan.py`, `app/routes/plan.py` | The Ramadan plan: `/m/<slug>/plan` (the mosque's month: every night with its range, size, state and a "changed" mark; links to each night's Words, Listen and primer) and `/plan` (a plan of one's own, nothing stored: `?pace=finish27/finish29/juz&start=YYYY-MM-DD&stop=night:surah:ayah`, each stop a lead-style end override under the 12-quarter cap). `reader/plan.html`, `static/css/plan.css`, `static/js/plan.js` (localStorage `tp-plan`; tonight by the phone's date) |
+| `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
+| `data/qac/` | The Quranic Arabic Corpus 0.4 morphology file, verbatim (its terms: never edit it; name it and link to corpus.quran.com wherever it is shown) |
+| `data/qf/word-data.json` | Each word's transliteration, Urdu meaning and recording times (reciter 7), from the Quran Foundation API by `scripts/fetch_word_data.py` |
 | `app/og.py`, `app/poster.py` | The link-preview picture and the door poster |
 | `app/i18n.py` | `LANGUAGES` (English, العربية, اردو, in that order), `SECOND_LANGUAGE` (`ar`), `RTL_LANGUAGES`; merges `app/strings/`; `t(lang, key)` falls back to English, then to the key; `has_text` |
 | `data/qul/` | QUL files, byte for byte as downloaded |
@@ -306,5 +312,20 @@ python main.py            # http://localhost:5000
   `<main>` when `data-version` changes, so full screen survives).
   `reader.css` owns `.progress` (the cards' bar), so the page's main is
   `.khatm`. None of the three calls the model or Qaf.
+- **Words, Listen with meanings, the Ramadan plan (12 Dec 2026, Qasim's ask:
+  "incorporate these ideas").** Words are numbered as the Quran Foundation
+  numbers them (77,429; QUL's word-by-word file uses the same numbers but
+  differs in three verses, 2:181, 8:6 and 13:37, which get no English meaning).
+  A page cuts the stored verse (`text_hafs`, `indopak_words`) into those words
+  with `words.units`; seven verses' QPC Hafs text counts its words differently,
+  and those are shown whole and never marked or lit. Lemmas, roots and joined
+  pieces come from the Quranic Arabic Corpus, whose terms allow use only with
+  its name and a link to corpus.quran.com: keep the credit line on every page
+  that shows them, and never edit `data/qac/`. Word recordings are played from
+  `https://audio.qurancdn.com/wbw/...` (the host the Quran.com site uses for
+  them). The joined pieces' short meanings and the particles' grammar names
+  are interface strings, not translation. After changing a source file, run
+  `python scripts/build_words.py` (about two seconds); `fetch_word_data.py`
+  needs the Quran Foundation keys and asks the API about 400 times.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

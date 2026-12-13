@@ -258,13 +258,15 @@
 {#- The language menu (see ``tools``). ``languages`` comes from
     ``routes.language.language_choices``. -#}
 {% macro language_menu(lang, languages, here) -%}
+{#- A page whose address already has a query (/words?from=..&to=..) adds the language with "&". -#}
+{%- set join = '&' if '?' in here else '?' %}
 <details class="lang-menu" data-lang-menu>
   <summary class="tool tool--menu" title="{{ t(lang, 'language_menu_label') }}">{{ icon('globe') }}<span class="visually-hidden">{{ t(lang, 'language_menu_label') }}</span></summary>
   <div class="lang-menu-panel">
     <p class="lang-menu-title" aria-hidden="true">{{ t(lang, 'language_menu') }}</p>
     <ul class="lang-menu-list">
       {% for choice in languages %}
-      <li><a class="lang-menu-link" href="{{ here }}?lang={{ choice.code }}" data-lang-link="{{ here }}?lang={{ choice.code }}" hreflang="{{ choice.code }}"
+      <li><a class="lang-menu-link" href="{{ here }}{{ join }}lang={{ choice.code }}" data-lang-link="{{ here }}{{ join }}lang={{ choice.code }}" hreflang="{{ choice.code }}"
              {%- if choice.current %} aria-current="true"{% endif %}>
         <span class="lang-menu-name" lang="{{ choice.code }}" dir="{{ choice.dir }}" translate="no">{{ choice.name }}</span>{% if choice.current %}<span class="lang-menu-mark" aria-hidden="true">{{ icon('check') }}</span>{% endif %}</a></li>
       {% endfor %}
@@ -299,7 +301,8 @@
     tap elsewhere (story.js). -#}
 {% macro tools(lang, other_lang, other_lang_name, other_lang_dir, here, languages=none) -%}
 <div class="tools">
-  <a class="tool tool--lang" href="{{ here }}?lang={{ other_lang }}" data-lang-link="{{ here }}?lang={{ other_lang }}"
+  {%- set join = '&' if '?' in here else '?' %}
+  <a class="tool tool--lang" href="{{ here }}{{ join }}lang={{ other_lang }}" data-lang-link="{{ here }}{{ join }}lang={{ other_lang }}"
      hreflang="{{ other_lang }}" lang="{{ other_lang }}" dir="{{ other_lang_dir }}" translate="no"
      aria-label="{{ t(other_lang, 'reader_language_switch', language=other_lang_name) }}">{{ other_lang_name }}</a>
   {% if languages %}{{ language_menu(lang, languages, here) }}{% endif %}
