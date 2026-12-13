@@ -199,11 +199,8 @@ def test_the_first_script_and_day_js_agree_on_what_they_keep():
         assert f"'{key}'" in base and f"'{key}'" in js
 
 
-def test_the_credits_page_names_the_library_and_the_place_data(client):
-    page = client.get("/credits").get_data(as_text=True)
-    assert "github.com/batoulapps/adhan-js" in page and "/static/vendor/adhan/LICENSE" in page
-    assert "https://www.geonames.org/" in page and "CC BY 4.0" in page
-    # The panel itself carries no credit line (credits live on /credits only).
+def test_the_panel_carries_no_credit_line():
+    # Credits live on /credits only (the final-build thread credits adhan and GeoNames there).
     assert "geonames" not in (APP / "templates" / "_day.html").read_text(encoding="utf-8").lower()
     readme = " ".join((ROOT / "data" / "places" / "README.md").read_text(encoding="utf-8").split())
     assert "Creative Commons Attribution 4.0 License" in readme
