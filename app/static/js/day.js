@@ -347,15 +347,6 @@
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
   }
 
-  var telling = null;
-
-  /* Shows what light mode will do next, under the sun, for a few seconds. */
-  function tell(menu) {
-    menu.classList.add('is-telling');
-    clearTimeout(telling);
-    telling = setTimeout(function () { menu.classList.remove('is-telling'); }, 5000);
-  }
-
   function wire(menu) {
     menu.hidden = false;
     var times = menu.querySelector('[data-prayer-menu]');
@@ -369,8 +360,10 @@
           set('tp-look-since', String(Date.now()));
         }
         if (times) times.open = false;
+        // No line shows on screen (Qasim, 13 Dec 2026: "when i swap between the
+        // dark and light mode there should be no text that shows"); a screen
+        // reader still hears what it will do next from the hidden live line.
         decide(true);
-        tell(menu);
       });
     }
     var button = menu.querySelector('[data-day-locate]');
@@ -391,10 +384,7 @@
     if (!times) return;
     // The panel closes on Escape and on a tap elsewhere, as the language menu does.
     times.addEventListener('toggle', function () {
-      if (times.open) {
-        menu.classList.remove('is-telling');
-        decide(false);
-      }
+      if (times.open) decide(false);
     });
     menu.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && times.open) {

@@ -963,13 +963,24 @@ body.lead {
   background: url(../img/art/home-divider.svg) center / contain no-repeat;
 }
 
+/* Tiles of one width in rows of two (four on a wide screen), and a row that
+   is not full sits in the middle (Qasim, 13 Dec 2026: "make sure the new menu
+   looks nice and centered and symmetrical"). */
 .home-menu__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  --menu-gap: 10px;
+  --menu-columns: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--menu-gap);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.home-menu__list > li {
+  flex: 0 0 calc((100% - (var(--menu-columns) - 1) * var(--menu-gap)) / var(--menu-columns));
+  min-width: 0;
 }
 
 .home-menu__list > li[hidden] {
@@ -1082,8 +1093,8 @@ body.lead {
   }
 
   .home-menu__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    --menu-gap: 12px;
+    --menu-columns: 4;
   }
 
   .lead .home-tile {
@@ -1105,7 +1116,6 @@ body.lead {
 }
 
 .lead .home-actions .btn {
-  flex: 1 1 9rem;
   min-height: 48px;
   padding-inline: 14px;
   white-space: nowrap;
@@ -1114,6 +1124,7 @@ body.lead {
 /* On a phone the two sit side by side: the chevron gives way to the words. */
 @media (max-width: 26rem) {
   .lead .home-actions .btn {
+    padding-inline: 10px;
     font-size: 0.95rem;
   }
 
@@ -1191,7 +1202,6 @@ body.lead {
 /* "How it works": a pill of night glass with a gold hairline and a soft gold
    glow, beside the way to set up a mosque. */
 .lead .home-how-open {
-  flex: 1 1 8rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1213,6 +1223,29 @@ body.lead {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--t-press) ease-out;
+}
+
+/* The two buttons at the foot are exactly one width, side by side (Qasim, 13 Dec
+   2026: "centered and symmetrical"); on the narrowest phones one above the
+   other, each the full row. */
+.lead .home-actions .btn,
+.lead .home-actions .home-how-open {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+@media (min-width: 23rem) {
+  .lead .home-actions .btn,
+  .lead .home-actions .home-how-open {
+    flex: 0 0 calc(50% - 5px);
+  }
+}
+
+/* On a phone the chevron has gone (above), so less room either side. */
+@media (max-width: 26rem) {
+  .lead .home-actions .home-how-open {
+    padding-inline: 10px 12px;
+  }
 }
 
 .lead .home-how-open:hover {

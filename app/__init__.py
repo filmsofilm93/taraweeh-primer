@@ -5,7 +5,7 @@
 1. create the tables;
 2. import the stored Quran from ``data/qul/`` (a no-op once it is loaded);
 3. upsert the pre-generated primers from ``data/primers/``;
-4. make sure the demo mosque is there, when ``DEMO_PIN`` is set;
+4. make sure the demo mosque is there (``DEMO_PIN`` only opens its edit page);
 5. start the background worker that writes queued primers.
 
 In production several server processes start at the same moment on the same
