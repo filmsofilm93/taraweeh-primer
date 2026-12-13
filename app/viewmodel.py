@@ -84,7 +84,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import approvals, generation, hidden, moon, quotes
+from . import approvals, generation, hidden, last_ten, moon, quotes
 from . import schedule as schedule_rules
 from .i18n import pick_language, t, text_dir
 from .models import Chapter, Mosque, Passage, Primer, Verse, VerseTranslation
@@ -471,6 +471,8 @@ class NightView:
     next_range: RangeView | None = None
     next_label: str = ""  # the closing line with tomorrow's range
     quotes: tuple[QuoteView, ...] = ()  # every quote shown, for the Arabic sheets
+    #: Nights 21 to 30: the du'a and dhikr from the books that Qasim approved (app/last_ten.py).
+    last_ten: tuple[QuoteView, ...] = ()
     has_audio: bool = False
 
     translation_name: str = ""  # the translation beside the verses; "" when there is none
@@ -1836,6 +1838,13 @@ def _fill_from_primer(
             )
         if questions:
             view.quiz = QuizView(tuple(questions), _quiz_key(questions))
+
+    # The last ten nights: du'a and dhikr quoted from the books, once approved.
+    if moon.is_last_ten(night.number):
+        for passage_id, passage in last_ten.passages().items():
+            builder.passages.setdefault(passage_id, passage)
+        shown = (builder.quote(raw, needs_attribution=True) for raw in last_ten.shown(builder.language))
+        view.last_ten = tuple(q for q in shown if q is not None)
 
     view.quotes = tuple(builder.shown_quotes)
     view.has_audio = any(v.audio_url for v in view.listen_for) or any(

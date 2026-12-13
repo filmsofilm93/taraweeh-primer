@@ -106,6 +106,7 @@ python main.py            # http://localhost:5000
 | `app/plan.py`, `app/routes/plan.py` | The Ramadan plan: `/m/<slug>/plan` (the mosque's month: every night with its range, size, state and a "changed" mark; links to each night's Words, Listen and primer) and `/plan` (a plan of one's own, nothing stored: `?pace=finish27/finish29/juz&start=YYYY-MM-DD&stop=night:surah:ayah`, each stop a lead-style end override under the 12-quarter cap). `reader/plan.html`, `static/css/plan.css`, `static/js/plan.js` (localStorage `tp-plan`; tonight by the phone's date) |
 | `app/routes/credits.py` | The Credits page (Qasim, 13 Dec 2026): `/credits` (`?from=` a page of this site, for the back link), `reader/credits.html`, `static/css/credits.css`. Every source, credit and licence on one page: the Quran's text and scripts, the translations, the reciter and recordings, word meanings, the Quranic Arabic Corpus with its link and its notice and Tanzil's (read word for word from the corpus file), the books and Qaf, Tilawa, light mode's prayer times (adhan, GeoNames), the fonts with their licence files. Reached from the foot of the language menu on every reader page (`_macros.language_menu`) and from the foot of the lead's pages (`lead/layout.html`) |
 | `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): among a page's tools the sun button is the light-mode switch itself, and a mosque button beside it opens the day's prayer times (Qasim: "give it different tabs"); the home menu's Prayer times opens the same panel. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
+| `app/last_ten.py`, `app/pipeline/last_ten.py`, `scripts/build_last_ten.py` | Du'a and dhikr for nights 21 to 30 (Qasim, 13 Dec 2026, "Du'a and adhkar from Qaf"): the script searches the two pinned books (`qaf.last_ten_books` in `data/sources.json`), Prompt 12 picks sentence numbers, Prompt 7 makes the Urdu, and it writes `data/last_ten.json` (passages as Qaf sent them, the choices) and `data/review_last_ten.md`. A night's page shows a quote only once its id is in `data/approved.txt`; the cover's gold pill then opens `#sheet-last-ten` |
 | `app/static/vendor/adhan/` | The adhan prayer-time library (4.4.6, MIT), byte for byte, with its licence and how it was got |
 | `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited on `/credits`), never by hand |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
@@ -380,6 +381,18 @@ python main.py            # http://localhost:5000
   and the past nights' rows for 21 to 30 are gold, the odd ones brighter;
   night 21's plan row says where they begin. As the brief says, no night is
   ever named Laylat al-Qadr (`tests/test_last_ten.py`).
+- **Du'a and dhikr for the last ten nights (Qasim, 13 Dec 2026, his pick:
+  "Du'a and adhkar from Qaf").** Quoted word for word from al-Nawawi's
+  al-Adhkar and Ibn Rajab's Lata'if al-Ma'arif (`qaf.last_ten_books`, not
+  confirmed by Qasim), each with its source. Built once by
+  `python scripts/build_last_ten.py` (6 searches, about 30 cents on 13 Dec);
+  pages read only `data/last_ten.json`. Prompt 12 is the feature's own
+  (`last_ten.VERSION`, nothing in `STAGE_VERSIONS`); the term filter applies,
+  and it must never name a night as the Night of Decree. Every quote is hidden
+  until its `last-ten-dua-...` id is in `data/approved.txt` (Qasim's call,
+  never Claude's), and `data/hidden.txt` still wins. With none approved the
+  cover's pill is a plain pill; with some it opens the sheet. Never hand-edit
+  the file: run the script again (a new run may give new ids).
 - **Credits in one place (Qasim, 13 Dec 2026: "put all the licenses and
   credits into one separate tab that people can click somewhere in a menu, i
   don't want it to continuously show up again and again").** Every source,

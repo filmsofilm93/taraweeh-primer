@@ -42,6 +42,8 @@ class Sources:
     dictionary_author: NamedSource | None
     occasions_author: NamedSource | None
     tafsir_fallback: NamedSource
+    #: The books the last ten nights' du'a and dhikr are quoted from (13 Dec 2026).
+    last_ten_books: tuple[NamedSource, ...] = ()
     raw: dict = field(default_factory=dict, compare=False)
 
     def translation_id(self, language: str) -> int | None:
@@ -97,6 +99,7 @@ def get_sources() -> Sources:
         dictionary_author=_named(qaf.get("dictionary_author")),
         occasions_author=_named(qaf.get("occasions_author")),
         tafsir_fallback=_named(raw.get("tafsir_fallback")) or NamedSource(None),
+        last_ten_books=tuple(b for b in (_named(x) for x in qaf.get("last_ten_books") or []) if b),
         raw=raw,
     )
 
