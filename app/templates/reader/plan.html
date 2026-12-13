@@ -1,0 +1,207 @@
+{#- The Ramadan plan (app/plan.py, app/routes/plan.py). One template, two pages:
+    a mosque's month (``own`` false) and a plan of one's own (``own`` true).
+
+    Rules kept here:
+    - No Quran text: a night's range is named by its surahs and verse keys.
+    - Each night is one short row. Its links (and, on one's own plan, the
+      "I stopped somewhere else" form) sit inside a <details>, so thirty nights
+      stay short on a phone.
+    - Without scripts everything works: the forms are plain GETs and the whole
+      plan of one's own is in the address. plan.js only adds three things: tonight
+      picked out by the phone's own date, the last plan remembered on the phone
+      (localStorage tp-plan), and language links that keep the plan.
+    - A night's state is said in words (a tag), never by colour alone. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools, icon, span %}
+{% block title %}{{ t(lang, 'plan_title_own' if own else 'plan_title') }} · {{ mosque.name if mosque else t(lang, 'app_name') }}{% endblock %}
+{% block page_class %}reader--plan{% endblock %}
+{% block page_head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/plan.css') }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  {% if own %}<script src="{{ url_for('static', filename='js/plan.js') }}" defer></script>{% endif %}
+{% endblock %}
+
+{#- "Khatm: Night 27", with its date when the plan has dates. -#}
+{% macro khatm_line(label, day) -%}
+{%- if day %}{{ t(lang, 'plan_khatm_date', night=label, date=day) }}{% else %}{{ t(lang, 'plan_khatm', night=label) }}{% endif -%}
+{%- endmacro %}
+
+{#- One night: its row (number, date, range, size, tags), and, folded away, its links. -#}
+{% macro night_row(n) -%}
+<li class="plan-night plan-night--{{ n.state }}{% if n.changed %} is-changed{% endif %}{% if n.is_last %} is-last{% endif %}" id="night-{{ n.number }}"{% if n.iso_date %} data-date="{{ n.iso_date }}"{% endif %}>
+  <details class="plan-night-box"{% if n.state == 'tonight' or n.problem %} open{% endif %}>
+    <summary class="plan-night-head">
+      <span class="plan-night-top">
+        <span class="plan-night-label">{{ n.label }}</span>
+        {%- if n.date_text %} <span class="plan-night-date">{{ n.date_text }}</span>{% endif %}
+      </span>
+      <span class="plan-night-range">{{ span(n.range.start, n.range.end, lang) }}</span>
+      <span class="plan-night-foot">
+        <span class="plan-night-size">{{ n.size }}</span>
+        {%- if not own %} <span class="plan-tag plan-tag--{{ n.state }}">{{ t(lang, 'plan_state_' ~ n.state) }}</span>{% endif %}
+        {%- if own %} <span class="plan-tag plan-tag--tonight" data-tonight-tag hidden>{{ t(lang, 'plan_state_tonight') }}</span>{% endif %}
+        {%- if n.changed %} <span class="plan-tag plan-tag--changed">{{ t(lang, 'plan_changed') }}</span>{% endif %}
+        {%- if n.is_last %} <span class="plan-tag plan-tag--khatm">{{ t(lang, 'plan_khatm_tag') }}</span>{% endif %}
+      </span>
+      <span class="plan-night-open" aria-hidden="true">{{ icon('down') }}</span>
+    </summary>
+    <div class="plan-night-body">
+      <ul class="plan-links">
+        {% if n.primer %}<li><a class="quiet-button" href="{{ n.primer }}">{{ icon('moon') }}<span>{{ t(lang, 'plan_link_primer') }}</span></a></li>{% endif %}
+        <li><a class="quiet-button" href="{{ n.words }}">{{ icon('book') }}<span>{{ t(lang, 'plan_link_words') }}</span></a></li>
+        <li><a class="quiet-button" href="{{ n.listen }}">{{ icon('play') }}<span>{{ t(lang, 'plan_link_listen') }}</span></a></li>
+      </ul>
+      {% if own %}
+      {% if n.stop %}
+      <p class="plan-stopped">
+        {%- if n.planned_end %}{{ t(lang, 'plan_own_stopped_plan', verse=n.stop, plan=n.planned_end) }}{% else %}{{ t(lang, 'plan_own_stopped', verse=n.stop) }}{% endif %}
+        <a class="plan-undo" href="{{ n.undo }}">{{ t(lang, 'plan_own_undo') }}</a>
+      </p>
+      {% endif %}
+      {% if n.problem %}<p class="plan-problem">{{ n.problem }}</p>{% endif %}
+      <details class="plan-stop"{% if n.problem %} open{% endif %}>
+        <summary class="plan-stop-open">{{ t(lang, 'plan_own_stop') }}</summary>
+        <form class="plan-stop-form" method="get" action="/plan#night-{{ n.number }}">
+          {% for name, value in n.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+          <p class="plan-hint">{{ t(lang, 'plan_own_stop_intro') }}</p>
+          <div class="plan-stop-fields">
+            <label class="plan-field">
+              <span class="plan-field-name">{{ t(lang, 'plan_own_surah') }}</span>
+              <input type="number" name="surah" value="{{ n.surah }}" min="1" max="{{ view.surah_max }}" inputmode="numeric" required>
+            </label>
+            <label class="plan-field">
+              <span class="plan-field-name">{{ t(lang, 'plan_own_ayah') }}</span>
+              <input type="number" name="ayah" value="{{ n.ayah }}" min="1" max="{{ view.ayah_max }}" inputmode="numeric" required>
+            </label>
+          </div>
+          <button type="submit" class="button button--ghost button--wide">{{ t(lang, 'plan_own_stop_go') }}</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </details>
+</li>
+{%- endmacro %}
+
+{#- The pace and the first night (a plan of one's own). It carries the stops along. -#}
+{% macro pace_form() -%}
+<form class="plan-form" method="get" action="/plan">
+  <fieldset class="plan-fieldset">
+    <legend class="plan-legend">{{ t(lang, 'plan_own_pace_legend') }}</legend>
+    <div class="plan-choices">
+    {% for c in view.choices %}
+      <label class="plan-choice">
+        <input type="radio" name="pace" value="{{ c.key }}"{% if c.checked %} checked{% endif %} required>
+        <span class="plan-choice-text">
+          <span class="plan-choice-title">{{ c.label }}</span>
+          <span class="plan-choice-sub">{{ c.nights }}</span>
+        </span>
+      </label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <label class="plan-date">
+    <span class="plan-legend">{{ t(lang, 'plan_own_start') }}</span>
+    <input type="date" name="start" value="{{ view.start_value }}" min="{{ view.date_min }}" max="{{ view.date_max }}">
+    <span class="plan-hint">{{ t(lang, 'plan_own_start_hint') }}</span>
+  </label>
+  {% for name, value in view.keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <p class="plan-go"><button type="submit" class="button button--gold button--wide">{{ t(lang, 'plan_own_show') }}</button></p>
+</form>
+{%- endmacro %}
+
+{% block page %}
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=(dir == 'rtl')) }}<span>{{ mosque.name if mosque else t(lang, 'app_name') }}</span></a></p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
+    </div>
+  </header>
+  <main class="single plan" id="plan" data-plan="{{ 'own' if own else 'mosque' }}"{% if own and view.pace %} data-plan-address="{{ view.address }}"{% endif %}>
+  {% if not own %}
+    {#- A mosque's month -#}
+    <p class="eyebrow"><span class="eyebrow-title">{{ mosque.name }}</span></p>
+    <h1 class="card-title">{{ t(lang, 'plan_title') }}</h1>
+    <section class="plan-summary">
+      <p class="plan-pace">{{ t(lang, 'plan_pace', pace=view.pace_label) }}</p>
+      {% if view.state == 'complete' %}
+      <p class="plan-complete">{{ t(lang, 'reader_complete_heading') }}</p>
+      {% else %}
+      <p class="plan-khatm">{{ khatm_line(view.khatm_label, view.khatm_date) }}</p>
+      {% if view.state == 'before' and view.first_night_date %}<p class="plan-starts">{{ t(lang, 'plan_starts', date=view.first_night_date) }}</p>{% endif %}
+      {% endif %}
+      <p class="plan-follow">{{ t(lang, 'plan_follow') }}</p>
+    </section>
+    {% if edit_path %}
+    <p class="row-link plan-edit"><a href="{{ edit_path }}">{{ icon('again') }}<span>{{ t(lang, 'plan_lead_edit') }}</span>{{ icon('forward', flip=true) }}</a></p>
+    {% endif %}
+    {% if view.tonight %}
+    <p class="plan-jump"><a class="quiet-button" href="#night-{{ view.tonight.number }}">{{ icon('moon') }}<span>{{ t(lang, 'plan_jump_tonight', night=view.tonight.label) }}</span></a></p>
+    {% endif %}
+
+    <h2 class="plan-heading">{{ t(lang, 'plan_nights_heading') }}</h2>
+    <ol class="plan-nights">
+      {% for n in view.nights %}{{ night_row(n) }}{% endfor %}
+    </ol>
+    <p class="plan-note">{{ t(lang, 'plan_size_note') }}</p>
+
+    <p class="single-links single-links--start">
+      {% if view.state == 'complete' %}
+      <a class="button button--gold" href="{{ paths.nights }}">{{ t(lang, 'reader_nights_heading') }}</a>
+      {% else %}
+      <a class="button button--gold" href="{{ paths.tonight }}">{{ t(lang, 'reader_tonight_link') }}</a>
+      {% endif %}
+    </p>
+    <p class="plan-note plan-other"><a href="/plan">{{ t(lang, 'plan_own_link') }}</a></p>
+
+  {% else %}
+    {#- A plan of one's own -#}
+    <p class="eyebrow"><span class="eyebrow-title">{{ t(lang, 'app_name') }}</span></p>
+    <h1 class="card-title">{{ t(lang, 'plan_title_own') }}</h1>
+    <p class="plan-intro">{{ t(lang, 'plan_own_intro') }}</p>
+    {% if view.blank %}
+    {#- plan.js shows this when the phone remembers a plan. -#}
+    <p class="row-link plan-saved" data-plan-saved hidden>
+      <a href="/plan">{{ icon('moon') }}<span><span class="plan-saved-title">{{ t(lang, 'plan_own_saved') }}</span> <span class="plan-saved-sub">{{ t(lang, 'plan_own_saved_note') }}</span></span>{{ icon('forward', flip=true) }}</a>
+    </p>
+    {% endif %}
+    {% if view.problems %}
+    <div class="plan-problems" role="alert">
+      <ul>{% for line in view.problems %}<li>{{ line }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    {% if view.pace %}
+    <section class="plan-summary">
+      <p class="plan-pace">{{ t(lang, 'plan_pace', pace=view.pace_label) }}</p>
+      <p class="plan-khatm">{{ khatm_line(view.khatm_label, view.khatm_date) }}</p>
+      <p class="plan-follow">{{ t(lang, 'plan_own_follow', limit=view.limit) }}</p>
+      <details class="plan-settings">
+        <summary class="plan-settings-open">{{ t(lang, 'plan_own_change') }}</summary>
+        {{ pace_form() }}
+      </details>
+    </section>
+    <p class="plan-jump" data-plan-jump hidden>
+      <a class="quiet-button" href="#plan">{{ icon('moon') }}<span data-plan-jump-label data-template="{{ t(lang, 'plan_jump_tonight', night='{night}') }}"></span></a>
+    </p>
+
+    <h2 class="plan-heading">{{ t(lang, 'plan_nights_heading') }}</h2>
+    <ol class="plan-nights">
+      {% for n in view.nights %}{{ night_row(n) }}{% endfor %}
+    </ol>
+    <p class="plan-note">{{ t(lang, 'plan_size_note') }}</p>
+    <p class="plan-note">{{ t(lang, 'plan_own_keep') }}</p>
+    <p class="single-links single-links--start">
+      <a class="button button--ghost" href="/plan">{{ t(lang, 'plan_own_again') }}</a>
+    </p>
+    {% else %}
+    {{ pace_form() }}
+    {% endif %}
+  {% endif %}
+  </main>
+</div>
+{% endblock %}

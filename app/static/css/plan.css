@@ -1,0 +1,173 @@
+/* The Ramadan plan (templates/reader/plan.html, js/plan.js): a mosque's month
+   and a plan of one's own.
+
+   Built on reader.css and the design tokens. The plan shows no Quran text, so
+   there is no paper here: the nights sit on the raised surface, with gold for
+   what matters tonight. A night's state is said in words (a tag), never by
+   colour alone. Mobile first: at 320 px a night is three short lines. */
+
+.plan { padding-top: 8px; padding-bottom: 40px; }
+.top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
+.top-back .icon { color: var(--gold); }
+
+.plan-intro { margin-top: 12px; color: var(--text-2); line-height: 1.6; }
+
+/* What the plan is: its pace, its khatm, how a night that ends elsewhere is handled. */
+.plan-summary {
+  margin-top: 16px; padding: 14px 16px;
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--lift-soft);
+}
+.plan-summary > p + p { margin-top: 6px; }
+.plan-pace { font-weight: 600; }
+.plan-khatm { color: var(--gold); }
+.plan-complete { color: var(--gold); font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.4; }
+.plan-starts, .plan-follow { color: var(--text-2); font-size: 0.92rem; line-height: 1.55; }
+.plan-edit { margin-top: 14px; }
+
+/* The plan of one's own: "Open my plan" and anything that could not be used. */
+.plan-saved[hidden], .plan-jump[hidden] { display: none; }
+.plan-saved { margin-top: 16px; }
+.plan-saved a > span { display: flex; flex-direction: column; }
+.plan-saved-sub { color: var(--text-muted); font-size: 0.84rem; font-weight: 400; }
+.plan-problems {
+  margin-top: 16px; padding: 12px 16px;
+  border: 1px solid var(--gold-dim); border-radius: var(--radius); background: var(--gold-wash);
+}
+.plan-problems ul { display: grid; gap: 6px; }
+.plan-problems li { line-height: 1.5; }
+
+.plan-jump { margin-top: 14px; }
+.plan-heading { margin-top: 24px; margin-bottom: 10px; font-family: var(--font-heading); font-size: 1.3rem; font-weight: 400; line-height: 1.3; }
+
+/* -- The nights ----------------------------------------------------------------- */
+
+.plan-nights {
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--lift-soft); overflow: hidden;
+}
+.plan-night { position: relative; }
+.plan-night + .plan-night { border-top: 1px solid var(--hairline); }
+/* Tonight: a gold rule at the row's leading edge, a tint, and the "Tonight" tag. */
+.plan-night--tonight, .plan-night.is-tonight { background: var(--gold-wash); }
+.plan-night--tonight::before, .plan-night.is-tonight::before {
+  content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 3px; background: var(--gold);
+}
+
+.plan-night-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px;
+  padding: 10px 14px; min-height: var(--tap); cursor: pointer; list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.plan-night-head::-webkit-details-marker { display: none; }
+.plan-night-head:hover { background: rgba(230, 190, 122, 0.05); }
+.plan-night-top, .plan-night-range, .plan-night-foot { grid-column: 1; min-width: 0; }
+.plan-night-open { grid-column: 2; grid-row: 1 / span 3; align-self: center; color: var(--text-muted); }
+.plan-night-open .icon { width: 1.1em; height: 1.1em; transition: transform var(--t-quick) var(--ease-out); }
+.plan-night-box[open] > .plan-night-head .plan-night-open .icon { transform: rotate(180deg); }
+
+.plan-night-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.plan-night-label { font-family: var(--font-heading); font-size: 1.12rem; line-height: 1.4; }
+.plan-night--past .plan-night-label { color: var(--text-2); }
+.plan-night-date { color: var(--text-muted); font-size: 0.84rem; }
+.plan-night-range { color: var(--text-2); font-size: 0.92rem; line-height: 1.45; }
+.plan-night-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+
+.plan-tag {
+  display: inline-block; padding: 0 8px; border: 1px solid var(--hairline); border-radius: 999px;
+  color: var(--text-2); font-size: 0.74rem; line-height: 1.6; white-space: nowrap;
+}
+.plan-tag[hidden] { display: none; }
+.plan-tag--past { color: var(--text-muted); }
+.plan-tag--tonight { border-color: var(--gold); background: var(--gold); color: var(--on-gold); font-weight: 600; }
+.plan-tag--changed { border-style: dashed; border-color: var(--gold-dim); color: var(--gold); }
+.plan-tag--khatm { border-color: var(--gold-dim); color: var(--gold); }
+
+/* A night opened: its links, and on one's own plan where it really stopped. */
+.plan-night-body { padding: 2px 14px 14px; }
+.plan-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-stopped { margin-top: 12px; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+.plan-undo { display: inline-flex; align-items: center; min-height: var(--tap); margin-inline-start: 4px; color: var(--gold); text-underline-offset: 3px; }
+.plan-problem {
+  margin-top: 12px; padding: 8px 12px; border: 1px solid var(--gold-dim); border-radius: 10px;
+  background: var(--gold-wash); font-size: 0.9rem; line-height: 1.5;
+}
+
+.plan-stop { margin-top: 10px; }
+.plan-stop-open, .plan-settings-open {
+  display: inline-flex; align-items: center; min-height: var(--tap); cursor: pointer;
+  color: var(--gold); font-size: 0.92rem; font-weight: 600;
+  text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: 4px;
+}
+.plan-stop-open::-webkit-details-marker, .plan-settings-open::-webkit-details-marker { display: none; }
+.plan-stop-form { margin-top: 4px; }
+.plan-stop-fields { display: flex; gap: 10px; margin: 8px 0 12px; }
+.plan-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.plan-field-name { color: var(--text-2); font-size: 0.86rem; }
+
+/* -- The pace and the first night (a plan of one's own) --------------------------- */
+
+.plan-settings { margin-top: 10px; }
+.plan-form { margin-top: 18px; }
+.plan-settings .plan-form { margin-top: 6px; }
+.plan-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.plan-legend { display: block; margin-bottom: 8px; color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.plan-choices { display: grid; gap: 8px; }
+.plan-choice {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; min-height: var(--tap);
+  border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface-faint); cursor: pointer;
+}
+.plan-choice:has(input:checked) { border-color: var(--gold); background: var(--gold-wash); }
+.plan-choice input { margin-top: 4px; accent-color: var(--gold); width: 18px; height: 18px; flex: none; }
+.plan-choice-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-choice-title { font-weight: 600; }
+.plan-choice-sub { color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; }
+.plan-date { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.plan-date .plan-legend { margin-bottom: 0; }
+.plan-hint { color: var(--text-muted); font-size: 0.84rem; line-height: 1.45; }
+.plan-go { margin-top: 18px; }
+
+.plan input[type="number"], .plan input[type="date"] {
+  width: 100%; min-height: var(--tap); padding: 6px 12px;
+  border: 1px solid var(--hairline); border-radius: 10px; background: var(--ground); color: var(--text);
+  font: inherit; font-variant-numeric: tabular-nums;
+}
+.plan input[type="number"]:focus-visible, .plan input[type="date"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* -- Notes at the foot ------------------------------------------------------------ */
+
+.plan-note { margin-top: 12px; color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
+.plan-other { text-align: center; }
+.plan-other a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text-2); text-decoration-color: var(--hairline); text-underline-offset: 3px; }
+
+/* -- Urdu and Arabic ---------------------------------------------------------------- */
+
+html[lang="ur"] .plan-night-label { font-family: var(--font-urdu-heading); line-height: 2; }
+html[lang="ur"] .plan-heading { font-family: var(--font-urdu-heading); line-height: 2; }
+html[lang="ur"] .plan-legend { font-size: 0.9rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+html[lang="ur"] .plan-tag { line-height: 2; padding-bottom: 2px; }
+html[lang="ur"] .plan-night-range, html[lang="ur"] .plan-night-foot, html[lang="ur"] .plan-follow,
+html[lang="ur"] .plan-starts, html[lang="ur"] .plan-note, html[lang="ur"] .plan-hint,
+html[lang="ur"] .plan-choice-sub, html[lang="ur"] .plan-stopped, html[lang="ur"] .plan-problem { line-height: 2.1; }
+html[lang="ur"] .plan-stop-open, html[lang="ur"] .plan-settings-open, html[lang="ur"] .plan-pace,
+html[lang="ur"] .plan-choice-title { font-weight: 400; }
+html[lang="ur"] .plan-night-range [lang="ar"] { font-family: var(--font-urdu); }
+
+html[lang="ar"] .plan-night-label, html[lang="ar"] .plan-heading { font-family: var(--font-arabic-heading); font-weight: 700; line-height: 1.6; }
+html[lang="ar"] .plan-legend { font-size: 0.92rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[lang="ar"] .plan-night-range, html[lang="ar"] .plan-night-foot, html[lang="ar"] .plan-follow,
+html[lang="ar"] .plan-starts, html[lang="ar"] .plan-note, html[lang="ar"] .plan-stopped,
+html[lang="ar"] .plan-problem { line-height: 1.8; }
+
+/* -- Small screens, forced colours ---------------------------------------------------- */
+
+@media (max-width: 359px) {
+  .plan-night-head { padding-inline: 12px; }
+  .plan-night-body { padding-inline: 12px; }
+  .plan-summary { padding-inline: 14px; }
+}
+
+@media (forced-colors: active) {
+  .plan-night--tonight::before, .plan-night.is-tonight::before { background: Highlight; }
+  .plan-tag--tonight { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}
