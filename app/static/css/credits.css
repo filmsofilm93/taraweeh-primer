@@ -1,0 +1,86 @@
+/* The Credits page (templates/reader/credits.html) and its way in, at the foot
+   of the language menu on every reader page (reader/_macros.html).
+
+   Built on reader.css and the design tokens. The page is short headed groups
+   on one veil over the night sky: no paper, since it holds no Quran text.
+   Names stay in Latin letters, each in a span marked lang="en". */
+
+/* -- The way in: the menu's last row, under a thin rule -------------------------- */
+
+.lang-menu-more { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--hairline); }
+.lang-menu-credits {
+  min-height: 44px; padding: 0 12px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  color: var(--text); font-family: var(--font-text); font-size: 1rem; font-weight: 500; text-decoration: none;
+}
+.lang-menu-credits:hover { background: var(--gold-wash); }
+.reader .lang-menu-credits:focus-visible { outline-offset: -2px; border-radius: 10px; }
+.lang-menu-credits .lang-menu-mark { color: var(--text-muted); }
+.lang-menu-credits[aria-current] { color: var(--gold); font-weight: 600; }
+.lang-menu-credits[aria-current] .lang-menu-mark { color: var(--gold); }
+html[lang="ar"] .lang-menu-credits { font-family: var(--font-arabic-text); font-size: 1.02rem; }
+html[lang="ur"] .lang-menu-credits { font-family: var(--font-urdu); font-size: 0.98rem; line-height: 2; }
+
+/* -- The page ----------------------------------------------------------------------- */
+
+.reader--credits .top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
+.reader--credits .top-back .icon { color: var(--gold); }
+
+.credits { padding-top: 8px; padding-bottom: 40px; }
+.credits .card-title { margin-top: 2px; }
+.cr-intro { margin-top: 6px; color: var(--text-2); font-size: 0.96rem; line-height: 1.55; }
+
+.cr-group {
+  margin-top: 18px; padding: 14px 16px 16px;
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--lift-soft);
+}
+.cr-heading {
+  color: var(--gold); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.cr-line { margin-top: 8px; color: var(--text-2); font-size: 0.92rem; line-height: 1.6; }
+.cr-list { margin: 0; padding: 0; list-style: none; }
+.cr-list > li { margin-top: 8px; color: var(--text-2); font-size: 0.92rem; line-height: 1.6; }
+.cr-list > li + li { padding-top: 8px; border-top: 1px solid var(--hairline); }
+
+/* A book or a font: a line of Latin of its own (name, then maker), set to the
+   page's own side so a right-to-left page reads it in place. */
+.credits [lang="en"] { font-family: var(--font-text); }
+.cr-latin { text-align: left; line-height: 1.5; }
+[dir="rtl"] .cr-latin { text-align: right; }
+.cr-name { color: var(--text); }
+.cr-by { color: var(--text-muted); font-size: 0.86rem; }
+.cr-note { margin-top: 4px; color: var(--text-muted); font-size: 0.86rem; }
+
+.credits a { color: var(--text); text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: 3px; }
+.credits a:hover { color: var(--gold-bright); text-decoration-color: var(--gold); }
+.credits .top-back { text-decoration: none; }
+.credits .lang-menu-link, .credits .lang-menu-credits, .credits .tool { text-decoration: none; }
+
+/* A copyright notice, word for word: its first lines, then the whole block folded. */
+.cr-notice { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 10px; }
+.cr-notice-head { color: var(--text-muted); font-family: var(--font-text); font-size: 0.8rem; line-height: 1.55; text-align: left; }
+.cr-fold { margin-top: 6px; }
+.cr-fold > summary {
+  min-height: var(--tap); display: inline-flex; align-items: center;
+  color: var(--gold); font-size: 0.84rem; cursor: pointer;
+}
+.cr-notice-text {
+  margin: 4px 0 0; padding: 10px 0 0; border-top: 1px solid var(--hairline);
+  color: var(--text-muted); font-family: var(--font-text); font-size: 0.74rem; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+}
+.cr-small { margin-top: 6px; color: var(--text-muted); font-family: var(--font-text); font-size: 0.8rem; }
+[dir="rtl"] .cr-small, [dir="rtl"] .cr-notice-head { text-align: right; }
+.credits .cr-latin a { color: var(--text-2); }
+
+/* Arabic and Urdu: their own faces for the headings, and room for Nastaliq. */
+html[lang="ar"] .cr-heading { font-family: var(--font-arabic-heading); font-size: 0.92rem; font-weight: 700; letter-spacing: 0; }
+html[lang="ur"] .cr-heading { font-family: var(--font-urdu); font-size: 0.92rem; font-weight: 700; letter-spacing: 0; line-height: 2; }
+html[lang="ur"] .cr-intro, html[lang="ur"] .cr-line, html[lang="ur"] .cr-list > li, html[lang="ur"] .cr-note { line-height: 2.2; }
+html[lang="ur"] .cr-latin { line-height: 1.6; }
+html[lang="ur"] .cr-fold > summary { font-family: var(--font-urdu); line-height: 2; }
+
+@media (forced-colors: active) {
+  .cr-group, .cr-notice { border-color: CanvasText; }
+}
