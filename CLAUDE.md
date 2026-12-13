@@ -327,5 +327,17 @@ python main.py            # http://localhost:5000
   are interface strings, not translation. After changing a source file, run
   `python scripts/build_words.py` (about two seconds); `fetch_word_data.py`
   needs the Quran Foundation keys and asks the API about 400 times.
+- **Short and compact (Qasim, 13 Dec 2026: "too much going on, shorten a lot
+  of the text").** Cards carry no "2 / 6" line over their heading (the bar at
+  the top says where the reader is). The Listen card ends with the du'as row
+  and one row of three small tiles (Meanings, Words, Recite); Find a verse is
+  the Recite page's own tab. The last card's links are small pills, the two
+  share buttons sit side by side, and the address shows only without scripts.
+  The Words page opens on a search box and the ten words in one paper panel
+  (a row each, opening onto root, counts and places); the common words, the
+  joined pieces and the phrases are folded `<details>`. A new feature gets one
+  quiet way in, not another row; a new line of help text needs a reason. The
+  required credits (Quranic Arabic Corpus with its link, Tilawa, the
+  translations, the reciter, the brief's fixed lines) stay.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.
