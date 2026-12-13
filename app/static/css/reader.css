@@ -421,30 +421,49 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .prose p { font-size: 1.06rem; line-height: 1.68; }
 .prose p + p { margin-top: 1em; }
 
-.ai-label { margin-top: 22px; }
+.ai-label { margin-top: 16px; }
 .ai-label a {
-  display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start;
-  padding: 12px 14px; border: 1px dashed #3D4675; border-radius: 12px;
-  color: var(--text-2); font-size: 0.86rem; line-height: 1.45; text-decoration: none;
+  min-height: 44px; display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-muted); font-size: 0.8rem; line-height: 1.4; text-decoration: none;
 }
-.ai-label a:hover { border-color: var(--gold); }
+.ai-label a:hover { color: var(--text-2); }
+.ai-label .icon { flex: none; width: 1.05em; height: 1.05em; color: var(--text-muted); }
 .ai-badge {
-  grid-row: span 2; align-self: center; padding: 3px 7px; border: 1px solid var(--gold); border-radius: 6px;
-  color: var(--gold); font-family: var(--font-text); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.3;
+  flex: none; padding: 1px 5px; border: 1px solid var(--gold); border-radius: 5px;
+  color: var(--gold); font-family: var(--font-text); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.3;
 }
-.ai-how { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 600; }
-.ai-how .icon { width: 1em; height: 1em; }
 
 /* -- Card 3: themes --------------------------------------------------------- */
 
 .themes { margin-top: 14px; }
-.theme { display: grid; grid-template-columns: 2.3rem 1fr; gap: 0 10px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+.theme { display: grid; grid-template-columns: 2.3rem 1fr; gap: 0 10px; padding: 12px 0; border-top: 1px solid var(--hairline); }
 .theme:first-child { border-top: 0; padding-top: 8px; }
 .theme-number { color: var(--gold); font-family: var(--font-heading); font-size: 1.9rem; line-height: 1.1; }
 .theme-title { font-family: var(--font-text); font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
-.theme-span { margin-top: 2px; color: var(--text-muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
-.theme-gist { margin-top: 6px; color: var(--text-2); }
-.theme-more { margin-top: 12px; }
+.theme-span { color: var(--text-muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.theme-gist { margin-top: 4px; color: var(--text-2); }
+.theme-meta { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.theme-scholars {
+  min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  color: var(--text-2); font-size: 0.8rem; font-weight: 500; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) ease-out;
+}
+.theme-scholars:hover { border-color: var(--gold); color: var(--text); }
+.theme-scholars:active { transform: scale(0.97); }
+.theme-scholars .icon { width: 1em; height: 1em; color: var(--gold); }
+
+/* The Listen card's three ways further (meanings, words, recite): one quiet row. */
+.night-tools { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.night-tool {
+  min-height: 64px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--lift-soft);
+  color: var(--text); font-size: 0.86rem; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) ease-out;
+}
+.night-tool:hover { border-color: var(--gold); }
+.night-tool:active { transform: scale(0.97); }
+.night-tool .icon { color: var(--gold); }
 
 /* -- Paper: where Quran and book text live --------------------------------- */
 
@@ -619,11 +638,17 @@ html[lang="ur"] .in-arabic { font-size: 1.1em; }
 .closing-range [lang="ar"] { font-family: var(--font-arabic); font-size: 1.2em; }
 
 .share { margin-top: 16px; }
-.js .share-link { margin-top: 14px; }   /* clear of the gold button's glow */
+.share-buttons { display: flex; gap: 10px; align-items: flex-start; }
+.share-buttons > .button { flex: 1 1 0; min-width: 0; padding-inline: 12px; }
+.share-buttons > .share-picture { flex: 1 1 0; min-width: 0; }
+.share-buttons > .share-picture .button { width: 100%; min-height: 52px; padding-inline: 12px; }
+.share-link { margin-top: 12px; }
+.js .share-link { display: none; }   /* the button shares or copies it */
 .share-link { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; text-align: center; }
 .share-link-label { display: block; }
 .share-url { color: var(--text-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; overflow-wrap: anywhere; user-select: all; }
 .share-status { min-height: 1.5em; margin-top: 4px; color: var(--gold); font-size: 0.9rem; font-weight: 600; text-align: center; }
+.share-status:empty, .share-picture-status:empty { min-height: 0; margin-top: 0; }   /* room only while a line shows */
 html:not(.js) [data-share] { display: none; }
 
 .word { margin-top: 18px; }
@@ -646,6 +671,15 @@ html:not(.js) [data-share] { display: none; }
 .links a span { flex: 1; }
 .links .icon { color: var(--gold); }
 .links .icon:last-child { color: var(--text-muted); width: 1em; height: 1em; }
+.links--compact { display: flex; flex-wrap: wrap; gap: 8px; background: none; border: 0; box-shadow: none; overflow: visible; }
+.links--compact li + li { border-top: 0; }
+.links--compact a {
+  min-height: 40px; padding: 0 14px; gap: 8px;
+  border: 1px solid var(--hairline); border-radius: 999px; font-size: 0.88rem;
+}
+.links--compact a span { flex: none; }
+.links--compact .icon, .links--compact .icon:last-child { width: 1.05em; height: 1.05em; color: var(--gold); }
+.links--compact a:hover { border-color: var(--gold); background: none; }
 
 /* -- Sheets --------------------------------------------------------------------- */
 
@@ -803,13 +837,14 @@ html:not(.js) .readon-more { display: none; }
 
 .nights { background: var(--surface-veil); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--lift-soft); overflow: hidden; }
 .nights li + li { border-top: 1px solid var(--hairline); }
-.nights a { min-height: 64px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.nights a { min-height: 56px; padding: 8px 16px; display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .nights a:hover, .nights a:active { background: rgba(230, 190, 122, 0.06); }
 /* Each night's own moon, at that night's phase, leads its row. */
 .nights-moon { flex: none; width: 2.5rem; display: grid; place-items: center; }
 .nights-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .nights-label { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 400; line-height: 1.35; }
 .nights-range { color: var(--text-2); font-size: 0.92rem; line-height: 1.45; }
+.nights-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .nights-juz { color: var(--text-muted); font-size: 0.8rem; }
 /* On a narrow screen a long juz line gives up its note whole, never half of it. */
 .nights-note { white-space: nowrap; }

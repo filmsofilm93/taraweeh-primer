@@ -20,10 +20,10 @@
      data-shared="{{ t(lang, 'share_picture_shared') }}"
      data-saved="{{ t(lang, 'share_picture_saved') }}"
      data-failed="{{ t(lang, 'share_picture_failed') }}">
-  <a class="button button--ghost button--wide share-picture-link" href="{{ picture_src }}" target="_blank" rel="noopener">
+  <a class="button button--ghost share-picture-link" href="{{ picture_src }}" target="_blank" rel="noopener">
     {{ icon('share') }}<span>{{ picture_label }}</span>
   </a>
-  <button type="button" class="button button--ghost button--wide share-picture-button" data-share-picture-button hidden>
+  <button type="button" class="button button--ghost share-picture-button" data-share-picture-button hidden>
     {{ icon('share') }}<span>{{ picture_label }}</span>
   </button>
   <p class="share-picture-status" role="status" aria-live="polite" data-share-picture-status></p>

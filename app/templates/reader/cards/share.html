@@ -1,9 +1,8 @@
 {% from "reader/_macros.html" import icon, ref, span, quote_block, way_in, quran_parts, marked_piece %}
-{% from "reader/cards/_nav.html" import card_nav, eyebrow %}
+{% from "reader/cards/_nav.html" import card_nav %}
 {% set past = not view.is_tonight %}
 <section class="card card--share" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
   <div class="card-body">
-    {{ eyebrow(n, total, card.title) }}
     <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_share_heading_later' if view.is_later else 'reader_share_heading_past', night=view.night_label) if past else t(lang, 'reader_share_heading') }}</h2>
 
     <div class="closing">
@@ -18,19 +17,23 @@
     {% include "reader/_lanterns.html" %}
 
     <div class="share">
-      <button type="button" class="button button--gold button--wide" data-share
-              data-url="{{ share_url }}"
-              data-title="{{ t(lang, 'reader_title') }}"
-              data-text="{{ t(lang, 'reader_share_text', night=view.night_label, mosque=mosque.name) }}"
-              data-copied="{{ t(lang, 'reader_share_copied') }}">
-        {{ icon('share') }}<span>{{ t(lang, 'reader_share_past' if past else 'reader_share') }}</span>
-      </button>
+      {#- The link and the picture side by side; the address itself shows only without
+          scripts, when the button cannot copy it. -#}
+      <div class="share-buttons">
+        <button type="button" class="button button--gold" data-share
+                data-url="{{ share_url }}"
+                data-title="{{ t(lang, 'reader_title') }}"
+                data-text="{{ t(lang, 'reader_share_text', night=view.night_label, mosque=mosque.name) }}"
+                data-copied="{{ t(lang, 'reader_share_copied') }}">
+          {{ icon('share') }}<span>{{ t(lang, 'reader_share_past' if past else 'reader_share') }}</span>
+        </button>
+        {% include "reader/_share_picture.html" %}
+      </div>
       <p class="share-link">
         <span class="share-link-label">{{ t(lang, 'reader_share_link_label') }}</span>
         <bdi class="share-url" data-share-url>{{ share_url }}</bdi>
       </p>
       <p class="share-status" role="status" aria-live="polite" data-share-status></p>
-      {% include "reader/_share_picture.html" %}
     </div>
 
     {#- The quiz, on a night that has one: a quiet row under the Share button, which
@@ -78,14 +81,14 @@
     </section>
     {% endif %}
 
-    <ul class="links">
-      <li><a href="#sheet-how" data-sheet>{{ icon('info') }}<span>{{ t(lang, 'reader_how_made') }}</span>{{ icon('forward', flip=true) }}</a></li>
-      <li><a href="{{ paths.nights }}">{{ icon('moon') }}<span>{{ t(lang, 'reader_past_nights') }}</span>{{ icon('forward', flip=true) }}</a></li>
-      <li><a href="/m/{{ mosque.slug }}/plan">{{ icon('star') }}<span>{{ t(lang, 'plan_title') }}</span>{{ icon('forward', flip=true) }}</a></li>
+    <ul class="links links--compact">
+      <li><a href="#sheet-how" data-sheet>{{ icon('info') }}<span>{{ t(lang, 'reader_how_made') }}</span></a></li>
+      <li><a href="{{ paths.nights }}">{{ icon('moon') }}<span>{{ t(lang, 'reader_past_nights') }}</span></a></li>
+      <li><a href="/m/{{ mosque.slug }}/plan">{{ icon('star') }}<span>{{ t(lang, 'plan_title') }}</span></a></li>
       {% if view.is_tonight %}
-      <li><a href="{{ paths.print }}">{{ icon('print') }}<span>{{ t(lang, 'reader_print_link') }}</span>{{ icon('forward', flip=true) }}</a></li>
+      <li><a href="{{ paths.print }}">{{ icon('print') }}<span>{{ t(lang, 'reader_print_link') }}</span></a></li>
       {% else %}
-      <li><a href="{{ paths.tonight }}">{{ icon('star') }}<span>{{ t(lang, 'reader_tonight_link') }}</span>{{ icon('forward', flip=true) }}</a></li>
+      <li><a href="{{ paths.tonight }}">{{ icon('star') }}<span>{{ t(lang, 'reader_tonight_link') }}</span></a></li>
       {% endif %}
     </ul>
   </div>

@@ -1,8 +1,7 @@
 {% from "reader/_macros.html" import span, way_in %}
-{% from "reader/cards/_nav.html" import card_nav, eyebrow, ai_label %}
+{% from "reader/cards/_nav.html" import card_nav, ai_label %}
 <section class="card card--summary" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
   <div class="card-body">
-    {{ eyebrow(n, total, card.title) }}
     <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_summary_heading' if view.is_tonight else 'reader_summary_heading_past') }}</h2>
     <p class="card-range">{{ span(view.range.start, view.range.end, lang) }}</p>
     <div class="prose">

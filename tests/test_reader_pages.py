@@ -1359,7 +1359,7 @@ def test_the_share_card_invites_to_the_quiz_and_share_stays_the_main_action(clie
     assert 'href="#sheet-quiz" data-sheet' in card
     assert t(language, "reader_quiz_invite") in card and t(language, "reader_quiz_invite_many", n=3) in card
     # The gold Share button first, then the invitation, then the word of the night and the links.
-    order = [card.index(mark) for mark in ("data-share", "quiz-invite", 'class="word"', 'class="links"')]
+    order = [card.index(mark) for mark in ("data-share", "quiz-invite", 'class="word"', 'class="links')]
     assert order == sorted(order)
     assert card.count("button--gold") == 1
     assert 'id="sheet-quiz"' in text and "js/quiz.js" in text
