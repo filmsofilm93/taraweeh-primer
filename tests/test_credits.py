@@ -206,3 +206,4 @@ def test_no_reader_page_repeats_the_credits(client, session, path):
     assert get_sources().reciter.name not in words
     assert "corpus.quran.com" not in text and "tilawa.dev" not in words
     assert "CC BY 4.0" not in words
+    assert "geonames.org" not in text and "Batoul Apps" not in words  # light mode's panel credits nothing
