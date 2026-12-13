@@ -107,7 +107,7 @@ python main.py            # http://localhost:5000
 | `app/routes/credits.py` | The Credits page (Qasim, 13 Dec 2026): `/credits` (`?from=` a page of this site, for the back link), `reader/credits.html`, `static/css/credits.css`. Every source, credit and licence on one page: the Quran's text and scripts, the translations, the reciter and recordings, word meanings, the Quranic Arabic Corpus with its link and its notice and Tanzil's (read word for word from the corpus file), the books and Qaf, Tilawa, light mode's prayer times (adhan, GeoNames), the fonts with their licence files. Reached from the foot of the language menu on every reader page (`_macros.language_menu`) and from the foot of the lead's pages (`lead/layout.html`) |
 | `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): the sun button among a page's tools opens a panel with the light-mode switch and the day's prayer times. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
 | `app/static/vendor/adhan/` | The adhan prayer-time library (4.4.6, MIT), byte for byte, with its licence and how it was got |
-| `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited in the panel), never by hand |
+| `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited on `/credits`), never by hand |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
 | `data/qac/` | The Quranic Arabic Corpus 0.4 morphology file, verbatim (its terms: never edit it; name it, link to corpus.quran.com and reproduce its notice: the Credits page does all three) |
 | `data/qf/word-data.json` | Each word's transliteration, Urdu meaning and recording times (reciter 7), from the Quran Foundation API by `scripts/fetch_word_data.py` |
@@ -377,6 +377,7 @@ python main.py            # http://localhost:5000
   leaves and gusts drawn only while they move, only transform and opacity
   animated, inside one no-preference block. Gold as text turns deep amber by
   day; gold fills stay bright gold with dark text. The Shamsa is recoloured
-  by CSS by day, its file untouched.
+  by CSS by day, its file untouched. GeoNames and adhan are credited on
+  `/credits`, not in the panel.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

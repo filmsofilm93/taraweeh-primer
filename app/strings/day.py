@@ -54,7 +54,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "day_method_Turkey": "Diyanet (Turkey)",
         "day_method_Tehran": "University of Tehran",
         "day_note": "Worked out on this phone. Your mosque's timetable may differ by a few minutes.",
-        "day_credit": "Places:",
     },
     "ar": {
         "day_menu_label": "الوضع الفاتح ومواقيت الصلاة",
@@ -98,7 +97,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "day_method_Turkey": "رئاسة الشؤون الدينية (تركيا)",
         "day_method_Tehran": "جامعة طهران",
         "day_note": "تحسب على هذا الهاتف، وقد يختلف جدول مسجدك ببضع دقائق.",
-        "day_credit": "الأماكن:",
     },
     "ur": {
         "day_menu_label": "روشن انداز اور نماز کے اوقات",
@@ -142,6 +140,5 @@ STRINGS: dict[str, dict[str, str]] = {
         "day_method_Turkey": "دیانت (ترکی)",
         "day_method_Tehran": "تہران یونیورسٹی",
         "day_note": "یہ اوقات اسی فون پر نکالے گئے ہیں۔ آپ کی مسجد کے نظام الاوقات میں چند منٹ کا فرق ہو سکتا ہے۔",
-        "day_credit": "مقامات:",
     },
 }
