@@ -41,8 +41,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "progress_fullscreen": "Full screen",
         "progress_fullscreen_exit": "Leave full screen",
         "progress_updates": "This page updates itself every 10 minutes.",
-        "progress_link": "Show the khatm on a screen",
-        "progress_lead_hint": "A page for a TV or projector in the prayer hall. It picks up your changes within ten minutes.",
+        "progress_link": "Khatm on a screen",
+        "progress_lead_hint": "For a TV in the prayer hall; it updates within ten minutes.",
     },
     "ar": {
         "progress_title": "تقدم الختمة",
@@ -67,8 +67,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "progress_fullscreen": "ملء الشاشة",
         "progress_fullscreen_exit": "الخروج من ملء الشاشة",
         "progress_updates": "تتحدث هذه الصفحة تلقائيا كل 10 دقائق.",
-        "progress_link": "اعرض الختمة على شاشة",
-        "progress_lead_hint": "صفحة لشاشة أو جهاز عرض في المصلى، تظهر فيها تعديلاتك خلال عشر دقائق.",
+        "progress_link": "الختمة على شاشة",
+        "progress_lead_hint": "لشاشة في المصلى، تتحدث خلال عشر دقائق.",
     },
     "ur": {
         "progress_title": "ختمِ قرآن کی پیش رفت",
@@ -93,7 +93,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "progress_fullscreen": "پوری اسکرین",
         "progress_fullscreen_exit": "پوری اسکرین بند کریں",
         "progress_updates": "یہ صفحہ ہر 10 منٹ بعد خود تازہ ہوتا ہے۔",
-        "progress_link": "ختمِ قرآن اسکرین پر دکھائیں",
-        "progress_lead_hint": "نماز ہال میں ٹی وی یا پروجیکٹر کے لیے ایک صفحہ۔ آپ کی تبدیلیاں دس منٹ کے اندر اس پر آ جاتی ہیں۔",
+        "progress_link": "ختم اسکرین پر",
+        "progress_lead_hint": "نماز ہال کی اسکرین کے لیے؛ دس منٹ میں اپ ڈیٹ ہوتا ہے۔",
     },
 }

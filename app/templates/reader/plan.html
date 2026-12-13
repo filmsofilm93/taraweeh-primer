@@ -37,15 +37,13 @@
       <span class="plan-night-top">
         <span class="plan-night-label">{{ n.label }}</span>
         {%- if n.date_text %} <span class="plan-night-date">{{ n.date_text }}</span>{% endif %}
-      </span>
-      <span class="plan-night-range">{{ span(n.range.start, n.range.end, lang) }}</span>
-      <span class="plan-night-foot">
         <span class="plan-night-size">{{ n.size }}</span>
         {%- if not own %} <span class="plan-tag plan-tag--{{ n.state }}">{{ t(lang, 'plan_state_' ~ n.state) }}</span>{% endif %}
         {%- if own %} <span class="plan-tag plan-tag--tonight" data-tonight-tag hidden>{{ t(lang, 'plan_state_tonight') }}</span>{% endif %}
         {%- if n.changed %} <span class="plan-tag plan-tag--changed">{{ t(lang, 'plan_changed') }}</span>{% endif %}
         {%- if n.is_last %} <span class="plan-tag plan-tag--khatm">{{ t(lang, 'plan_khatm_tag') }}</span>{% endif %}
       </span>
+      <span class="plan-night-range">{{ span(n.range.start, n.range.end, lang) }}</span>
       <span class="plan-night-open" aria-hidden="true">{{ icon('down') }}</span>
     </summary>
     <div class="plan-night-body">
@@ -124,7 +122,6 @@
   <main class="single plan" id="plan" data-plan="{{ 'own' if own else 'mosque' }}"{% if own and view.pace %} data-plan-address="{{ view.address }}"{% endif %}>
   {% if not own %}
     {#- A mosque's month -#}
-    <p class="eyebrow"><span class="eyebrow-title">{{ mosque.name }}</span></p>
     <h1 class="card-title">{{ t(lang, 'plan_title') }}</h1>
     <section class="plan-summary">
       <p class="plan-pace">{{ t(lang, 'plan_pace', pace=view.pace_label) }}</p>
@@ -134,7 +131,6 @@
       <p class="plan-khatm">{{ khatm_line(view.khatm_label, view.khatm_date) }}</p>
       {% if view.state == 'before' and view.first_night_date %}<p class="plan-starts">{{ t(lang, 'plan_starts', date=view.first_night_date) }}</p>{% endif %}
       {% endif %}
-      <p class="plan-follow">{{ t(lang, 'plan_follow') }}</p>
     </section>
     {% if edit_path %}
     <p class="row-link plan-edit"><a href="{{ edit_path }}">{{ icon('again') }}<span>{{ t(lang, 'plan_lead_edit') }}</span>{{ icon('forward', flip=true) }}</a></p>
@@ -147,7 +143,7 @@
     <ol class="plan-nights">
       {% for n in view.nights %}{{ night_row(n) }}{% endfor %}
     </ol>
-    <p class="plan-note">{{ t(lang, 'plan_size_note') }}</p>
+    <p class="plan-note">{{ t(lang, 'plan_size_note') }} {{ t(lang, 'plan_follow') }}</p>
 
     <p class="single-links single-links--start">
       {% if view.state == 'complete' %}
@@ -160,7 +156,6 @@
 
   {% else %}
     {#- A plan of one's own -#}
-    <p class="eyebrow"><span class="eyebrow-title">{{ t(lang, 'app_name') }}</span></p>
     <h1 class="card-title">{{ t(lang, 'plan_title_own') }}</h1>
     <p class="plan-intro">{{ t(lang, 'plan_own_intro') }}</p>
     {% if view.blank %}
@@ -193,8 +188,7 @@
     <ol class="plan-nights">
       {% for n in view.nights %}{{ night_row(n) }}{% endfor %}
     </ol>
-    <p class="plan-note">{{ t(lang, 'plan_size_note') }}</p>
-    <p class="plan-note">{{ t(lang, 'plan_own_keep') }}</p>
+    <p class="plan-note">{{ t(lang, 'plan_size_note') }} {{ t(lang, 'plan_own_keep') }}</p>
     <p class="single-links single-links--start">
       <a class="button button--ghost" href="/plan">{{ t(lang, 'plan_own_again') }}</a>
     </p>

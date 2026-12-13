@@ -12,7 +12,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "listen_title": "Listen with meanings",
         "listen_intro": "The recitation, with each word's meaning under it.",
-        "listen_hint": "Each word lights up as it is recited. Tap a word to listen from there.",
+        "listen_hint": "Words light up as they are recited; tap one to start there.",
         "listen_meanings_in_en": "The meanings under the words are in English.",
         "listen_meanings_some_en": "Where a word has no Urdu meaning, its English meaning is shown.",
         "listen_part": "Part {n} of {total}",
@@ -42,7 +42,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "ar": {
         "listen_title": "استمع مع المعاني",
         "listen_intro": "التلاوة، ومعنى كل كلمة تحتها.",
-        "listen_hint": "تضيء كل كلمة حين تتلى. المس كلمة لتستمع من عندها.",
+        "listen_hint": "تضيء الكلمات وهي تتلى، والمس كلمة لتبدأ منها.",
         "listen_meanings_in_en": "معاني الكلمات تحتها بالإنجليزية.",
         "listen_meanings_some_en": "حيث لا يوجد للكلمة معنى بالأردية يظهر معناها بالإنجليزية.",
         "listen_part": "القسم {n} من {total}",
@@ -72,7 +72,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "ur": {
         "listen_title": "معانی کے ساتھ سنیں",
         "listen_intro": "تلاوت، اور ہر لفظ کے نیچے اس کا معنی۔",
-        "listen_hint": "ہر لفظ تلاوت کے ساتھ روشن ہوتا ہے۔ کسی لفظ کو چھوئیں تو وہیں سے سنیں۔",
+        "listen_hint": "تلاوت کے ساتھ الفاظ روشن ہوتے ہیں؛ کسی لفظ کو چھوئیں تو وہیں سے شروع۔",
         "listen_meanings_in_en": "الفاظ کے نیچے معانی انگریزی میں ہیں۔",
         "listen_meanings_some_en": "جس لفظ کا اردو معنی موجود نہیں، اس کا انگریزی معنی دکھایا گیا ہے۔",
         "listen_part": "{total} میں سے حصہ {n}",

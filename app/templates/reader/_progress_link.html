@@ -1,4 +1,4 @@
 {#- A link to the mosque's progress page (app/routes/progress.py).
-    Included by nights.html under the list: a quiet row, for whoever puts the
+    Included by nights.html in its row of small links, for whoever puts the
     khatm on a screen in the prayer hall. -#}
-<p class="row-link"><a href="/m/{{ mosque.slug }}/progress">{{ icon('moon') }}<span>{{ t(lang, 'progress_link') }}</span>{{ icon('forward', flip=true) }}</a></p>
+<li><a href="/m/{{ mosque.slug }}/progress">{{ icon('moon') }}<span>{{ t(lang, 'progress_link') }}</span></a></li>

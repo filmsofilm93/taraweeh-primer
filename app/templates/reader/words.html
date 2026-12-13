@@ -73,56 +73,78 @@
     <p class="wp-intro">{{ t(lang, 'words_no_night') }}</p>
     <p class="row-link"><a href="{{ back }}">{{ icon('moon') }}<span>{{ t(lang, 'words_back') }}</span>{{ icon('forward', flip=true) }}</a></p>
   {% else %}
-    {% if night_label %}<p class="eyebrow">{{ night_label }}</p>{% endif %}
     <h1 class="card-title">{% if not mosque %}{{ t(lang, 'words_title_range') }}{% elif is_tonight %}{{ t(lang, 'words_title') }}{% else %}{{ t(lang, 'words_title_past', night=night_label) }}{% endif %}</h1>
     {% if range %}<p class="card-range">{{ span(range.start, range.end, lang) }}</p>{% endif %}
     <p class="wp-intro">{{ t(lang, 'words_intro') }} {{ t(lang, 'words_total', n='{:,}'.format(w.total)) }}</p>
 
-    <nav class="wp-nav" aria-label="{{ t(lang, 'words_nav') }}">
-      <a href="#ten">{{ t(lang, 'words_key_heading') }}</a>
-      <a href="#common">{{ t(lang, 'words_common_heading') }}</a>
-      <a href="#pieces">{{ t(lang, 'words_pieces_heading') }}</a>
-      <a href="#phrases">{{ t(lang, 'words_phrases_heading') }}</a>
-      <a href="#find">{{ t(lang, 'words_find_heading') }}</a>
-      {% if listen_path %}<a href="{{ listen_path }}">{{ t(lang, 'listen_title') }}</a>{% endif %}
-    </nav>
+    {#- Find a word heard in the prayer by typing how it sounded (js/words.js): first, as a search box. -#}
+    <section class="wp-find" id="find" aria-labelledby="find-title">
+      <h2 class="wp-find-title" id="find-title">{{ t(lang, 'words_find_heading') }}</h2>
+      <noscript><p class="wp-hint">{{ t(lang, 'words_find_noscript') }}</p></noscript>
+      <form class="ww-find" data-find hidden role="search" action="#find">
+        <label class="visually-hidden" for="find-input">{{ t(lang, 'words_find_label') }}</label>
+        <div class="ww-find-row">
+          <input class="ww-find-input" id="find-input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="{{ t(lang, 'words_find_placeholder') }}" data-find-input>
+          <button type="submit" class="button button--gold">{{ t(lang, 'words_find_button') }}</button>
+        </div>
+      </form>
+      <div class="ww-find-results" data-find-results aria-live="polite"
+           data-tonight="{{ t(lang, 'words_find_tonight') }}"
+           data-quran="{{ t(lang, 'words_find_quran') }}"
+           data-more="{{ t(lang, 'words_find_more') }}"
+           data-loading="{{ t(lang, 'words_find_loading') }}"
+           data-none="{{ t(lang, 'words_find_none') }}"
+           data-none-quran="{{ t(lang, 'words_find_none_quran') }}"
+           data-failed="{{ t(lang, 'words_find_failed') }}"
+           data-first="{{ t(lang, 'words_find_first', ref='{ref}') }}"
+           data-times-tonight="{{ t(lang, 'words_times_tonight', n='{n}') }}"
+           data-times-quran="{{ t(lang, 'words_times_quran', n='{n}') }}"
+           data-meaning-en="{{ t(lang, 'words_meaning_in_en') }}"
+           data-hear="{{ t(lang, 'words_listen_word') }}"></div>
+    </section>
 
-    {#- The ten words that carry these verses: their commonest content words. -#}
+    {#- The ten words that carry these verses: one paper panel, a row each; a row opens
+        onto its root, dictionary form, counts, recording and places. -#}
     <section class="wp-section" id="ten" aria-labelledby="ten-title">
       <h2 class="wp-heading" id="ten-title">{{ t(lang, 'words_key_heading') }}</h2>
       <p class="wp-lead">{{ t(lang, 'words_key_intro', percent=w.keys_share ~ '%') }}</p>
-      <ol class="ww-keys">
+      <ol class="paper ww-keys">
         {% for k in w.keys %}
         <li class="ww-key">
-          <div class="paper ww-card">
-            <p class="ww-head">
+          <details class="ww-key-box">
+            <summary class="ww-key-head">
               <span class="ww-rank" aria-hidden="true">{{ loop.index }}</span>
-              {{ qword(k.written, 'ww-big') }}
-              {{ hear(k.audio, k.sound or k.lemma, lang) }}
-            </p>
-            <p class="ww-gloss">
-              {% if k.sound %}<span class="ww-sound" lang="ar-Latn" dir="ltr" translate="no">{{ k.sound }}</span>{% endif %}
-              {% if k.sound and k.meaning %}<span class="dot" aria-hidden="true">·</span>{% endif %}
-              {{ meaning(k.meaning, k.meaning_lang, lang) }}
-            </p>
-            <dl class="ww-facts">
-              <div><dt>{{ t(lang, 'words_root') }}</dt><dd>{% if k.root %}<span class="ww-root" lang="ar" dir="rtl" translate="no">{{ k.root }}</span>{% else %}{{ t(lang, 'words_no_root') }}{% endif %}</dd></div>
-              <div><dt>{{ t(lang, 'words_key_dictionary') }}</dt><dd><span class="ww-lemma" lang="ar" dir="rtl" translate="no">{{ k.lemma }}</span></dd></div>
-              <div><dt>{{ t(lang, 'words_tonight') }}</dt><dd><bdi>{{ k.count }}</bdi></dd></div>
-              <div><dt>{{ t(lang, 'words_in_quran') }}</dt><dd><bdi>{{ '{:,}'.format(k.total) }}</bdi></dd></div>
-            </dl>
-            {% if k.places %}<p class="ww-places"><span class="ww-places-label">{{ t(lang, 'words_where') }}:</span> {{ places(k.places, k.more_places, lang) }}</p>{% endif %}
-          </div>
+              {{ qword(k.written, 'ww-key-word') }}
+              <span class="ww-key-gloss">
+                {% if k.sound %}<span class="ww-sound" lang="ar-Latn" dir="ltr" translate="no">{{ k.sound }}</span>{% endif %}
+                {{ meaning(k.meaning, k.meaning_lang, lang) }}
+              </span>
+              <span class="ww-key-count" title="{{ t(lang, 'words_times_tonight', n=k.count) }}"><bdi>{{ k.count }}</bdi><span class="visually-hidden"> {{ t(lang, 'words_tonight') }}</span></span>
+            </summary>
+            <div class="ww-key-body">
+              <p class="ww-key-facts">
+                {{ hear(k.audio, k.sound or k.lemma, lang) }}
+                <span>{{ t(lang, 'words_root') }}: {% if k.root %}<span class="ww-root" lang="ar" dir="rtl" translate="no">{{ k.root }}</span>{% else %}{{ t(lang, 'words_no_root') }}{% endif %}</span>
+                <span>{{ t(lang, 'words_key_dictionary') }}: <span class="ww-lemma" lang="ar" dir="rtl" translate="no">{{ k.lemma }}</span></span>
+                <span>{{ t(lang, 'words_times_quran', n='{:,}'.format(k.total)) }}</span>
+              </p>
+              {% if k.places %}<p class="ww-places"><span class="ww-places-label">{{ t(lang, 'words_where') }}:</span> {{ places(k.places, k.more_places, lang) }}</p>{% endif %}
+            </div>
+          </details>
         </li>
         {% endfor %}
       </ol>
     </section>
 
-    {#- The Quran's hundred commonest words, each opening onto its first place here. -#}
-    <section class="wp-section" id="common" aria-labelledby="common-title">
-      <h2 class="wp-heading" id="common-title">{{ t(lang, 'words_common_heading') }}</h2>
-      <p class="wp-lead">{{ t(lang, 'words_common_intro', percent=w.common_quran_share ~ '%', n=w.common_known, share=w.common_share ~ '%') }}</p>
-      <p class="wp-hint">{{ t(lang, 'words_common_hint') }}</p>
+    {#- The Quran's hundred commonest words, folded until opened; each opens onto its first place here. -#}
+    <details class="wp-section wp-fold" id="common">
+      <summary class="wp-fold-head">
+        <h2 class="wp-heading" id="common-title">{{ t(lang, 'words_common_heading') }}</h2>
+        <span class="wp-fold-sub">{{ t(lang, 'words_common_sub', n=w.common_known) }}</span>
+        <span class="wp-fold-open" aria-hidden="true">{{ icon('down') }}</span>
+      </summary>
+      <p class="wp-lead">{{ t(lang, 'words_common_intro', percent=w.common_quran_share ~ '%', n=w.common_known, share=w.common_share ~ '%') }} {{ t(lang, 'words_common_hint') }}</p>
       <div class="ww-known" data-known-line hidden>
         <p class="ww-known-text" data-known-text aria-live="polite"
            data-none="{{ t(lang, 'words_known_none') }}"
@@ -164,11 +186,15 @@
         </li>
         {% endfor %}
       </ol>
-    </section>
+    </details>
 
-    {#- The small pieces joined to words: and, so, with, the; him, them, you. -#}
-    <section class="wp-section" id="pieces" aria-labelledby="pieces-title">
-      <h2 class="wp-heading" id="pieces-title">{{ t(lang, 'words_pieces_heading') }}</h2>
+    {#- The small pieces joined to words: and, so, with, the; him, them, you. Folded until opened. -#}
+    <details class="wp-section wp-fold" id="pieces">
+      <summary class="wp-fold-head">
+        <h2 class="wp-heading" id="pieces-title">{{ t(lang, 'words_pieces_heading') }}</h2>
+        <span class="wp-fold-sub">{{ t(lang, 'words_pieces_sub', n='{:,}'.format(w.pieces_count)) }}</span>
+        <span class="wp-fold-open" aria-hidden="true">{{ icon('down') }}</span>
+      </summary>
       <p class="wp-lead">{{ t(lang, 'words_pieces_intro', n='{:,}'.format(w.pieces_count)) }}</p>
       <ul class="ww-pieces">
         {% for p in w.pieces %}
@@ -182,71 +208,46 @@
         </li>
         {% endfor %}
       </ul>
-    </section>
+    </details>
 
-    {#- Runs of words in these verses that the Quran says again, word for word. -#}
-    <section class="wp-section" id="phrases" aria-labelledby="phrases-title">
-      <h2 class="wp-heading" id="phrases-title">{{ t(lang, 'words_phrases_heading') }}</h2>
+    {#- Runs of words in these verses that the Quran says again, word for word: one paper
+        panel, a row each, opening onto where else it comes. Folded until opened. -#}
+    <details class="wp-section wp-fold" id="phrases">
+      <summary class="wp-fold-head">
+        <h2 class="wp-heading" id="phrases-title">{{ t(lang, 'words_phrases_heading') }}</h2>
+        <span class="wp-fold-sub">{% if w.phrases %}{{ t(lang, 'words_phrases_sub', n=w.phrases|length) }}{% else %}{{ t(lang, 'words_phrases_none') }}{% endif %}</span>
+        <span class="wp-fold-open" aria-hidden="true">{{ icon('down') }}</span>
+      </summary>
       {% if w.phrases %}
       <p class="wp-lead">{{ t(lang, 'words_phrases_intro') }}</p>
-      <ol class="ww-phrases">
+      <ol class="paper ww-phrases">
         {% for ph in w.phrases %}
         {% set joined = {'hafs': ph.words|map(attribute='written.hafs')|join(' '), 'indopak': (ph.words|map(attribute='written.indopak')|join(' ')) if ph.words[0].written.indopak else ''} %}
         <li class="ww-phrase">
-          <div class="paper ww-card">
-            <p class="ww-phrase-text">{{ qword(joined) }}</p>
-            {% if ph.meaning %}<p class="ww-gloss">{{ meaning(ph.meaning, ph.meaning_lang, lang) }}</p>{% endif %}
-            <p class="ww-phrase-count">{{ t(lang, 'words_phrase_count', n=ph.total) }}</p>
+          <details class="ww-phrase-box">
+            <summary class="ww-phrase-head">
+              <span class="ww-phrase-text">{{ qword(joined) }}</span>
+              {% if ph.meaning %}<span class="ww-gloss">{{ meaning(ph.meaning, ph.meaning_lang, lang) }}</span>{% endif %}
+              <span class="ww-phrase-count">{{ t(lang, 'words_phrase_count', n=ph.total) }}</span>
+            </summary>
             <p class="ww-places"><span class="ww-places-label">{{ t(lang, 'words_phrase_tonight') }}:</span> {{ places(ph.here, 0, lang) }}</p>
             {% if ph.elsewhere %}
             <p class="ww-places"><span class="ww-places-label">{{ t(lang, 'words_phrase_elsewhere') }}:</span> {{ places(ph.elsewhere, 0, lang) }}{% if ph.more %} {{ t(lang, 'words_phrase_more_' ~ ('one' if ph.more == 1 else ('two' if ph.more == 2 else 'many')), n=ph.more) }}{% endif %}</p>
             {% endif %}
-          </div>
+          </details>
         </li>
         {% endfor %}
       </ol>
-      {% else %}
-      <p class="wp-lead">{{ t(lang, 'words_phrases_none') }}</p>
       {% endif %}
-    </section>
+    </details>
 
-    {#- Find a word heard in the prayer by typing how it sounded (js/words.js). -#}
-    <section class="wp-section" id="find" aria-labelledby="find-title">
-      <h2 class="wp-heading" id="find-title">{{ t(lang, 'words_find_heading') }}</h2>
-      <p class="wp-lead">{{ t(lang, 'words_find_intro') }}</p>
-      <noscript><p class="wp-hint">{{ t(lang, 'words_find_noscript') }}</p></noscript>
-      <form class="ww-find" data-find hidden role="search" action="#find">
-        <label class="ww-find-label" for="find-input">{{ t(lang, 'words_find_label') }}</label>
-        <div class="ww-find-row">
-          <input class="ww-find-input" id="find-input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-                 placeholder="{{ t(lang, 'words_find_placeholder') }}" data-find-input>
-          <button type="submit" class="button button--gold">{{ t(lang, 'words_find_button') }}</button>
-        </div>
-      </form>
-      <div class="ww-find-results" data-find-results aria-live="polite"
-           data-tonight="{{ t(lang, 'words_find_tonight') }}"
-           data-quran="{{ t(lang, 'words_find_quran') }}"
-           data-more="{{ t(lang, 'words_find_more') }}"
-           data-loading="{{ t(lang, 'words_find_loading') }}"
-           data-none="{{ t(lang, 'words_find_none') }}"
-           data-none-quran="{{ t(lang, 'words_find_none_quran') }}"
-           data-failed="{{ t(lang, 'words_find_failed') }}"
-           data-first="{{ t(lang, 'words_find_first', ref='{ref}') }}"
-           data-times-tonight="{{ t(lang, 'words_times_tonight', n='{n}') }}"
-           data-times-quran="{{ t(lang, 'words_times_quran', n='{n}') }}"
-           data-meaning-en="{{ t(lang, 'words_meaning_in_en') }}"
-           data-hear="{{ t(lang, 'words_listen_word') }}"></div>
-    </section>
-
+    {#- Where it all comes from, in one short block. The corpus's name and link stay on every
+        page that shows its roots and forms (its terms). -#}
     <div class="wp-notes">
-      <p class="trust">{{ icon('shield') }} {{ t(lang, 'words_credit_counted') }}</p>
-      <p class="credit">{{ t(lang, 'words_credit_corpus', name=latin(corpus_name), link='<a href="' ~ corpus_url ~ '" target="_blank" rel="noopener" lang="en" dir="ltr" translate="no">corpus.quran.com</a>')|safe }}</p>
-      {% if lang == 'ur' %}
-      <p class="credit">{{ t(lang, 'words_credit_meanings_ur', source=latin('Quran Foundation'), other=latin('QUL'))|safe }}</p>
-      {% else %}
-      <p class="credit">{{ t(lang, 'words_credit_meanings_en', source=latin('QUL'))|safe }}</p>
-      {% endif %}
-      <p class="credit">{{ t(lang, 'words_credit_sounds', source=latin('Quran Foundation, Quran.com'))|safe }}</p>
+      <p class="credit">{{ icon('shield') }} {{ t(lang, 'words_credit_counted') }}
+        {{ t(lang, 'words_credit_corpus', name=latin(corpus_name), link='<a href="' ~ corpus_url ~ '" target="_blank" rel="noopener" lang="en" dir="ltr" translate="no">corpus.quran.com</a>')|safe }}
+        {% if lang == 'ur' %}{{ t(lang, 'words_credit_meanings_ur', source=latin('Quran Foundation'), other=latin('QUL'))|safe }}{% else %}{{ t(lang, 'words_credit_meanings_en', source=latin('QUL'))|safe }}{% endif %}
+        {{ t(lang, 'words_credit_sounds', source=latin('Quran Foundation, Quran.com'))|safe }}</p>
     </div>
   {% endif %}
   </main>

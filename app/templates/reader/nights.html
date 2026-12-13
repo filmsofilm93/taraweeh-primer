@@ -39,9 +39,6 @@
 
       {% include "reader/_lanterns.html" %}
 
-      {#- The whole month, nights to come included (app/plan.py). -#}
-      <p class="row-link"><a href="/m/{{ mosque.slug }}/plan">{{ icon('star') }}<span>{{ t(lang, 'plan_title') }}</span>{{ icon('forward', flip=true) }}</a></p>
-
       {% if view.rows %}
       <ol class="nights" reversed>
         {% for row in view.rows %}
@@ -50,9 +47,8 @@
             {#- The night's own moon, at its phase. The label beside it already says which night. -#}
             <span class="nights-moon" aria-hidden="true">{{ moon_mini(row.number) }}</span>
             <span class="nights-text">
-              <span class="nights-label">{{ row.label }}</span>
+              <span class="nights-top"><span class="nights-label">{{ row.label }}</span> <span class="nights-juz">{{ row.progress.label }}{% if not row.ready %} <span class="nights-note">· {{ t(lang, 'reader_nights_not_ready') }}</span>{% endif %}</span></span>
               <span class="nights-range">{{ ref(row.range.start) }} <span>{{ t(lang, 'reader_range_to') }}</span> {{ ref(row.range.end) }}</span>
-              <span class="nights-juz">{{ row.progress.label }}{% if not row.ready %} <span class="nights-note">· {{ t(lang, 'reader_nights_not_ready') }}</span>{% endif %}</span>
             </span>
             {{ icon('forward', flip=true) }}
           </a>
@@ -63,7 +59,11 @@
       <p class="empty">{{ t(lang, 'reader_nights_empty') }}</p>
       {% endif %}
 
-      {% include "reader/_progress_link.html" %}
+      {#- The whole month (app/plan.py) and the khatm on a screen (app/progress.py): two small links. -#}
+      <ul class="links links--compact">
+        <li><a href="/m/{{ mosque.slug }}/plan">{{ icon('star') }}<span>{{ t(lang, 'plan_title') }}</span></a></li>
+        {% include "reader/_progress_link.html" %}
+      </ul>
 
       {% if view.tonight or view.before %}
       <p class="single-links single-links--start">
