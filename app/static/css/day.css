@@ -400,6 +400,8 @@ html[lang="ur"] .day-note { line-height: 2; }
      cross-fade of the whole page, where the browser can draw one. */
   html.day-turning::view-transition-old(root),
   html.day-turning::view-transition-new(root) { animation-duration: 1.4s; animation-timing-function: var(--ease-calm); }
+  /* The moon fades with the page here; its own name (motion.css) would lift it over an open panel. */
+  html.day-turning .moon-stage--shamsa .cover-moon { view-transition-name: none; }
 }
 
 @keyframes day-turn { to { transform: rotate(360deg); } }
