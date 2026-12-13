@@ -549,7 +549,7 @@ makes sure the app is using Replit's database and not a temporary file.
    and no "is not set" line for any secret you added in Replit step 4. (`BASE_URL` is
    not in that list: it is checked after publishing.)
 3. The **Preview** shows the home page, "Tonight's taraweeh in 2 minutes", with
-   "Set up your mosque" and "See tonight at the demo mosque".
+   the menu "Try it at the demo mosque" (eight tiles) and "Set up your mosque".
 
 Do this step even if you are in a hurry: Replit's documentation says it creates
 the production database when you publish "provided your development database
@@ -637,8 +637,8 @@ is not signed in to anything.
 2. Paste the address from Replit step 6.
 3. Do the same on a phone that is not signed in to Replit.
 
-You should see the home page with "Set up your mosque" and "See tonight at the
-demo mosque". If you see a Replit sign-in page instead, the access setting in
+You should see the home page with the menu "Try it at the demo mosque" and
+"Set up your mosque". If you see a Replit sign-in page instead, the access setting in
 Replit step 6 is not Public.
 
 Then check four more things:
