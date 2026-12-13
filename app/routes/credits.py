@@ -181,6 +181,10 @@ def credits_page():
         tilawa_models=(TILAWA_LICENCE, CC_BY_URL),
         tilawa_notice=TILAWA_NOTICE,
         tilawa_notices_url=url_for("static", filename="vendor/tilawa/NOTICE-tilawa.md"),
+        adhan=("adhan", "github.com/batoulapps/adhan-js", "https://github.com/batoulapps/adhan-js"),
+        adhan_licence=("MIT", url_for("static", filename="vendor/adhan/LICENSE")),
+        geonames=("GeoNames", "geonames.org", "https://www.geonames.org/"),
+        geonames_licence=("CC BY 4.0", CC_BY_URL),
         fonts=[
             {
                 "name": font.name,
