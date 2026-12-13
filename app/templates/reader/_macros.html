@@ -6,6 +6,7 @@
     - A book quote shows the Arabic as stored, the app's own translation labelled as such,
       and its citation. Lead-in lines come from code (the view model), never from the model.
 -#}
+{% from "_day.html" import day_menu %}
 
 {% macro icon(name, flip=false) -%}
 <svg class="icon{% if flip %} icon--flip{% endif %}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -287,6 +288,14 @@
       </ul>
     </div>
     {% endif %}
+    {#- Every source, credit and licence, on a page of its own (Qasim, 13 Dec 2026:
+        "one separate tab that people can click somewhere in a menu"). It carries the
+        page the reader is on, for its back link. -#}
+    {%- set on_credits = here.startswith('/credits') %}
+    <ul class="lang-menu-list lang-menu-more">
+      <li><a class="lang-menu-credits" href="{{ here if on_credits else '/credits?from=' ~ (here|urlencode) }}"{% if on_credits %} aria-current="page"{% endif %}>
+        <span>{{ t(lang, 'credits_title') }}</span><span class="lang-menu-mark" aria-hidden="true">{{ icon('info') }}</span></a></li>
+    </ul>
   </div>
 </details>
 {%- endmacro %}
@@ -313,6 +322,7 @@
     <span class="size-glyph" aria-hidden="true" lang="en" dir="ltr">A<span class="size-glyph-big">A</span></span>
     <span class="size-steps" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
+  {{ day_menu(lang) }}
 </div>
 {%- endmacro %}
 

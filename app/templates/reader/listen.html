@@ -15,9 +15,6 @@
 {% extends "reader/layout.html" %}
 {% from "reader/_macros.html" import tools, icon, span, quran_text %}
 
-{#- A name kept in Latin letters on every page (a source, the reciter). -#}
-{% macro latin(text) -%}<span lang="en" dir="ltr" translate="no">{{ text }}</span>{%- endmacro %}
-
 {#- Links to the part before and the part after, when there are any. -#}
 {% macro part_links(page, part_urls, lang) -%}
 {% if page.previous or page.next %}
@@ -139,15 +136,6 @@
       {{ part_links(page, part_urls, lang) }}
     </nav>
     {% endif %}
-
-    {#- Every source in one short block. -#}
-    {%- set sep = '<span class="dot" aria-hidden="true">·</span>'|safe %}
-    <p class="lp-credits credit">
-      {%- if page.reciter %}{{ t(lang, 'listen_credit_reciter', name=latin(page.reciter))|safe }} {{ sep }} {% endif %}
-      {%- if lang == 'ur' %}{{ t(lang, 'listen_credit_meanings_ur', source=latin(sources.quran_foundation))|safe }} {{ sep }} {% endif %}
-      {%- if lang != 'ur' or 'en' in page.meaning_langs %}{{ t(lang, 'listen_credit_meanings_en', source=latin(sources.qul))|safe }} {{ sep }} {% endif %}
-      {{- t(lang, 'listen_credit_timings', source=latin(sources.quran_foundation))|safe }} {{ sep }}
-      {{ t(lang, 'listen_credit_sounds', source=latin(sources.quran_foundation))|safe }}</p>
   {% endif %}
   </main>
 </div>

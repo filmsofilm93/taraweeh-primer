@@ -102,8 +102,6 @@ html[lang="ar"] .lv-listen { font-family: var(--font-arabic-text); font-weight: 
 .lv-list li + li { margin-top: 2px; }
 .listen-sounds .lv-list .lw-sound { display: inline; margin-inline-start: 6px; }
 
-.lp-credits { margin-top: 24px; font-size: 0.78rem; line-height: 1.6; }
-
 @media (max-width: 359px) {
   .lw { max-width: 8.5rem; padding-inline: 4px; }
   .lp-sounds { margin-inline-start: 0; }

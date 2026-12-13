@@ -236,7 +236,9 @@ def test_the_page_reads_in_each_language(client, session, language):
     from app.i18n import t
 
     assert t(language, "recite_title") in text
-    assert "tilawa.dev" in text  # the models' licence asks for the credit
+    # Tilawa's models' licence asks for the credit: it is on the Credits page, which the
+    # language menu reaches (Qasim, 13 Dec 2026), and not repeated here.
+    assert "tilawa.dev" not in text and 'href="/credits?from=' in text
 
 
 def test_the_page_loads_the_listening_script_only_from_this_site(client, session):

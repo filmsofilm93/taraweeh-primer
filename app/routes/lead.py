@@ -76,7 +76,8 @@ RESERVED_SLUGS = frozenset(
     edit pin poster prep retry created signout tonight nights night print lang progress picture
     css js img fonts vendor
     recite verse questions
-    plan words listen find
+    plan words listen find credits
+    day zones
     script app
     admin api about help login logout account settings test null none
     """.split()

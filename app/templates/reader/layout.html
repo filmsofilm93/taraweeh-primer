@@ -3,6 +3,8 @@
     as scripted, restores the text size and opens on the card in the address). -#}
 {% extends "base.html" %}
 {% from "reader/_moon.html" import night_sky %}
+{#- Light mode (base.html, _day.html) is offered on the reader's pages. -#}
+{% set day_pages = true %}
 {% block title %}{{ t(lang, 'reader_title') }}{% if mosque %} · {{ mosque.name }}{% endif %}{% endblock %}
 {% block head %}
   {#- The name a phone gives this page on its home screen. -#}
@@ -29,6 +31,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin
         href="{{ url_for('static', filename='fonts/' ~ {'ur': 'noto-nastaliq-urdu-arabic-400-normal.woff2', 'ar': 'noto-sans-arabic-arabic-400-normal.woff2'}.get(lang, 'instrument-sans-latin-400-normal.woff2')) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
+  {#- The Credits page, and its way in at the foot of the language menu. -#}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/credits.css') }}">
   <script>
     (function (d) {
       var e = d.documentElement;

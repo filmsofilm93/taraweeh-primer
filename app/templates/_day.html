@@ -1,0 +1,71 @@
+{#- Light mode and prayer times (Qasim, 13 Dec 2026): one button among a page's
+    tools that opens a small panel. At its top, the light mode switch: on, the
+    page is sunny by day and turns to the night look by itself at Maghrib, then
+    back at sunrise; off, it is the night look all day. Below it, the day's
+    prayer times, the place they are for, and the method.
+
+    Everything is worked out in the reader's browser (static/js/day.js, with the
+    adhan library), so the panel is hidden until that script shows it: without
+    scripts the page simply keeps the night look. ``day_place()`` (routes/day.py)
+    is the mosque's own place on a mosque's page; the phone's location, when the
+    reader gives it, stays on the phone.
+
+    Every word the script writes in comes from here, as data attributes. -#}
+{% macro day_menu(lang) -%}
+{%- set place = day_place() %}
+<details class="day-menu" data-day-menu hidden
+  {%- if place %} data-lat="{{ place.lat }}" data-lon="{{ place.lon }}" data-tz="{{ place.tz }}" data-place="{{ place.name }}" data-source="{{ place.source }}" data-country="{{ place.country }}"{% endif %}
+  data-zones="{{ url_for('day.zones') }}"
+  data-s-until="{{ t(lang, 'day_state_until') }}" data-s-back="{{ t(lang, 'day_state_back') }}"
+  data-s-off="{{ t(lang, 'day_state_off') }}" data-s-unknown="{{ t(lang, 'day_state_unknown') }}"
+  data-s-today="{{ t(lang, 'day_times_today') }}" data-s-tomorrow="{{ t(lang, 'day_times_tomorrow') }}"
+  data-s-city="{{ t(lang, 'day_place_city') }}" data-s-zone="{{ t(lang, 'day_place_zone') }}"
+  data-s-here="{{ t(lang, 'day_place_here') }}" data-s-none="{{ t(lang, 'day_place_none') }}"
+  data-s-locating="{{ t(lang, 'day_locating') }}" data-s-failed="{{ t(lang, 'day_location_failed') }}">
+  <summary class="day-button" title="{{ t(lang, 'day_menu_label') }}">
+    <svg class="day-icon day-icon--sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
+    <span class="visually-hidden">{{ t(lang, 'day_menu_label') }}</span>
+  </summary>
+  <div class="day-panel">
+    <button type="button" class="day-switch" role="switch" aria-checked="false" data-day-switch aria-describedby="day-state">
+      <span class="day-switch-name">{{ t(lang, 'day_light') }}</span>
+      <span class="day-switch-track" aria-hidden="true"><span class="day-switch-knob"></span></span>
+    </button>
+    <p class="day-state" id="day-state" data-day-state aria-live="polite">{{ t(lang, 'day_state_off') }}</p>
+
+    <section class="day-times" aria-labelledby="day-times-title">
+      <p class="day-title" id="day-times-title" data-day-title>{{ t(lang, 'day_times_today') }}</p>
+      <ol class="day-list" data-day-list>
+        {%- for name in ('fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha') %}
+        <li class="day-row{% if name == 'sunrise' %} day-row--sun{% endif %}" data-prayer="{{ name }}">
+          <span class="day-name">{{ t(lang, 'day_' ~ name) }}<span class="day-next"> · {{ t(lang, 'day_next') }}</span></span>
+          <time class="day-time">--:--</time>
+        </li>
+        {%- endfor %}
+      </ol>
+      <p class="day-place"><span data-day-place>{{ t(lang, 'day_place_none') }}</span></p>
+      <p class="day-actions">
+        <button type="button" class="day-link" data-day-locate>{{ t(lang, 'day_use_location') }}</button>
+        <button type="button" class="day-link" data-day-forget hidden>{{ t(lang, 'day_forget_location') }}</button>
+      </p>
+      <details class="day-settings">
+        <summary>{{ t(lang, 'day_settings') }}</summary>
+        <label class="day-field"><span>{{ t(lang, 'day_method') }}</span>
+          <select data-day-method>
+            {%- for method in ('MuslimWorldLeague', 'NorthAmerica', 'MoonsightingCommittee', 'UmmAlQura', 'Egyptian', 'Karachi', 'Dubai', 'Qatar', 'Kuwait', 'Singapore', 'Turkey', 'Tehran') %}
+            <option value="{{ method }}">{{ t(lang, 'day_method_' ~ method) }}</option>
+            {%- endfor %}
+          </select>
+        </label>
+        <label class="day-field"><span>{{ t(lang, 'day_asr_label') }}</span>
+          <select data-day-asr>
+            <option value="standard">{{ t(lang, 'day_asr_standard') }}</option>
+            <option value="hanafi">{{ t(lang, 'day_asr_hanafi') }}</option>
+          </select>
+        </label>
+      </details>
+      <p class="day-note">{{ t(lang, 'day_note') }}</p>
+    </section>
+  </div>
+</details>
+{%- endmacro %}

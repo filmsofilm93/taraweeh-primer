@@ -1,8 +1,12 @@
 {# The frame of the lead's pages: the same night sky as the reader's pages, the
-   app's name on top, notices, and a way to report a problem. Extends base.html
+   app's name on top, notices, and at the foot the Credits page and a way to
+   report a problem. Extends base.html
    through its blocks. #}
 {% extends "base.html" %}
 {% from "reader/_moon.html" import night_sky %}
+{% from "_day.html" import day_menu %}
+{#- Light mode (base.html, _day.html) is offered on the lead's pages. -#}
+{% set day_pages = true %}
 {% block title %}{% block page_title %}{% endblock %} · {{ t(lang, 'app_name') }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -19,6 +23,7 @@
       </svg>
       {{ t(lang, 'app_name') }}
     </a>
+    {{ day_menu(lang) }}
   </header>
   <main id="main" class="lead-main {% block main_class %}{% endblock %}">
     {% for category, message in get_flashed_messages(with_categories=true) %}
@@ -26,11 +31,14 @@
     {% endfor %}
     {% block main %}{% endblock %}
   </main>
-  {% if report_email %}
-    <footer class="lead-foot">
-      <a class="alone" href="mailto:{{ report_email }}">{{ t(lang, 'lead_foot_report') }}</a>
-    </footer>
-  {% endif %}
+  {#- Every source, credit and licence is on the Credits page, never repeated on a page. -#}
+  <footer class="lead-foot">
+    <a class="alone" href="/credits?from={{ request.path|urlencode }}">{{ t(lang, 'credits_title') }}</a>
+    {%- if report_email %}
+    <span aria-hidden="true">&nbsp;·&nbsp;</span>
+    <a class="alone" href="mailto:{{ report_email }}">{{ t(lang, 'lead_foot_report') }}</a>
+    {%- endif %}
+  </footer>
 {% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/lead.js') }}" defer></script>

@@ -3,13 +3,13 @@
 Only interface wording lives here. Quran text, translations and book quotes
 never do: those come from the Quran sources and from Qaf. The strings
 themselves are in ``app/strings/`` (common, reader, lead, language, recite,
-lanterns, share_picture, progress) and
+lanterns, share_picture, progress, words, listen, plan, credits) and
 merged here. A key a language does not have yet is shown in English.
 """
 
 from __future__ import annotations
 
-from .strings import common, language, lanterns, lead, listen, plan, progress, reader, recite, share_picture, words
+from .strings import common, credits, day, language, lanterns, lead, listen, plan, progress, reader, recite, share_picture, words
 
 #: Every language a reader can choose, in the order they are listed for
 #: people: English, then Arabic (the second language by default), then Urdu.
@@ -31,7 +31,7 @@ def _merge(*modules) -> dict[str, dict[str, str]]:
 
 
 STRINGS: dict[str, dict[str, str]] = _merge(
-    common, reader, lead, language, recite, lanterns, share_picture, progress, words, listen, plan
+    common, reader, lead, language, recite, lanterns, share_picture, progress, words, listen, plan, credits, day
 )
 
 
