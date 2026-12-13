@@ -1,9 +1,8 @@
 {% from "reader/_macros.html" import icon, ref, play, verse_paper, quote_block %}
-{% from "reader/cards/_nav.html" import card_nav, eyebrow %}
+{% from "reader/cards/_nav.html" import card_nav %}
 {% set past = not view.is_tonight %}
 <section class="card card--listen" id="card-{{ n }}" aria-labelledby="card-{{ n }}-title" tabindex="-1">
   <div class="card-body">
-    {{ eyebrow(n, total, card.title) }}
     <h2 class="card-title" id="card-{{ n }}-title">{{ t(lang, 'reader_listen_heading') }}</h2>
 
     {% for verse in view.listen_for %}
@@ -43,43 +42,16 @@
     </p>
     {% endif %}
 
-    {#- The Words page (app/words.py) and Listen with meanings (app/listen.py):
-        the night's words taught in its verses, and the recitation with each word lit. -#}
+    {#- Three ways to go further with the night's verses, in one quiet row: Listen with
+        meanings (app/listen.py), the Words page (app/words.py) and Recite with Tilawa
+        (app/recite.py), whose page also finds a verse heard in the prayer. -#}
     {% if view.night %}
     {% set night_base = '/m/' ~ mosque.slug ~ ('' if view.is_tonight else '/night/' ~ view.night) %}
-    <p class="row-link way-in way-in--listen">
-      <a href="{{ night_base }}/listen">
-        {{ icon('play') }}
-        <span><span class="way-title">{{ t(lang, 'listen_way_in') }}</span> <span class="way-sub">{{ t(lang, 'listen_way_in_sub') }}</span></span>
-        {{ icon('forward', flip=true) }}
-      </a>
-    </p>
-    <p class="row-link way-in way-in--words">
-      <a href="{{ night_base }}/words">
-        {{ icon('book') }}
-        <span><span class="way-title">{{ t(lang, 'words_way_in' if view.is_tonight else 'words_way_in_past') }}</span> <span class="way-sub">{{ t(lang, 'words_way_in_sub') }}</span></span>
-        {{ icon('forward', flip=true) }}
-      </a>
-    </p>
-    {% endif %}
-
-    {#- Tilawa (app/recite.py): recite the night's verses, or find one heard in the prayer. -#}
-    {% if view.night %}
-    {% set recite_path = '/m/' ~ mosque.slug ~ ('/recite' if view.is_tonight else '/night/' ~ view.night ~ '/recite') %}
-    <p class="row-link way-in way-in--recite">
-      <a href="{{ recite_path }}">
-        {{ icon('play') }}
-        <span><span class="way-title">{{ t(lang, 'recite_way_in' if view.is_tonight else 'recite_way_in_past') }}</span> <span class="way-sub">{{ t(lang, 'recite_way_in_sub') }}</span></span>
-        {{ icon('forward', flip=true) }}
-      </a>
-    </p>
-    <p class="row-link way-in way-in--find">
-      <a href="{{ recite_path }}#find">
-        {{ icon('question') }}
-        <span><span class="way-title">{{ t(lang, 'recite_find_way_in') }}</span> <span class="way-sub">{{ t(lang, 'recite_find_way_in_sub') }}</span></span>
-        {{ icon('forward', flip=true) }}
-      </a>
-    </p>
+    <nav class="night-tools" aria-label="{{ t(lang, 'reader_tools_label') }}">
+      <a class="night-tool" href="{{ night_base }}/listen">{{ icon('play') }}<span>{{ t(lang, 'reader_tool_listen') }}</span></a>
+      <a class="night-tool" href="{{ night_base }}/words">{{ icon('book') }}<span>{{ t(lang, 'reader_tool_words') }}</span></a>
+      <a class="night-tool" href="{{ night_base }}/recite">{{ icon('mic') }}<span>{{ t(lang, 'reader_tool_recite') }}</span></a>
+    </nav>
     {% endif %}
   </div>
   {{ card_nav(n, total, lang) }}

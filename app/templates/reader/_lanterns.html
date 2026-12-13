@@ -57,8 +57,7 @@
     </li>
     {%- endfor %}
   </ol>
-  <p class="lanterns-count" data-lanterns-count></p>
+  <p class="lanterns-foot"><span class="lanterns-count" data-lanterns-count></span> <span class="lanterns-note" data-lanterns-note>{{ t(lang, 'lanterns_note') }}</span></p>
   <p class="lanterns-all" data-lanterns-all hidden>{{ t(lang, 'lanterns_all') }}</p>
-  <p class="lanterns-note" data-lanterns-note>{{ t(lang, 'lanterns_note') }}</p>
 </div>
 {% endif %}

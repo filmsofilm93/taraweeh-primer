@@ -23,10 +23,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_khatm": "Khatm: {night}",
         "plan_khatm_date": "Khatm: {night}, {date}",
         "plan_starts": "Taraweeh starts on {date}.",
-        "plan_follow": (
-            "When the imam stops somewhere else, the mosque's lead moves that night's end. "
-            "The nights after it follow on from there, each keeping its own size."
-        ),
+        "plan_follow": "If the imam stops elsewhere, the mosque's lead moves that night's end and the nights after follow on.",
         "plan_lead_edit": "Change tonight's range or the plan",
         "plan_jump_tonight": "Go to tonight ({night})",
         # A night's row
@@ -43,12 +40,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_size_many": "{n} quarters ({juz} juz)",
         "plan_size_small": "Less than half a quarter",
         "plan_size_note": "A quarter here is a quarter of a hizb: an eighth of a juz.",
-        "plan_own_link": "Following on your own? Make a plan of your own.",
+        "plan_own_link": "Following on your own? Make your own plan.",
         # A plan of one's own
-        "plan_own_intro": (
-            "The Quran across the taraweeh nights, at the pace you choose. Nothing is kept on "
-            "the server: the whole plan is in this page's address, so you can bookmark it or share it."
-        ),
+        "plan_own_intro": "The Quran across the nights, at your pace. The whole plan is in this page's address: bookmark it or share it.",
         "plan_own_pace_legend": "When do you want to finish?",
         "plan_own_pace_juz": "Finish on the 30th (one juz a night)",
         "plan_own_start": "First night (if you want dates)",
@@ -57,10 +51,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_own_change": "Change the pace or the date",
         "plan_own_saved": "Open my plan",
         "plan_own_saved_note": "The last plan opened on this phone.",
-        "plan_own_follow": (
-            "If your imam stops somewhere else, open that night and say where. The nights after it "
-            "start one ayah later and keep their own size. One night can cover at most {limit} quarters."
-        ),
+        "plan_own_follow": "Imam stopped elsewhere? Open that night and say where; the nights after follow on. At most {limit} quarters a night.",
         "plan_own_stop": "I stopped somewhere else",
         "plan_own_stop_intro": "Where did this night end?",
         "plan_own_surah": "Surah",
@@ -69,7 +60,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_own_stopped": "You stopped at {verse}.",
         "plan_own_stopped_plan": "You stopped at {verse}. The plan said {plan}.",
         "plan_own_undo": "Undo",
-        "plan_own_keep": "To keep this plan, bookmark this page or share its address.",
+        "plan_own_keep": "Bookmark this page to keep the plan.",
         "plan_own_again": "Start again",
         # What could not be used
         "plan_err_pace": "That pace is not one this page knows. Choose one below.",
@@ -101,10 +92,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_khatm": "ختم کی رات: {night}",
         "plan_khatm_date": "ختم کی رات: {night}، {date}",
         "plan_starts": "تراویح {date} کو شروع ہوں گی۔",
-        "plan_follow": (
-            "اگر امام کسی اور جگہ رک جائیں تو مسجد کے منتظم اس رات کا اختتام بدل دیتے ہیں۔ "
-            "اس کے بعد کی راتیں وہیں سے آگے چلتی ہیں، اور ہر رات کی مقدار وہی رہتی ہے۔"
-        ),
+        "plan_follow": "اگر امام کسی اور جگہ رکیں تو مسجد کے منتظم اس رات کا اختتام بدل دیتے ہیں، اور بعد کی راتیں وہیں سے چلتی ہیں۔",
         "plan_lead_edit": "آج رات کی آیات یا منصوبہ بدلیں",
         "plan_jump_tonight": "آج کی رات پر جائیں ({night})",
         # A night's row
@@ -121,12 +109,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_size_many": "{n} ربع ({juz} پارہ)",
         "plan_size_small": "آدھے ربع سے کم",
         "plan_size_note": "یہاں ربع سے مراد حزب کا چوتھائی ہے، یعنی پارے کا آٹھواں حصہ۔",
-        "plan_own_link": "اکیلے ساتھ چل رہے ہیں؟ اپنا منصوبہ بنائیں۔",
+        "plan_own_link": "اکیلے پڑھ رہے ہیں؟ اپنا منصوبہ بنائیں۔",
         # A plan of one's own
-        "plan_own_intro": (
-            "تراویح کی راتوں میں پورا قرآن، آپ کی چنی ہوئی رفتار سے۔ سرور پر کچھ محفوظ نہیں ہوتا: "
-            "پورا منصوبہ اسی صفحے کے پتے میں ہے، اس لیے آپ اسے بک مارک یا شیئر کر سکتے ہیں۔"
-        ),
+        "plan_own_intro": "تراویح کی راتوں میں قرآن، آپ کی رفتار سے۔ پورا منصوبہ اس صفحے کے پتے میں ہے: اسے بک مارک یا شیئر کریں۔",
         "plan_own_pace_legend": "آپ کب ختم کرنا چاہتے ہیں؟",
         "plan_own_pace_juz": "30ویں رات کو ختم (ہر رات ایک پارہ)",
         "plan_own_start": "پہلی رات (اگر تاریخیں چاہییں)",
@@ -135,10 +120,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_own_change": "رفتار یا تاریخ بدلیں",
         "plan_own_saved": "میرا منصوبہ کھولیں",
         "plan_own_saved_note": "اس فون پر آخری بار کھولا گیا منصوبہ۔",
-        "plan_own_follow": (
-            "اگر آپ کے امام کسی اور جگہ رک جائیں تو وہ رات کھولیں اور بتائیں کہ کہاں۔ اس کے بعد کی راتیں "
-            "اگلی آیت سے شروع ہوں گی اور ان کی مقدار وہی رہے گی۔ ایک رات میں زیادہ سے زیادہ {limit} ربع ہو سکتے ہیں۔"
-        ),
+        "plan_own_follow": "امام کہیں اور رکے؟ وہ رات کھول کر جگہ بتائیں؛ بعد کی راتیں وہیں سے چلیں گی۔ ایک رات میں زیادہ سے زیادہ {limit} ربع۔",
         "plan_own_stop": "تلاوت کسی اور جگہ رکی",
         "plan_own_stop_intro": "یہ رات کہاں ختم ہوئی؟",
         "plan_own_surah": "سورہ",
@@ -147,7 +129,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_own_stopped": "تلاوت {verse} پر رکی۔",
         "plan_own_stopped_plan": "تلاوت {verse} پر رکی۔ منصوبے میں {plan} تھا۔",
         "plan_own_undo": "واپس لیں",
-        "plan_own_keep": "یہ منصوبہ رکھنے کے لیے یہ صفحہ بک مارک کریں یا اس کا پتہ شیئر کریں۔",
+        "plan_own_keep": "منصوبہ رکھنے کے لیے یہ صفحہ بک مارک کریں۔",
         "plan_own_again": "نئے سرے سے شروع کریں",
         # What could not be used
         "plan_err_pace": "یہ رفتار اس صفحے کو معلوم نہیں۔ نیچے سے ایک چنیں۔",
@@ -181,10 +163,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_khatm": "ليلة الختم: {night}",
         "plan_khatm_date": "ليلة الختم: {night}، {date}",
         "plan_starts": "تبدأ التراويح يوم {date}.",
-        "plan_follow": (
-            "إذا توقف الإمام في موضع آخر نقل مسؤول المسجد نهاية تلك الليلة، "
-            "ثم تمضي الليالي التي بعدها من هناك، وتحتفظ كل ليلة بمقدارها."
-        ),
+        "plan_follow": "إذا توقف الإمام في موضع آخر نقل مسؤول المسجد نهاية تلك الليلة، ومضت الليالي بعدها من هناك.",
         "plan_lead_edit": "تعديل مقدار الليلة أو الخطة",
         "plan_jump_tonight": "اذهب إلى الليلة ({night})",
         # A night's row
@@ -201,12 +180,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_size_many": "أرباع الحزب: {n} ({juz} جزء)",
         "plan_size_small": "أقل من نصف ربع حزب",
         "plan_size_note": "الربع هنا ربع الحزب، أي ثمن الجزء.",
-        "plan_own_link": "تتابع وحدك؟ اصنع خطة خاصة بك.",
+        "plan_own_link": "تتابع وحدك؟ اصنع خطتك.",
         # A plan of one's own
-        "plan_own_intro": (
-            "القرآن موزعا على ليالي التراويح بالوتيرة التي تختارها. لا يحفظ شيء على الخادم: "
-            "الخطة كلها في عنوان هذه الصفحة، فيمكنك حفظه في المفضلة أو مشاركته."
-        ),
+        "plan_own_intro": "القرآن على ليالي التراويح بالوتيرة التي تختارها. الخطة كلها في عنوان هذه الصفحة، فاحفظها في المفضلة أو شاركها.",
         "plan_own_pace_legend": "متى تريد أن تختم؟",
         "plan_own_pace_juz": "الختم في الليلة الثلاثين (جزء كل ليلة)",
         "plan_own_start": "الليلة الأولى (إن أردت التواريخ)",
@@ -215,10 +191,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_own_change": "تغيير الوتيرة أو التاريخ",
         "plan_own_saved": "افتح خطتي",
         "plan_own_saved_note": "آخر خطة فتحت على هذا الهاتف.",
-        "plan_own_follow": (
-            "إذا توقف إمامك في موضع آخر فافتح تلك الليلة واذكر أين توقف. تبدأ الليالي التي بعدها "
-            "من الآية التالية وتحتفظ كل ليلة بمقدارها. أقصى ما تبلغه الليلة الواحدة من الأرباع: {limit}."
-        ),
+        "plan_own_follow": "توقف إمامك في موضع آخر؟ افتح تلك الليلة واذكر أين، وتمضي الليالي بعدها من هناك. أقصى ما تبلغه الليلة من الأرباع: {limit}.",
         "plan_own_stop": "توقفت في موضع آخر",
         "plan_own_stop_intro": "أين انتهت هذه الليلة؟",
         "plan_own_surah": "السورة",
@@ -227,7 +200,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "plan_own_stopped": "توقفت عند {verse}.",
         "plan_own_stopped_plan": "توقفت عند {verse}. وكانت الخطة إلى {plan}.",
         "plan_own_undo": "تراجع",
-        "plan_own_keep": "لتحتفظ بهذه الخطة احفظ هذه الصفحة في المفضلة أو شارك عنوانها.",
+        "plan_own_keep": "لتحتفظ بالخطة احفظ هذه الصفحة في المفضلة.",
         "plan_own_again": "ابدأ من جديد",
         # What could not be used
         "plan_err_pace": "هذه الوتيرة غير معروفة لهذه الصفحة. اختر واحدة أدناه.",

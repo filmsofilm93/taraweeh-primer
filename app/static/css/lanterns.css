@@ -77,9 +77,10 @@ html[lang="ur"] .lanterns-title, html[lang="ar"] .lanterns-title {
 a.lantern-mark:hover .lantern-body { stroke-opacity: 1; }
 .lantern-mark:focus-visible { outline-offset: 1px; }
 
-.lanterns-count { margin-top: 10px; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+.lanterns-foot { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 0.84rem; line-height: 1.5; }
+.lanterns-count { color: var(--text-2); }
 .lanterns-all { margin-top: 4px; color: var(--gold); font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.45; }
-.lanterns-note { margin-top: 2px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+.lanterns-note { color: var(--text-muted); font-size: 0.78rem; }
 html[lang="ur"] .lanterns-count, html[lang="ur"] .lanterns-note, html[lang="ur"] .lanterns-all { line-height: 2.1; }
 html[lang="ur"] .lanterns-all { font-family: var(--font-urdu-heading); }
 html[lang="ar"] .lanterns-all { font-family: var(--font-arabic-heading); }

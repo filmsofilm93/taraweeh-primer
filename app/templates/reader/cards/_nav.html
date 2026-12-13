@@ -24,8 +24,8 @@
 <p class="ai-label">
   <a href="#sheet-how" data-sheet>
     <span class="ai-badge" aria-hidden="true" lang="en" dir="ltr">AI</span>
-    <span class="ai-text">{{ view.ai_label }}</span>
-    <span class="ai-how">{{ t(lang, 'reader_how_made') }}{{ icon('forward', flip=true) }}</span>
+    <span class="ai-text">{{ view.ai_label }}<span class="visually-hidden">. {{ t(lang, 'reader_how_made') }}</span></span>
+    {{ icon('info') }}
   </a>
 </p>
 {%- endmacro %}

@@ -923,8 +923,8 @@ body.lead {
 
 .home-steps li {
   display: flex;
-  gap: 14px;
-  padding: 12px 0;
+  gap: 12px;
+  padding: 10px 0;
   border-top: 1px solid var(--hairline);
 }
 
@@ -950,6 +950,24 @@ body.lead {
 .lead .home-trust p {
   margin: 4px 0 0;
   color: var(--text-2);
+}
+
+.lead .home-steps h3 {
+  font-size: 1.02rem;
+}
+
+.lead .home-trust-line {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.lead .home-trust-line strong {
+  color: var(--text-2);
+  font-weight: 600;
 }
 
 @media (max-width: 359px) {

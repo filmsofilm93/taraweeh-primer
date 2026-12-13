@@ -260,7 +260,9 @@ def test_tonight_and_past_nights_lead_to_their_recite_page(client, session):
     h.seed_night_one(session)
     text = text_of(client.get("/m/test/tonight"))
     assert 'href="/m/test/recite"' in text
-    assert 'href="/m/test/recite#find"' in text
+    # "Find a verse you heard" is the Recite page's second tab, not a row of its own on the card.
+    assert 'href="/m/test/recite#find"' not in text
+    assert 'data-tab="find"' in text_of(client.get("/m/test/recite"))
 
 
 def test_opening_the_page_writes_nothing(client, session, monkeypatch):

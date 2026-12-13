@@ -60,10 +60,7 @@
         </li>
       {% endfor %}
     </ol>
-  </section>
-
-  <section class="home-trust" aria-labelledby="trust">
-    <h2 id="trust">{{ t(lang, 'lead_home_trust_title') }}</h2>
-    <p>{{ t(lang, 'lead_home_trust') }}</p>
+    {#- Where the words come from: one line under the steps, not a section of its own. -#}
+    <p class="home-trust-line"><strong>{{ t(lang, 'lead_home_trust_title') }}.</strong> {{ t(lang, 'lead_home_trust') }}</p>
   </section>
 {% endblock %}

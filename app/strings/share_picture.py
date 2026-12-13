@@ -12,8 +12,8 @@ from __future__ import annotations
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
         # The button under the Share button on the Share card, tonight and on another night.
-        "share_picture_button": "Share as a picture",
-        "share_picture_button_past": "Share this night as a picture",
+        "share_picture_button": "Share picture",
+        "share_picture_button_past": "Share picture",
         # Said in the card's status line while the picture is fetched, and after.
         "share_picture_making": "Getting the picture ready",
         "share_picture_shared": "Picture shared",
@@ -23,8 +23,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "share_picture_ai": "Written with AI",
     },
     "ar": {
-        "share_picture_button": "شارك الليلة صورة",
-        "share_picture_button_past": "شارك هذه الليلة صورة",
+        "share_picture_button": "شارك صورة",
+        "share_picture_button_past": "شارك صورة",
         "share_picture_making": "نجهز الصورة",
         "share_picture_shared": "تمت مشاركة الصورة",
         "share_picture_saved": "حفظت الصورة في التنزيلات",
@@ -32,8 +32,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "share_picture_ai": "كتب بالذكاء الاصطناعي",
     },
     "ur": {
-        "share_picture_button": "تصویر کے طور پر شیئر کریں",
-        "share_picture_button_past": "یہ رات تصویر کے طور پر شیئر کریں",
+        "share_picture_button": "تصویر شیئر کریں",
+        "share_picture_button_past": "تصویر شیئر کریں",
         "share_picture_making": "تصویر تیار ہو رہی ہے",
         "share_picture_shared": "تصویر شیئر ہو گئی",
         "share_picture_saved": "تصویر ڈاؤن لوڈز میں محفوظ ہو گئی",

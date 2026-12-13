@@ -10,7 +10,7 @@
 .top-back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: inherit; text-decoration: none; }
 .top-back .icon { color: var(--gold); }
 
-.recite-intro { margin-top: 14px; color: var(--text-2); font-size: 1rem; line-height: 1.6; }
+.recite-intro { margin-top: 12px; color: var(--text-2); font-size: 0.96rem; line-height: 1.55; }
 
 /* Revise / Find a verse */
 .recite-tabs { display: flex; gap: 6px; margin-top: 18px; padding: 4px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--surface-faint); }
@@ -24,7 +24,7 @@
 .reader .recite-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* The choices */
-.recite-field { margin-top: 20px; border: 0; padding: 0; min-width: 0; }
+.recite-field { margin-top: 16px; border: 0; padding: 0; min-width: 0; }
 .recite-legend { margin-bottom: 8px; color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 html[lang="ar"] .recite-legend, html[lang="ur"] .recite-legend { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
 .recite-stretches { display: grid; gap: 8px; max-height: 18rem; overflow-y: auto; padding: 2px; }
@@ -38,7 +38,16 @@ html[lang="ar"] .recite-legend, html[lang="ur"] .recite-legend { letter-spacing:
 .recite-choice input { margin-top: 4px; accent-color: var(--gold); width: 18px; height: 18px; flex: none; }
 .recite-choice-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .recite-choice-title { font-weight: 600; }
-.recite-choice-sub { color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; }
+.recite-choice-sub { color: var(--text-muted); font-size: 0.86rem; line-height: 1.4; }
+/* A stretch is one line: its verses, then how many. */
+.recite-stretches .recite-choice { padding: 10px 12px; align-items: center; }
+.recite-stretches .recite-choice input { margin-top: 0; }
+.recite-stretches .recite-choice-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+/* From memory / Reading along: side by side. */
+.recite-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.recite-modes .recite-legend { grid-column: 1 / -1; }
+.recite-modes .recite-choice { padding: 10px 12px; }
+.recite-modes .recite-choice + .recite-choice { margin-top: 0; }
 .recite-go { margin-top: 18px; }
 .recite-go[hidden] { display: none; }
 

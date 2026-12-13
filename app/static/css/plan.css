@@ -62,11 +62,12 @@
 .plan-night-head::-webkit-details-marker { display: none; }
 .plan-night-head:hover { background: rgba(230, 190, 122, 0.05); }
 .plan-night-top, .plan-night-range, .plan-night-foot { grid-column: 1; min-width: 0; }
-.plan-night-open { grid-column: 2; grid-row: 1 / span 3; align-self: center; color: var(--text-muted); }
+.plan-night-open { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--text-muted); }
 .plan-night-open .icon { width: 1.1em; height: 1.1em; transition: transform var(--t-quick) var(--ease-out); }
 .plan-night-box[open] > .plan-night-head .plan-night-open .icon { transform: rotate(180deg); }
 
-.plan-night-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.plan-night-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.plan-night-size { color: var(--text-muted); font-size: 0.8rem; }
 .plan-night-label { font-family: var(--font-heading); font-size: 1.12rem; line-height: 1.4; }
 .plan-night--past .plan-night-label { color: var(--text-2); }
 .plan-night-date { color: var(--text-muted); font-size: 0.84rem; }
