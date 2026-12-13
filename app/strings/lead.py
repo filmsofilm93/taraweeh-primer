@@ -22,10 +22,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_copied": "Copied",
         # Home
         "lead_home_title": "Tonight's taraweeh in 2 minutes",
-        "lead_home_lede": (
-            "A two-minute read, in English, Arabic or Urdu, of what your mosque will recite "
-            "tonight. Open it on the way in."
-        ),
+        "lead_home_lede": "A two-minute read of what your mosque will recite tonight, in English, Arabic or Urdu.",
         "lead_home_image_alt": (
             "Layali: a moon inside a ring of thirty segments, one for each night."
         ),
@@ -33,27 +30,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_home_demo": "See tonight at the demo mosque",
         "lead_home_how": "How it works",
         "lead_home_step1_title": "One person sets tonight's range",
-        "lead_home_step1": (
-            "A volunteer at the mosque says where tonight's recitation ends. "
-            "It takes a minute, and there are no accounts."
-        ),
+        "lead_home_step1": "Where tonight's recitation ends. A minute's work, no accounts.",
         "lead_home_step2_title": "Everyone opens one link",
-        "lead_home_step2": (
-            "No app and no login. Share the link in the mosque's group chat, "
-            "or print the door poster with its QR code."
-        ),
+        "lead_home_step2": "No app, no login. Share it in the group chat or print the QR poster.",
         "lead_home_step3_title": "Six short cards",
-        "lead_home_step3": (
-            "A summary, the themes, verses to listen for and a lesson quoted "
-            "from a classical tafsir."
-        ),
+        "lead_home_step3": "Summary, themes, verses to listen for and a scholar's lesson.",
         "lead_home_trust_title": "Where the words come from",
-        "lead_home_trust": (
-            "Quran text and its translation are copied word for word from published "
-            "sources. Scholars are quoted in their own Arabic, with the book and the "
-            "page. AI writes the short summary and the themes and translates the "
-            "scholars' words. It never writes Quran text, hadith or tafsir of its own."
-        ),
+        "lead_home_trust": "Quran text and translations are copied as published, and scholars are quoted in their own Arabic. AI writes only the summaries and translations, never Quran text, hadith or tafsir.",
         # Create a mosque
         "lead_new_title": "Set up your mosque",
         "lead_new_intro": (
@@ -84,9 +67,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_preset_finish29": "Finish on the 29th",
         "lead_preset_finish29_hint": "A little more at the start. Complete on night 29.",
         "lead_new_first": "First night of taraweeh",
-        "lead_new_first_hint": (
-            "The date of the evening of the first taraweeh. You can change it later."
-        ),
+        "lead_new_first_hint": "The evening of the first taraweeh. You can change it later.",
         "lead_new_pin": "Choose an edit PIN",
         "lead_new_pin_hint": (
             "{min} digits or more. You will need it every time you change the range. "
@@ -155,10 +136,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         # The edit page
         "lead_edit_title": "Edit {name}",
-        "lead_edit_demo": (
-            "This is the demo mosque. Try anything: the page shows what would change, "
-            "but nothing is saved and no primer is written."
-        ),
+        "lead_edit_demo": "The demo mosque: try anything, nothing is saved.",
         "lead_edit_tonight": "Tonight",
         "lead_edit_night": "Night {n}",
         "lead_edit_from": "From",
@@ -186,23 +164,14 @@ STRINGS: dict[str, dict[str, str]] = {
             "The Quran is complete at this mosque: night {n} was the last. "
             "There is no range to set."
         ),
-        "lead_edit_range_help": (
-            "Choose where tonight's recitation starts and where it ends. "
-            "Nothing changes until you press Save."
-        ),
+        "lead_edit_range_help": "Nothing changes until you press Save.",
         "lead_edit_from_legend": "From: where tonight starts",
-        "lead_edit_from_hint": (
-            "By the plan, tonight starts at {planned}. Change this only if your "
-            "mosque starts somewhere else tonight."
-        ),
+        "lead_edit_from_hint": "The plan starts tonight at {planned}.",
         "lead_edit_end_legend": "To: where tonight ends",
         "lead_edit_surah": "Surah",
         "lead_edit_surah_n": "Surah {n}",
         "lead_edit_ayah": "Ayah",
-        "lead_edit_end_hint": (
-            "Tonight can end anywhere from its start up to a juz and a half after "
-            "it. If you move the start and leave this alone, the end moves with it."
-        ),
+        "lead_edit_end_hint": "Up to a juz and a half after the start. Move the start alone and the end moves with it.",
         # Quick choices beside the pickers, filled in from the quarters file.
         "lead_edit_quick_juz": "Or start at the beginning of a juz",
         "lead_edit_quick_juz_none": "Choose a juz",
@@ -317,22 +286,18 @@ STRINGS: dict[str, dict[str, str]] = {
         # Mosque settings
         "lead_settings_title": "Mosque settings",
         "lead_settings_occasions": "Show “Why it was revealed”",
-        "lead_settings_occasions_hint": (
-            "Reports about the occasion on which a verse was revealed, each from a "
-            "named classical author. Reports like this vary in strength, so they "
-            "stay hidden unless you turn this on."
-        ),
+        "lead_settings_occasions_hint": "Each report is from a named classical author. Reports like this vary in strength, so they stay hidden unless you turn this on.",
         "lead_settings_save": "Save settings",
         # Share and print
         "lead_share_title": "Share and print",
         "lead_share_link": "The link for everyone",
         "lead_share_open": "Open tonight's page",
         "lead_share_poster": "Door poster",
-        "lead_share_poster_hint": "One printed page with a QR code to tonight's page.",
+        "lead_share_poster_hint": "One page with a QR code to tonight.",
         "lead_share_prep": "Imam's prep sheet",
-        "lead_share_prep_hint": "Tonight's cited passages on one page, for the short talk.",
+        "lead_share_prep_hint": "Tonight's cited passages, for the short talk.",
         "lead_demo_nights": "Preview a night",
-        "lead_demo_nights_hint": "Open any night of the demo.",
+        "lead_demo_nights_hint": "Open any night.",
         "lead_signout": "Sign out",
         # Problems
         "lead_problem_title": "Something needs another try",
@@ -449,20 +414,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_edit_overridden_range": (
             "یہ حصہ آپ نے خود مقرر کیا ہے۔ منصوبے کے مطابق {from_key} سے {to_key} تک ہے۔"
         ),
-        "lead_edit_range_help": (
-            "منتخب کریں کہ آج رات کی تلاوت کہاں سے شروع اور کہاں ختم ہوگی۔ "
-            "جب تک آپ محفوظ نہ کریں، کچھ نہیں بدلتا۔"
-        ),
+        "lead_edit_range_help": "جب تک آپ محفوظ نہ کریں، کچھ نہیں بدلتا۔",
         "lead_edit_from_legend": "آغاز: آج رات کہاں سے شروع ہوگی",
-        "lead_edit_from_hint": (
-            "منصوبے کے مطابق آج رات {planned} سے شروع ہوتی ہے۔ اسے صرف تب بدلیں "
-            "جب آپ کی مسجد آج کہیں اور سے شروع کرے۔"
-        ),
+        "lead_edit_from_hint": "منصوبے کے مطابق آج رات {planned} سے شروع ہوتی ہے۔",
         "lead_edit_end_legend": "اختتام: آج رات کہاں ختم ہوگی",
-        "lead_edit_end_hint": (
-            "آج رات اپنے آغاز سے لے کر ڈیڑھ پارے بعد تک کہیں بھی ختم ہو سکتی ہے۔ "
-            "اگر آپ آغاز بدلیں اور اسے نہ چھیڑیں تو اختتام بھی اسی حساب سے آگے پیچھے ہو جاتا ہے۔"
-        ),
+        "lead_edit_end_hint": "آغاز کے بعد ڈیڑھ پارے تک۔ صرف آغاز بدلیں تو اختتام بھی ساتھ چلتا ہے۔",
         "lead_edit_quick_juz": "یا کسی پارے کے شروع سے آغاز کریں",
         "lead_edit_quick_juz_none": "پارہ منتخب کریں",
         "lead_edit_quick_juz_n": "پارہ {n} ({start} سے شروع)",
@@ -527,20 +483,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_edit_overridden_range": (
             "حددت هذا المقدار بنفسك. والخطة من {from_key} إلى {to_key}."
         ),
-        "lead_edit_range_help": (
-            "اختر من أين تبدأ تلاوة الليلة وأين تنتهي. "
-            "ولن يتغير شيء حتى تضغط زر الحفظ."
-        ),
+        "lead_edit_range_help": "لن يتغير شيء حتى تضغط زر الحفظ.",
         "lead_edit_from_legend": "البداية: من أين تبدأ الليلة",
-        "lead_edit_from_hint": (
-            "حسب الخطة تبدأ الليلة عند {planned}. لا تغير هذا إلا إذا كان مسجدك "
-            "سيبدأ الليلة من موضع آخر."
-        ),
+        "lead_edit_from_hint": "تبدأ الليلة حسب الخطة عند {planned}.",
         "lead_edit_end_legend": "النهاية: أين تنتهي الليلة",
-        "lead_edit_end_hint": (
-            "يمكن أن تنتهي الليلة في أي موضع من بدايتها إلى جزء ونصف بعدها. "
-            "وإذا غيرت البداية وتركت هذا كما هو، تحركت النهاية معها."
-        ),
+        "lead_edit_end_hint": "إلى جزء ونصف بعد البداية. وإذا غيرت البداية وحدها تحركت النهاية معها.",
         "lead_edit_quick_juz": "أو ابدأ من أول أحد الأجزاء",
         "lead_edit_quick_juz_none": "اختر جزءا",
         "lead_edit_quick_juz_n": "الجزء {n} (يبدأ عند {start})",
