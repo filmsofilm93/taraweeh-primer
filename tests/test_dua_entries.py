@@ -27,6 +27,7 @@ import pytest
 from app import hidden, viewmodel
 from app.i18n import t
 from app.quran_meta import get_meta
+from app.sources import get_sources
 from app.viewmodel import build_night, dua_runs
 from tests import helpers_reader as h
 from tests.helpers_lead import make_mosque as make_lead_mosque
@@ -297,7 +298,8 @@ def test_the_sheet_shows_a_run_as_one_entry_with_each_verse_on_its_own(client, s
     assert re.findall(r'href="https://audio\.example/(\d{6})\.mp3" data-audio', long) == [
         f"002{int(key.split(':')[1]):03d}" for key in LONG
     ]
-    assert read.count(t(language, "reader_reciter", name="").strip()) == 1
+    # The reciter is named on the Credits page only (Qasim, 13 Dec 2026), not under the du'as.
+    assert get_sources().reciter.name not in read
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

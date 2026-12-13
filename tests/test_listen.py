@@ -342,20 +342,10 @@ def test_the_page_reads_in_each_language(client, session, language):
     assert f'<html lang="{language}" dir="{"ltr" if language == "en" else "rtl"}"' in text
     assert t(language, "listen_title") in text
     assert h.a11y_problems(response.get_data(as_text=True)) == []
+    # Its sources are on the Credits page (Qasim, 13 Dec 2026), reached from the language menu.
     words_plain = plain(response)
-    reciter = words.recitation()["name"]
-    assert t(language, "listen_credit_reciter", name=reciter) in words_plain
-    assert t(language, "listen_credit_timings", source="Quran Foundation") in words_plain
-    if language == "ur":
-        assert t("ur", "listen_credit_meanings_ur", source="Quran Foundation") in words_plain
-    else:
-        assert t(language, "listen_credit_meanings_en", source="QUL") in words_plain
-
-
-def test_the_credits_read_as_asked_in_english():
-    assert t("en", "listen_credit_meanings_en", source="QUL") == "Word meanings: QUL English word by word"
-    assert t("en", "listen_credit_meanings_ur", source="Quran Foundation") == "Word meanings: Quran Foundation (Urdu)"
-    assert t("en", "listen_credit_timings", source="Quran Foundation") == "Word timings: Quran Foundation"
+    assert words.recitation()["name"] not in words_plain
+    assert 'href="/credits?from=' in text
 
 
 def test_an_arabic_page_says_once_that_the_meanings_are_english(client, session):

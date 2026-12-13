@@ -399,16 +399,14 @@ def test_a_hidden_dua_verse_stays_on_the_page_where_it_is_something_else(client,
     assert "[w1-2:127]" in section(text, "sheet-quiz") and "[w1-2:128]" in section(text, "sheet-quiz")
 
 
-def test_the_reciter_is_not_credited_for_a_hidden_dua_alone(client, session, monkeypatch):
+def test_a_hidden_dua_takes_its_recording_with_it(client, session, monkeypatch):
     seed(session)
     h.add_verses(session, list(h.LISTEN_KEYS), audio=False)  # only the du'a verses have a recording
     text = page(client, "/m/test/tonight")
     assert "data-audio" in section(text, "sheet-duas")
-    assert t("en", "reader_reciter", name="").strip() in words(text)
     hide(monkeypatch, "dua-1-6", "dua-2-127", "dua-2-128")
     text = page(client, "/m/test/tonight")
     assert "data-audio" not in text
-    assert t("en", "reader_reciter", name="").strip() not in words(text)
 
 
 # -- hidden wins over approved -------------------------------------------------------------------------

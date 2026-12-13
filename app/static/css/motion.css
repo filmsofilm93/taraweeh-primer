@@ -29,6 +29,8 @@
    5  the language menu, fold-outs and sheets
    6  rows, links and the play button
    7  lists and pages: the nights, the home page, the lead's pages, Recite
+   8  the sky: stars that twinkle, sparkles, shooting stars
+   9  the Shamsa's radiant light, and the home page's How it works sheet
    motion.js adds two classes the stylesheet cannot work out alone: .will-reveal
    and .is-revealed (home page sections as they scroll into view) and .is-said
    (a status line that has just changed, such as "Link copied"). */
@@ -46,6 +48,18 @@
   --t-reveal: 0.7s;         /* a section rising into view */
   --t-listen: 2.6s;         /* Recite's border breathing while it listens */
   --t-drift: 7s;            /* the lost page's crescent */
+  --t-spark: 8s;            /* one sparkle's round: a flare, then a long rest */
+  --t-meteor-a: 11s;        /* the three shooting stars' rounds, out of step, */
+  --t-meteor-b: 14s;        /* so one crosses the sky every four or five */
+  --t-meteor-c: 19s;        /* seconds and never in the same order twice */
+  --t-meteor-a-at: 2.2s;    /* when each first flies after a page opens */
+  --t-meteor-b-at: 6.6s;
+  --t-meteor-c-at: 10.4s;
+  --t-streak: 12s;          /* the small streak by the moon and beside the column */
+  --t-streak-at: -7s;
+  --t-radiance: 5.5s;       /* the Shamsa's glow, out and back */
+  --t-rays: 96s;            /* its rays, once round */
+  --t-glint: 7s;            /* a glint on its rim: a flare, then a long rest */
   --sheen: rgba(255, 250, 236, 0.55);
   --glow-answer: rgba(230, 190, 122, 0.42);
   --glow-ring: rgba(245, 214, 155, 0.55);
@@ -257,6 +271,145 @@
 
   /* The page that could not be found: its crescent drifts, very slowly. */
   .lost-sky .crescent { animation: drift var(--t-drift) var(--ease-calm) infinite alternate; }
+
+  /* -- 8 The sky --------------------------------------------------------------
+
+     Qasim, 13 Dec 2026: "add a twinkle and more active shooting stars".
+
+     The faint stars behind the text (.sky-tw) flicker as real stars do, in
+     small uneven steps, instead of slowly breathing; they stay as dim as
+     tokens.css allows (--star-cap), so no text ever reads less well.
+
+     Six sparkles (.sky-sparks) flare one at a time near the edges of the sky:
+     a point of light with four short rays that turns as it opens and closes,
+     about one every second and a half, each gone again within a second.
+
+     Three shooting stars (.sky-falls) cross the sky out of step, about one
+     every four or five seconds: a bright head with a soft glow and a tail that
+     stretches out behind it as it speeds up, then fades. Each takes its own
+     path, length and speed. Two fall steeply down either side of the sky and
+     one runs low across it, so on a phone none crosses the Shamsa at the top
+     of the home page and a night's cover (its medallion lets the sky show
+     through, and a star crossing it would seem to pass in front). On a
+     right-to-left page they fall the other way.
+
+     A sparkle or a shooting star is bright, but it is never still: it lies
+     behind any one word for a fraction of a second. At rest, and for a reader
+     who asked for less motion, none of them is drawn at all (the <i> elements
+     in reader/_moon.html are empty and take no room). Like every star, they
+     stop while the tab is hidden, and they stop and hide while a sheet is
+     open. The small streak by the moon and beside the column comes round
+     every twelve seconds instead of every half minute. */
+  .sky-tw { animation-name: scintillate; animation-direction: normal; }
+  .streak { animation-duration: var(--t-streak); animation-delay: var(--t-streak-at); }
+
+  .sky-sparks, .sky-falls { position: absolute; inset: 0; }
+  [dir="rtl"] .sky-falls { transform: scaleX(-1); }
+
+  .sky-sparks i {
+    position: absolute; width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; opacity: 0;
+    background:
+      radial-gradient(circle, rgba(255, 251, 240, 0.95) 0 1.2px, rgba(255, 246, 225, 0.38) 2.5px, rgba(255, 246, 225, 0) 6.5px),
+      linear-gradient(90deg, rgba(246, 241, 228, 0), rgba(246, 241, 228, 0.9) 50%, rgba(246, 241, 228, 0)) 50% 50% / 100% 1px no-repeat,
+      linear-gradient(180deg, rgba(246, 241, 228, 0), rgba(246, 241, 228, 0.9) 50%, rgba(246, 241, 228, 0)) 50% 50% / 1px 100% no-repeat;
+    animation: spark var(--t-spark) linear infinite;
+  }
+  .sky-sparks i:nth-child(1) { left: 7%; top: 11%; animation-delay: calc(var(--t-spark) * -0.15); }
+  .sky-sparks i:nth-child(2) { left: 95%; top: 13%; animation-duration: calc(var(--t-spark) * 1.25); animation-delay: calc(var(--t-spark) * -0.55); }
+  .sky-sparks i:nth-child(3) { left: 95%; top: 39%; animation-duration: calc(var(--t-spark) * 0.9); animation-delay: calc(var(--t-spark) * -0.8); }
+  .sky-sparks i:nth-child(4) { left: 4%; top: 53%; animation-duration: calc(var(--t-spark) * 1.15); animation-delay: calc(var(--t-spark) * -0.35); }
+  .sky-sparks i:nth-child(5) { left: 89%; top: 70%; animation-duration: calc(var(--t-spark) * 1.05); animation-delay: calc(var(--t-spark) * -0.95); }
+  .sky-sparks i:nth-child(6) { left: 4%; top: 79%; animation-duration: calc(var(--t-spark) * 1.35); animation-delay: calc(var(--t-spark) * -0.6); }
+
+  /* A shooting star: the <i> is its head, a point that travels; ::before is
+     its tail, which grows out behind the head; ::after is the head's glow. */
+  .sky-falls i { position: absolute; width: 0; height: 0; opacity: 0; }
+  .sky-falls i::before {
+    content: ""; position: absolute; right: 0; top: -0.8px; width: 110px; height: 1.6px; border-radius: 1px;
+    background: linear-gradient(90deg, rgba(246, 241, 228, 0), rgba(220, 227, 255, 0.35) 55%, rgba(255, 251, 240, 0.9));
+    transform-origin: 100% 50%;
+  }
+  .sky-falls i::after {
+    content: ""; position: absolute; left: -1.6px; top: -1.6px; width: 3.2px; height: 3.2px; border-radius: 50%;
+    background: #FFFBF0;
+    box-shadow: 0 0 6px 2px rgba(255, 246, 225, 0.7), 0 0 16px 5px rgba(160, 178, 255, 0.24);
+  }
+  .sky-falls i:nth-child(1) { left: 13%; top: 3%; animation: meteor-a var(--t-meteor-a) linear var(--t-meteor-a-at) infinite; }
+  .sky-falls i:nth-child(1)::before { animation: meteor-tail var(--t-meteor-a) linear var(--t-meteor-a-at) infinite; }
+  .sky-falls i:nth-child(2) { left: 85%; top: 9%; animation: meteor-b var(--t-meteor-b) linear var(--t-meteor-b-at) infinite; }
+  .sky-falls i:nth-child(2)::before { width: 100px; animation: meteor-tail var(--t-meteor-b) linear var(--t-meteor-b-at) infinite; }
+  .sky-falls i:nth-child(3) { left: 16%; top: 60%; animation: meteor-c var(--t-meteor-c) linear var(--t-meteor-c-at) infinite; }
+  .sky-falls i:nth-child(3)::before { width: 150px; animation: meteor-tail var(--t-meteor-c) linear var(--t-meteor-c-at) infinite; }
+
+  body.has-sheet .sky-sparks i, body.has-sheet .sky-falls i,
+  body.has-sheet .sky-falls i::before { animation-play-state: paused; visibility: hidden; }
+
+  /* -- 9 The Shamsa's light, and How it works ---------------------------------
+
+     Qasim, 13 Dec 2026: "the main stylized bit of the moon should be a bit more
+     animated and illuminated with a radiant light". Wherever the moon carries
+     the Shamsa (the home page and a night's cover), a warm glow breathes behind
+     the medallion, soft rays turn behind it about once in a minute and a half,
+     the medallion itself swells by a hair in time with the glow, and now and
+     then a glint flares on its rim. The glow starts at the medallion's rim, so
+     the ring and the moon inside it keep their colours. The light lies behind
+     the medallion (the
+     moon's box is its own layer, and the light sits under everything in it).
+     Its own box fades it out above and below, so past the stage, where the
+     words begin, it is gone; at the sides, where there is only sky, it reaches
+     further. It is all drawn here, so with less motion asked for the moon looks
+     exactly as before. Like the moon's other parts it stops while its stage is
+     off the screen, and it stops behind a sheet. */
+  .moon-stage--shamsa .cover-moon { isolation: isolate; }
+  .shamsa-light {
+    position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+    -webkit-mask-image: radial-gradient(50% 31% at 50% 50%, #000 64%, transparent 100%);
+    mask-image: radial-gradient(50% 31% at 50% 50%, #000 64%, transparent 100%);
+  }
+  .shamsa-glow, .shamsa-rays { position: absolute; inset: 0; border-radius: 50%; }
+  .shamsa-glow {
+    background: radial-gradient(closest-side, rgba(255, 216, 152, 0) 44%, rgba(255, 214, 148, 0.46) 55%, rgba(248, 204, 136, 0.28) 63%, rgba(245, 200, 130, 0.1) 74%, rgba(245, 200, 130, 0) 88%);
+    animation: radiance var(--t-radiance) var(--ease-calm) infinite alternate;
+  }
+  .shamsa-rays {
+    background: repeating-conic-gradient(from 0deg, rgba(255, 226, 170, 0) 0deg 5deg, rgba(255, 226, 170, 0.32) 7.5deg, rgba(255, 226, 170, 0) 10deg 15deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 30%, #000 46%, #000 60%, transparent 88%);
+    mask-image: radial-gradient(closest-side, transparent 30%, #000 46%, #000 60%, transparent 88%);
+    animation: rays-turn var(--t-rays) linear infinite;
+  }
+  .moon-stage--shamsa .art-shamsa {
+    animation: shamsa-breathe var(--t-radiance) var(--ease-calm) infinite alternate;
+  }
+  .moon-stage--shamsa .cover-moon:has(.moonring--fill) .art-shamsa {
+    animation:
+      shamsa-unfold var(--t-unfold) var(--ease-out) backwards,
+      shamsa-breathe var(--t-radiance) var(--ease-calm) var(--t-unfold) infinite alternate;
+  }
+  .shamsa-glint {
+    position: absolute; width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; opacity: 0; pointer-events: none;
+    background:
+      radial-gradient(circle, rgba(255, 250, 232, 0.98) 0 1.3px, rgba(255, 228, 170, 0.45) 2.8px, rgba(255, 228, 170, 0) 7px),
+      linear-gradient(90deg, rgba(255, 236, 196, 0), rgba(255, 236, 196, 0.95) 50%, rgba(255, 236, 196, 0)) 50% 50% / 100% 1px no-repeat,
+      linear-gradient(180deg, rgba(255, 236, 196, 0), rgba(255, 236, 196, 0.95) 50%, rgba(255, 236, 196, 0)) 50% 50% / 1px 100% no-repeat;
+    animation: spark var(--t-glint) linear infinite;
+  }
+  .shamsa-glint:nth-of-type(1) { left: 82%; top: 12%; animation-delay: calc(var(--t-glint) * -0.7); }
+  .shamsa-glint:nth-of-type(2) { left: 12%; top: 82%; animation-duration: calc(var(--t-glint) * 1.3); animation-delay: calc(var(--t-glint) * -0.2); }
+  body.has-sheet .shamsa-glow, body.has-sheet .shamsa-rays, body.has-sheet .shamsa-glint,
+  body.has-sheet .art-shamsa { animation-play-state: paused; }
+
+  /* How it works on the home page (lead/home.html): the sheet rises from the
+     foot of a phone's screen, or comes forward a little in the middle of a wide
+     one, and the page behind dims. While it is open the sky and the moon hold
+     still behind it. */
+  .home-how:popover-open { animation: home-sheet-up var(--t-sheet) var(--ease-out) backwards; }
+  .home-how:popover-open::backdrop { animation: home-dim var(--t-quick) linear backwards; }
+  @media (min-width: 40rem) {
+    .home-how:popover-open { animation-name: home-sheet-pop; }
+  }
+  body:has(.home-how:popover-open) :is(.sky-tw, .sky-sparks i, .sky-falls i, .star, .glint, .streak,
+    .moon-halo, .shamsa-glow, .shamsa-rays, .shamsa-glint, .art-shamsa) { animation-play-state: paused; }
+  body:has(.home-how:popover-open) .sky-falls i::before { animation-play-state: paused; }
 }
 
 @keyframes shamsa-unfold {
@@ -327,6 +480,65 @@
 @keyframes drift {
   from { transform: translate3d(0, -3px, 0) rotate(-3deg); }
   to { transform: translate3d(0, 3px, 0) rotate(3deg); }
+}
+@keyframes scintillate {
+  0%, 100% { opacity: 0.25; }
+  12% { opacity: 0.9; }
+  18% { opacity: 0.45; }
+  27% { opacity: 1; }
+  41% { opacity: 0.3; }
+  58% { opacity: 0.75; }
+  66% { opacity: 0.4; }
+  81% { opacity: 0.95; }
+}
+@keyframes spark {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  4% { opacity: 1; transform: scale(1) rotate(24deg); }
+  10%, 100% { opacity: 0; transform: scale(0.3) rotate(48deg); }
+}
+/* Each shooting star flies in the first twelfth of its round and rests for the
+   remainder. The tail is short as the star appears and grows to its full length. */
+@keyframes radiance {
+  from { opacity: 0.55; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+@keyframes rays-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes shamsa-breathe {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.016); }
+}
+@keyframes home-sheet-up {
+  from { opacity: 0; transform: translate3d(0, 56px, 0); }
+}
+@keyframes home-sheet-pop {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+}
+@keyframes home-dim {
+  from { opacity: 0; }
+}
+@keyframes meteor-tail {
+  0% { transform: scaleX(0.15); }
+  6%, 100% { transform: scaleX(1); }
+}
+@keyframes meteor-a {
+  0% { opacity: 0; transform: rotate(103deg) translate3d(0, 0, 0); }
+  1.2% { opacity: 1; }
+  6% { opacity: 0.95; }
+  8%, 100% { opacity: 0; transform: rotate(103deg) translate3d(250px, 0, 0); }
+}
+@keyframes meteor-b {
+  0% { opacity: 0; transform: rotate(76deg) translate3d(0, 0, 0); }
+  1.2% { opacity: 1; }
+  6% { opacity: 0.95; }
+  8%, 100% { opacity: 0; transform: rotate(76deg) translate3d(250px, 0, 0); }
+}
+@keyframes meteor-c {
+  0% { opacity: 0; transform: rotate(16deg) translate3d(0, 0, 0); }
+  1.2% { opacity: 1; }
+  6% { opacity: 0.95; }
+  8%, 100% { opacity: 0; transform: rotate(16deg) translate3d(380px, 0, 0); }
 }
 
 /* On paper, every section stands where it would with no motion at all. */

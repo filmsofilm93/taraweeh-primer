@@ -125,7 +125,6 @@ html[dir="rtl"] .recite-meter span { transform-origin: right center; }
 
 .recite-notes { margin-top: 28px; }
 .recite-notes .trust { display: flex; gap: 6px; align-items: flex-start; }
-.recite-notes .credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 3px; }
 
 @media (forced-colors: active) {
   .is-memory .rw:not(.is-heard):not(.is-shown) { color: Canvas; background: none; text-decoration: underline dotted; }

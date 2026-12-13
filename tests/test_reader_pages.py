@@ -515,13 +515,13 @@ def test_verse_audio_has_a_play_control_only_where_a_recording_exists(client, se
     _, text = get(client, "/m/test/tonight")
     assert text.count("data-audio") >= 3
     assert 'href="https://audio.example/002002.mp3"' in text
-    assert t("en", "reader_reciter", name="").strip() in text
+    # The reciter is named on the Credits page, never under the verses (Qasim, 13 Dec 2026).
+    assert get_sources().reciter.name not in text
 
     h.add_verses(session, [*h.LISTEN_KEYS, "1:6", "2:127", "2:128"], audio=False)  # no recordings now
     _, text = get(client, "/m/test/tonight")
     listen = text.split('card card--listen"')[1].split("</section>")[0]
     assert "data-audio" not in listen
-    assert t("en", "reader_reciter", name="").strip() not in listen
 
 
 def test_how_this_was_made_has_four_steps_and_a_report_link_when_an_address_is_set(

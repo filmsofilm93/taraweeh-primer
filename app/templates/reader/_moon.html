@@ -16,10 +16,15 @@
     its description (``alt``). Nothing here holds any text. -#}
 
 {#- The fixed sky: its gradient and faint stars are CSS; these are the few single
-    stars that twinkle, and the brighter ones beside the column on a wide screen. -#}
+    stars that twinkle, and the brighter ones beside the column on a wide screen.
+    The sparkles and the shooting stars (sky-sparks, sky-falls) are drawn only
+    by css/motion.css, for a reader who has not asked for less motion: with
+    motion off they are empty and take no room. -#}
 {% macro night_sky() -%}
 <div class="sky" aria-hidden="true">
   <i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i><i class="sky-tw"></i>
+  <span class="sky-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="sky-falls"><i></i><i></i><i></i></span>
   <div class="sky-side sky-side--left"><i class="star"></i><i class="star star--cool star--small"></i><i class="star star--warm"></i><i class="star star--small"></i>{{ glint() }}</div>
   <div class="sky-side sky-side--right"><i class="star star--cool"></i><i class="star star--small"></i><i class="star"></i><i class="star star--warm star--small"></i>{{ glint() }}<i class="streak"></i></div>
 </div>
@@ -125,7 +130,12 @@
   {% endif %}
   {% if shamsa %}<div class="shamsa-clip">{% endif %}
   <div class="cover-moon{% if small %} cover-moon--small{% endif %}{% if waiting %} cover-moon--waiting{% endif %}"{% if decorative %} aria-hidden="true"{% endif %}>
-    {% if shamsa %}{% include "reader/_shamsa.html" %}{% endif %}
+    {% if shamsa %}{% include "reader/_shamsa.html" %}
+    {#- Its radiant light (Qasim, 13 Dec 2026: "more animated and illuminated with
+        a radiant light"): a glow and slow rays that lie behind the medallion, and
+        two glints on its rim. css/motion.css draws them, for a reader who has
+        not asked for less motion; otherwise they are empty and take no room. -#}
+    <span class="shamsa-light" aria-hidden="true"><i class="shamsa-glow"></i><i class="shamsa-rays"></i></span><i class="shamsa-glint" aria-hidden="true"></i><i class="shamsa-glint" aria-hidden="true"></i>{% endif %}
     <span class="moon-halo" aria-hidden="true"></span>
     {{ moon_ring(m, alt, animate=animate) }}
     {% if waiting %}<span class="moon-orbit" aria-hidden="true"></span>{% endif %}

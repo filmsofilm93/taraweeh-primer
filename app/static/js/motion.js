@@ -7,7 +7,8 @@
 
    - The home page's sections below the first screen rise into view as they are
      scrolled to: .will-reveal on each, then .is-revealed once it is on the
-     screen. A section already in view when the page opens is left alone.
+     screen. A section already in view when the page opens is left alone, and
+     so is How it works, which opens as a sheet (a popover) instead.
    - A status line that has just said something ("Link copied", "Copied") pops
      in: .is-said. A copy button that has just copied gives a little bounce:
      .is-copied.
@@ -52,7 +53,7 @@
 
   // -- The home page's sections, as they come into view ------------------------
 
-  var sections = all('.lead-main--home > section:not(.home-hero)');
+  var sections = all('.lead-main--home > section:not(.home-hero):not([popover])');
   if (!sections.length || !('IntersectionObserver' in window)) return;
   var fold = window.innerHeight || document.documentElement.clientHeight;
   var watch = new IntersectionObserver(function (entries) {

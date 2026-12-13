@@ -92,9 +92,6 @@
     {{ dua_entry(entry, lang, dir) }}
     {% endfor %}
     {% if view.duas.more %}<p class="more-count">{{ t(lang, 'reader_duas_more', n=view.duas.more) }}</p>{% endif %}
-    {% if view.reciter_name and view.duas.verses|selectattr('audio_url')|list %}
-    <p class="credit">{{ t(lang, 'reader_reciter', name=view.reciter_name) }}</p>
-    {% endif %}
   {% endcall %}
   {% endif %}
 

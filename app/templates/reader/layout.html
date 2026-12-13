@@ -31,6 +31,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin
         href="{{ url_for('static', filename='fonts/' ~ {'ur': 'noto-nastaliq-urdu-arabic-400-normal.woff2', 'ar': 'noto-sans-arabic-arabic-400-normal.woff2'}.get(lang, 'instrument-sans-latin-400-normal.woff2')) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
+  {#- The Credits page, and its way in at the foot of the language menu. -#}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/credits.css') }}">
   <script>
     (function (d) {
       var e = d.documentElement;

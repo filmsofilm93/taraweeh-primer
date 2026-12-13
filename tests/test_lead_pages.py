@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 import segno
+from markupsafe import escape
 from sqlalchemy import func, select
 
 from app import generation, nights, providers, schedule, security, versions
@@ -21,6 +22,7 @@ from app.i18n import t
 from app.models import EventLog, Mosque, NightSnapshot, Override, Primer
 from app.quran_meta import QUARTER_COUNT, get_meta
 from app.routes import lead
+import helpers_reader as h
 from helpers_lead import (
     OTHER_PIN,
     PIN,
@@ -140,6 +142,62 @@ def test_home_says_what_the_app_is_and_offers_to_set_up_a_mosque(client):
 def test_home_links_to_the_demo_once_it_exists(client, session):
     make_mosque(session, "demo", name="Demo Masjid", fixed_night=8)
     assert 'href="/m/demo/tonight"' in text(client.get("/"))
+
+
+def test_home_how_it_works_is_a_button_at_the_foot_of_the_first_screen_that_opens_a_sheet(client):
+    """Qasim, 13 Dec 2026: "the 'how it works' should be a stylized button in the bottom of the
+    screen. there's too much dead space without it." The steps open as a popover: no script."""
+    page = text(client.get("/"))
+    language = "en"  # the home page is in English (lead.LANG)
+    how = str(escape(t(language, "lead_home_how")))
+    hero = page.split('<section class="home-hero">', 1)[1].split("</section>", 1)[0]
+    # The button is the last thing in the first screen.
+    opener = '<button type="button" class="home-how-open" popovertarget="how" aria-controls="how">'
+    assert hero.count(opener) == 1 and hero.rstrip().endswith("</button>")
+    button = hero.split(opener, 1)[1]
+    assert f"<span>{how}</span>" in button and button.count('class="icon') == 2
+    # The sheet: named by its heading, with a close button that has a name of its own.
+    assert page.count('<section class="home-how" id="how" popover aria-labelledby="how-title">') == 1
+    sheet = page.split('id="how" popover', 1)[1].split("</section>", 1)[0]
+    assert f'<h2 id="how-title">{how}</h2>' in sheet
+    close = str(escape(t(language, "reader_close")))
+    assert (f'<button type="button" class="home-how__close" popovertarget="how" popovertargetaction="hide" '
+            f'aria-label="{close}">') in sheet
+    # The same three steps and the line on where the words come from.
+    assert sheet.count("<li>") == 3 and '<p class="home-trust-line">' in sheet
+    for n in (1, 2, 3):
+        assert str(escape(t(language, f"lead_home_step{n}_title"))) in sheet
+    assert page.count('popovertarget="how"') == 2
+    assert h.a11y_problems(page) == []
+
+
+def test_the_home_hero_fills_the_screen_and_the_sheet_waits_for_popovers():
+    css = (Path(__file__).resolve().parent.parent / "app" / "static" / "css" / "lead.css").read_text(encoding="utf-8")
+    flat = " ".join(re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL).split())
+    # At least as tall as the screen under the header: a phone's small viewport where the
+    # browser knows it, the plain one before it for one that does not.
+    hero = flat.split(".home-hero { ", 1)[1].split("}", 1)[0]
+    assert hero.index("min-height: calc(100vh - var(--home-top));") < hero.index("min-height: calc(100svh - var(--home-top));")
+    assert "display: flex; flex-direction: column;" in hero
+    # The words take the room to spare above them, so they sit low.
+    assert ".lead .home-hero > .home-title { margin-top: auto; }" in flat
+    # A target a thumb can find.
+    button = flat.split(".lead .home-how-open { ", 1)[1].split("}", 1)[0]
+    assert "min-height: 48px;" in button
+    # The sheet's own look is for a browser that opens it as one; elsewhere the steps stay on
+    # the page and the two buttons, which would do nothing, are not shown.
+    assert "@supports selector(:popover-open) { .lead .home-how[popover] { position: fixed;" in flat
+    assert "@supports not selector(:popover-open) { .lead .home-how-open, .lead .home-how__close { display: none; } }" in flat
+    assert ".lead .home-how[popover]::backdrop {" in flat
+    outside, rest = "", flat
+    while "@supports selector(:popover-open) {" in rest:
+        head, rest = rest.split("@supports selector(:popover-open) {", 1)
+        depth, at = 1, 0
+        while depth:
+            depth += {"{": 1, "}": -1}.get(rest[at], 0)
+            at += 1
+        outside, rest = outside + head, rest[at:]
+    assert "[popover]" not in outside + rest and flat.count("[popover]") >= 3
 
 
 def metas(page: str) -> dict[str, str]:

@@ -168,8 +168,18 @@
 
   var open = []; // the open sheets, bottom first: {el, opener, y}
   var places = {}; // how far down a long read was when it was closed, by the sheet's id
+  // A page shown inside another page (a frame: a viewer, a preview, an embed) leaves the
+  // history alone. The page around it may take the Back step for itself, and then a sheet
+  // that closes by going back would never close: its Close button, Escape and a tap
+  // outside it would all do nothing. There a sheet simply closes. A page of its own keeps
+  // the history, so the phone's Back button closes a sheet.
+  var ownsHistory = (function () {
+    try { return window.top === window.self; } catch (err) { return false; }
+  }());
   // Going back in the history must not move the page; where it stands is ours to keep.
-  try { history.scrollRestoration = 'manual'; } catch (err) { /* ignore */ }
+  if (ownsHistory) {
+    try { history.scrollRestoration = 'manual'; } catch (err) { /* ignore */ }
+  }
   // History entries this page view made for its sheets carry this mark, so an
   // entry left over from before a reload is never mistaken for an open sheet.
   var visit = String(Date.now()) + Math.random().toString(16).slice(2);
@@ -188,7 +198,9 @@
     sheet.style.zIndex = String(40 + open.length);
     document.body.classList.add('has-sheet');
     open.push({ el: sheet, opener: opener || null, y: window.pageYOffset });
-    try { history.pushState({ tpSheets: open.length, tpVisit: visit }, ''); } catch (err) { /* ignore */ }
+    if (ownsHistory) {
+      try { history.pushState({ tpSheets: open.length, tpVisit: visit }, ''); } catch (err) { /* ignore */ }
+    }
 
     var body = sheet.querySelector('.sheet-body');
     // A long read (data-keep-place) opens again where the reader left it; any other sheet at its top.
@@ -263,16 +275,23 @@
   }
 
   // Closing goes through the browser's history, so the phone's Back button
-  // closes a sheet too.
+  // closes a sheet too. Should the Back step not come back to this page (a
+  // browser or an extension that takes it), the sheet closes all the same a
+  // moment later: a Close button that does nothing is never the answer.
   function sheetsIn(state) {
     return state && state.tpVisit === visit ? state.tpSheets || 0 : 0;
   }
   function closeSheet() {
     if (!open.length) return;
-    if (sheetsIn(history.state) === open.length) history.back();
-    else hideTop();
+    if (ownsHistory && sheetsIn(history.state) === open.length) {
+      var top = topSheet();
+      history.back();
+      window.setTimeout(function () { if (topSheet() === top) hideTop(); }, 350);
+    } else hideTop();
   }
   window.addEventListener('popstate', function (event) {
+    // In a frame the page around may send one of its own; the sheets are not in the history there.
+    if (!ownsHistory) return;
     var wanted = sheetsIn(event.state);
     while (open.length > wanted) hideTop();
   });
@@ -493,8 +512,14 @@
 
     // Tap: the leading third of the card goes back, the rest goes on. A tap
     // on a link, a button or a fold-out is left alone, and so is selected text.
+    // A mouse click on the card's text is left alone too: on a computer that is
+    // a reader starting to select a word (a double click's first click would
+    // otherwise turn the card). A click on the open sky round the text turns.
+    var pointer = '';
+    cardsHost.addEventListener('pointerdown', function (event) { pointer = event.pointerType || ''; }, { passive: true });
     cardsHost.addEventListener('click', function (event) {
       if (event.defaultPrevented || event.button) return;
+      if (pointer === 'mouse' && event.target.closest('.card-body')) return;
       if (event.target.closest('a, button, summary, input, select, textarea, label, audio, [data-no-tap]')) return;
       var selection = window.getSelection ? String(window.getSelection()) : '';
       if (selection) return;
