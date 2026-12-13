@@ -1,0 +1,154 @@
+{#- Listen with meanings (app/listen.py): one part of a night, each word with its
+    meaning under it, lit as it is recited (js/listen.js).
+
+    Rules kept here:
+    - Quran text is the stored text (the QPC Hafs text, and the IndoPak text when
+      it was cut into the same words), with lang="ar" dir="rtl" translate="no",
+      on a paper panel. Nothing here is typed.
+    - A meaning is marked with the language it is in: English on an Arabic page
+      (said once near the top) and for a word with no Urdu meaning on an Urdu page.
+    - Without scripts the verses and meanings show, and each verse links to its
+      recording. The Play button, the word lighting and "Show sounds" need the script.
+    - The lit word is marked by more than colour (listen.css), and a screen reader
+      is not told each word: the Play button says its state, and the status line
+      speaks only of an error or the end of the part. -#}
+{% extends "reader/layout.html" %}
+{% from "reader/_macros.html" import tools, icon, span, quran_text %}
+
+{#- A name kept in Latin letters on every page (a source, the reciter). -#}
+{% macro latin(text) -%}<span lang="en" dir="ltr" translate="no">{{ text }}</span>{%- endmacro %}
+
+{#- Links to the part before and the part after, when there are any. -#}
+{% macro part_links(page, part_urls, lang) -%}
+{% if page.previous or page.next %}
+<p class="lp-part-links">
+  {% if page.previous %}<a class="quiet-button" rel="prev" href="{{ part_urls[page.previous.number] }}">{{ icon('back', flip=true) }}<span>{{ t(lang, 'listen_part_previous') }}</span></a>{% endif %}
+  {% if page.next %}<a class="quiet-button lp-part-next" rel="next" href="{{ part_urls[page.next.number] }}"><span>{{ t(lang, 'listen_part_next') }}</span>{{ icon('forward', flip=true) }}</a>{% endif %}
+</p>
+{% endif %}
+{%- endmacro %}
+
+{#- A word's sound (transliteration): hidden until "Show sounds" is on. -#}
+{% macro sound(text) -%}
+{% if text %}<span class="lw-sound" lang="ar-Latn" dir="ltr" translate="no">{{ text }}</span>{% endif %}
+{%- endmacro %}
+
+{% block title %}{{ t(lang, 'listen_title') }} · {{ mosque.name if mosque else t(lang, 'app_name') }}{% endblock %}
+{% block page_class %}reader--listen{% endblock %}
+{% block page_head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listen.css') }}">
+  {#- "Show sounds", as this phone left it, before anything is drawn. -#}
+  <script>try { if (localStorage.getItem('tp-listen-sounds') === '1') document.documentElement.classList.add('listen-sounds'); } catch (err) {}</script>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  {% if page and page.verses %}
+  <script type="application/json" id="listen-data">{{ player|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/listen.js') }}" defer></script>
+  {% endif %}
+{% endblock %}
+{% block page %}
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-row">
+      <p class="top-name"><a class="top-back" href="{{ back }}">{{ icon('back', flip=true) }}<span>{{ back_label }}</span></a></p>
+      {{ tools(lang, other_lang, other_lang_name, other_lang_dir, here, language_list) }}
+    </div>
+  </header>
+  <main class="single lp" id="listen" data-listen>
+  {% if not page %}
+    <h1 class="card-title">{{ t(lang, 'listen_title') }}</h1>
+    <p class="lp-intro">{{ t(lang, 'listen_no_night') }}</p>
+    <p class="row-link"><a href="{{ paths.tonight }}">{{ icon('moon') }}<span>{{ t(lang, 'listen_back') }}</span>{{ icon('forward', flip=true) }}</a></p>
+  {% else %}
+    {% if night_label %}<p class="eyebrow">{{ night_label }}</p>{% endif %}
+    <h1 class="card-title">{{ t(lang, 'listen_title') }}</h1>
+    {% if page.range %}<p class="card-range">{{ span(page.range.start, page.range.end, lang) }}</p>{% endif %}
+    <p class="lp-intro">{{ t(lang, 'listen_intro') }}</p>
+    {% if lang == 'ar' %}
+    <p class="lp-note">{{ t(lang, 'listen_meanings_in_en') }}</p>
+    {% elif lang == 'ur' and 'en' in page.meaning_langs %}
+    <p class="lp-note">{{ t(lang, 'listen_meanings_some_en') }}</p>
+    {% endif %}
+
+    <nav class="lp-parts" aria-label="{{ t(lang, 'listen_parts') }}">
+      <p class="lp-part">
+        {% if page.parts|length > 1 %}<span class="lp-part-n">{{ t(lang, 'listen_part', n=page.part.number, total=page.parts|length) }}</span>{% endif %}
+        {% if page.part_range %}<span class="lp-part-span">{{ span(page.part_range.start, page.part_range.end, lang) }}</span>{% endif %}
+      </p>
+      {{ part_links(page, part_urls, lang) }}
+    </nav>
+
+    {% if page.verses %}
+    {#- The player: shown by the script, and kept in view under the header while the verses scroll. -#}
+    <div class="lp-player" data-player hidden>
+      <div class="lp-player-row">
+        <button type="button" class="button button--gold lp-play" data-play>
+          <span class="lp-play-icon lp-play-icon--play">{{ icon('play') }}</span>
+          <span class="lp-play-icon lp-play-icon--pause">{{ icon('pause') }}</span>
+          <span data-play-label>{{ t(lang, 'listen_play') }}</span>
+        </button>
+        <button type="button" class="quiet-button lp-sounds" data-sounds aria-pressed="false">{{ t(lang, 'listen_show_sounds') }}</button>
+      </div>
+      <p class="lp-status" data-status role="status" aria-live="polite"></p>
+      {% if page.next %}
+      <p class="lp-next" data-next-offer hidden><a class="button button--ghost button--wide" href="{{ part_urls[page.next.number] }}"><span>{{ t(lang, 'listen_part_next') }}</span>{{ icon('forward', flip=true) }}</a></p>
+      {% endif %}
+    </div>
+    <p class="lp-hint" data-js-only hidden>{{ t(lang, 'listen_hint') }}</p>
+    {% endif %}
+
+    <div class="lp-verses">
+    {% for v in page.verses %}
+      <article class="paper lv{% if v.whole %} lv--whole{% endif %}" id="v-{{ v.key|replace(':', '-') }}" data-verse="{{ loop.index0 }}" aria-label="{{ v.ref.label }}">
+      {% if v.whole %}
+        {#- Its words cannot be matched one by one: the verse whole, then its meanings in order. -#}
+        {{ quran_text(v, 'quran lv-text') }}
+        {% if v.meanings|selectattr('meaning')|list %}
+        <p class="lv-whole-note">{{ t(lang, 'listen_whole') }}</p>
+        <ol class="lv-list">
+          {% for w in v.meanings %}
+          <li value="{{ w.position }}">{% if w.meaning %}<span class="lv-mean" lang="{{ w.meaning_lang }}" dir="{{ text_dir(w.meaning_lang) }}">{{ w.meaning }}</span>{% endif %} {{ sound(w.sound) }}</li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+      {% else %}
+        <div class="lv-words" dir="rtl">
+          {%- for w in v.words %}
+          <span class="lw" data-p="{{ w.position }}">
+            <span class="lw-ar{% if w.indopak %} q-swap{% endif %}" lang="ar" dir="rtl" translate="no"><span class="lw-hafs">{{ w.hafs }}</span>{% if w.indopak %}<span class="lw-indopak" hidden>{{ w.indopak }}</span>{% endif %}</span>
+            {{ sound(w.sound) }}
+            {% if w.meaning %}<span class="lw-mean" lang="{{ w.meaning_lang }}" dir="{{ text_dir(w.meaning_lang) }}">{{ w.meaning }}</span>{% endif %}
+          </span>
+          {%- endfor %}
+          {#- The verse's number as the stored text ends with it, in the script shown (the IndoPak
+              text of a verse may hold none: its end sign then stays with the last word). -#}
+          {% if v.end_hafs or v.end_indopak %}<span class="lv-end{% if v.has_indopak %} q-swap{% endif %}" lang="ar" dir="rtl" translate="no"><span class="lw-hafs">{{ v.end_hafs }}</span>{% if v.has_indopak %}<span class="lw-indopak" hidden>{{ v.end_indopak }}</span>{% endif %}</span>{% endif %}
+        </div>
+      {% endif %}
+        <p class="lv-foot">
+          <bdi class="lv-key">{{ v.key }}</bdi>
+          {% if v.audio %}<a class="lv-listen" href="{{ v.audio }}" data-from-verse aria-label="{{ t(lang, 'listen_verse_label', ref=v.ref.label) }}">{{ icon('play') }}<span>{{ t(lang, 'listen_verse') }}</span></a>{% endif %}
+        </p>
+      </article>
+    {% endfor %}
+    </div>
+
+    {% if page.previous or page.next %}
+    <nav class="lp-parts lp-parts--end" aria-label="{{ t(lang, 'listen_parts') }}">
+      {{ part_links(page, part_urls, lang) }}
+    </nav>
+    {% endif %}
+
+    <div class="lp-credits">
+      {% if page.reciter %}<p class="credit">{{ t(lang, 'listen_credit_reciter', name=latin(page.reciter))|safe }}</p>{% endif %}
+      {% if lang == 'ur' %}<p class="credit">{{ t(lang, 'listen_credit_meanings_ur', source=latin(sources.quran_foundation))|safe }}</p>{% endif %}
+      {% if lang != 'ur' or 'en' in page.meaning_langs %}<p class="credit">{{ t(lang, 'listen_credit_meanings_en', source=latin(sources.qul))|safe }}</p>{% endif %}
+      <p class="credit">{{ t(lang, 'listen_credit_timings', source=latin(sources.quran_foundation))|safe }}</p>
+      <p class="credit">{{ t(lang, 'listen_credit_sounds', source=latin(sources.quran_foundation))|safe }}</p>
+    </div>
+  {% endif %}
+  </main>
+</div>
+{% endblock %}
