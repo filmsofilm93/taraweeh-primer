@@ -53,6 +53,8 @@ TILAWA_ENGINE = "MIT"
 #: The engine's own copyright line, from static/vendor/tilawa/LICENSE-tilawa.txt.
 TILAWA_NOTICE = "@tilawa/core 2.4.0, Copyright (c) 2026 yazinsai"
 CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
+ADHAN = ("adhan", "https://github.com/batoulapps/adhan-js")  # static/vendor/adhan/README.md
+GEONAMES = ("GeoNames", "https://www.geonames.org/")  # data/places/cities.json, built by scripts/build_places.py
 OFL = "SIL Open Font License 1.1"
 
 
@@ -181,6 +183,11 @@ def credits_page():
         tilawa_models=(TILAWA_LICENCE, CC_BY_URL),
         tilawa_notice=TILAWA_NOTICE,
         tilawa_notices_url=url_for("static", filename="vendor/tilawa/NOTICE-tilawa.md"),
+        adhan=ADHAN,
+        adhan_licence=("MIT", url_for("static", filename="vendor/adhan/LICENSE")),
+        adhan_notice="Copyright (c) 2016 Batoul Apps",
+        geonames=GEONAMES,
+        geonames_licence=("CC BY 4.0", CC_BY_URL),
         fonts=[
             {
                 "name": font.name,

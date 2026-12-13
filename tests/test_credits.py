@@ -73,6 +73,10 @@ def test_the_page_names_every_source_in_each_language(client, session, language)
     # Tilawa: the site, the engine's licence and the models' licence.
     assert 'href="https://tilawa.dev"' in text and "CC BY 4.0" in words and "MIT" in words
     assert "Copyright (c) 2026 yazinsai" in text
+    # Light mode's prayer times: the adhan library (MIT, its own licence file) and GeoNames' places.
+    assert 'href="https://github.com/batoulapps/adhan-js"' in text and 'href="/static/vendor/adhan/LICENSE"' in text
+    assert "Copyright (c) 2016 Batoul Apps" in text
+    assert 'href="https://www.geonames.org/"' in text
     for font in credits.FONTS:
         assert font.name in words
 
