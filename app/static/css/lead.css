@@ -829,15 +829,35 @@ body.lead {
 /* ---------- Home ----------
    The moon in its ring over the night sky (the reader's own, tokens.css),
    then one line of promise and the way in. The words settle once, one after
-   another, as the page opens. */
+   another, as the page opens.
+
+   The first screen is the whole hero (Qasim, 13 Dec 2026: "there's too much
+   dead space ... move all the text down"): it is at least as tall as the
+   screen under the header, the moon stays at the top, the words sit low, and
+   "How it works" is a button at the very foot that opens the three steps as a
+   sheet (a popover: no script). On a short screen the hero simply grows. */
+
+.lead-main--home {
+  padding-bottom: 0;
+}
 
 .home-hero {
-  padding: 0 0 34px;
+  --home-top: 70px;   /* the header (14 px and a 44 px row) and the 12 px over the main */
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--home-top));
+  min-height: calc(100svh - var(--home-top));
+  padding: 0 0 max(18px, env(safe-area-inset-bottom));
   text-align: center;
 }
 
 .home-hero .moon-stage {
   margin: 4px 0 18px;
+}
+
+/* The words take the room the screen has to spare above them. */
+.lead .home-hero > .home-title {
+  margin-top: auto;
 }
 
 .home-hero > :not(.moon-stage) {
@@ -848,6 +868,8 @@ body.lead {
 .home-hero > .home-second { animation-delay: 0.2s; }
 .home-hero > .home-lede { animation-delay: 0.28s; }
 .home-hero > .home-actions { animation-delay: 0.36s; }
+.home-hero > .home-own { animation-delay: 0.4s; }
+.home-hero > .home-how-open { animation-delay: 0.48s; }
 
 @keyframes home-settle {
   from { opacity: 0; transform: translate3d(0, 12px, 0); }
@@ -909,6 +931,20 @@ body.lead {
   min-height: 52px;
 }
 
+/* On a wide screen the two ways in sit side by side, so the first screen
+   still ends at the How it works button on a laptop. */
+@media (min-width: 40rem) {
+  .home-actions {
+    flex-direction: row;
+    max-width: 42rem;
+  }
+
+  .lead .home-actions .btn {
+    flex: 1 1 0;
+    text-wrap: balance;
+  }
+}
+
 .home-how,
 .home-trust {
   margin: 0 0 16px;
@@ -968,6 +1004,156 @@ body.lead {
 .lead .home-trust-line strong {
   color: var(--text-2);
   font-weight: 600;
+}
+
+/* "How it works": a pill of night glass with a gold hairline and a soft gold
+   glow, at the foot of the first screen. */
+.lead .home-how-open {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: max(26px, 3.5vh) auto 0;
+  padding: 10px 18px 10px 14px;
+  border: 1px solid rgba(230, 190, 122, 0.6);
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 150% at 50% 0%, rgba(230, 190, 122, 0.16), rgba(230, 190, 122, 0) 62%),
+    rgba(22, 29, 63, 0.78);
+  box-shadow: 0 0 0 4px rgba(230, 190, 122, 0.06), 0 0 24px rgba(230, 190, 122, 0.16), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) ease-out;
+}
+
+.lead .home-how-open:hover {
+  border-color: var(--gold);
+}
+
+.lead .home-how-open:active {
+  transform: scale(0.97);
+}
+
+.lead .home-how-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus), 0 0 24px rgba(230, 190, 122, 0.16);
+}
+
+.lead .home-how-open .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* The chevron points up: the steps rise from the foot of the screen. */
+.lead .home-how-open .icon:last-child {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 2px;
+  opacity: 0.8;
+  transform: rotate(180deg);
+}
+
+.home-how__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lead .home-how__head h2 {
+  margin: 0;
+}
+
+.lead .home-how__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(22, 29, 63, 0.9);
+  color: var(--text-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) ease-out;
+}
+
+.lead .home-how__close:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.lead .home-how__close:active {
+  transform: scale(0.97);
+}
+
+.lead .home-how__close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* The sheet: up from the foot of a phone's screen; a panel in the middle of a
+   wide one. The page behind dims and blurs a little, as behind the reader's
+   sheets. Only where the browser has popovers: elsewhere the steps stay a card
+   under the hero and the two buttons are not shown. */
+@supports selector(:popover-open) {
+  .lead .home-how[popover] {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    max-height: calc(100vh - 44px);
+    max-height: calc(100dvh - 44px);
+    margin: 0 auto;
+    padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--hairline);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--sheet);
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+  }
+
+  .lead .home-how[popover]::backdrop {
+    background: rgba(4, 7, 20, 0.7);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+
+  .lead .home-how__head {
+    padding: 8px 0 4px;
+  }
+}
+
+@media (min-width: 40rem) {
+  @supports selector(:popover-open) {
+    .lead .home-how[popover] {
+      inset: 0;
+      height: fit-content;
+      margin: auto;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 22px;
+    }
+  }
+}
+
+@supports not selector(:popover-open) {
+  .lead .home-how-open,
+  .lead .home-how__close {
+    display: none;
+  }
 }
 
 @media (max-width: 359px) {
