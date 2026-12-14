@@ -113,10 +113,23 @@ def build():
     return built
 
 
+def build_and_warm():
+    """``build``, then ask for the first pages once in a background thread
+    (``app.speed.warm``), so that nobody waits for the first-time work behind them.
+    The app answers at once."""
+    import threading
+
+    from app import speed
+
+    built = build()
+    threading.Thread(target=speed.warm, args=(built,), name="app-warm", daemon=True).start()
+    return built
+
+
 if __name__ == "__main__":
     # On your computer, and Replit's Run button: build first, then serve.
     build().run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
 else:
     # A server program loaded this file (the published app): answer at once
     # and build the real app in the background.
-    app = boot.Starting(build)
+    app = boot.Starting(build_and_warm)

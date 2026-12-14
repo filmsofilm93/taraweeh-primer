@@ -202,6 +202,11 @@ def create_app(config: dict | None = None) -> Flask:
                 _run_step("set up the demo mosque", demo.ensure_demo)
 
     security.init_app(app)
+    # Compressed pages and files, versioned style sheets and scripts kept by the
+    # browser (Qasim, 13 Dec 2026: "the launch and refresh time ... is very slow").
+    from . import speed
+
+    speed.init_app(app)
     app.register_blueprint(lead.bp)
     app.register_blueprint(reader.bp)
     app.register_blueprint(recite.bp)
