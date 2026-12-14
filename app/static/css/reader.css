@@ -543,7 +543,9 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 
 .quran {
   font-family: var(--font-quran);
-  font-size: max(var(--size-quran), 1.4rem);  /* 21px or more, whatever the text size */
+  /* A tenth larger than the size token (Qasim, 13 Dec 2026: the verses were "hard to
+     read"): 25px at the usual text size, never under 23px. The prep sheet keeps the token. */
+  font-size: max(calc(var(--size-quran) * 1.1), 1.45rem);
   line-height: var(--line-quran);
   text-align: start;
 }
@@ -667,6 +669,7 @@ html:not(.js) .cards > .card + .card { margin-top: 28px; padding-top: 28px; bord
 .app-translation-text { margin-top: 4px; font-size: 1rem; line-height: 1.6; }
 /* Quran words kept in Arabic inside the app's translation: marked as Arabic, set in the book face. */
 .in-arabic { font-family: var(--font-arabic); font-size: 1.18em; line-height: 1; unicode-bidi: isolate; }
+.in-arabic.q-inline { font-family: var(--font-quran-hafs); font-size: 1.24em; }
 .app-translation-text:has(.in-arabic) { line-height: 1.9; }  /* room for the vowel marks */
 html[lang="ur"] .in-arabic { font-size: 1.1em; }
 .citation { margin-top: 12px; color: var(--ink-muted); font-size: 0.84rem; line-height: 1.5; text-align: start; }

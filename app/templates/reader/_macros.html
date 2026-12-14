@@ -178,7 +178,8 @@
     (copied from the passage by the pipeline) and are marked as Arabic here. -#}
 {% macro translated(q) -%}
 {%- for text, arabic in q.translation_parts -%}
-  {%- if arabic -%}<span class="in-arabic" lang="ar" dir="rtl" translate="no">{{ text }}</span>{%- else -%}{{ text }}{%- endif -%}
+  {%- if arabic == 'quran' -%}<span class="in-arabic q-inline" lang="ar" dir="rtl" translate="no">{{ text }}</span>
+  {%- elif arabic -%}<span class="in-arabic" lang="ar" dir="rtl" translate="no">{{ text }}</span>{%- else -%}{{ text }}{%- endif -%}
 {%- else -%}{{ q.translation }}
 {%- endfor -%}
 {%- endmacro %}
@@ -188,7 +189,9 @@
     as a heading here. The line breaks of the passage stay in the text. -#}
 {% macro book_text(parts, plain='') -%}
 {%- for text, heading in parts -%}
-  {%- if heading -%}<b class="book-heading">{{ text }}</b>{%- else -%}{{ text }}{%- endif -%}
+  {#- 'quran': the Quran the book quotes, vowelled from the stored text (app/quran_inline.py). -#}
+  {%- if heading == 'quran' -%}<span class="q-inline">{{ text }}</span>
+  {%- elif heading -%}<b class="book-heading">{{ text }}</b>{%- else -%}{{ text }}{%- endif -%}
 {%- else -%}{{ plain }}
 {%- endfor -%}
 {%- endmacro %}

@@ -84,7 +84,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import approvals, generation, hidden, last_ten, moon, quotes
+from . import approvals, generation, hidden, last_ten, moon, quran_inline, quotes
 from . import schedule as schedule_rules
 from .i18n import pick_language, t, text_dir
 from .models import Chapter, Mosque, Passage, Primer, Verse, VerseTranslation
@@ -1048,7 +1048,7 @@ class _Builder:
             return [_record(n).get("text") for n in _items(neighbours) if _text(_record(n).get("text"))]
 
         def neighbour(text: str, extra: bool) -> Neighbour:
-            parts = edition_pieces(text)
+            parts = quran_inline.pieces(edition_pieces(text))
             return Neighbour(_pieces_text(parts), extra=extra, parts=parts)
 
         before = texts("before")[-NEIGHBOURS_MAX:]  # reading order: the nearest is last
@@ -1058,7 +1058,7 @@ class _Builder:
         # its look in every sentence it runs through.
         whole, at, shown = "".join(sentences), 0, []
         for number, sentence in enumerate(sentences, start=1):
-            parts = edition_pieces(whole, at, at + len(sentence))
+            parts = quran_inline.pieces(edition_pieces(whole, at, at + len(sentence)))
             shown.append(Sentence(_pieces_text(parts), quoted=(number in numbers), parts=parts))
             at += len(sentence)
         return ReadOn(
@@ -1107,7 +1107,8 @@ class _Builder:
         if quotes.sentences_problem(sentences, numbers, max_count=max(len(sentences), 1)):
             return None
         sliced = quotes.slice_quote(sentences, numbers)
-        arabic_parts = self._quote_pieces(sentences, numbers, sliced)
+        # The Quran inside the quote is shown vowelled, from the stored text (quran_inline).
+        arabic_parts = quran_inline.pieces(self._quote_pieces(sentences, numbers, sliced))
         if translation:
             translation = hide_mirrored_refs(translation).strip() or translation
         book, author, citation = self._citation(passage)
@@ -1129,7 +1130,7 @@ class _Builder:
             arabic_parts=arabic_parts,
             arabic_exact=sliced.text,
             translation=translation,
-            translation_parts=mark_arabic(translation, self.language, sliced.text),
+            translation_parts=quran_inline.islands(mark_arabic(translation, self.language, sliced.text)),
             lead_in=lead_in,
             reported_by=reported_by,
             book=book,

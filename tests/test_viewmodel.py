@@ -88,8 +88,10 @@ def test_listen_for_verse_carries_arabic_translation_footnotes_and_audio(session
 
 
 def test_quote_arabic_is_the_stored_sentences_character_for_character(session, monkeypatch):
-    # With the edition-marks switch off, what is shown is the stored text, byte for byte.
+    # With the edition-marks switch and the vowelled-Quran switch off, what is shown is the
+    # stored text, byte for byte.
     monkeypatch.setattr(viewmodel, "HIDE_EDITION_MARKS", False)
+    monkeypatch.setattr(viewmodel.quran_inline, "VOWEL_QURAN_IN_BOOKS", False)
     mosque = h.make_mosque(session)
     h.seed_night_one(session, languages=())
     passage = h.add_fixture_passage(session)
@@ -264,7 +266,10 @@ def _letters(text: str) -> str:
     return "".join(c for c in text if c not in "[]¬# \t" and not c.isdigit())
 
 
-def test_the_real_passage_is_shown_without_its_footnote_references(session):
+def test_the_real_passage_is_shown_without_its_footnote_references(session, monkeypatch):
+    # The edition's marks alone: the Quran the book quotes is vowelled by quran_inline
+    # (tests/test_vowelled.py), which this test leaves aside.
+    monkeypatch.setattr(viewmodel.quran_inline, "VOWEL_QURAN_IN_BOOKS", False)
     mosque = h.make_mosque(session)
     h.seed_night_one(session, languages=())
     passage = h.add_fixture_passage(session)

@@ -68,6 +68,12 @@ html[dir="rtl"] .recite-meter span { transform-origin: right center; }
 .recite-paper[hidden] { display: none; }
 .recite-paper-ref { color: var(--ink-muted); font-size: 0.84rem; margin-bottom: 8px; }
 .recite-verses { line-height: 2.2; }
+/* Every verse vowelled (Qasim, 13 Dec 2026): the QPC Hafs words in their own font,
+   swapped for the IndoPak ones when the reader picks that script. */
+.rw-hafs { font-family: var(--font-quran-hafs); }
+.rw-indopak { font-family: var(--font-quran-indopak); }
+html[data-script="indopak"] .rv-swap .rw-hafs { display: none; }
+html[data-script="indopak"] .rv-swap .rw-indopak[hidden] { display: inline; }
 .rv-end { color: var(--ink-muted); padding-inline: 2px; }
 .rw { border-radius: 4px; transition: background-color 0.2s linear, color 0.2s linear; }
 .rw.is-heard { color: var(--ink); }
