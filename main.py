@@ -44,7 +44,7 @@ _SETTINGS = (
     # PRIMER_ANTHROPIC_API_KEY is a second name for the same key; either one will do.
     ("ANTHROPIC_API_KEY", "anthropic_api_key", "making new primers (the model writes the summaries)"),
     ("SECRET_KEY", "secret_key", "signing the lead's session (until then a random secret kept in the database is used)"),
-    ("SETUP_CODE", "setup_code", "creating a mosque (the /new page stays closed without it)"),
+    ("SETUP_CODE", "setup_code", "asking a code before a mosque is set up (without it anyone can set one up)"),
     ("DEMO_PIN", "demo_pin", "the demo mosque's edit page (its reader pages work without it)"),
     ("REPORT_EMAIL", "report_email", 'the "Report a problem" and lost-PIN address'),
 )

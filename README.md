@@ -246,7 +246,7 @@ Here is every setting, and where its value comes from:
 | `SECRET_KEY` | Signs the lead's sign-in so nobody can fake it | A long random string. Replit step 4 shows a command that makes one. Empty is fine on your Mac |
 | `BASE_URL` | The app's public address, used in share links and the poster's QR code | On your Mac leave `http://localhost:5000`. On Replit it is the `https://` address of the published app, with no slash at the end |
 | `REPORT_EMAIL` | Where "Report a problem" and lost-PIN mail goes | An email address of yours. Visitors can see it, so use one you are happy to publish |
-| `SETUP_CODE` | The code someone must type to set up a mosque. While it is empty, nobody can | You make it up. You give it to mosque leads, and it goes in the submission |
+| `SETUP_CODE` | Optional. A code someone must type to set up a mosque. While it is empty, anyone can set one up (Qasim, 14 Dec 2026: "i want it open to everybody") | Leave it empty for an open demo. If you set one, give it to mosque leads |
 | `DEMO_PIN` | The demo mosque's edit PIN. While it is empty, there is no demo mosque | You make it up: 6 to 12 digits. It goes in the submission, so do not reuse a PIN you use elsewhere |
 | `START_WORKER` | Whether the app writes new primers in the background | Leave it as `1` |
 | `TRUSTED_PROXY_HOPS` | The wrong-PIN lock tells visitors apart by their network address. This says how many of the host's relays (proxies) stand between a visitor and the app | Leave it empty: the app uses 1 at an `https://` address and 0 on your Mac. Change it only if [the lock test](#check-the-wrong-pin-lock-after-publishing) tells you to |
@@ -314,10 +314,8 @@ If something else happens:
 
 ### Step 10. Set up a test mosque
 
-1. On the home page, click **Set up your mosque**. (If the page says "Setting up
-   a mosque is closed", `SETUP_CODE` is empty in `.env`: fill it in as in Step
-   8, then stop and start the app as in Step 11.)
-2. **Setup code**: type the word you put after `SETUP_CODE=`.
+1. On the home page, click **Set up your mosque**.
+2. **Setup code**: asked for only if you put a word after `SETUP_CODE=`; then type that word.
 3. **Mosque's name**: anything, for example `Test Masjid`.
 4. **Time zone**: start typing your nearest big city and pick it from the list.
 5. **How the Quran is divided over the nights**: leave "One juz a night".

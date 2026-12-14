@@ -451,6 +451,7 @@ def _new_form(
         "lead/new.html",
         status,
         closed=False,
+        code_required=security.setup_code_required(),
         form_id=_form_id(form_id),
         values=values or {"preset": nights.DEFAULT_PRESET},
         errors=errors or {},
@@ -477,8 +478,8 @@ def _wait_message(key: str, until: datetime, **values) -> str:
 def new_mosque():
     """Create a mosque: name, city, time zone, preset, first night's date and PIN.
 
-    Closed unless SETUP_CODE is set, and nothing is read from the form until
-    the setup code is right.
+    Open to everyone (Qasim, 14 Dec 2026). When SETUP_CODE is set, the form asks
+    for it and nothing is read from the form until the setup code is right.
 
     The answer to a form that creates a mosque is the confirmation page
     itself, with the PIN on it. Nothing redirects there, so the PIN travels
@@ -486,9 +487,6 @@ def new_mosque():
     (a refresh of that page, or Back and "send again") makes nothing and is
     sent to the confirmation page without the PIN.
     """
-    if not security.creation_open():
-        status = 200 if request.method == "GET" else 403
-        return _page("lead/new.html", status, closed=True)
     if request.method == "GET":
         return _new_form()
 
@@ -505,14 +503,15 @@ def new_mosque():
         "first_night": _clean(form.get("first_night"), 10),
     }
 
-    tried = security.try_setup_code(
-        db.session, form.get("setup_code", ""), security.client_address()
-    )
-    if not tried.ok and tried.tries_left is None:  # locked: the code was not looked at
-        message = _wait_message("lead_err_setup_locked", tried.locked_until)
-        return _new_form(values, {"setup_code": message}, 429, form_id)
-    if not tried.ok:
-        return _new_form(values, {"setup_code": t(LANG, "lead_err_setup_code")}, 403, form_id)
+    if security.setup_code_required():
+        tried = security.try_setup_code(
+            db.session, form.get("setup_code", ""), security.client_address()
+        )
+        if not tried.ok and tried.tries_left is None:  # locked: the code was not looked at
+            message = _wait_message("lead_err_setup_locked", tried.locked_until)
+            return _new_form(values, {"setup_code": message}, 429, form_id)
+        if not tried.ok:
+            return _new_form(values, {"setup_code": t(LANG, "lead_err_setup_code")}, 403, form_id)
 
     errors: dict[str, str] = {}
     if len(values["name"]) < 2:

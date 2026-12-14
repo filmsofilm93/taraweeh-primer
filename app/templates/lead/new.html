@@ -22,6 +22,7 @@
     {# This form's own id: the same form sent twice makes one mosque, not two. #}
     <input type="hidden" name="form_id" value="{{ form_id }}">
 
+    {%- if code_required %}
     <div class="field">
       <label for="setup_code">{{ t(lang, 'lead_new_code') }}</label>
       <p class="hint" id="setup_code-hint">{{ t(lang, 'lead_new_code_hint') }}</p>
@@ -30,6 +31,7 @@
              {{ describe('setup_code', errors, hint=true) }}>
       {{ field_error('setup_code', errors) }}
     </div>
+    {%- endif %}
 
     <div class="field">
       <label for="name">{{ t(lang, 'lead_new_name') }}</label>

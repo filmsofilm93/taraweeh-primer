@@ -418,8 +418,14 @@ def try_pin(
 # -- the setup code ----------------------------------------------------------
 
 
-def creation_open() -> bool:
-    """Creating a mosque is open only when SETUP_CODE is set."""
+def setup_code_required() -> bool:
+    """Whether setting up a mosque asks for SETUP_CODE.
+
+    Setting up a mosque is open to everyone (Qasim, 14 Dec 2026: "i want it open to
+    everybody. this is just a demo that anyone can set up and experience what it's
+    like to run the mosque"). A code is asked for only when SETUP_CODE is set. The
+    model's daily caps (``generation.MAX_RUNS_PER_DAY``, per mosque too) still hold.
+    """
     return bool(get_settings().setup_code)
 
 

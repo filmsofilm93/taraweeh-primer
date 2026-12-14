@@ -375,15 +375,17 @@ def test_mosque_pages_ask_search_engines_not_to_list_them(client, session):
 # -- create a mosque ---------------------------------------------------------------
 
 
-def test_creation_is_closed_when_no_setup_code_is_set(client, session, no_setup_code, queued):
+def test_without_a_setup_code_anyone_can_set_up_a_mosque(client, session, no_setup_code, queued):
+    """Qasim, 14 Dec 2026: "i want it open to everybody. this is just a demo that anyone can
+    set up and experience what it's like to run the mosque"."""
     page = client.get("/new")
     assert page.status_code == 200
-    assert "closed" in text(page)
-    assert "<form" not in text(page)
-    for code in ("", "anything"):
-        refused = post(client, "/new", new_mosque_form(setup_code=code, first_night="2026-12-10"))
-        assert refused.status_code == 403
-    assert mosques(session) == [] and queued == []
+    assert "<form" in text(page) and 'name="setup_code"' not in text(page)
+    form = new_mosque_form(first_night="2026-12-10")
+    del form["setup_code"]
+    made = post(client, "/new", form)
+    assert made.status_code == 200
+    assert len(mosques(session)) == 1
 
 
 def test_the_form_asks_for_everything(client, setup_code):
