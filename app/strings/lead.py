@@ -21,7 +21,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "lead_copy": "Copy the link",
         "lead_copied": "Copied",
         # Home
-        "lead_home_title": "Tonight's taraweeh in 2 minutes",
+        "lead_home_title": "Your companion for every night of taraweeh",
         "lead_home_lede": "A two-minute read of what your mosque will recite tonight, in English, Arabic or Urdu.",
         "lead_home_image_alt": (
             "Layali: a moon inside a ring of thirty segments, one for each night."
@@ -31,8 +31,9 @@ STRINGS: dict[str, dict[str, str]] = {
         # The home page's menu (Qasim, 13 Dec 2026: "create an intuitive menu on the home
         # page to access all the different key features and make the taraweeh tracker a
         # part of that menu"). Each item is a name and one short line under it.
-        "lead_home_menu_title": "Try it at the demo mosque",
-        "lead_home_menu_own_title": "Following on your own",
+        # The menu's heading is for screen readers only (Qasim, 14 Dec 2026: "remove the
+        # 'try at the demo masjid' title"); the gold divider stays where it stood.
+        "lead_home_menu_title": "Menu",
         "lead_home_menu_tonight": "Tonight",
         "lead_home_menu_tonight_line": "A two-minute read",
         "lead_home_menu_tracker": "Taraweeh tracker",

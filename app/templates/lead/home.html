@@ -45,7 +45,7 @@
     {#- The tagline again in the second language: it repeats the heading, so it is not translated. -#}
     <p class="home-second" lang="{{ second_lang }}" dir="rtl" translate="no">{{ t(second_lang, 'tagline') }}</p>
     <nav class="home-menu" aria-labelledby="home-menu-title">
-      <h2 class="home-menu__title" id="home-menu-title">{{ t(lang, 'lead_home_menu_title' if demo_path else 'lead_home_menu_own_title') }}</h2>
+      <h2 class="home-menu__title" id="home-menu-title"><span class="home-menu__label">{{ t(lang, 'lead_home_menu_title') }}</span></h2>
       <ul class="home-menu__list">
         {%- for item in menu %}
         {%- set name = t(lang, 'lead_home_menu_' ~ item.key) %}

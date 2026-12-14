@@ -367,7 +367,7 @@ def test_the_home_picture_is_drawn_from_interface_wording_only(monkeypatch, tmp_
     written = og.write_home_image()
     (args,) = seen
     assert args[0] == "Layali"
-    assert args[1] == "Tonight's taraweeh in 2 minutes"
+    assert args[1] == "Your companion for every night of taraweeh"
     assert "what your mosque will recite tonight" in args[2]
     # Latin letters only: no Arabic script of any kind goes into it.
     assert all(ord(ch) < 0x0600 for text in args for ch in text)

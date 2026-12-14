@@ -8,7 +8,7 @@ return to the menu").
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "app_name": "Layali",
-        "tagline": "Tonight's taraweeh in 2 minutes",
+        "tagline": "Your companion for every night of taraweeh",
         "nav_label": "Back and home",
         "nav_home": "Home",
         "nav_back_to": "Back to {place}",
@@ -16,7 +16,7 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "ur": {
         "app_name": "لیالی",
-        "tagline": "آج کی تراویح، دو منٹ میں",
+        "tagline": "تراویح کی ہر رات میں آپ کا ساتھی",
         "nav_label": "واپسی اور مرکزی صفحہ",
         "nav_home": "مرکزی صفحہ",
         "nav_back_to": "{place} پر واپس",
@@ -24,7 +24,7 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "ar": {
         "app_name": "ليالي",
-        "tagline": "تراويح الليلة في دقيقتين",
+        "tagline": "رفيقك في كل ليلة من ليالي التراويح",
         "nav_label": "الرجوع والرئيسية",
         "nav_home": "الرئيسية",
         "nav_back_to": "رجوع إلى {place}",

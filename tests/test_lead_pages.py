@@ -134,7 +134,7 @@ def override_rows(session) -> list[tuple[int, str | None, str]]:
 
 def test_home_says_what_the_app_is_and_offers_to_set_up_a_mosque(client):
     page = text(client.get("/"))
-    assert "Tonight's taraweeh in 2 minutes" in page.replace("&#39;", "'")
+    assert "Your companion for every night of taraweeh" in page
     assert 'href="/new"' in page
     assert "/m/demo/tonight" not in page
 
@@ -164,7 +164,9 @@ def test_home_opens_on_a_menu_of_the_features_with_the_taraweeh_tracker(client, 
     page = text(client.get("/"))
     hero = page.split('<section class="home-hero">', 1)[1].split("</section>", 1)[0]
     assert '<nav class="home-menu"' in hero
-    assert '<h2 class="home-menu__title" id="home-menu-title">Try it at the demo mosque</h2>' in hero
+    # The menu's heading names it for screen readers only: no title shows (Qasim, 14 Dec 2026).
+    assert '<h2 class="home-menu__title" id="home-menu-title"><span class="home-menu__label">Menu</span></h2>' in hero
+    assert "demo mosque" not in hero.lower() and "demo masjid" not in hero.lower()
     assert menu_items(page) == [
         ("/m/demo/tonight", "Tonight"),
         ("/m/demo/progress", "Taraweeh tracker"),
@@ -192,7 +194,7 @@ def test_without_the_demo_the_menu_offers_what_someone_on_their_own_can_use(clie
     # Since 13 Dec 2026 the demo is made at every start, PIN or none (test_demo.py); this is
     # the page when its row is missing all the same (a start-up step that failed).
     page = text(client.get("/"))
-    assert '<h2 class="home-menu__title" id="home-menu-title">Following on your own</h2>' in page
+    assert '<h2 class="home-menu__title" id="home-menu-title"><span class="home-menu__label">Menu</span></h2>' in page
     assert menu_items(page) == [("/plan", "Your Ramadan plan"), ("times", "Prayer times")]
     assert "/m/demo/" not in page
 
@@ -280,7 +282,7 @@ def metas(page: str) -> dict[str, str]:
 def test_home_has_the_tags_a_chat_app_reads_for_a_link_preview(client):
     page = text(client.get("/"))
     tags = metas(page)
-    assert tags["og:title"] == "Layali: Tonight's taraweeh in 2 minutes"
+    assert tags["og:title"] == "Layali: Your companion for every night of taraweeh"
     assert tags["twitter:title"] == tags["og:title"]
     assert tags["description"] == tags["og:description"] == tags["twitter:description"]
     assert "what your mosque will recite tonight" in tags["description"]
@@ -1919,7 +1921,7 @@ def test_the_poster_has_an_svg_qr_code_for_the_mosques_link(client, session):
     assert qr_decode(qr_matrix_from_svg(drawn)) == link
 
     assert "Masjid An-Noor" in page
-    assert "Tonight's taraweeh in 2 minutes" in page.replace("&#39;", "'")
+    assert "Your companion for every night of taraweeh" in page
     # The second language's lines: Arabic once its words are written, else Urdu.
     second = lead.second_language()
     assert second in ("ar", "ur")
