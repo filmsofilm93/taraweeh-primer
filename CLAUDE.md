@@ -372,7 +372,14 @@ python main.py            # http://localhost:5000
   there; only if its row were missing would the menu offer a plan of one's own
   and the prayer times. The tiles are one width, a row that is not full sits
   in the middle, and the two buttons under them are one width (Qasim:
-  "centered and symmetrical"). The home page's
+  "centered and symmetrical"). The promise is the tagline, "Your companion for
+  every night of taraweeh" (Qasim, 14 Dec 2026: "change the main 'tonights
+  taraweeh in 2 minutes' message to something more broad"; `tagline` and
+  `lead_home_title`, also on the poster and the link picture, which
+  `python -m app.og` draws again), and the menu shows no title over its tiles
+  (Qasim: "remove the 'try at the demo masjid' title"): its heading, "Menu", is
+  for screen readers only, under the gold divider. A reader page's own title
+  (`reader_title`) still says tonight's taraweeh in 2 minutes. The home page's
   moon is never wider than 14rem (the rays' reach, `test_art`). On a narrow
   phone (24rem or less) the reader's quick language switch shows a short mark
   (ع, EN) so the page's own name keeps its room beside the six buttons.
