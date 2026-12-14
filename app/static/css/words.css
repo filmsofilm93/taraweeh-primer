@@ -44,7 +44,7 @@ html[lang="ur"] .wp-find-title, html[lang="ar"] .wp-find-title { font-size: 0.92
 }
 
 /* A Quran word: the Hafs form, or the IndoPak one when the reader picked it. */
-.ww-ar { color: var(--ink); font-size: max(var(--size-quran), 1.4rem); line-height: 1.9; }
+.ww-ar { color: var(--ink); font-size: max(calc(var(--size-quran) * 1.1), 1.45rem); line-height: 1.9; }
 .ww-hafs { font-family: var(--font-quran-hafs); }
 .ww-indopak { font-family: var(--font-quran-indopak); }
 html[data-script="indopak"] .ww-swap > .ww-hafs { display: none; }

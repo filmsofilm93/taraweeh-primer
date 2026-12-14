@@ -107,6 +107,7 @@ python main.py            # http://localhost:5000
 | `app/routes/credits.py` | The Credits page (Qasim, 13 Dec 2026): `/credits` (`?from=` a page of this site, for the back link), `reader/credits.html`, `static/css/credits.css`. Every source, credit and licence on one page: the Quran's text and scripts, the translations, the reciter and recordings, word meanings, the Quranic Arabic Corpus with its link and its notice and Tanzil's (read word for word from the corpus file), the books and Qaf, Tilawa, light mode's prayer times (adhan, GeoNames), the fonts with their licence files. Reached from the foot of the language menu on every reader page (`_macros.language_menu`) and from the foot of the lead's pages (`lead/layout.html`) |
 | `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): among a page's tools the sun button is the light-mode switch itself, and a mosque button beside it opens the day's prayer times (Qasim: "give it different tabs"); the home menu's Prayer times opens the same panel. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
 | `app/last_ten.py`, `app/pipeline/last_ten.py`, `scripts/build_last_ten.py` | Du'a and dhikr for nights 21 to 30 (Qasim, 13 Dec 2026, "Du'a and adhkar from Qaf"): the script searches the two pinned books (`qaf.last_ten_books` in `data/sources.json`), Prompt 12 picks sentence numbers, Prompt 7 makes the Urdu, and it writes `data/last_ten.json` (passages as Qaf sent them, the choices) and `data/review_last_ten.md`. A night's page shows a quote only once its id is in `data/approved.txt`; the cover's gold pill then opens `#sheet-last-ten` |
+| `app/quran_inline.py` | The Quran a book quotes, shown vowelled (Qasim, 13 Dec 2026: "make sure all the harakat is present"): a stretch between ornate brackets that is, letter for letter, a run of two or more words of one stored verse (matched on the Imlaei text, word N = QPC Hafs word N) is shown as the stored QPC Hafs words in the Quran's font, only when every place it matches gives the same words. Pages only; nothing stored changes. `VOWEL_QURAN_IN_BOOKS` is the switch |
 | `app/static/vendor/adhan/` | The adhan prayer-time library (4.4.6, MIT), byte for byte, with its licence and how it was got |
 | `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited on `/credits`), never by hand |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
@@ -304,6 +305,17 @@ python main.py            # http://localhost:5000
   them. The word of the night is marked by its place (`viewmodel._mark_at`),
   so a verse whose script counts its words differently shows unmarked. The
   print sheet plans for the longer script (`_HAFS_CHARS`, `_INDOPAK_CHARS`).
+- **Every verse vowelled (Qasim, 13 Dec 2026, on the published app: "for some
+  of the verses there's no harakat? it's also hard to read. standardize the
+  text and make sure all the harakat is present").** A page never shows the
+  plain Imlaei text (`text_simple`, no vowel marks) as a verse: it is for
+  searches only. Recite shows the QPC Hafs words cut as Listen cuts them
+  (`recite.shown_verse`, with the IndoPak beside them for the switch), so
+  word N is still Tilawa's word N; a verse that cannot be cut keeps the Quran
+  Foundation's stored words. The Quran inside book quotes, "Read on" and the
+  Arabic islands of a quote's translation is vowelled by `quran_inline`.
+  Verse text on reader pages is a tenth larger than `--size-quran` (25px at
+  the usual size); the prep sheet keeps the token. `tests/test_vowelled.py`.
 - **Lanterns, share picture, progress page (12 Dec 2026, Qasim's choice).**
   Nothing about what a reader has read reaches the server: a lantern is lit
   in that browser's storage only, and without scripts or storage none is lit

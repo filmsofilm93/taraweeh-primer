@@ -58,7 +58,7 @@
   transition: background-color 0.15s linear, box-shadow 0.15s linear;
 }
 .lw-ar, .lv-end {
-  color: var(--ink); font-size: max(var(--size-quran), 1.4rem); line-height: 1.8; white-space: nowrap;
+  color: var(--ink); font-size: max(calc(var(--size-quran) * 1.1), 1.45rem); line-height: 1.8; white-space: nowrap;
 }
 .lw-hafs { font-family: var(--font-quran-hafs); }
 .lw-indopak { font-family: var(--font-quran-indopak); }

@@ -115,9 +115,15 @@
           <p class="recite-paper-ref">{{ span(s.start, s.end, lang) }}</p>
           <p class="quran recite-verses" lang="ar" dir="rtl" translate="no">
             {%- for v in s.verses -%}
-            <span class="rv" data-key="{{ v.key }}" data-surah="{{ v.surah }}" data-ayah="{{ v.ayah }}" data-words="{{ v.words|length }}">
-              {%- for w in v.words %}<span class="rw" data-w="{{ loop.index }}">{{ w }}</span> {% endfor -%}
-              {%- if v.end %}<span class="rv-end">{{ v.end }}</span>{% endif -%}
+            <span class="rv{% if v.hafs %} rv-hafs{% endif %}{% if v.indopak %} rv-swap{% endif %}" data-key="{{ v.key }}" data-surah="{{ v.surah }}" data-ayah="{{ v.ayah }}" data-words="{{ v.words|length }}">
+              {#- Every word vowelled: the QPC Hafs text in its own font, with the
+                  IndoPak beside it for the script switch (recite.shown_verse). -#}
+              {%- for w in v.words %}<span class="rw" data-w="{{ loop.index }}">
+                {%- if v.hafs %}<span class="rw-hafs">{{ w }}</span>{% if v.indopak %}<span class="rw-indopak" hidden>{{ v.indopak[loop.index0] }}</span>{% endif %}{% else %}{{ w }}{% endif -%}
+              </span> {% endfor -%}
+              {%- if v.end %}<span class="rv-end">
+                {%- if v.hafs %}<span class="rw-hafs">{{ v.end }}</span>{% if v.end_indopak %}<span class="rw-indopak" hidden>{{ v.end_indopak }}</span>{% endif %}{% else %}{{ v.end }}{% endif -%}
+              </span>{% endif -%}
             </span> {% endfor -%}
           </p>
         </section>

@@ -39,7 +39,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import db, quran_store, schedule as schedule_rules, viewmodel
+from . import db, quran_store, schedule as schedule_rules, viewmodel, words as word_data
 from .i18n import pick_language
 from .models import EventLog, Mosque, RecitalQuiz, Verse
 from .nights import Night
@@ -81,8 +81,11 @@ class ReciteVerse:
     key: str
     surah: int
     ayah: int
-    words: tuple[str, ...]  # as stored, one per word, in order
-    end: str  # the stored verse-end mark (its number), or ""
+    words: tuple[str, ...]  # one per word, in order (the QPC Hafs text when it can be cut)
+    end: str  # the verse-end mark (its number), or ""
+    hafs: bool = False  # the words are the QPC Hafs text, drawn in its own font
+    indopak: tuple[str, ...] = ()  # the same words in the IndoPak script, when stored
+    end_indopak: str = ""
 
 
 @dataclass(frozen=True)
@@ -116,8 +119,40 @@ class RecitePage:
         return bool(self.stretches)
 
 
+def shown_verse(verse: Verse, key: str, surah: int, ayah: int) -> ReciteVerse:
+    """The verse as the page shows it: always vowelled (Qasim, 13 Dec 2026: "make sure
+    all the harakat is present").
+
+    The QPC Hafs text cut into the Quran Foundation's words (as Listen cuts it), with
+    the IndoPak beside it for the script switch, so word N on the page is the word
+    Tilawa calls N. A verse whose QPC Hafs text counts its words differently keeps
+    the Quran Foundation's stored words (vowelled Uthmani); the plain Imlaei text,
+    which has no vowel marks, is never shown.
+    """
+    from .listen import end_mark  # listen imports viewmodel too; kept local to stay light
+
+    count = word_data.word_count(key)
+    hafs = word_data.units(verse.text_hafs, count) if (verse.text_hafs and count) else None
+    if hafs:
+        indopak = (
+            word_data.units(verse.text_indopak, count, verse.indopak_words)
+            if (verse.text_indopak or verse.indopak_words)
+            else None
+        )
+        return ReciteVerse(
+            key, surah, ayah, tuple(hafs), end_mark(verse.text_hafs), hafs=True,
+            indopak=tuple(indopak) if indopak else (),
+            end_indopak=end_mark(verse.text_indopak) if indopak else "",
+        )
+    words, end = verse_words(verse)
+    return ReciteVerse(key, surah, ayah, words, end)
+
+
 def verse_words(verse: Verse) -> tuple[tuple[str, ...], str]:
-    """A verse's words as stored, and its verse-end mark ("" when none is stored)."""
+    """A verse's words as stored, and its verse-end mark ("" when none is stored).
+
+    Without the Quran Foundation's words: the QPC Hafs text cut at its spaces, else
+    the stored Uthmani text; the plain Imlaei text only if nothing vowelled is stored."""
     words: list[str] = []
     end = ""
     for item in verse.words or ():
@@ -131,7 +166,7 @@ def verse_words(verse: Verse) -> tuple[tuple[str, ...], str]:
         elif item.get("char_type") in (None, "word"):
             words.append(text)
     if not words:
-        words = verse.display_text.split()
+        words = (verse.text_hafs or verse.display_text).split()
     return tuple(words), end
 
 
@@ -157,11 +192,10 @@ def stretches_for(
         verses = []
         for key in group:
             row = rows.get(key)
-            if row is None or not row.display_text:
+            if row is None or not (row.text_hafs or row.display_text):
                 continue
-            words, end = verse_words(row)
             surah, ayah = meta.parse(key)
-            verses.append(ReciteVerse(key, surah, ayah, words, end))
+            verses.append(shown_verse(row, key, surah, ayah))
         if not verses:
             continue
         start, end_ref = builder.ref(verses[0].key), builder.ref(verses[-1].key)

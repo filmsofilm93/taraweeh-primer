@@ -353,4 +353,7 @@ html[data-size="3"] { --scale: 1.3; }
 .q-indopak { --font-quran: var(--font-quran-indopak); }
 html[data-script="indopak"] .q-has-alt { display: none; }
 html[data-script="indopak"] .q-indopak[hidden] { display: block; }
+/* The Quran a book quotes, vowelled from the stored text (app/quran_inline.py):
+   in the Quran's own font, a little larger than the book's words around it. */
+.q-inline { font-family: var(--font-quran-hafs); font-size: 1.08em; }
 
