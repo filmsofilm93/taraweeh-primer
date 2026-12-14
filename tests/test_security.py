@@ -875,12 +875,12 @@ def test_the_setup_code_never_matches_when_it_is_not_set(monkeypatch):
     try:
         monkeypatch.setenv("SETUP_CODE", "")
         reset_settings()
-        assert not security.creation_open()
+        assert not security.setup_code_required()
         assert not security.setup_code_matches("")
         assert not security.setup_code_matches("anything")
         monkeypatch.setenv("SETUP_CODE", "the-code")
         reset_settings()
-        assert security.creation_open()
+        assert security.setup_code_required()
         assert security.setup_code_matches("the-code")
         assert security.setup_code_matches("  the-code ")  # pasted with spaces around it
         assert not security.setup_code_matches("the-cod")

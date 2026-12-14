@@ -465,5 +465,13 @@ python main.py            # http://localhost:5000
   Mbit/s): tonight's first visit 4.6 s to 1.7 s (725 KB to 281 KB), a refresh 2.1
   s to 0.2 s (24 files asked again to one), the next night page 2.2 s to 0.5 s.
   `tests/test_speed.py`.
+- **Anyone can set up a mosque (Qasim, 14 Dec 2026: "i want it open to everybody.
+  this is just a demo that anyone can set up and experience what it's like to run
+  the mosque").** `/new` asks for a setup code only when `SETUP_CODE` is set
+  (`security.setup_code_required`); empty, the form has no code field. The
+  model's caps still hold: `generation.MAX_RUNS_PER_DAY` (40 saves a day in all,
+  each up to two new nights at about 90 cents a night in three languages) and
+  `MAX_RUNS_PER_MOSQUE_PER_DAY`. A mosque on the one-juz plan uses the stored
+  nights and sends nothing to the model.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.
