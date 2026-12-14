@@ -108,6 +108,7 @@ python main.py            # http://localhost:5000
 | `app/day.py`, `app/routes/day.py`, `templates/_day.html`, `static/css/day.css`, `static/js/day.js` | Light mode and prayer times (Qasim, 13 Dec 2026): among a page's tools the sun button is the light-mode switch itself, and a mosque button beside it opens the day's prayer times (Qasim: "give it different tabs"); the home menu's Prayer times opens the same panel. `day_place()` (a template global) is a mosque's place: its city in its own time zone from `data/places/cities.json`, else the zone's point from tzdata's `zone.tab`; `/day/zones.json` serves the zone points for pages with no mosque |
 | `app/last_ten.py`, `app/pipeline/last_ten.py`, `scripts/build_last_ten.py` | Du'a and dhikr for nights 21 to 30 (Qasim, 13 Dec 2026, "Du'a and adhkar from Qaf"): the script searches the two pinned books (`qaf.last_ten_books` in `data/sources.json`), Prompt 12 picks sentence numbers, Prompt 7 makes the Urdu, and it writes `data/last_ten.json` (passages as Qaf sent them, the choices) and `data/review_last_ten.md`. A night's page shows a quote only once its id is in `data/approved.txt`; the cover's gold pill then opens `#sheet-last-ten` |
 | `app/quran_inline.py` | The Quran a book quotes, shown vowelled (Qasim, 13 Dec 2026: "make sure all the harakat is present"): a stretch between ornate brackets that is, letter for letter, a run of two or more words of one stored verse (matched on the Imlaei text, word N = QPC Hafs word N) is shown as the stored QPC Hafs words in the Quran's font, only when every place it matches gives the same words. Pages only; nothing stored changes. `VOWEL_QURAN_IN_BOOKS` is the switch |
+| `app/speed.py` | Faster pages (Qasim, 14 Dec 2026: "the launch and refresh time ... is very slow"): gzip for pages, style sheets, scripts, JSON and SVG of 1 KB or more; `?v=<hash>` on every `.css` and `.js` address from `url_for`, kept a year; fonts kept 30 days, other static files a day; an ETag and "not modified" for "no-cache" pages; `warm`, which `main.build_and_warm` runs in a background thread after a start |
 | `app/static/vendor/adhan/` | The adhan prayer-time library (4.4.6, MIT), byte for byte, with its licence and how it was got |
 | `data/places/cities.json` | Built by `scripts/build_places.py` from GeoNames' places of 15,000 people or more (CC BY 4.0, credited on `/credits`), never by hand |
 | `data/words/` | Built by `scripts/build_words.py`, never by hand: `lexicon.json` (each word's lemma, root and joined pieces; lemmas ranked), `phrases.json` (3,893 repeated runs), `find.json` (every distinct sound) |
@@ -444,5 +445,18 @@ python main.py            # http://localhost:5000
   day; gold fills stay bright gold with dark text. The Shamsa is recoloured
   by CSS by day, its file untouched. GeoNames and adhan are credited on
   `/credits`, not in the panel.
+- **Faster pages (Qasim, 14 Dec 2026: "the launch and refresh time for the app is
+  very slow, do some optimization work here").** `app/speed.py` keeps a style
+  sheet or a script for a year only because its address carries the file's hash:
+  link one with `url_for('static', filename=...)`, never a written address, or a
+  changed file may not reach a phone for a day. A file a style sheet or a script
+  loads itself (a font, a picture, a module) keeps its plain address and is kept
+  a day (fonts 30 days). Fonts are sent byte for byte, never compressed or changed.
+  Reader pages stay "no-cache" (tonight changes at noon and when the lead moves
+  it); the ETag only spares a page sent again unchanged. A lead page stays
+  "no-store". Measured on 14 Dec 2026 with a throttled phone link (150 ms, 1.6
+  Mbit/s): tonight's first visit 4.6 s to 1.7 s (725 KB to 281 KB), a refresh 2.1
+  s to 0.2 s (24 files asked again to one), the next night page 2.2 s to 0.5 s.
+  `tests/test_speed.py`.
 - Commit only your own files: `git add -- <paths> && git commit -m "..." -- <paths>`.
   End every commit message with the two attribution lines the session gives.

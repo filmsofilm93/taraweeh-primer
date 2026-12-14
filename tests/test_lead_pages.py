@@ -1941,7 +1941,7 @@ def test_a_mosques_name_cannot_put_markup_into_the_poster(client, session):
     sign_in(client, "plain-masjid")
     assert page.count("<script") == text(client.get("/m/plain-masjid/poster")).count("<script")
     assert edit.count("<script") == text(client.get("/m/plain-masjid/edit")).count("<script")
-    assert 'src="/static/js/lead.js"' in page
+    assert 'src="/static/js/lead.js?v=' in page
 
 
 def test_the_poster_uses_the_public_address_in_production(client, session, monkeypatch):
